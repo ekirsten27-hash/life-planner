@@ -377,6 +377,31 @@ nav.tabs a[aria-current="page"] svg{opacity:1}
 .bg-thumb.glade{background:radial-gradient(circle at 58% 12%,rgba(255,250,215,.95),transparent 45%),linear-gradient(#e9f6d2,#a9d68f 30%,#5f9f58 60%,#1f4d2c)}
 .bg-thumb.tree{background:url("icons/bg-tree.jpg") center/cover}
 .bg-thumb.glade{background:url("icons/bg-glade.jpg") center/cover}
+/* centre Today button */
+nav.tabs a.home-tab{position:relative;background:none!important;box-shadow:none!important;padding-top:0}
+.home-orb{width:58px;height:58px;margin-top:-26px;margin-bottom:2px;border-radius:50%;display:grid;place-items:center;color:#1d1405;background:radial-gradient(circle at 35% 30%,#fff1c4,#ffd27a 55%,#e9a93a);box-shadow:0 0 0 4px color-mix(in srgb,var(--bg,#05141c) 80%,transparent),0 8px 26px -6px rgba(255,210,122,.8);transition:transform .2s}
+.home-orb svg{width:28px;height:28px;color:#1d1405!important;opacity:1!important}
+nav.tabs a.home-tab[aria-current="page"] .home-orb{box-shadow:0 0 0 4px color-mix(in srgb,var(--bg,#05141c) 80%,transparent),0 0 30px 2px rgba(255,210,122,.9);transform:scale(1.05)}
+nav.tabs a.home-tab:active .home-orb{transform:scale(.94)}
+nav.tabs{overflow:visible}
+.tab-sel.three{grid-template-columns:repeat(3,1fr)}
+/* back arrow */
+.back-btn{margin-right:-4px;flex:none}
+/* section glow behind the page header */
+header.top{background:linear-gradient(180deg,color-mix(in srgb,var(--sec) 22%,transparent),color-mix(in srgb,var(--bg) 55%,transparent) 85%)!important;box-shadow:0 1px 0 color-mix(in srgb,var(--sec) 25%,transparent),0 10px 30px -18px var(--sec)}
+/* page transitions */
+#main .view.enter{animation:pageIn .32s cubic-bezier(.2,.7,.2,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){#main .view.enter{animation:none}}
+/* info lists */
+.item.info{display:block}
+.item.info summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}
+.item.info summary::-webkit-details-marker{display:none}
+.item.info summary::after{content:"›";font-size:1.3rem;opacity:.5;transition:transform .2s}
+.item.info[open] summary::after{transform:rotate(90deg)}
+.item.info .small{margin-top:6px}
+.item.info summary .t{flex:1}
+@media(max-width:430px){header.top:has(#back-btn:not([hidden])) #sec-orb{display:none}}
 </style>
 
 </head>
@@ -3177,7 +3202,7 @@ SEC.settings = "today";
 const BG_CHOICES = [["sunbeam","Sunbeam forest"],["night","Glowing night"],["own","My own picture"]];
 const TAB_CHOICES = ["today","medical","calendar","tasks","daughter","money","car","cooking","meals","zubi","documents","seizures","week","passwords"];
 const tabName = v => v === "daughter" ? (profile().childName || "Lienke") : v === "zubi" ? ((items.get("pet")||{}).name || "Zubi") : v === "seizures" ? "Seizures" : v === "meals" ? "Meals" : v === "documents" ? "Docs" : v === "passwords" ? "Passwords" : v === "week" ? "Week" : (TITLES[v] || v);
-const getTabs = () => { try { const t = JSON.parse(lsGet("lp-tabs","null")); if (Array.isArray(t) && t.length === 4) return t; } catch(e){} return ["today","medical","calendar","tasks"]; };
+let getTabs = () => { try { const t = JSON.parse(lsGet("lp-tabs","null")); if (Array.isArray(t) && t.length === 4) return t; } catch(e){} return ["today","medical","calendar","tasks"]; };
 function viewSettings(){
   const cur = window.LP_SCENE ? LP_SCENE.bg() : "glade";
   const bgBtn = ([k, label]) => {
@@ -3237,7 +3262,7 @@ buildTabs();
 const _render2 = render;
 render = function(){
   _render2();
-  const v = current(), tabs = getTabs();
+  const v = current(), tabs = barOrder();
   if (tabs.includes(v)) document.querySelectorAll('#tabs a[data-v="more"],#tabs a[data-v="medical"]').forEach(a => { if (a.dataset.v !== v) a.removeAttribute("aria-current"); });
   else if (UNDER_MED.includes(v) && !tabs.includes("medical")) { const m = document.querySelector('#tabs a[data-v="more"]'); if (m) m.setAttribute("aria-current","page"); }
   foldSections(v);
@@ -3311,7 +3336,7 @@ Object.assign(VIEWS, { daughter:viewDaughter, money:viewMoney });
   addEventListener("touchend", e => {
     if (!ok || lsGet("lp-swipe","1") !== "1") return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) * .5 || Date.now() - st > 600) return;
-    const tabs = getTabs().concat(["more"]), v = current(); let i = tabs.indexOf(v);
+    const tabs = barOrder(), v = current(); let i = tabs.indexOf(v);
     if (i < 0) i = UNDER_MED.includes(v) && tabs.includes("medical") ? tabs.indexOf("medical") : tabs.length - 1;
     const j = i + (dx < 0 ? 1 : -1); if (j < 0 || j >= tabs.length) return;
     document.documentElement.dataset.swipe = dx < 0 ? "left" : "right"; location.hash = "#" + tabs[j];
@@ -3407,6 +3432,238 @@ logHealth = function(x){
       h("button",{type:"button",class:"btn",onclick:()=>$("#dlg").close()},"Close")));
   f.onsubmit = e => e.preventDefault();
   draw(); $("#dlg").showModal();
+};
+
+/* ===== Content for the new tabs ===== */
+const KID_TIPS = [
+  ["Parenting with epilepsy", "Change nappies and dress her on a mat on the floor, not a high changing table. Bath her only when another adult is home, or use a damp cloth instead. Use a pram rather than carrying her on stairs on days you feel off. Teach a family member what to do if you have a seizure while you're alone with her."],
+  ["A calm bedtime routine", "Same order every night: bath, pyjamas, milk, one book, a song, lights out. Toddlers this age need about 11 to 14 hours of sleep a day, including one or two naps."],
+  ["Tantrums", "They're normal from around 15 months, because she has big feelings and few words. Stay close and calm, name the feeling (“You're cross, the cup fell”), and wait. Distraction works better than reasoning right now."],
+  ["Teething", "Chilled (not frozen) teething rings, a cold damp facecloth to chew, and gentle gum rubs help. Ask the clinic or pharmacist before using any gels or medicine."],
+  ["Milk and water", "After 12 months, full-cream cow's milk from a cup is fine. About 350–500 ml a day is plenty, because too much milk fills her up and pushes out iron-rich food. Water is the best drink between meals."],
+  ["Screens", "Under two, it's best to skip screens except video calls with family. Talking, singing and reading with you is what builds her language fastest."],
+  ["Talking", "Narrate your day: “Mummy's washing the cup. Splash!” Repeat her sounds back to her, and give her a choice of two things so she has a reason to try words."],
+  ["Childproofing", "Now that she's walking: anchor bookcases and TV units to the wall, lock cleaning products and medicine away (including your Epitec), use stair gates, and keep cords and plastic bags out of reach. Always fence or cover pools."],
+  ["Poison emergency", "Poison Information Helpline: 0861 555 777 (24 hours). Keep it saved in your phone. Take the container with you if you go to a doctor."],
+  ["Sun and heat", "Hat, shade and baby sunscreen (SPF 30+) for outdoor play, and extra water on hot days. Avoid the midday sun between 10:00 and 15:00."],
+  ["Car seat", "Keep her rear-facing for as long as her seat allows. It's the safest way for toddlers to travel."],
+  ["Look after you too", "A tired parent is a seizure risk. When she naps, rest too if you can, and let someone else do a night feed or early morning when possible."]
+];
+const KID_GAMES = [
+  ["Peekaboo surprises", "12m+", "Hide behind a scarf, a door or your hands. Then hide a toy under a cloth and let her find it.", "Memory and “things still exist when hidden”"],
+  ["Ball rolling", "12m+", "Sit facing each other with legs apart and roll a soft ball back and forth. Say “ready, steady, go!”", "Turn-taking and hand-eye skills"],
+  ["Stacking and knocking", "12m+", "Stack plastic cups or blocks and let her knock them down. Soon she'll try stacking too.", "Fine motor skills and cause and effect"],
+  ["Push-and-walk", "12m+", "A laundry basket with a few toys inside makes a great push toy for wobbly walkers.", "Balance and walking"],
+  ["Bubbles", "12m+", "Blow bubbles for her to chase, pop and point at. Say “pop!” each time.", "Pointing, tracking and first words"],
+  ["Dance party", "12m+", "Put on music and bounce, clap and spin together. Stop the music and freeze!", "Rhythm, listening and joy"],
+  ["Where's your nose?", "12m+", "Point to body parts on you, on her and on a teddy. Then let her show you.", "Words and body awareness"],
+  ["Animal sounds", "12m+", "Look at animal pictures or toys and make the sounds together. Zubi counts too!", "Copying sounds, an early step to talking"],
+  ["Cushion mountain", "14m+", "Pile cushions on the floor to climb over and crawl through. Stay close.", "Strength and coordination"],
+  ["Water play", "14m+", "A shallow tray of water with cups, sponges and spoons, outside or in the bath. Always stay right next to her.", "Senses and pouring"],
+  ["Posting game", "15m+", "Post pegs, blocks or lids into a container with a hole cut in the top.", "Fine motor skills and patience"],
+  ["Follow the leader", "18m+", "Crawl, stomp, tiptoe and jump and let her copy you, then swap roles.", "Listening and movement"]
+];
+const KID_DIY = [
+  ["Sensory bottle", "12m+", "A clear plastic bottle with water, a little oil, glitter and beads or buttons. Glue the lid shut and tape it too.", "Clear bottle, glitter, small items, glue"],
+  ["Scarf pull box", "12m+", "Tie old scarves or cloths together and stuff them into an empty tissue box for her to pull out.", "Tissue box, scarves or fabric strips"],
+  ["Posting tin", "12m+", "Cut a slot in the plastic lid of a formula or coffee tin and post old (clean) lids or large pegs through it.", "Tin with plastic lid, big lids or pegs"],
+  ["Cardboard box car", "12m+", "A big box with paper-plate wheels drawn on. Push her around in it, or let her push teddy.", "Large box, markers, paper plates"],
+  ["Shaker bottles", "12m+", "Fill small bottles with rice, pasta or dried beans and glue and tape the lids. Shake to music.", "Small bottles, rice or pasta, glue, tape"],
+  ["Yoghurt paint", "12m+", "Plain yoghurt with a drop of food colouring. Safe if it ends up in her mouth! Paint on a tray or paper.", "Plain yoghurt, food colouring, tray"],
+  ["Squish bag", "12m+", "Hair gel or cheap shampoo in a zip bag with a few buttons or pom-poms. Seal with tape and stick it to the floor or a window.", "Zip bag, gel, small items, strong tape"],
+  ["Muffin tin sorting", "15m+", "Put big pom-poms or balls in a muffin tin for her to take out, put back and move with a spoon.", "Muffin tin, big pom-poms or balls"],
+  ["Ice treasure", "15m+", "Freeze small toys in a container of water, then let her play with the ice in a tray of warm water as they melt free.", "Container, small toys, tray"],
+  ["Homemade playdough", "18m+", "1 cup flour, ½ cup salt, 1 tbsp oil, about ½ cup warm water and food colouring. Knead until smooth. Watch she doesn't eat much, because it's very salty.", "Flour, salt, oil, food colouring"],
+  ["Cushion tunnel", "15m+", "Drape a sheet over two chairs to make a tunnel or den to crawl through.", "Two chairs, a sheet, cushions"],
+  ["Busy board", "18m+", "Screw safe things onto a board: a light switch, a door chain, a zip, a bell or a big latch. Check that nothing comes loose.", "Plank, screws, household bits"]
+];
+const MONEY_TIPS = [
+  ["Plan meals, then shop", "Shop with a list made from your meal plan in this app, and you'll buy less on impulse. Store brands are often 20–30% cheaper for the same thing."],
+  ["Loyalty cards", "Use the free cards where you already shop (for example Clicks ClubCard, Checkers Xtra Savings, Pick n Pay Smart Shopper, Dis-Chem Benefits). Load the digital coupons before you go."],
+  ["Electricity", "A geyser timer or switching the geyser off during the day can save a lot. Boil only the water you need, and wash clothes in cold water."],
+  ["Petrol day", "Fuel prices usually change on the first Wednesday of the month. If an increase is announced, fill up the day before."],
+  ["Airtime and data", "Buy bundles, not out-of-bundle data. Check your network's app for cheaper “just for you” deals, and use Wi-Fi at home for big downloads."],
+  ["Debit order check", "Once a month, go through your bank statement for subscriptions or insurance you no longer need. Add the ones you keep under Money → Bills."],
+  ["Avoid store cards", "Store cards and clothing accounts charge high interest. If you have one, pay it off first and then close it."],
+  ["The 24-hour rule", "For anything that's not essential and over R300, wait a day. If you still want it tomorrow, buy it."],
+  ["Pay yourself first", "On payday, move a small amount (even R200) into savings before you spend anything else. Small and automatic beats big and sometimes."],
+  ["Baby savings", "Buy nappies in bulk when they're on special, and look for second-hand clothes and toys. Babies outgrow things fast."]
+];
+const MONEY_OPPS = [
+  ["Chronic medicine benefit", "In South Africa, epilepsy is on the Chronic Disease List, so medical schemes must cover the treatment as a Prescribed Minimum Benefit. Ask your medical aid to register Epitec as chronic medicine, so it doesn't come out of your day-to-day savings.", "Call your medical aid"],
+  ["Medical tax credits", "SARS gives tax credits for medical aid contributions and some out-of-pocket medical costs. Keep your pharmacy and doctor slips (photograph them into Documents). Ask a tax practitioner whether you qualify for the disability allowance too, as epilepsy can count with a doctor's form (ITR-DD).", "Ask a tax practitioner or SARS"],
+  ["Tax-free savings account", "Money in a tax-free savings account grows without tax on interest or growth, up to a yearly limit (R36 000 when this was written). Many banks let you start with a small monthly debit order.", "Check the current limit with your bank"],
+  ["Child Support Grant", "If your income is under SASSA's means-test limit, you may qualify for the Child Support Grant for Lienke. The limit changes, so check on the SASSA website or at an office.", "Check SASSA"],
+  ["Sell what she's outgrown", "Baby clothes, prams, cots and toys sell well on Facebook Marketplace or at baby markets. Put the money straight into savings."],
+  ["Cashback and rewards", "Some banks and medical aids give cashback or points for things you already do, like walking, swiping your card at certain shops, or buying fuel at a partner station. Check what your bank and medical aid offer."],
+  ["Side income ideas", "Things you can do from home around Lienke's routine: baking or meal prep for others, online admin or typing work, selling handmade items, pet-sitting (you're good with Zubi!), or tutoring."],
+  ["Pet costs", "Ask your vet whether there's a generic option or a bigger pack size for Vetmedin, and compare pet insurance and vet wellness plans for Zubi."]
+];
+const ZUBI_TIPS = [
+  ["Vetmedin timing", "Vetmedin works best on an empty stomach, about an hour before food. Check the label and your vet's instructions for Zubi."],
+  ["Count his sleeping breaths", "For dogs on heart medicine, vets often suggest counting breaths per minute while asleep. Note it now and then. Call the vet if it's regularly much higher than usual."],
+  ["Ticks", "Tick bite fever (biliary) is common in South Africa, especially in summer. Keep up tick and flea treatment and check him after walks. See a vet fast if he's weak, off his food or has pale gums."],
+  ["Fireworks", "Around New Year and Guy Fawkes, keep him inside with the curtains closed and the TV on. Ask the vet early about calming help."],
+  ["Heat", "Walk him early or late on hot days, and test the tar with your hand. If it's too hot for 5 seconds, it's too hot for his paws."],
+  ["Toxic foods", "No chocolate, grapes, raisins, onions, garlic, macadamias, or anything with xylitol (sugar-free sweets and some peanut butters)."],
+  ["Dogs and toddlers", "Give Zubi a safe space Lienke can't get into, and never leave them alone together, even if he's gentle. Teach her “soft hands”."],
+  ["Teeth and weight", "A healthy weight is easier on his heart. Ask the vet about his ideal weight and a dental check at his yearly visit."]
+];
+function infoList(items, sec, render){ return h("div",{class:"list info-list"}, items.map(render)); }
+const tipCard = (title, list, sec) => h("div",{class:"card c-"+sec}, h("h2",null,title),
+  h("div",{class:"list"}, list.map(([t, d]) => t ? h("details",{class:"item info"}, h("summary",null, h("span",{class:"t"}, t)), h("div",{class:"small"}, d)) : h("div",{class:"item small"}, d))));
+const actCard = (title, list, sec, extraLabel) => { const age = profile().childDob ? ageMonths(profile().childDob) : 99;
+  return h("div",{class:"card c-"+sec}, h("h2",null,title),
+    h("div",{class:"muted small"}, "Ideas for "+(profile().childName||"Lienke")+"'s age are marked “good now”."),
+    h("div",{class:"list"}, list.map(([t, a, d, x]) => { const m = parseInt(a, 10), now = age >= m; return h("details",{class:"item info"},
+      h("summary",null, h("span",{class:"t"}, t), h("span",{class:"chip"+(now?" ok":"")}, now ? "good now" : "from "+a.replace("m+"," months"))),
+      h("div",{class:"small"}, d), x ? h("div",{class:"small muted",style:"margin-top:4px"}, (extraLabel||"")+x) : null); }))); };
+
+/* ===== Tabs for every busy page ===== */
+// Lienke: add Tips, Games, DIY
+const _viewDaughter3 = viewDaughter;
+viewDaughter = function(){
+  if (!profile().childDob) return _viewDaughter3();
+  const extra = [tipCard("Tips for this age", KID_TIPS, "lienke"), actCard("Games to play together", KID_GAMES, "lienke", "Helps with: "), actCard("Make it yourself", KID_DIY, "lienke", "You need: ")];
+  extra[0].dataset.tab = "tips"; extra[1].dataset.tab = "games"; extra[2].dataset.tab = "diy";
+  const base = _viewDaughter2();
+  return subTabs(base.concat(extra), "daughter", [["now","Now"],["health","Health"],["diary","Diary"],["food","Food"],["tips","Tips"],["games","Games"],["diy","DIY"],["school","School"]], el => {
+    if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
+    const t = headOf(el);
+    if (/^Age\b/.test(t)) return "all";
+    if (/Next clinic|Milestones/.test(t)) return "now";
+    if (/Growth|Vaccinations/.test(t)) return "health";
+    if (/Photo diary/.test(t)) return "diary";
+    if (/School and/.test(t)) return "school";
+    return "food";
+  });
+};
+// Money: add Tips, Learn, Opportunities
+viewMoney = function(){
+  const out = _viewMoney2(); if (!Array.isArray(out)) return out;
+  const tips = tipCard("Everyday money tips", MONEY_TIPS, "money"); tips.dataset.tab = "tips";
+  const opp = h("div",{class:"card c-money"}, h("h2",null,"Opportunities"), h("div",{class:"muted small"},"General information to look into, not personal financial advice. Rules and limits change, so check with the organisation named."),
+    h("div",{class:"list"}, MONEY_OPPS.map(([t, d, who]) => h("details",{class:"item info"}, h("summary",null, h("span",{class:"t"}, t)), h("div",{class:"small"}, d), who ? h("div",{class:"small muted",style:"margin-top:4px"}, "Next step: "+who) : null))));
+  opp.dataset.tab = "opps";
+  return subTabs(out.concat([tips, opp]), "money", [["overview","Overview"],["spending","Spending"],["bills","Bills"],["savings","Savings"],["tips","Tips"],["learn","Learn"],["opps","Opportunities"]], (el) => {
+    if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
+    const t = headOf(el);
+    if (el instanceof Element && el.classList.contains("row") && el.querySelector("button[aria-label='Previous month']")) return ["overview","spending"];
+    if (el instanceof Element && el.classList.contains("tip")) return "overview";
+    if (/Payday|Debit orders/.test(t)) return "bills";
+    if (/By category|month's entries/.test(t)) return "spending";
+    if (/Month summary/.test(t)) return "overview";
+    if (/money skills|Lesson/i.test(t)) return "learn";
+    if (/Savings goals/i.test(t)) return "savings";
+    if (el instanceof Element && el.querySelector && el.querySelector(".stat")) return "overview";
+    return "learn";
+  });
+};
+// Medical: Meds, Health, Seizures, Records
+const _viewMedical2 = viewMedical;
+viewMedical = function(){
+  const out = _viewMedical2(); if (!Array.isArray(out)) return out;
+  const sz = viewSeizures().flat(Infinity).filter(Boolean); sz.forEach(e => { if (e instanceof Element) e.dataset.tab = "seizures"; });
+  return subTabs(out.filter(e => !(e instanceof Element && e.matches('a[href="#seizures"]'))).concat(sz), "medical", [["meds","Meds"],["health","Health"],["seizures","Seizures"],["records","Records"]], el => {
+    if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
+    const t = headOf(el);
+    if (/Health log|patterns/i.test(t)) return "health";
+    if (/Medical aid|Records/.test(t)) return "records";
+    if (el instanceof Element && el.classList.contains("tip")) return "health";
+    return "meds";
+  });
+};
+// Car: Overview, Log, Tips
+const _viewCar2 = viewCar;
+viewCar = function(){
+  const out = _viewCar2(); if (!Array.isArray(out)) return out;
+  const tips = tipCard("Car tips", CAR_TIPS.map(x => typeof x === "string" ? [null, x] : x), "car"); tips.dataset.tab = "tips";
+  return subTabs(out.filter(e => !(e instanceof Element && e.classList.contains("tip"))).concat([tips]), "car", [["overview","Overview"],["log","Log"],["tips","Tips"]], el => {
+    if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
+    const t = headOf(el); if (/^Log\b/.test(t)) return "log"; return "overview";
+  });
+};
+// Cooking: Recipes, Basics, Mine
+const _viewCooking = viewCooking;
+viewCooking = function(){
+  const out = _viewCooking(); if (!Array.isArray(out)) return out;
+  return subTabs(out, "cooking", [["recipes","Recipes"],["basics","Basics"],["mine","My recipes"]], el => {
+    if (!(el instanceof Element)) return "recipes";
+    if (el.tagName === "DETAILS") return "basics";
+    const t = headOf(el);
+    if (/My recipes/.test(t) || (el.classList.contains("row") && el.querySelector('a[href="#meals"]'))) return "mine";
+    if (el.classList.contains("tip")) return "basics";
+    return "recipes";
+  });
+};
+// Zubi: Overview, Log, Tips
+const _viewZubi = viewZubi;
+viewZubi = function(){
+  const out = _viewZubi(); if (!Array.isArray(out)) return out;
+  const nm = (items.get("pet")||{}).name || "Zubi";
+  const tips = tipCard("Tips for "+nm, ZUBI_TIPS, "zubi"); tips.dataset.tab = "tips";
+  return subTabs(out.filter(e => !(e instanceof Element && e.classList.contains("tip"))).concat([tips]), "zubi", [["overview","Overview"],["log","Log"],["tips","Tips"]], el => {
+    if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
+    const t = headOf(el); if (/^Log\b/.test(t)) return "log"; return "overview";
+  });
+};
+Object.assign(VIEWS, { daughter:viewDaughter, money:viewMoney, medical:viewMedical, car:viewCar, cooking:viewCooking, zubi:viewZubi });
+
+
+/* ===== Navigation: centre Today button (1), back arrow (2), header glow (5), page transitions (12) ===== */
+// The bar is now: two of your pages, a big Today button in the middle, one more page, then More.
+getTabs = function(){
+  let t = null; try { t = JSON.parse(lsGet("lp-tabs","null")); } catch(e){}
+  if (!Array.isArray(t)) t = ["medical","calendar","tasks"];
+  t = t.filter(v => v !== "today" && v !== "more" && VIEWS[v]);
+  for (const d of ["medical","calendar","tasks","daughter","money"]) if (t.length < 3 && !t.includes(d)) t.push(d);
+  return t.slice(0, 3);
+};
+const barOrder = () => { const t = getTabs(); return [t[0], t[1], "today", t[2], "more"]; };
+buildTabs = function(){
+  const nav = $("#tabs"); if (!nav) return;
+  nav.replaceChildren(...barOrder().map(v => {
+    const a = h("a",{href:"#"+v,"data-v":v,class:"c-"+(v === "more" || v === "today" ? "today" : (SEC[v]||"today"))+(v === "today" ? " home-tab" : "")});
+    const svg = NAV_SVG[v] || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICON[SEC[v]] || ICON.today)+'</svg>';
+    if (v === "today"){ a.innerHTML = '<span class="home-orb">'+svg+'</span>'; a.append("Today"); } else { a.innerHTML = svg; a.append(v === "more" ? "More" : tabName(v)); }
+    return a; }));
+};
+buildTabs();
+// Settings now picks 3 pages (Today is always in the middle)
+const _viewSettings = viewSettings;
+viewSettings = function(){
+  const out = _viewSettings();
+  const card = out.find(n => n instanceof Element && headOf(n).includes("Bottom bar"));
+  if (card){
+    const tabs = getTabs();
+    const sel = i => { const s = h("select",{"aria-label":"Bar page "+(i+1)}, TAB_CHOICES.filter(v => v !== "today").map(v => h("option",{value:v}, tabName(v)))); s.value = tabs[i];
+      s.onchange = () => { const t = getTabs(); const j = t.indexOf(s.value); if (j >= 0 && j !== i) t[j] = t[i]; t[i] = s.value; lsSet("lp-tabs", JSON.stringify(t)); buildTabs(); render(); }; return s; };
+    card.replaceChildren(h("h2",null,"Bottom bar"), h("div",{class:"muted small"},"Today is always the big button in the middle, and More is always last. Pick the other three."),
+      h("div",{class:"tab-sel three"}, [0,1,2].map(sel)),
+      h("div",null, h("button",{type:"button",class:"btn ghost small",onclick:()=>{ lsSet("lp-tabs", JSON.stringify(["medical","calendar","tasks"])); buildTabs(); render(); }},"Reset to the usual")));
+  }
+  return out;
+};
+VIEWS.settings = viewSettings;
+// Back arrow on pages that aren't in the bar
+const PARENT = v => UNDER_MED.includes(v) ? "medical" : "more";
+let lastView = null, navDepth = 0;
+addEventListener("hashchange", () => { navDepth++; });
+const _render3 = render;
+render = function(){
+  const v = current(), changed = v !== lastView;
+  _render3();
+  const hdr = $("header.top"); let back = $("#back-btn");
+  const inBar = barOrder().includes(v);
+  if (!inBar){
+    if (!back){ back = h("button",{id:"back-btn",type:"button",class:"btn ghost icon-btn back-btn","aria-label":"Back",html:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'}); hdr.prepend(back); }
+    back.onclick = () => { if (navDepth > 0 && history.length > 1){ navDepth -= 2; history.back(); } else location.hash = "#" + PARENT(v); };
+    back.hidden = false;
+  } else if (back) back.hidden = true;
+  // tap the current tab again to jump to the top
+  document.querySelectorAll("#tabs a").forEach(a => { a.onclick = e => { if (a.dataset.v === current()){ e.preventDefault(); window.scrollTo({top:0, behavior:"smooth"}); } }; });
+  if (changed && lastView !== null && !document.documentElement.dataset.swipe){ const view = $("#main .view"); if (view){ view.classList.add("enter"); setTimeout(() => view.classList.remove("enter"), 400); } }
+  lastView = v;
 };
 
 /* ---------- boot ---------- */

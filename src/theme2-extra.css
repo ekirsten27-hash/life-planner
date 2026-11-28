@@ -207,3 +207,28 @@ nav.tabs a[aria-current="page"] svg{opacity:1}
 .bg-thumb.glade{background:radial-gradient(circle at 58% 12%,rgba(255,250,215,.95),transparent 45%),linear-gradient(#e9f6d2,#a9d68f 30%,#5f9f58 60%,#1f4d2c)}
 .bg-thumb.tree{background:url("icons/bg-tree.jpg") center/cover}
 .bg-thumb.glade{background:url("icons/bg-glade.jpg") center/cover}
+/* centre Today button */
+nav.tabs a.home-tab{position:relative;background:none!important;box-shadow:none!important;padding-top:0}
+.home-orb{width:58px;height:58px;margin-top:-26px;margin-bottom:2px;border-radius:50%;display:grid;place-items:center;color:#1d1405;background:radial-gradient(circle at 35% 30%,#fff1c4,#ffd27a 55%,#e9a93a);box-shadow:0 0 0 4px color-mix(in srgb,var(--bg,#05141c) 80%,transparent),0 8px 26px -6px rgba(255,210,122,.8);transition:transform .2s}
+.home-orb svg{width:28px;height:28px;color:#1d1405!important;opacity:1!important}
+nav.tabs a.home-tab[aria-current="page"] .home-orb{box-shadow:0 0 0 4px color-mix(in srgb,var(--bg,#05141c) 80%,transparent),0 0 30px 2px rgba(255,210,122,.9);transform:scale(1.05)}
+nav.tabs a.home-tab:active .home-orb{transform:scale(.94)}
+nav.tabs{overflow:visible}
+.tab-sel.three{grid-template-columns:repeat(3,1fr)}
+/* back arrow */
+.back-btn{margin-right:-4px;flex:none}
+/* section glow behind the page header */
+header.top{background:linear-gradient(180deg,color-mix(in srgb,var(--sec) 22%,transparent),color-mix(in srgb,var(--bg) 55%,transparent) 85%)!important;box-shadow:0 1px 0 color-mix(in srgb,var(--sec) 25%,transparent),0 10px 30px -18px var(--sec)}
+/* page transitions */
+#main .view.enter{animation:pageIn .32s cubic-bezier(.2,.7,.2,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){#main .view.enter{animation:none}}
+/* info lists */
+.item.info{display:block}
+.item.info summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}
+.item.info summary::-webkit-details-marker{display:none}
+.item.info summary::after{content:"›";font-size:1.3rem;opacity:.5;transition:transform .2s}
+.item.info[open] summary::after{transform:rotate(90deg)}
+.item.info .small{margin-top:6px}
+.item.info summary .t{flex:1}
+@media(max-width:430px){header.top:has(#back-btn:not([hidden])) #sec-orb{display:none}}
