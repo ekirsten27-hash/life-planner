@@ -278,7 +278,7 @@ function giftsCard(){
     : h("div",{class:"empty"},"Add birthdays in the calendar (type Birthday) and jot gift ideas here whenever you think of them."));
 }
 const _viewCalendar = viewCalendar;
-viewCalendar = function(){ const out = _viewCalendar(); return Array.isArray(out) ? out.concat([giftsCard()]) : [out, giftsCard()]; };
+viewCalendar = function(){ return _viewCalendar(); };
 
 /* ===== Google connection: Drive backup and direct Calendar reminders (optional) ===== */
 const G = { token:null, exp:0, lastApi:0, loading:null };
@@ -393,7 +393,7 @@ function attentionCard(){
   const { c, svcKm } = carInfo(), kl = svcKm && c.km ? svcKm - c.km : null;
   if (kl != null && kl < 1500) rows.push(["car", kl < 0 ? "Car service overdue" : "Car service in "+kl+" km", "Book it in.", "#car"]);
   if (c.km && (!c.kmDate || diffDays(c.kmDate, t) > 45)) rows.push(["car", "Update the car's km", "So I can tell when the service is due.", "#car"]);
-  for (const b of timeline().filter(x => x.cat === "Birthday" && x.date >= t && diffDays(t, x.date) <= 10)){ const nm = bdName(b.title), has = all("gift").some(g => String(g.person).toLowerCase() === nm.toLowerCase()); const n = diffDays(t, b.date); rows.push(["week", nm+"'s birthday "+(n === 0 ? "is today" : "in "+n+" day"+(n===1?"":"s")), has ? "You have gift ideas saved." : "No gift idea yet.", "#calendar"]); }
+  for (const b of timeline().filter(x => x.cat === "Birthday" && x.date >= t && diffDays(t, x.date) <= 10)){ const nm = bdName(b.title), n = diffDays(t, b.date); rows.push(["week", nm+"'s birthday "+(n === 0 ? "is today" : "in "+n+" day"+(n===1?"":"s")), n === 0 ? "Send some love today." : "Time to sort out a card or gift.", "#calendar"]); }
   if (gOn() && gId()){ const ld = lastDrive(); if (!ld || Date.now() - Date.parse(ld) > 3*86400000) rows.push(["documents", "Back up to Google Drive", ld ? "Last backup "+niceY(ld.slice(0,10)) : "No Drive backup yet", null, () => driveBackup().catch(gErr)]); }
   if (!rows.length) return null;
   return h("div",{class:"card attn"},
@@ -488,7 +488,7 @@ Object.assign(VIEWS, { medical:viewMedical, today:viewToday });
 
 /* ===== Quick add: one + button on every page ===== */
 function quickAdd(){
-  const opts = [["Task","tasks",()=>editTask(null)],["Spending","money",()=>editTxn(null)],["Appointment or date","calendar",()=>editEvent(null)],["How I feel today","medical",()=>logHealth()],["Seizure","medical",()=>logSeizure(null)],["Gift idea","week",()=>editGift(null)]];
+  const opts = [["Task","tasks",()=>editTask(null)],["Spending","money",()=>editTxn(null)],["Appointment or date","calendar",()=>editEvent(null)],["How I feel today","medical",()=>logHealth()],["Seizure","medical",()=>logSeizure(null)]];
   const f = $("#dlg-form"); f.replaceChildren(h("h2",null,"Add something"),
     h("div",{class:"qa-grid"}, opts.map(([l, sec, fn]) => h("button",{type:"button",class:"qa c-"+sec,onclick:()=>{ $("#dlg").close(); setTimeout(fn, 50); }}, icon(sec,"orb small"), h("span",null,l)))),
     h("div",{class:"row",style:"justify-content:flex-end"}, h("button",{class:"btn",type:"button",onclick:()=>$("#dlg").close()},"Close")));
@@ -504,7 +504,7 @@ const SVG = (d, extra) => '<svg viewBox="0 0 24 24" width="20" height="20" fill=
 const I_SEARCH = '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', I_STAR = '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>', I_MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>';
 
 /* ===== Search (9) ===== */
-const KIND_PAGE = {task:"tasks", event:"calendar", txn:"money", debit:"money", goal:"money", record:"medical", med:"medical", health:"medical", seizure:"seizures", school:"daughter", growth:"daughter", memory:"daughter", kidrecipe:"daughter", recipe:"cooking", doc:"documents", carlog:"car", petlog:"zubi", gift:"calendar"};
+const KIND_PAGE = {task:"tasks", event:"calendar", txn:"money", debit:"money", goal:"money", record:"medical", med:"medical", health:"medical", seizure:"seizures", school:"daughter", growth:"daughter", memory:"daughter", kidrecipe:"daughter", recipe:"cooking", doc:"documents", carlog:"car", petlog:"zubi", };
 const KIND_LABEL = {task:"Task", event:"Calendar", txn:"Money", debit:"Debit order", goal:"Savings goal", record:"Medical record", med:"Medicine", health:"Check-in", seizure:"Seizure", school:"School", growth:"Growth", memory:"Photo diary", kidrecipe:"Lienke recipe", recipe:"My recipe", doc:"Document", carlog:"Car", petlog:"Zubi", gift:"Gift idea", page:"Page", built:"Recipe"};
 const KIND_EDIT = () => ({task:editTask, event:editEvent, txn:editTxn, debit:editDebit, record:editRecord, seizure:logSeizure, gift:editGift, memory:editMemory, growth:editGrowth, recipe:editRecipe, school:editSchool, doc:editDoc, carlog:editCarLog, petlog:editPetLog, health:logHealth, med:editMed});
 const TEXT_KEYS = ["title","name","idea","person","note","notes","text","where","type","cat","ingredients","steps","dose","pharmacy","meal"];
@@ -558,7 +558,9 @@ function arrangeTiles(out){
 }
 function editTiles(){
   const pf = prefs().tiles || {};
-  let rows = [...document.querySelectorAll(".tiles > .tile")].map(t => ({href:t.getAttribute("href"), label:t.querySelector(".tile-l").textContent, on:!(pf.hidden||[]).includes(t.getAttribute("href"))}));
+  let src = [...document.querySelectorAll(".tiles > .tile")];
+  if (!src.length){ const tmp = h("div",null, VIEWS.today()); src = [...tmp.querySelectorAll(".tiles > .tile")]; }
+  let rows = src.map(t => ({href:t.getAttribute("href"), label:t.querySelector(".tile-l").textContent, on:!(pf.hidden||[]).includes(t.getAttribute("href"))}));
   const f = $("#dlg-form"), list = h("div",{class:"list"});
   const draw = () => list.replaceChildren(...rows.map((r, i) => h("div",{class:"item"},
     h("input",{type:"checkbox",class:"check","aria-label":"Show "+r.label,checked:r.on,onchange:e=>{ r.on = e.target.checked; }}),
@@ -682,4 +684,190 @@ openForm = function(title, fields, init, onSave, extra){
       }
     }
   }, extra);
+};
+
+/* ===== Always the dark glass look (the sunlit look is gone); backgrounds chosen in Settings ===== */
+applyTheme = function(){ document.documentElement.dataset.theme = "dark"; if (window.LP_SCENE) LP_SCENE.refresh(); };
+applyTheme();
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch(e){ return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch(e){} };
+ICON.settings = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
+SEC.settings = "today";
+
+/* ===== Settings page ===== */
+const BG_CHOICES = [["glade","Enchanted glade"],["sunbeam","Sunbeam forest"],["bloom","Wildflower woods"],["night","Glowing night"],["own","My own picture"]];
+const TAB_CHOICES = ["today","medical","calendar","tasks","daughter","money","car","cooking","meals","zubi","documents","seizures","week","passwords"];
+const tabName = v => v === "daughter" ? (profile().childName || "Lienke") : v === "zubi" ? ((items.get("pet")||{}).name || "Zubi") : v === "seizures" ? "Seizures" : v === "meals" ? "Meals" : v === "documents" ? "Docs" : v === "passwords" ? "Passwords" : v === "week" ? "Week" : (TITLES[v] || v);
+const getTabs = () => { try { const t = JSON.parse(lsGet("lp-tabs","null")); if (Array.isArray(t) && t.length === 4) return t; } catch(e){} return ["today","medical","calendar","tasks"]; };
+function viewSettings(){
+  const cur = window.LP_SCENE ? LP_SCENE.bg() : "glade";
+  const bgBtn = ([k, label]) => {
+    const pic = k === "night" ? h("span",{class:"bg-thumb night"}) : k === "own" ? h("span",{class:"bg-thumb own"}, icon("backup")) : h("span",{class:"bg-thumb",style:"background-image:url('"+LP_SCENE.thumb(k)+"')"});
+    const pick = () => { if (k === "own"){ ownInp.click(); return; } LP_SCENE.setBg(k); setTimeout(render, 50); };
+    return h("button",{type:"button",class:"bg-opt","aria-pressed":String(cur === k),onclick:pick}, pic, h("span",{class:"bg-l"}, label));
+  };
+  const ownInp = h("input",{type:"file",accept:"image/*",hidden:true,onchange:async()=>{ const f = ownInp.files && ownInp.files[0]; if (!f) return; try { await LP_FILES.put("bg-photo", f); LP_SCENE.setPhoto(f); toast("Background updated"); setTimeout(render, 300); } catch(e){ toast("That picture didn't save. Try a smaller one."); } }});
+  const tabs = getTabs();
+  const tabSel = i => { const s = h("select",{"aria-label":"Tab "+(i+1)}, TAB_CHOICES.map(v => h("option",{value:v}, tabName(v)))); s.value = tabs[i]; s.onchange = () => { const t = getTabs(); const j = t.indexOf(s.value); if (j >= 0 && j !== i) t[j] = t[i]; t[i] = s.value; lsSet("lp-tabs", JSON.stringify(t)); buildTabs(); render(); }; return s; };
+  const sw = (key, label, sub, def) => { const on = lsGet(key, def ? "1" : "0") === "1"; return h("label",{class:"item set-row"}, h("div",{class:"grow"}, h("div",{class:"t"},label), sub ? h("div",{class:"small muted"},sub) : null),
+    h("input",{type:"checkbox",class:"switch",checked:on,onchange:e=>{ lsSet(key, e.target.checked ? "1" : "0"); toast(e.target.checked ? label+" on" : label+" off"); }})); };
+  const pins = prefs().pins || [];
+  return [
+    h("div",{class:"card"}, h("h2",null,"Background"),
+      h("div",{class:"bg-grid"}, BG_CHOICES.map(bgBtn)), ownInp,
+      h("div",{class:"muted small"},"Forest photos are free photos from Unsplash. “My own picture” stays on this phone only.")),
+    h("div",{class:"card"}, h("h2",null,"Bottom bar"),
+      h("div",{class:"muted small"},"Pick the four pages you use most. More is always last."),
+      h("div",{class:"tab-sel"}, [0,1,2,3].map(tabSel)),
+      h("div",null, h("button",{type:"button",class:"btn ghost small",onclick:()=>{ lsSet("lp-tabs", JSON.stringify(["today","medical","calendar","tasks"])); buildTabs(); render(); }},"Reset to the usual"))),
+    h("div",{class:"card"}, h("h2",null,"Home screen"),
+      h("div",{class:"list"},
+        h("div",{class:"item set-row"}, h("div",{class:"grow"}, h("div",{class:"t"},"Tiles on Today"), h("div",{class:"small muted"},"Hide some and change the order.")), h("button",{type:"button",class:"btn small",onclick:editTiles},"Choose")),
+        h("div",{class:"item set-row"}, h("div",{class:"grow"}, h("div",{class:"t"},"Shortcuts"), h("div",{class:"small muted"}, pins.length ? pins.map(tabName).join(", ") : "Tap the ☆ at the top of any page to add one.")), pins.length ? h("button",{type:"button",class:"btn ghost small",onclick:()=>setPrefs({pins:[]})},"Clear") : null))),
+    h("div",{class:"card"}, h("h2",null,"Feel"),
+      h("div",{class:"list"},
+        sw("lp-celebrate","Little celebrations","A sparkle when you finish your doses, tick a task or reach a goal.", true),
+        sw("lp-swipe","Swipe between pages","Swipe left or right to move along the bottom bar.", true),
+        sw("lp-fold","Fold-away sections","Tap a section's heading to fold it shut.", true))),
+    h("div",{class:"card"}, h("h2",null,"Your data"),
+      h("div",{class:"list"},
+        h("a",{href:"#backup",class:"item set-row link-row"}, h("div",{class:"grow"}, h("div",{class:"t"},"Backup and Google"), h("div",{class:"small muted"},"Save a copy, restore, connect Google Drive and Calendar")), h("span",{class:"attn-go"},"›")),
+        h("a",{href:"#passwords",class:"item set-row link-row"}, h("div",{class:"grow"}, h("div",{class:"t"},"Passwords"), h("div",{class:"small muted"},"Locked with your master password")), h("span",{class:"attn-go"},"›")))),
+    isStandalone() ? null : h("div",{class:"card"}, h("h2",null,"App icon"), h("div",{class:"small"},"To get the flower icon on your home screen, open this in Chrome, tap ⋮ and then “Add to home screen”."))
+  ];
+}
+VIEWS.settings = viewSettings; TITLES.settings = "Settings"; UNDER_MORE.push("settings");
+MORE.push({v:"settings", name:"Settings", sub:"Background, bottom bar, tiles and more"});
+const _viewMore = viewMore;
+viewMore = function(){
+  const out = _viewMore(), grid = Array.isArray(out) ? out[0] : out;
+  const card = grid.querySelector && grid.querySelector('a[href="#settings"]');
+  if (card){ card.className = "card hub c-today"; const ic = card.querySelector(".ico"); if (ic) ic.replaceWith(icon("settings","orb")); }
+  return [grid];
+};
+VIEWS.more = viewMore;
+
+/* ===== Bottom bar you choose (4) ===== */
+const NAV_SVG = {}; document.querySelectorAll("#tabs a").forEach(a => { NAV_SVG[a.dataset.v] = a.querySelector("svg") ? a.querySelector("svg").outerHTML : ""; });
+function buildTabs(){
+  const nav = $("#tabs"); if (!nav) return;
+  const tabs = getTabs().concat(["more"]);
+  nav.replaceChildren(...tabs.map(v => { const a = h("a",{href:"#"+v,"data-v":v}); a.innerHTML = NAV_SVG[v] || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICON[SEC[v]] || ICON.today)+'</svg>'; a.append(v === "more" ? "More" : tabName(v)); return a; }));
+}
+buildTabs();
+const _render2 = render;
+render = function(){
+  _render2();
+  const v = current(), tabs = getTabs();
+  if (tabs.includes(v)) document.querySelectorAll('#tabs a[data-v="more"],#tabs a[data-v="medical"]').forEach(a => { if (a.dataset.v !== v) a.removeAttribute("aria-current"); });
+  else if (UNDER_MED.includes(v) && !tabs.includes("medical")) { const m = document.querySelector('#tabs a[data-v="more"]'); if (m) m.setAttribute("aria-current","page"); }
+  foldSections(v);
+};
+
+/* ===== Fold-away sections (2) ===== */
+const DEFAULT_FOLDED = ["Vaccinations","Learn money skills","Savings goals","School and crèche","Log","Health log","Kitchen basics","Records"];
+function foldSections(v){
+  if (lsGet("lp-fold","1") !== "1" || ["today","settings","seizures","more"].includes(v)) return;
+  document.querySelectorAll("#main .view > .card, #main .view > div > .card").forEach(card => {
+    if (card.tagName === "DETAILS" || card.classList.contains("hub") || card.dataset.fold) return;
+    const head = card.firstElementChild; if (!head) return;
+    const h2 = head.tagName === "H2" ? head : (head.classList.contains("row") ? head.querySelector(":scope > h2") : null);
+    if (!h2 || card.children.length < 2) return;
+    const title = h2.textContent.trim(), key = "lp-fold:" + v + ":" + title;
+    const folded = lsGet(key, DEFAULT_FOLDED.includes(title) ? "1" : "0") === "1";
+    card.dataset.fold = "1"; card.classList.add("foldable"); if (folded) card.classList.add("folded");
+    const chev = h("button",{type:"button",class:"fold-btn","aria-expanded":String(!folded),"aria-label":(folded ? "Open " : "Fold ")+title,html:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'});
+    const toggle = () => { const f = card.classList.toggle("folded"); lsSet(key, f ? "1" : "0"); chev.setAttribute("aria-expanded", String(!f)); chev.setAttribute("aria-label", (f ? "Open " : "Fold ")+title); };
+    chev.onclick = e => { e.stopPropagation(); toggle(); };
+    h2.style.cursor = "pointer"; h2.onclick = toggle;
+    if (head === h2){ const row = h("div",{class:"row between fold-head"}); h2.replaceWith(row); row.append(h2, chev); } else head.append(chev);
+  });
+}
+
+/* ===== Tabs inside busy pages (3) ===== */
+const headOf = el => { if (!(el instanceof Element)) return ""; const e = el.querySelector(".eyebrow"), x = el.querySelector("h2"); return ((e ? e.textContent.trim() + " " : "") + (x ? x.textContent.trim() : "")).trim(); };
+function subTabs(out, page, tabs, classify){
+  const key = "lp-sub-" + page, cur = lsGet(key, tabs[0][0]);
+  const sel = tabs.some(t => t[0] === cur) ? cur : tabs[0][0];
+  const bar = h("div",{class:"subtabs",role:"tablist"}, tabs.map(([k, l]) => h("button",{type:"button",role:"tab","aria-selected":String(k === sel),onclick:()=>{ lsSet(key, k); render(); window.scrollTo({top:0}); }}, l)));
+  const kept = [];
+  out.flat(Infinity).forEach((el, i) => { if (!el) return; const c = classify(el, i); if (c === "all" || c === sel || (Array.isArray(c) && c.includes(sel))) kept.push(el); });
+  const firstIdx = kept.findIndex(el => classify(el, -1) === "all");
+  if (firstIdx >= 0) kept.splice(firstIdx + 1, 0, bar); else kept.unshift(bar);
+  return kept;
+}
+const _viewDaughter2 = viewDaughter;
+viewDaughter = function(){
+  const out = _viewDaughter2(); if (!profile().childDob || !Array.isArray(out)) return out;
+  return subTabs(out, "daughter", [["now","Now"],["health","Health"],["diary","Diary"],["food","Food"],["school","School"]], el => {
+    const t = headOf(el);
+    if (/^Age\b/.test(t)) return "all";
+    if (/Next clinic|Milestones/.test(t)) return "now";
+    if (/Growth|Vaccinations/.test(t)) return "health";
+    if (/Photo diary/.test(t)) return "diary";
+    if (/School and/.test(t)) return "school";
+    return "food";
+  });
+};
+const _viewMoney2 = viewMoney;
+viewMoney = function(){
+  const out = _viewMoney2(); if (!Array.isArray(out)) return out;
+  return subTabs(out, "money", [["overview","Overview"],["spending","Spending"],["bills","Bills"],["savings","Savings"]], (el, i) => {
+    const t = headOf(el);
+    if (el instanceof Element && el.classList.contains("row") && el.querySelector("button[aria-label='Previous month']")) return ["overview","spending"];
+    if (el instanceof Element && el.classList.contains("tip")) return "overview";
+    if (/Payday|Debit orders/.test(t)) return "bills";
+    if (/By category|month's entries/.test(t)) return "spending";
+    if (/Month summary/.test(t)) return "overview";
+    if (/Savings goals|money skills|Lesson/i.test(t)) return "savings";
+    if (el instanceof Element && el.querySelector && el.querySelector(".stat")) return "overview";
+    return "savings";
+  });
+};
+Object.assign(VIEWS, { daughter:viewDaughter, money:viewMoney });
+
+/* ===== Swipe between pages (7) ===== */
+{ let sx = 0, sy = 0, st = 0, ok = false;
+  addEventListener("touchstart", e => { const t = e.touches[0]; ok = e.touches.length === 1 && !$("#dlg").open && !e.target.closest("input,textarea,select,.pins,.filters,.subtabs,.gchart,.hbars,.vbars,.tabs"); sx = t.clientX; sy = t.clientY; st = Date.now(); }, {passive:true});
+  addEventListener("touchend", e => {
+    if (!ok || lsGet("lp-swipe","1") !== "1") return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) * .5 || Date.now() - st > 600) return;
+    const tabs = getTabs().concat(["more"]), v = current(); let i = tabs.indexOf(v);
+    if (i < 0) i = UNDER_MED.includes(v) && tabs.includes("medical") ? tabs.indexOf("medical") : tabs.length - 1;
+    const j = i + (dx < 0 ? 1 : -1); if (j < 0 || j >= tabs.length) return;
+    document.documentElement.dataset.swipe = dx < 0 ? "left" : "right"; location.hash = "#" + tabs[j];
+    setTimeout(() => delete document.documentElement.dataset.swipe, 350);
+  }, {passive:true});
+}
+
+/* ===== Little celebrations (11) ===== */
+function celebrate(msg){
+  if (lsGet("lp-celebrate","1") !== "1") return;
+  if (msg) setTimeout(() => toast(msg), 30);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = h("canvas",{class:"confetti","aria-hidden":"true"}); document.body.append(c);
+  const W = c.width = innerWidth, H = c.height = innerHeight, x = c.getContext("2d");
+  const cols = ["#ffd27a","#ff9fc8","#7fe0c8","#fff3c4","#b9a2ff"];
+  const ps = Array.from({length:70}, () => ({x:W/2 + (Math.random()-.5)*80, y:H*.55, vx:(Math.random()-.5)*9, vy:-Math.random()*11-4, r:Math.random()*4+2.5, c:cols[Math.floor(Math.random()*cols.length)], a:Math.random()*6, petal:Math.random() < .5}));
+  const t0 = performance.now();
+  (function step(now){
+    const k = (now - t0) / 1600; x.clearRect(0,0,W,H);
+    for (const p of ps){ p.x += p.vx; p.y += p.vy; p.vy += .32; p.vx *= .99; p.a += .1; x.globalAlpha = Math.max(0, 1 - k); x.fillStyle = p.c;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.a); if (p.petal){ x.beginPath(); x.ellipse(0, 0, p.r*1.6, p.r*.8, 0, 0, 7); x.fill(); } else { x.beginPath(); for (let i = 0; i < 5; i++){ const ang = i*1.2566; x.lineTo(Math.cos(ang)*p.r*1.4, Math.sin(ang)*p.r*1.4); x.lineTo(Math.cos(ang+.628)*p.r*.55, Math.sin(ang+.628)*p.r*.55); } x.fill(); } x.restore(); }
+    if (k < 1) requestAnimationFrame(step); else c.remove();
+  })(t0);
+}
+const _put2 = put;
+put = async function(id, data){
+  const before = items.get(id) || null, r = await _put2(id, data);
+  try {
+    if (r && data){
+      if (data.kind === "doses"){ let total = 0; for (const m of doseMeds()) total += medTimes(m).length; const n = Object.keys(data.taken||{}).length, b = Object.keys((before && before.taken)||{}).length; if (data.date === todayStr() && total && n >= total && b < total) celebrate("All doses taken today. Well done."); }
+      else if (data.kind === "task" && data.done && !(before && before.done)){ const left = all("task").filter(x => !x.done && x.id !== id).length; celebrate(left ? null : "Every task done. Enjoy that feeling."); }
+      else if (data.kind === "mile" && !before) celebrate("Another milestone for "+(profile().childName||"Lienke")+"!");
+      else if (data.kind === "goal" && data.target && (data.saved||0) >= data.target && !(before && (before.saved||0) >= before.target)) celebrate("Savings goal reached!");
+      else if (data.kind === "cooked" && !before) celebrate("You cooked it!");
+    }
+  } catch(e){}
+  return r;
 };

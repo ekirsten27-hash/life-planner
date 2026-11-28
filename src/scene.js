@@ -18,7 +18,7 @@
       const sc = Math.max(W / photo.width, H / photo.height), pw = photo.width * sc, ph = photo.height * sc;
       b.drawImage(photo, (W - pw) / 2, (H - ph) / 2, pw, ph);
       const sh = b.createLinearGradient(0, 0, 0, H);
-      sh.addColorStop(0, night ? "rgba(2,10,16,.45)" : "rgba(255,255,255,.25)"); sh.addColorStop(.5, night ? "rgba(2,10,16,.2)" : "rgba(255,255,255,.1)"); sh.addColorStop(1, night ? "rgba(2,10,16,.5)" : "rgba(255,255,255,.3)");
+      sh.addColorStop(0, "rgba(2,14,12,.42)"); sh.addColorStop(.45, "rgba(2,14,12,.14)"); sh.addColorStop(1, "rgba(2,14,12,.5)");
       b.fillStyle = sh; b.fillRect(0, 0, W, H);
       return;
     }
@@ -143,7 +143,20 @@
     if (!blob){ photo = null; setup(); return; }
     const img = new Image(); img.onload = () => { photo = img; setup(); }; img.onerror = () => { photo = null; setup(); }; img.src = URL.createObjectURL(blob);
   }
-  if (window.LP_FILES) LP_FILES.get("bg-photo").then(b => { if (b) loadPhoto(b); }).catch(() => {});
-  window.LP_SCENE = { setPhoto: loadPhoto, hasPhoto: () => !!photo, refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
+  // Built-in backgrounds: free photos from Unsplash (unsplash.com/license), or the drawn glowing night, or your own picture.
+  const BG = { glade:"1674244988698-0bfc39dad0d0", sunbeam:"1603346996604-cd77fc859e1d", bloom:"1775618205018-6ca57cd46ba7" };
+  const bgUrl = (k, w, h) => "https://images.unsplash.com/photo-" + BG[k] + "?w=" + w + "&h=" + h + "&fit=crop&q=72&auto=format";
+  let bgKind = "glade";
+  try { bgKind = localStorage.getItem("lp-bgtheme") || "glade"; } catch(e){}
+  function loadUrl(u){ const img = new Image(); img.onload = () => { photo = img; setup(); }; img.onerror = () => { photo = null; setup(); }; img.src = u; }
+  function applyBg(k){
+    bgKind = k; try { localStorage.setItem("lp-bgtheme", k); } catch(e){}
+    if (BG[k]) loadUrl(innerHeight > innerWidth ? bgUrl(k, 1080, 1920) : bgUrl(k, 1920, 1080));
+    else if (k === "own" && window.LP_FILES) LP_FILES.get("bg-photo").then(b => loadPhoto(b || null)).catch(() => loadPhoto(null));
+    else { photo = null; setup(); }
+  }
+  setTimeout(() => { let stored = null; try { stored = localStorage.getItem("lp-bgtheme"); } catch(e){}
+    if (!stored && window.LP_FILES) LP_FILES.get("bg-photo").then(b => applyBg(b ? "own" : "glade")).catch(() => applyBg("glade")); else applyBg(bgKind); }, 0);
+  window.LP_SCENE = { setPhoto: b => { if (b){ bgKind = "own"; try { localStorage.setItem("lp-bgtheme","own"); } catch(e){} } loadPhoto(b); }, hasPhoto: () => !!photo, setBg: applyBg, bg: () => bgKind, themes: BG, thumb: k => bgUrl(k, 300, 520), refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
   setup(); start();
 })();
