@@ -1,0 +1,135 @@
+/* Animated glowing-forest background, drawn on a canvas. Night: bioluminescent mushrooms by a still stream.
+   Day: sunbeams through a green forest. Particles pick up the current section's colour. */
+(function(){
+  const cv = document.getElementById("scene"); if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let W = 0, H = 0, DPR = 1, night = true, base = null, parts = [], secColor = "#4fd6cf", raf = 0, last = 0, t0 = performance.now();
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const isNight = () => { const th = document.documentElement.dataset.theme; if (th) return th === "dark"; return matchMedia("(prefers-color-scheme: dark)").matches; };
+  function seeded(n){ let s = n; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+
+  function buildBase(){
+    base = document.createElement("canvas"); base.width = W * DPR; base.height = H * DPR;
+    const b = base.getContext("2d"); b.scale(DPR, DPR);
+    const r = seeded(7);
+    const g = b.createLinearGradient(0, 0, 0, H);
+    if (night){ g.addColorStop(0, "#03101a"); g.addColorStop(.45, "#0a2b3b"); g.addColorStop(.75, "#082231"); g.addColorStop(1, "#04131a"); }
+    else { g.addColorStop(0, "#e4f3d2"); g.addColorStop(.35, "#b5dca0"); g.addColorStop(.7, "#7fb877"); g.addColorStop(1, "#3f7a45"); }
+    b.fillStyle = g; b.fillRect(0, 0, W, H);
+    // distant haze glow
+    const hz = b.createRadialGradient(W * .62, H * .38, 10, W * .62, H * .38, Math.max(W, H) * .7);
+    hz.addColorStop(0, night ? "rgba(90,200,230,.28)" : "rgba(255,250,215,.75)"); hz.addColorStop(1, "rgba(0,0,0,0)");
+    b.fillStyle = hz; b.fillRect(0, 0, W, H);
+    // tree trunks, back to front
+    for (let layer = 0; layer < 3; layer++){
+      const n = 4 + layer * 2;
+      for (let i = 0; i < n; i++){
+        const x = r() * W, w = (8 + r() * 22) * (1 + layer * .9), top = -20, bot = H * (.72 + r() * .2);
+        b.filter = "blur(" + [7,3,1][layer] + "px)";
+        const tg = b.createLinearGradient(0, 0, 0, bot);
+        const col = night ? ["30,85,105","14,48,62","5,20,28"][layer] : ["110,155,100","70,110,65","45,70,38"][layer];
+        const al = night ? [.35,.6,.92][layer] : [.22,.42,.7][layer];
+        tg.addColorStop(0, `rgba(${col},${al*.5})`); tg.addColorStop(.6, `rgba(${col},${al})`); tg.addColorStop(1, `rgba(${col},${al*.7})`);
+        b.fillStyle = tg;
+        b.beginPath(); b.moveTo(x - w * .4, top); b.bezierCurveTo(x - w * .45, H * .3, x - w * .5, H * .6, x - w * .9, bot); b.lineTo(x + w * .9, bot); b.bezierCurveTo(x + w * .5, H * .6, x + w * .45, H * .3, x + w * .4, top); b.closePath(); b.fill();
+        b.filter = "none";
+      }
+    }
+    // mossy bank on the left, water at the bottom
+    const wy = H * .84;
+    b.fillStyle = night ? "#082019" : "#4f8a3e";
+    b.beginPath(); b.moveTo(0, H * .7); b.bezierCurveTo(W * .18, H * .66, W * .42, H * .74, W * .55, wy); b.lineTo(0, wy); b.closePath(); b.fill();
+    { const bg2 = b.createLinearGradient(0, H * .7, 0, wy); bg2.addColorStop(0, night ? "#1d4a35" : "#7cb35c"); bg2.addColorStop(1, night ? "#0b2a20" : "#4e8a3c"); b.fillStyle = bg2; }
+    b.beginPath(); b.moveTo(0, H * .74); b.bezierCurveTo(W * .15, H * .71, W * .33, H * .77, W * .45, wy); b.lineTo(0, wy); b.closePath(); b.fill();
+    const wg = b.createLinearGradient(0, wy, 0, H);
+    wg.addColorStop(0, night ? "rgba(20,70,95,.95)" : "rgba(120,180,150,.9)"); wg.addColorStop(1, night ? "rgba(3,15,22,1)" : "rgba(50,100,70,1)");
+    b.fillStyle = wg; b.fillRect(0, wy, W, H - wy);
+    // flowers or mushrooms on the bank
+    if (night){
+      const ms = [[.15,.715,40],[.29,.74,26],[.39,.77,16],[.06,.735,18],[.47,.8,10]];
+      for (const [fx, fy, s0] of ms){
+        const x = W * fx, y = H * fy, s = s0 * Math.min(1.5, Math.max(.75, W / 520));
+        glow(b, x, y - s * .4, s * 3.2, "rgba(255,170,70,.35)");
+        const sg = b.createLinearGradient(0, y - s * .5, 0, y + s * .4); sg.addColorStop(0, "#ffe2b0"); sg.addColorStop(1, "#c9874a"); b.fillStyle = sg; b.beginPath(); b.moveTo(x - s * .1, y - s * .5); b.quadraticCurveTo(x - s * .2, y, x - s * .16, y + s * .4); b.lineTo(x + s * .16, y + s * .4); b.quadraticCurveTo(x + s * .2, y, x + s * .1, y - s * .5); b.fill();
+        const cg = b.createLinearGradient(0, y - s * 1.1, 0, y - s * .45); cg.addColorStop(0, "#ffe7c2"); cg.addColorStop(1, "#ff9b3d");
+        b.fillStyle = cg; b.beginPath(); b.ellipse(x, y - s * .55, s * .75, s * .5, 0, Math.PI, 0); b.fill(); b.fillStyle = "rgba(255,240,220,.85)"; for (let k = 0; k < 7; k++){ b.beginPath(); b.arc(x + (r() - .5) * s * 1.1, y - s * .62 - r() * s * .3, s * .04 + r() * s * .03, 0, 7); b.fill(); } b.fillStyle = "rgba(255,150,60,.55)"; b.beginPath(); b.ellipse(x, y - s * .55, s * .72, s * .1, 0, 0, Math.PI); b.fill();
+        // reflection
+        b.save(); b.globalAlpha = .28; b.translate(0, 2 * wy); b.scale(1, -1);
+        b.fillStyle = "#ff9b3d"; b.beginPath(); b.ellipse(x, y - s * .55 + (wy - y) * .0, s * .75, s * .5, 0, Math.PI, 0); b.fill(); b.restore();
+        glow(b, x, 2 * wy - y + s * .4, s * 2, "rgba(255,160,60,.18)");
+      }
+    } else {
+      for (let i = 0; i < 40; i++){ const x = r() * W * .5, y = H * (.73 + r() * .1); if (y > wy - 4) continue; b.fillStyle = ["#ffffff","#ffd6e8","#fff2a8"][i % 3]; b.beginPath(); b.arc(x, y, 1.5 + r() * 1.8, 0, 7); b.fill(); }
+    }
+  }
+  function glow(c, x, y, r, col){ const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+
+  function makeParts(){
+    const n = Math.round(Math.min(70, W * H / 16000));
+    parts = Array.from({length: n}, () => newPart(true));
+  }
+  function newPart(anywhere){
+    const palette = night ? ["#ffb35c", "#6fe3f0", secColor, "#ff8fc8", "#ffd27a"] : ["#fff6c8", "#ffffff", secColor, "#e9ffd0"];
+    return { x: rnd(0, W), y: anywhere ? rnd(0, H) : H + 10, r: rnd(1, night ? 3.4 : 2.6), vy: rnd(-.25, -.07), vx: rnd(-.12, .12), ph: rnd(0, 6.28), sp: rnd(.6, 1.6), c: palette[Math.floor(Math.random() * palette.length)] };
+  }
+  function frame(now){
+    raf = requestAnimationFrame(frame);
+    if (now - last < 33) return; last = now;
+    draw((now - t0) / 1000);
+  }
+  function draw(t){
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.drawImage(base, 0, 0, W, H);
+    // sunbeams or moon haze
+    if (!night){
+      ctx.save(); ctx.globalCompositeOperation = "screen";
+      for (let i = 0; i < 5; i++){
+        const a = .07 + .04 * Math.sin(t * .4 + i * 1.7);
+        const x = W * (.45 + i * .13);
+        const g = ctx.createLinearGradient(x, 0, x - W * .5, H);
+        g.addColorStop(0, `rgba(255,250,210,${a * 2})`); g.addColorStop(1, "rgba(255,250,210,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, -10); ctx.lineTo(x + 40 + i * 12, -10); ctx.lineTo(x - W * .45 + 80, H); ctx.lineTo(x - W * .5, H); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+    // drifting mist
+    for (let i = 0; i < 3; i++){
+      const y = H * (.55 + i * .1), x = ((t * (6 + i * 3)) % (W + 600)) - 300;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, 260);
+      g.addColorStop(0, night ? "rgba(120,200,230,.10)" : "rgba(255,255,255,.22)"); g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g; ctx.fillRect(x - 260, y - 260, 520, 520);
+    }
+    if (night){
+      const wy = H * .84;
+      for (let i = 0; i < 9; i++){
+        const yy = wy + 8 + i * (H - wy) / 9, xx = (W * ((i * 37) % 100) / 100 + t * (4 + i)) % (W + 120) - 60;
+        ctx.fillStyle = `rgba(140,220,255,${.05 + .06 * Math.abs(Math.sin(t * .7 + i))})`; ctx.fillRect(xx, yy, 40 + (i % 3) * 30, 1.5);
+      }
+    }
+    // particles
+    ctx.save(); ctx.globalCompositeOperation = night ? "lighter" : "screen";
+    for (const p of parts){
+      p.x += p.vx + Math.sin(t * .5 + p.ph) * .15; p.y += p.vy;
+      if (p.y < -10 || p.x < -10 || p.x > W + 10) Object.assign(p, newPart(false));
+      const tw = .45 + .55 * Math.abs(Math.sin(t * p.sp + p.ph));
+      ctx.globalAlpha = tw * (night ? .9 : .7);
+      glow(ctx, p.x, p.y, p.r * 5, p.c);
+      ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * .6, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function setup(){
+    DPR = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px";
+    night = isNight();
+    const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); if (s) secColor = s;
+    buildBase(); makeParts(); draw(0);
+  }
+  function start(){ cancelAnimationFrame(raf); if (!still.matches && !document.hidden) raf = requestAnimationFrame(frame); }
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - W) > 40 || Math.abs(innerHeight - H) > 160) setup(); }, 200); });
+  document.addEventListener("visibilitychange", () => document.hidden ? cancelAnimationFrame(raf) : start());
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { setup(); });
+  window.LP_SCENE = { refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
+  setup(); start();
+})();

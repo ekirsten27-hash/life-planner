@@ -1,0 +1,13 @@
+# (night colour, day colour) per section
+PAL = {
+ "today":("#ffd27a","#9a6a00"), "medical":("#5fe0d6","#0d7a73"), "emergency":("#ff8a80","#b3261e"),
+ "calendar":("#8ab8ff","#2b5db3"), "tasks":("#a6e07c","#3b7a26"), "lienke":("#ff94cc","#b0357a"),
+ "zubi":("#f6bd6a","#95601a"), "money":("#ffd65c","#876800"), "car":("#ff9f73","#a6481e"),
+ "cooking":("#ffab57","#ad540c"), "documents":("#bca8ff","#5b45b0"), "passwords":("#86e4ff","#1c6a8c"), "week":("#d6a0ff","#7a3bb0"),
+}
+def css():
+    light = "\n".join(f':root[data-sec="{k}"]{{--sec:{d};--sec-n:{n}}} .c-{k}{{--c:{d};--c-n:{n}}}' for k,(n,d) in PAL.items())
+    dark_rules = "\n".join(f':root[data-sec="{k}"]{{--sec:{n}}} .c-{k}{{--c:{n}}}' for k,(n,d) in PAL.items())
+    dark_rules_media = "\n".join(f':root:not([data-theme="light"])[data-sec="{k}"]{{--sec:{n}}} :root:not([data-theme="light"]) .c-{k}{{--c:{n}}}' for k,(n,d) in PAL.items())
+    dark_rules_attr = "\n".join(f':root[data-theme="dark"][data-sec="{k}"]{{--sec:{n}}} :root[data-theme="dark"] .c-{k}{{--c:{n}}}' for k,(n,d) in PAL.items())
+    return light + "\n@media (prefers-color-scheme: dark){\n" + dark_rules_media + "\n}\n" + dark_rules_attr + "\n"
