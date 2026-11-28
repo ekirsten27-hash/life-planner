@@ -139,3 +139,24 @@ nav.tabs a[data-v="medical"]{--c:var(--sec)}
 .qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
 .qa{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 30%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent);color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer}
 .qa .orb{color:var(--c)}
+header.top #hdr-action{display:flex;align-items:center;gap:6px}
+.icon-btn{width:40px;height:40px;padding:0;display:inline-grid;place-items:center;border-radius:50%}
+.icon-btn.on{color:var(--sec)}
+.search-in{width:100%;font:inherit;font-size:1.05rem;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;margin:6px 0 10px}
+.search-res{max-height:55vh;overflow:auto}
+.search-hit{width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;cursor:pointer;align-items:center}
+.search-hit .orb{color:var(--c)}
+.pins{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.pin{display:flex;align-items:center;gap:8px;flex:none;padding:6px 14px 6px 6px;border-radius:999px;text-decoration:none;color:inherit;font-weight:600;background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.pin .orb{color:var(--c);width:32px;height:32px}
+.pin .orb svg{width:18px;height:18px}
+.tiles-edit{display:flex;justify-content:flex-start;margin-top:-6px}
+.voice-orb{width:88px;height:88px;margin:14px auto;border-radius:50%;display:grid;place-items:center;color:var(--sec);background:radial-gradient(circle,color-mix(in srgb,var(--sec) 35%,transparent),transparent 70%);animation:breathe 1.6s ease-in-out infinite}
+.voice-orb svg{width:38px;height:38px}
+.voice-heard{text-align:center;font-family:var(--display);font-size:1.35rem;min-height:2em;margin-bottom:8px}
+.btn svg{flex:none}
+header.top{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:color-mix(in srgb,var(--bg) 55%,transparent)!important}
+header.top .date,#today-date{white-space:nowrap}
+#hdr-action .btn{white-space:nowrap}
+@media(max-width:430px){#hdr-action{gap:2px!important}#hdr-action .icon-btn{width:36px;height:36px}#hdr-action .btn.primary{padding-inline:12px}}
+main#main,.wrap main{padding-bottom:90px}

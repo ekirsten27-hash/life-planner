@@ -309,6 +309,27 @@ nav.tabs a[data-v="medical"]{--c:var(--sec)}
 .qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
 .qa{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 30%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent);color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer}
 .qa .orb{color:var(--c)}
+header.top #hdr-action{display:flex;align-items:center;gap:6px}
+.icon-btn{width:40px;height:40px;padding:0;display:inline-grid;place-items:center;border-radius:50%}
+.icon-btn.on{color:var(--sec)}
+.search-in{width:100%;font:inherit;font-size:1.05rem;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;margin:6px 0 10px}
+.search-res{max-height:55vh;overflow:auto}
+.search-hit{width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;cursor:pointer;align-items:center}
+.search-hit .orb{color:var(--c)}
+.pins{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.pin{display:flex;align-items:center;gap:8px;flex:none;padding:6px 14px 6px 6px;border-radius:999px;text-decoration:none;color:inherit;font-weight:600;background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.pin .orb{color:var(--c);width:32px;height:32px}
+.pin .orb svg{width:18px;height:18px}
+.tiles-edit{display:flex;justify-content:flex-start;margin-top:-6px}
+.voice-orb{width:88px;height:88px;margin:14px auto;border-radius:50%;display:grid;place-items:center;color:var(--sec);background:radial-gradient(circle,color-mix(in srgb,var(--sec) 35%,transparent),transparent 70%);animation:breathe 1.6s ease-in-out infinite}
+.voice-orb svg{width:38px;height:38px}
+.voice-heard{text-align:center;font-family:var(--display);font-size:1.35rem;min-height:2em;margin-bottom:8px}
+.btn svg{flex:none}
+header.top{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:color-mix(in srgb,var(--bg) 55%,transparent)!important}
+header.top .date,#today-date{white-space:nowrap}
+#hdr-action .btn{white-space:nowrap}
+@media(max-width:430px){#hdr-action{gap:2px!important}#hdr-action .icon-btn{width:36px;height:36px}#hdr-action .btn.primary{padding-inline:12px}}
+main#main,.wrap main{padding-bottom:90px}
 </style>
 
 </head>
@@ -2755,6 +2776,193 @@ function quickAdd(){
   $("#dlg").showModal();
 }
 document.body.append(h("button",{type:"button",class:"fab","aria-label":"Add something",onclick:quickAdd}, "+"));
+
+/* ===== Preferences (pins, home tiles) ===== */
+const prefs = () => items.get("prefs") || {};
+const setPrefs = p => put("prefs", {...prefs(), ...p, kind:"prefs"});
+const SVG = (d, extra) => '<svg viewBox="0 0 24 24" width="20" height="20" fill="'+(extra||"none")+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+const I_SEARCH = '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', I_STAR = '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>', I_MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>';
+
+/* ===== Search (9) ===== */
+const KIND_PAGE = {task:"tasks", event:"calendar", txn:"money", debit:"money", goal:"money", record:"medical", med:"medical", health:"medical", seizure:"seizures", school:"daughter", growth:"daughter", memory:"daughter", kidrecipe:"daughter", recipe:"cooking", doc:"documents", carlog:"car", petlog:"zubi", gift:"calendar"};
+const KIND_LABEL = {task:"Task", event:"Calendar", txn:"Money", debit:"Debit order", goal:"Savings goal", record:"Medical record", med:"Medicine", health:"Check-in", seizure:"Seizure", school:"School", growth:"Growth", memory:"Photo diary", kidrecipe:"Lienke recipe", recipe:"My recipe", doc:"Document", carlog:"Car", petlog:"Zubi", gift:"Gift idea", page:"Page", built:"Recipe"};
+const KIND_EDIT = () => ({task:editTask, event:editEvent, txn:editTxn, debit:editDebit, record:editRecord, seizure:logSeizure, gift:editGift, memory:editMemory, growth:editGrowth, recipe:editRecipe, school:editSchool, doc:editDoc, carlog:editCarLog, petlog:editPetLog, health:logHealth, med:editMed});
+const TEXT_KEYS = ["title","name","idea","person","note","notes","text","where","type","cat","ingredients","steps","dose","pharmacy","meal"];
+function searchIndex(){
+  const out = [];
+  for (const x of items.values()){ const page = KIND_PAGE[x.kind]; if (!page) continue;
+    const txt = TEXT_KEYS.map(k => Array.isArray(x[k]) ? x[k].join(" ") : x[k]).filter(v => typeof v === "string" || typeof v === "number").join(" · ");
+    const title = x.title || x.name || x.idea || x.note || (x.kind === "seizure" ? "Seizure" : x.kind === "growth" ? [x.weight && x.weight+" kg", x.height && x.height+" cm"].filter(Boolean).join(" · ") : KIND_LABEL[x.kind]);
+    out.push({kind:x.kind, title:String(title), sub:[x.date ? niceY(x.date) : null, x.amount ? R(x.amount) : null, x.person && x.kind === "gift" ? "for "+x.person : null].filter(Boolean).join(" · "), txt:(txt+" "+(x.date||"")).toLowerCase(), page, item:x}); }
+  for (const r of RECIPES) out.push({kind:"built", title:r.name, sub:"Food for "+(profile().childName||"Lienke")+" · "+r.meal, txt:(r.name+" "+r.meal+" "+(r.ing||[]).join(" ")).toLowerCase(), page:"daughter"});
+  for (const r of COOK) out.push({kind:"built", title:r.name, sub:"Easy recipe for you", txt:(r.name+" "+(r.ing||[]).join(" ")).toLowerCase(), page:"cooking"});
+  const pages = {today:"Today", medical:"Medical", seizures:"Seizure history", calendar:"Calendar", tasks:"Tasks", more:"More"}; for (const m of MORE) pages[m.v] = m.name;
+  for (const [v, n] of Object.entries(pages)) if (VIEWS[v]) out.push({kind:"page", title:n, sub:"Open page", txt:n.toLowerCase(), page:v});
+  return out;
+}
+function openSearch(){
+  const idx = searchIndex();
+  const inp = h("input",{type:"search",placeholder:"Search everything…",autocomplete:"off","aria-label":"Search",class:"search-in"});
+  const res = h("div",{class:"list search-res"});
+  const go = r => { $("#dlg").close(); location.hash = "#"+r.page; const ed = r.item && KIND_EDIT()[r.kind]; if (ed) setTimeout(() => ed(r.item), 120); };
+  const draw = () => {
+    const q = inp.value.trim().toLowerCase();
+    if (!q){ res.replaceChildren(h("div",{class:"muted small"},"Try a name, a medicine, a shop or a recipe.")); return; }
+    const words = q.split(/\s+/), hits = idx.filter(r => words.every(w => r.txt.includes(w) || r.title.toLowerCase().includes(w)))
+      .sort((a,b) => (b.title.toLowerCase().startsWith(q) - a.title.toLowerCase().startsWith(q)) || (b.kind === "page") - (a.kind === "page")).slice(0, 40);
+    res.replaceChildren(...(hits.length ? hits.map(r => h("button",{type:"button",class:"item search-hit c-"+(SEC[r.page]||"today"),onclick:()=>go(r)},
+      icon(SEC[r.page]||"today","orb small"), h("div",{class:"grow"}, h("div",{class:"t"}, r.title), h("div",{class:"small muted"}, [KIND_LABEL[r.kind], r.sub].filter(Boolean).join(" · "))))) : [h("div",{class:"empty"},"Nothing found for “"+inp.value.trim()+"”.")]));
+  };
+  inp.addEventListener("input", draw);
+  const f = $("#dlg-form"); f.replaceChildren(h("h2",null,"Search"), inp, res, h("div",{class:"row",style:"justify-content:flex-end"}, h("button",{class:"btn",type:"button",onclick:()=>$("#dlg").close()},"Close")));
+  f.onsubmit = e => { e.preventDefault(); const first = res.querySelector(".search-hit"); if (first) first.click(); };
+  draw(); $("#dlg").showModal(); setTimeout(() => inp.focus(), 50);
+}
+
+/* ===== Pins (10) ===== */
+const PIN_OK = v => !["today","search"].includes(v);
+function togglePin(v){ const p = prefs().pins || []; setPrefs({pins: p.includes(v) ? p.filter(x => x !== v) : p.concat([v])}); toast(p.includes(v) ? "Removed from your shortcuts" : "Pinned to your shortcuts on Today"); }
+function pinsRow(){
+  const p = (prefs().pins || []).filter(v => VIEWS[v]); if (!p.length) return null;
+  return h("div",{class:"pins"}, p.map(v => h("a",{href:"#"+v,class:"pin c-"+(SEC[v]||"today")}, icon(SEC[v]||"today","orb small"), h("span",null, v === "daughter" ? (profile().childName||"Lienke") : v === "zubi" ? ((items.get("pet")||{}).name||"Zubi") : (TITLES[v]||v)))));
+}
+
+/* ===== Home tiles (11) ===== */
+function arrangeTiles(out){
+  const grid = out.find(n => n instanceof Element && n.classList.contains("tiles")); if (!grid) return;
+  const pf = prefs().tiles || {}, order = pf.order || [], hidden = pf.hidden || [];
+  const kids = [...grid.children];
+  kids.sort((a,b) => { const ia = order.indexOf(a.getAttribute("href")), ib = order.indexOf(b.getAttribute("href")); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+  kids.forEach(k => { k.hidden = hidden.includes(k.getAttribute("href")); grid.append(k); });
+  out.splice(out.indexOf(grid)+1, 0, h("div",{class:"tiles-edit"}, h("button",{type:"button",class:"btn ghost small",onclick:editTiles},"Choose tiles")));
+}
+function editTiles(){
+  const pf = prefs().tiles || {};
+  let rows = [...document.querySelectorAll(".tiles > .tile")].map(t => ({href:t.getAttribute("href"), label:t.querySelector(".tile-l").textContent, on:!(pf.hidden||[]).includes(t.getAttribute("href"))}));
+  const f = $("#dlg-form"), list = h("div",{class:"list"});
+  const draw = () => list.replaceChildren(...rows.map((r, i) => h("div",{class:"item"},
+    h("input",{type:"checkbox",class:"check","aria-label":"Show "+r.label,checked:r.on,onchange:e=>{ r.on = e.target.checked; }}),
+    h("div",{class:"grow t"}, r.label),
+    h("button",{type:"button",class:"btn ghost small","aria-label":"Move "+r.label+" up",disabled:i===0,onclick:()=>{ [rows[i-1], rows[i]] = [rows[i], rows[i-1]]; draw(); }},"↑"),
+    h("button",{type:"button",class:"btn ghost small","aria-label":"Move "+r.label+" down",disabled:i===rows.length-1,onclick:()=>{ [rows[i+1], rows[i]] = [rows[i], rows[i+1]]; draw(); }},"↓"))));
+  draw();
+  f.replaceChildren(h("h2",null,"Choose your tiles"), h("div",{class:"muted small"},"Tick the ones you want on Today and use the arrows to change the order."), list,
+    h("div",{class:"row",style:"justify-content:flex-end;margin-top:6px"}, h("button",{class:"btn",type:"button",onclick:()=>$("#dlg").close()},"Cancel"), h("button",{class:"btn primary",type:"submit"},"Save")));
+  f.onsubmit = async e => { e.preventDefault(); await setPrefs({tiles:{order:rows.map(r=>r.href), hidden:rows.filter(r=>!r.on).map(r=>r.href)}}); $("#dlg").close(); };
+  $("#dlg").showModal();
+}
+const _viewToday4 = viewToday;
+viewToday = function(){ const out = _viewToday4(); if (Array.isArray(out)){ arrangeTiles(out); const pr = pinsRow(); if (pr){ const i = out.findIndex(n => n instanceof Element && n.classList.contains("tiles")); out.splice(i < 0 ? 1 : i, 0, pr); } } return out; };
+VIEWS.today = viewToday;
+
+/* Header buttons: search on every page, pin on every page except Today */
+const _render = render;
+render = function(){
+  _render();
+  const v = current(), ha = $("#hdr-action"), pinned = (prefs().pins || []).includes(v);
+  ha.prepend(...[
+    PIN_OK(v) ? h("button",{type:"button",class:"btn ghost icon-btn"+(pinned?" on":""),"aria-label":pinned ? "Unpin this page" : "Pin this page to Today","aria-pressed":String(pinned),title:pinned ? "Unpin" : "Pin to Today",onclick:()=>togglePin(v),html:SVG(I_STAR, pinned ? "currentColor" : "none")}) : null,
+    h("button",{type:"button",class:"btn ghost icon-btn","aria-label":"Search",title:"Search",onclick:openSearch,html:SVG(I_SEARCH)})].filter(Boolean));
+};
+
+/* ===== Voice notes (4) ===== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const WD = ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"], MN = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+function parseWhen(low){
+  const t = todayStr();
+  if (/\b(today|tonight|this evening)\b/.test(low)) return t;
+  if (/\bday after tomorrow\b/.test(low)) return addDays(t,2);
+  if (/\btomorrow\b/.test(low)) return addDays(t,1);
+  if (/\bnext week\b/.test(low)) return addDays(t,7);
+  const wd = low.match(/\b(?:on |next |this )?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/);
+  if (wd){ const target = WD.indexOf(wd[1]), now = parse(t).getDay(); let d = (target - now + 7) % 7; if (d === 0) d = 7; return addDays(t, d); }
+  const dm = low.match(/\b(\d{1,2})(?:st|nd|rd|th)?(?: of)? (january|february|march|april|may|june|july|august|september|october|november|december)\b/) || low.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december) (\d{1,2})(?:st|nd|rd|th)?\b/);
+  if (dm){ const day = Number(/\d/.test(dm[1]) ? dm[1] : dm[2]), mon = MN.indexOf(/\d/.test(dm[1]) ? dm[2] : dm[1]); const y = parse(t).getFullYear(); let d = ymd(new Date(y, mon, day)); if (d < t) d = ymd(new Date(y+1, mon, day)); return d; }
+  const th = low.match(/\bon the (\d{1,2})(?:st|nd|rd|th)?\b/);
+  if (th){ const day = Number(th[1]), n = parse(t); let d = ymd(new Date(n.getFullYear(), n.getMonth(), day)); if (d < t) d = ymd(new Date(n.getFullYear(), n.getMonth()+1, day)); return d; }
+  return null;
+}
+function parseTime(low){
+  const m = low.match(/\bat (\d{1,2})(?:[:h ](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|o'?clock|in the morning|in the afternoon|in the evening)?/);
+  if (!m) return null; let hh = Number(m[1]); const mm = Number(m[2]||0), ap = m[3]||"";
+  if (/p|afternoon|evening/.test(ap) && hh < 12) hh += 12; if (!ap && hh >= 1 && hh <= 6) hh += 12;
+  return hh < 24 ? pad(hh)+":"+pad(mm) : null;
+}
+function guessCat(low){
+  const map = [["Groceries",/grocer|checkers|pick ?n ?pay|woolworths|spar|shoprite|food|bread|milk/],["Transport and petrol",/petrol|fuel|uber|bolt|taxi|parking/],["Medical",/pharmac|clicks|dis-?chem|doctor|medicine|meds|epitec|script/],["Lienke",/lienke|napp|creche|crèche|school|formula/],["Zubi",/zubi|dog|vet|vetmedin/],["Airtime and data",/airtime|data/],["Electricity and water",/electric|water|prepaid|municipal/],["Eating out and treats",/takeaway|take-away|coffee|kfc|mcdonald|restaurant|pizza|nando|treat/],["Insurance",/insurance/]];
+  for (const [c, re] of map) if (re.test(low)) return c; return "Other";
+}
+const stripWhen = s => s.replace(/\b(day after tomorrow|today|tonight|tomorrow|next week|(on |next |this )?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)|on the \d{1,2}(st|nd|rd|th)?|(on )?\d{1,2}(st|nd|rd|th)?( of)? (january|february|march|april|may|june|july|august|september|october|november|december)|(on )?(january|february|march|april|may|june|july|august|september|october|november|december) \d{1,2}(st|nd|rd|th)?)\b/gi, "").replace(/\bat \d{1,2}([:h ]\d{2})?\s*(am|pm|a\.m\.|p\.m\.|o'?clock|in the (morning|afternoon|evening))?/gi, "").replace(/\s{2,}/g, " ").replace(/\s+([.,!?])/g, "$1").trim();
+const tidy = s => { s = stripWhen(s); s = s.replace(/^(please\s+)?(remind me (to|that|about)|add (a )?(task|reminder|note)( to)?|i need to|i must|i have to|don'?t forget to|note:?)\s+/i, "").trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
+async function voiceAdd(txt){
+  const low = txt.toLowerCase(), when = parseWhen(low), id0 = uid();
+  let id, doc, label;
+  const amt = low.match(/\br\s?(\d[\d\s]*(?:[.,]\d{1,2})?)\b|\b(\d[\d\s]*(?:[.,]\d{1,2})?)\s*rand\b/);
+  if (amt && /\b(spent|spend|paid|pay|bought|cost)\b/.test(low)){
+    const amount = Number(String(amt[1]||amt[2]).replace(/\s/g,"").replace(",","."));
+    id = "txn-"+id0; doc = {kind:"txn", type:"out", amount, cat:guessCat(low), date:when && when <= todayStr() ? when : todayStr(), note:tidy(txt.replace(/\b(i )?(spent|paid|bought)\b/i,"").replace(new RegExp(amt[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"),"").replace(/^\s*(at|on|for)\s+/i,"").replace(/\s+on\s*$/,"").replace(/\s{2,}/g," ").trim()) || guessCat(low)};
+    label = "Spending "+R(amount)+" ("+doc.cat+")";
+  } else if (/\bseizure\b/.test(low)){
+    id = "seizure-"+id0; doc = {kind:"seizure", date:when && when <= todayStr() ? when : todayStr(), time:parseTime(low) || "", notes:txt}; label = "Seizure on "+nice(doc.date);
+  } else if (when && !/^(please\s+)?(remind me to\s+)?(call|phone|email|buy|pay|book|send|pick up|get)\b/.test(low) && /\b(appointment|doctor|dentist|clinic|neurologist|vet|meeting|birthday|check-?up|hair|nails)\b/.test(low)){
+    id = "ev-"+id0; doc = {kind:"event", title:tidy(txt), cat:/birthday/.test(low) ? "Birthday" : "Appointment", date:when, time:parseTime(low) || "", yearly:/birthday/.test(low)}; label = doc.cat+" on "+nice(when);
+  } else {
+    id = "task-"+id0; doc = {kind:"task", title:tidy(txt), cat:/\b(zubi|dog|vet|cat|pet)\b/.test(low) ? "Animals" : "General", due:when || "", done:false}; label = "Task"+(when ? " for "+nice(when) : "");
+  }
+  if (await put(id, doc)) toast("Added: "+label+". “"+txt+"”", async () => { await col.doc(id).delete(); toast("Removed"); });
+}
+function startVoice(){
+  if (!SR){ toast("Voice isn't available in this browser. Open the app in Chrome."); return; }
+  const rec = new SR(); rec.lang = "en-ZA"; rec.interimResults = true; rec.maxAlternatives = 1;
+  const heard = h("div",{class:"voice-heard"},"Listening…");
+  const f = $("#dlg-form"); let finalTxt = "";
+  f.replaceChildren(h("h2",null,"Say it"), h("div",{class:"voice-orb",html:SVG(I_MIC)}), heard,
+    h("div",{class:"muted small"},"For example: “Remind me to buy nappies tomorrow”, “Spent R250 at Checkers” or “Dentist on Friday at 3”."),
+    h("div",{class:"row",style:"justify-content:flex-end"}, h("button",{class:"btn",type:"button",onclick:()=>{ try { rec.abort(); } catch(e){} $("#dlg").close(); }},"Cancel")));
+  f.onsubmit = e => e.preventDefault();
+  rec.onresult = e => { let s = ""; for (const r of e.results) s += r[0].transcript; heard.textContent = s; if (e.results[e.results.length-1].isFinal) finalTxt = s; };
+  rec.onerror = e => { heard.textContent = e.error === "not-allowed" ? "Allow the microphone for this app, then try again." : e.error === "no-speech" ? "I didn't hear anything. Try again." : "Voice didn't work. Try again."; };
+  rec.onend = () => { if (finalTxt.trim()){ $("#dlg").close(); voiceAdd(finalTxt.trim()); } };
+  $("#dlg").showModal();
+  try { rec.start(); } catch(e){ heard.textContent = "Voice didn't start. Try again."; }
+}
+/* Quick-add sheet gets Search and Speak at the top; holding the + button starts voice. */
+const _quickAdd = quickAdd;
+quickAdd = function(){
+  _quickAdd();
+  const g = $("#dlg-form .qa-grid");
+  if (g) g.before(h("div",{class:"row",style:"gap:8px;margin-bottom:4px"},
+    h("button",{type:"button",class:"btn primary",style:"flex:1;justify-content:center",onclick:()=>{ $("#dlg").close(); setTimeout(startVoice, 60); },html:SVG(I_MIC)+"<span>Say it</span>"}),
+    h("button",{type:"button",class:"btn",style:"flex:1;justify-content:center",onclick:()=>{ $("#dlg").close(); setTimeout(openSearch, 60); },html:SVG(I_SEARCH)+"<span>Search</span>"})));
+};
+{ const fab = document.querySelector(".fab"); if (fab){ let tm = null, long = false;
+  fab.onclick = null; fab.replaceWith(fab.cloneNode(true)); const f2 = document.querySelector(".fab");
+  f2.addEventListener("pointerdown", () => { long = false; tm = setTimeout(() => { long = true; startVoice(); }, 550); });
+  ["pointerup","pointerleave","pointercancel"].forEach(ev => f2.addEventListener(ev, () => clearTimeout(tm)));
+  f2.addEventListener("click", e => { if (long){ e.preventDefault(); long = false; return; } quickAdd(); });
+  f2.addEventListener("contextmenu", e => e.preventDefault()); } }
+
+/* ===== Undo after every save (8) ===== */
+let undoRec = null;
+const _put = put;
+put = async function(id, data){ if (undoRec && !undoRec.has(id)) undoRec.set(id, items.has(id) ? JSON.parse(JSON.stringify(items.get(id))) : null); return _put(id, data); };
+async function restore(changes){ for (const [id, b] of changes){ if (b){ const {id:_drop, ...rest} = b; await _put(id, rest); } else { try { await col.doc(id).delete(); } catch(e){} } } }
+const _openForm = openForm;
+openForm = function(title, fields, init, onSave, extra){
+  return _openForm(title, fields, init, async o => {
+    const before = new Set(document.querySelectorAll(".toast")); undoRec = new Map();
+    try { await onSave(o); }
+    finally {
+      const changes = undoRec; undoRec = null;
+      if (changes.size){
+        const fresh = [...document.querySelectorAll(".toast")].filter(t => !before.has(t) && !t.querySelector("button"));
+        const msg = fresh.length ? (fresh[fresh.length-1].firstChild.textContent || "Saved") : "Saved";
+        fresh.forEach(t => t.remove());
+        toast(msg, async () => { await restore(changes); toast("Undone"); });
+      }
+    }
+  }, extra);
+};
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }
