@@ -239,3 +239,12 @@ nav.tabs a.home-tab{padding-top:revert}
 nav.tabs a.home-tab[aria-current="page"]{background:color-mix(in srgb,var(--c) 16%,transparent)!important;box-shadow:0 0 20px -6px var(--c)!important}
 nav.tabs a.home-tab[aria-current="page"] .home-orb{box-shadow:none;transform:none}
 nav.tabs a.home-tab{padding:6px 2px}
+/* visit prep, school, lessons, share */
+.chips-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.chip.qchip{cursor:pointer;border:1px dashed color-mix(in srgb,var(--c) 60%,transparent);background:transparent;color:var(--fg);font:inherit;font-size:.8rem;padding:5px 10px;text-align:left}
+.visit-sum{background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:12px;padding:10px 12px;line-height:1.55;white-space:pre-wrap}
+.visit-card form.row input{flex:1;min-width:0}
+.idea-card h2,.lesson-card .t{color:var(--fg)}
+.lesson-card summary{cursor:pointer;list-style:none}
+.lesson-card summary::-webkit-details-marker{display:none}
+.share-prev .item{padding:8px 0}

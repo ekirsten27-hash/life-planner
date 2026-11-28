@@ -409,6 +409,15 @@ nav.tabs a.home-tab{padding-top:revert}
 nav.tabs a.home-tab[aria-current="page"]{background:color-mix(in srgb,var(--c) 16%,transparent)!important;box-shadow:0 0 20px -6px var(--c)!important}
 nav.tabs a.home-tab[aria-current="page"] .home-orb{box-shadow:none;transform:none}
 nav.tabs a.home-tab{padding:6px 2px}
+/* visit prep, school, lessons, share */
+.chips-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.chip.qchip{cursor:pointer;border:1px dashed color-mix(in srgb,var(--c) 60%,transparent);background:transparent;color:var(--fg);font:inherit;font-size:.8rem;padding:5px 10px;text-align:left}
+.visit-sum{background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:12px;padding:10px 12px;line-height:1.55;white-space:pre-wrap}
+.visit-card form.row input{flex:1;min-width:0}
+.idea-card h2,.lesson-card .t{color:var(--fg)}
+.lesson-card summary{cursor:pointer;list-style:none}
+.lesson-card summary::-webkit-details-marker{display:none}
+.share-prev .item{padding:8px 0}
 </style>
 
 </head>
@@ -3533,6 +3542,8 @@ viewDaughter = function(){
   if (!profile().childDob) return _viewDaughter3();
   const extra = [tipCard("Tips for this age", KID_TIPS, "lienke"), actCard("Games to play together", KID_GAMES, "lienke", "Helps with: "), actCard("Make it yourself", KID_DIY, "lienke", "You need: ")];
   extra[0].dataset.tab = "tips"; extra[1].dataset.tab = "games"; extra[2].dataset.tab = "diy";
+  const wi = weeklyIdeaCard(false); if (wi){ wi.dataset.tab = "now"; extra.push(wi); }
+  const sc = schoolCalCard(); sc.dataset.tab = "school"; extra.push(sc);
   const base = _viewDaughter2();
   return subTabs(base.concat(extra), "daughter", [["now","Now"],["health","Health"],["diary","Diary"],["food","Food"],["tips","Tips"],["games","Games"],["diy","DIY"],["school","School"]], el => {
     if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
@@ -3571,7 +3582,8 @@ const _viewMedical2 = viewMedical;
 viewMedical = function(){
   const out = _viewMedical2(); if (!Array.isArray(out)) return out;
   const sz = viewSeizures().flat(Infinity).filter(Boolean); sz.forEach(e => { if (e instanceof Element) e.dataset.tab = "seizures"; });
-  return subTabs(out.filter(e => !(e instanceof Element && e.matches('a[href="#seizures"]'))).concat(sz), "medical", [["meds","Meds"],["health","Health"],["seizures","Seizures"],["records","Records"]], el => {
+  const vp = visitPrepCard(); vp.dataset.tab = "visit";
+  return subTabs(out.filter(e => !(e instanceof Element && e.matches('a[href="#seizures"]'))).concat(sz, [vp]), "medical", [["meds","Meds"],["health","Health"],["seizures","Seizures"],["visit","Visit prep"],["records","Records"]], el => {
     if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
     const t = headOf(el);
     if (/Health log|patterns/i.test(t)) return "health";
@@ -3594,8 +3606,10 @@ viewCar = function(){
 const _viewCooking = viewCooking;
 viewCooking = function(){
   const out = _viewCooking(); if (!Array.isArray(out)) return out;
-  return subTabs(out, "cooking", [["recipes","Recipes"],["basics","Basics"],["mine","My recipes"]], el => {
+  const cl = cookLessonsCard(); cl.dataset.tab = "basics";
+  return subTabs(out.concat([cl]), "cooking", [["recipes","Recipes"],["basics","Basics"],["mine","My recipes"]], el => {
     if (!(el instanceof Element)) return "recipes";
+    if (el.dataset.tab) return el.dataset.tab;
     if (el.tagName === "DETAILS") return "basics";
     const t = headOf(el);
     if (/My recipes/.test(t) || (el.classList.contains("row") && el.querySelector('a[href="#meals"]'))) return "mine";
@@ -3672,6 +3686,289 @@ render = function(){
   if (changed && lastView !== null && !document.documentElement.dataset.swipe){ const view = $("#main .view"); if (view){ view.classList.add("enter"); setTimeout(() => view.classList.remove("enter"), 400); } }
   lastView = v;
 };
+
+/* ===== Weekly Lienke idea (3) ===== */
+const weekNo = () => Math.floor((Date.parse(todayStr()+"T00:00:00Z")/86400000 + 3) / 7);
+const strHash = s => { let x = 7; for (const c of s) x = (x*31 + c.charCodeAt(0)) >>> 0; return x; };
+function ideaPool(){
+  const p = profile(); if (!p.childDob) return [];
+  const age = ageMonths(p.childDob);
+  const g = KID_GAMES.map(x => ({t:x[0], a:x[1], d:x[2], x:"Helps with: "+x[3], type:"Game"}));
+  const d = KID_DIY.map(x => ({t:x[0], a:x[1], d:x[2], x:"You need: "+x[3], type:"Make it"}));
+  const ok = l => l.filter(i => age >= parseInt(i.a, 10)).sort((a,b) => strHash(a.t) - strHash(b.t));
+  const G2 = ok(g), D2 = ok(d), out = [];
+  for (let i = 0; i < Math.max(G2.length, D2.length); i++){ if (G2[i]) out.push(G2[i]); if (D2[i]) out.push(D2[i]); }
+  return out;
+}
+function weeklyIdeaCard(forToday){
+  const pool = ideaPool(); if (!pool.length) return null;
+  const wk = weekNo(), done = items.get("idea-"+wk);
+  if (forToday && (done || lsGet("lp-today-ideas","1") !== "1")) return null;
+  const skip = Number(lsGet("lp-idea-skip-"+wk, "0")) || 0;
+  const it = done ? (pool.find(i => i.t === done.title) || pool[0]) : pool[(wk + skip) % pool.length];
+  const nm = profile().childName || "Lienke";
+  return h("div",{class:"card c-lienke idea-card"},
+    h("div",{class:"row between"}, h("div",{class:"eyebrow"}, "This week with "+nm), h("span",{class:"chip"}, it.type)),
+    h("h2",null, it.t),
+    h("div",{class:"small"}, it.d),
+    h("div",{class:"small muted"}, it.x),
+    done ? h("div",{class:"row"}, h("span",{class:"chip ok"},"Done this week"), h("span",{class:"muted small"},"A new idea comes on Monday."))
+      : h("div",{class:"row"},
+        h("button",{type:"button",class:"btn primary",onclick:async()=>{ await put("idea-"+wk, {kind:"idea", week:wk, title:it.t, date:todayStr()}); celebrate("Lovely. Enjoy it together!"); }},"We did it"),
+        h("button",{type:"button",class:"btn ghost small",onclick:()=>{ lsSet("lp-idea-skip-"+wk, String(skip+1)); render(); }},"Another idea")));
+}
+
+/* ===== 2-minute lessons (5) ===== */
+const COOK_LESSONS = [
+  {k:"knife", name:"Hold a knife safely", text:"Curl the fingers of your other hand into a claw, so your knuckles guide the blade and your fingertips stay tucked away. Keep the board steady on a damp cloth. A sharp knife is safer than a blunt one, because it doesn't slip. If you feel unwell or shaky, use pre-cut veg or kitchen scissors that day."},
+  {k:"chicken", name:"Is the chicken cooked?", text:"Cut into the thickest part. The meat should be white all the way through, with no pink, and the juices should run clear. Thighs and drumsticks take longer than breast. If you're unsure, give it 5 more minutes. Wash your hands and the board after touching raw chicken."},
+  {k:"rice", name:"Perfect rice every time", text:"Use 1 cup of rice to 2 cups of water and a pinch of salt. Bring it to the boil, then turn it right down, put the lid on and leave it alone for 15 minutes. Don't stir! Turn off the heat and let it stand 5 minutes with the lid on, then fluff with a fork."},
+  {k:"season", name:"Season as you go", text:"Taste while you cook. If food tastes flat, it usually needs a little salt. If it tastes heavy, a squeeze of lemon or a dash of vinegar brightens it. Too salty? Add a peeled potato to a stew for 10 minutes, or add more unsalted ingredients. Keep Lienke's portion before you add extra salt."},
+  {k:"heat", name:"Low, medium or high?", text:"High heat is for boiling water and browning meat quickly. Medium is for most frying, like onions and mince. Low is for simmering sauces and soups, where you see small lazy bubbles. If things are burning on the bottom, turn it down and add a splash of water."},
+  {k:"leftovers", name:"Leftovers and the fridge", text:"Cool cooked food and get it into the fridge within 2 hours. Eat leftovers within 2 to 3 days, and reheat until steaming hot all the way through. Reheat rice only once. Label freezer tubs with the date. Most cooked meals keep for 3 months frozen."},
+  {k:"eggs", name:"Eggs three ways", text:"Boiled: put eggs into boiling water, 7 minutes for jammy, 10 for hard, then into cold water. Scrambled: whisk with a splash of milk, cook on low heat and stir slowly, taking them off while still a little wet. Fried: medium heat, a little oil, and cover the pan with a lid so the top sets."},
+  {k:"clean", name:"Clean as you go", text:"Fill the sink with hot soapy water before you start. Drop in bowls and spoons while things simmer. Wipe spills straight away. By the time dinner is ready, most of the washing up is done and the kitchen feels calm."},
+  {k:"oven", name:"Using the oven", text:"Always heat the oven first, usually 10 to 15 minutes. 180°C is for cakes and bakes, 200°C for roasting veg and chicken. Use the middle shelf. Use oven gloves, not a damp cloth, because steam burns. Set a timer on your phone so nothing gets forgotten."},
+  {k:"pasta", name:"Pasta without the mess", text:"Use a big pot with lots of boiling water and a good pinch of salt. Add the pasta and stir in the first minute so it doesn't stick. Cook for the time on the packet, then taste a piece. Save half a cup of the pasta water before draining. It helps sauce stick."}
+];
+const lessonDone = (k) => !!items.get("learn-"+k);
+function cookLessonsCard(){
+  const n = COOK_LESSONS.filter(l => lessonDone("c-"+l.k)).length;
+  return h("div",{class:"card c-cooking"},
+    h("div",{class:"row between"}, h("h2",null,"2-minute lessons"), h("span",{class:"chip acc"}, n+" of "+COOK_LESSONS.length)),
+    h("div",{class:"meter"}, h("i",{style:"width:"+Math.round(n/COOK_LESSONS.length*100)+"%"})),
+    h("div",{class:"list"}, COOK_LESSONS.map(l => { const d = lessonDone("c-"+l.k);
+      return h("details",{class:"item info"}, h("summary",null, h("span",{class:"t"}, l.name), d ? h("span",{class:"chip ok"},"Done") : null),
+        h("div",{class:"small"}, l.text),
+        d ? null : h("button",{type:"button",class:"btn small",style:"margin-top:8px",onclick:()=>put("learn-c-"+l.k, {kind:"learn", key:"c-"+l.k, date:todayStr()})},"Done, I've learnt this")); })));
+}
+function todayLessonCard(){
+  if (lsGet("lp-today-ideas","1") !== "1" || lsGet("lp-lesson-later","") === todayStr()) return null;
+  const money = LESSONS.filter(l => !lessonDone(l.k)).map(l => ({...l, id:l.k, sec:"money", from:"Money"}));
+  const cook = COOK_LESSONS.filter(l => !lessonDone("c-"+l.k)).map(l => ({...l, id:"c-"+l.k, sec:"cooking", from:"Cooking"}));
+  const first = parse(todayStr()).getDate() % 2 ? [cook, money] : [money, cook];
+  const l = (first[0][0] || first[1][0]); if (!l) return null;
+  return h("div",{class:"card c-"+l.sec+" lesson-card"},
+    h("div",{class:"row between"}, h("div",{class:"eyebrow"},"Today's 2-minute lesson"), h("span",{class:"chip"}, l.from)),
+    h("details",null, h("summary",null, h("span",{class:"t",style:"font-family:var(--display);font-size:1.1rem"}, l.name), h("span",{class:"muted small"}," · tap to read")),
+      h("p",{class:"small",style:"margin:8px 0"}, l.text),
+      h("div",{class:"row"},
+        h("button",{type:"button",class:"btn primary",onclick:async()=>{ await put("learn-"+l.id, {kind:"learn", key:l.id, date:todayStr()}); toast("Lesson done. Nice one!"); }},"Done"),
+        h("button",{type:"button",class:"btn ghost small",onclick:()=>{ lsSet("lp-lesson-later", todayStr()); render(); }},"Later"))));
+}
+
+/* ===== Medical visit prep (6) ===== */
+const VISIT_QS = ["Is my Epitec dose still right for me?","What should I do if I miss a dose?","Are there side effects I should watch for?","Is it safe with other medicines or contraception?","Do I need any blood tests?","Am I allowed to drive at the moment?","What can I do about sleep and stress?","When should I come back?"];
+const VISIT_BRING = ["Medical aid card","ID","Current script","Your medicine box or list","This summary"];
+const visitDoc = () => items.get("visitprep") || {kind:"visitprep", qs:[], bring:{}};
+const saveVisit = o => put("visitprep", {...visitDoc(), ...o, kind:"visitprep"});
+function nextDoctorVisit(){
+  const t = todayStr();
+  return all("event").filter(e => e.cat === "Appointment" && !e.yearly && e.date >= t).sort((a,b) => (a.date+(a.time||"")).localeCompare(b.date+(b.time||"")))
+    .find(e => /neuro|doctor|dr\b|gp|clinic|epilep/i.test(e.title + " " + (e.notes||""))) || null;
+}
+function visitSummary(){
+  const v = visitDoc(), t = todayStr(), since = v.lastVisit || addDays(t, -90);
+  const sz = seizureList().filter(s => s.date > since);
+  const meds = all("med").filter(m => m.who !== "dog");
+  const lens = {}; sz.forEach(s => { if (s.length && s.length !== "Not sure") lens[s.length] = (lens[s.length]||0) + 1; });
+  const lines = [];
+  lines.push("Since "+niceY(since)+(v.lastVisit ? " (last visit)" : "")+":");
+  lines.push("• Seizures: "+sz.length+(sz.length ? ", most recent "+niceY(sz[0].date) : ""));
+  if (Object.keys(lens).length) lines.push("• How long: "+Object.entries(lens).map(([k,n]) => n+"× "+k.toLowerCase()).join(", "));
+  const notes = sz.filter(s => s.notes).slice(0, 5).map(s => "  – "+nice(s.date)+": "+s.notes);
+  if (notes.length){ lines.push("• Notes:"); lines.push(...notes); }
+  if (meds.length) lines.push("• Medicine: "+meds.map(m => m.name+(m.dose ? " "+m.dose : "")).join("; "));
+  return {since, count:sz.length, lines};
+}
+function visitPrepCard(){
+  const v = visitDoc(), nx = nextDoctorVisit(), sm = visitSummary(), qs = v.qs || [];
+  const qIn = h("input",{type:"text",placeholder:"Type a question…","aria-label":"New question"});
+  const addQ = async txt => { txt = (txt||"").trim(); if (!txt || qs.some(q => q.t === txt)) return; await saveVisit({qs:qs.concat([{t:txt}])}); };
+  const shareText = () => ["Doctor visit: "+(nx ? nx.title+", "+nice(nx.date)+(nx.time ? " "+nx.time : "") : "upcoming"), "", ...sm.lines, "", qs.length ? "My questions:" : "", ...qs.map(q => "• "+q.t)].filter((x,i,a) => x !== "" || a[i-1] !== "").join("\n");
+  return h("div",{class:"card c-medical visit-card"},
+    h("h2",null,"Doctor visit prep"),
+    nx ? h("div",{class:"item"}, h("div",{class:"datebox"}, h("b",null, parse(nx.date).getDate()), h("span",null, MON[parse(nx.date).getMonth()])),
+        h("div",{class:"grow"}, h("div",{class:"t"}, nx.title), h("div",{class:"small muted"}, rel(diffDays(todayStr(), nx.date))+(nx.time ? " at "+nx.time : ""))))
+      : h("div",{class:"row between"}, h("div",{class:"muted small"},"No doctor appointment in your calendar yet."), h("button",{type:"button",class:"btn small",onclick:()=>editEvent(null)},"+ Add one")),
+    h("div",{class:"eyebrow",style:"margin-top:6px"},"Summary to show the doctor"),
+    h("div",{class:"small visit-sum"}, sm.lines.map(l => h("div",null,l))),
+    h("div",{class:"eyebrow",style:"margin-top:6px"},"My questions"),
+    qs.length ? h("div",{class:"list"}, qs.map((q, i) => h("div",{class:"item"+(q.done?" done":"")},
+      h("input",{type:"checkbox",class:"check","aria-label":"Asked: "+q.t,checked:!!q.done,onchange:ev=>{ const n = qs.slice(); n[i] = {...q, done:ev.target.checked}; saveVisit({qs:n}); }}),
+      h("div",{class:"grow t"}, q.t),
+      h("button",{type:"button",class:"btn ghost small","aria-label":"Remove question",onclick:()=>saveVisit({qs:qs.filter((_, j) => j !== i)})},"✕"))))
+      : h("div",{class:"muted small"},"Write questions down as you think of them, so nothing is forgotten in the room."),
+    h("form",{class:"row",onsubmit:e=>{ e.preventDefault(); addQ(qIn.value); }}, qIn, h("button",{type:"submit",class:"btn"},"Add")),
+    h("div",{class:"chips-wrap"}, VISIT_QS.filter(q => !qs.some(x => x.t === q)).slice(0, 4).map(q => h("button",{type:"button",class:"chip qchip",onclick:()=>addQ(q)},"+ "+q))),
+    h("div",{class:"eyebrow",style:"margin-top:6px"},"Take with you"),
+    h("div",{class:"list"}, VISIT_BRING.map(b => h("label",{class:"item"+(v.bring && v.bring[b] ? " done" : "")},
+      h("input",{type:"checkbox",class:"check",checked:!!(v.bring && v.bring[b]),onchange:ev=>saveVisit({bring:{...(v.bring||{}), [b]:ev.target.checked}})}), h("span",{class:"t"}, b)))),
+    h("div",{class:"row",style:"margin-top:6px"},
+      h("button",{type:"button",class:"btn primary",onclick:()=>shareOut("Doctor visit summary", shareText())},"Share or copy summary"),
+      h("button",{type:"button",class:"btn",onclick:()=>openForm("After the visit", [{k:"text",l:"What did the doctor say?",t:"textarea",ph:"Dose changes, tests, next visit…"}], null, async o => {
+        if (o.text) await put("rec-"+uid(), {kind:"record", type:"Doctor's note", title:(nx ? nx.title : "Doctor visit"), date:todayStr(), text:o.text});
+        await saveVisit({lastVisit:todayStr(), bring:{}, qs:qs.filter(q => !q.done)}); toast("Saved. The summary now starts from today."); })},"Visit done")));
+}
+async function shareOut(title, text){
+  try { if (navigator.share){ await navigator.share({title, text}); return; } } catch(e){ if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast("Copied. Paste it into WhatsApp, email or notes."); } catch(e){ toast("Couldn't share on this device."); }
+}
+
+/* ===== School calendar (7) ===== */
+const TERM_TYPES = ["Term","Holiday","Closed day","School event"];
+function editTerm(x){
+  openForm(x ? "Edit school date" : "Add school date", [
+    {k:"type",l:"Type",t:"select",opts:TERM_TYPES},
+    {k:"title",l:"Name",req:true,ph:"e.g. Term 1, Christmas break, Concert"},
+    {k:"start",l:"From",t:"date",req:true,def:todayStr()},
+    {k:"end",l:"Until (leave empty for one day)",t:"date"}
+  ], x, async o => { if (o.end && o.end < o.start) o.end = o.start; await put(x ? x.id : "term-"+uid(), {...(x||{}), ...o, kind:"term"}); },
+  x ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(x.id);}},"Delete") : null);
+}
+const feeCfg = () => items.get("schoolfee") || null;
+function nextFee(t){
+  const f = feeCfg(); if (!f || !f.day) return null;
+  const d = parse(t), day = Math.min(28, Number(f.day)||1);
+  let due = ymd(new Date(d.getFullYear(), d.getMonth(), day));
+  if (items.get("feepaid-"+due.slice(0,7)) || due < t){ due = ymd(new Date(d.getFullYear(), d.getMonth()+1, day)); }
+  return due;
+}
+function editFee(){
+  const f = feeCfg() || {};
+  openForm("School fees", [
+    {k:"name",l:"School or crèche",ph:"e.g. Little Stars crèche"},
+    {k:"amount",l:"Monthly fee (R)",t:"number",min:0,step:"0.01"},
+    {k:"day",l:"Due on day of the month",t:"number",min:1,step:"1",def:1}
+  ], f, async o => { await put("schoolfee", {...f, ...o, kind:"schoolfee"}); });
+}
+function schoolCalCard(){
+  const t = todayStr(), f = feeCfg(), due = nextFee(t);
+  const terms = all("term").map(x => ({...x, end:x.end || x.start})).sort((a,b) => a.start.localeCompare(b.start));
+  const now = terms.filter(x => x.start <= t && x.end >= t), next = terms.filter(x => x.start > t).slice(0, 6);
+  const row = x => h("div",{class:"item"},
+    h("div",{class:"datebox"}, h("b",null, parse(x.start).getDate()), h("span",null, MON[parse(x.start).getMonth()])),
+    h("div",{class:"grow"}, h("div",{class:"t"}, x.title), h("div",{class:"small muted"}, x.type+(x.end !== x.start ? " · until "+nice(x.end) : "")+(x.start > t ? " · "+rel(diffDays(t, x.start)) : ""))),
+    h("button",{type:"button",class:"btn ghost small",onclick:()=>editTerm(x)},"Edit"));
+  return h("div",{class:"card c-lienke"},
+    h("div",{class:"row between"}, h("h2",null,"School calendar"), h("button",{type:"button",class:"btn primary",onclick:()=>editTerm(null)},"+ Add date")),
+    f && f.amount ? h("div",{class:"item fee-row"},
+        h("div",{class:"grow"}, h("div",{class:"t"}, "Fees "+R(f.amount)+(f.name ? " · "+f.name : "")), h("div",{class:"small muted"}, "Next due "+nice(due)+" ("+rel(diffDays(t, due))+")")),
+        h("button",{type:"button",class:"btn small",onclick:async()=>{ const k = "feepaid-"+due.slice(0,7); await put(k, {kind:"feepaid", month:due.slice(0,7), date:t}); toast("Marked "+monthName(due.slice(0,7))+" as paid", () => del(k)); }},"Paid"),
+        h("button",{type:"button",class:"btn ghost small",onclick:editFee},"Edit"))
+      : h("div",{class:"row between"}, h("div",{class:"muted small"},"Add the monthly fee and I'll remind you before it's due."), h("button",{type:"button",class:"btn small",onclick:editFee},"Set fees")),
+    now.length ? [h("div",{class:"eyebrow"},"Now"), h("div",{class:"list"}, now.map(row))] : null,
+    next.length ? [h("div",{class:"eyebrow"},"Coming up"), h("div",{class:"list"}, next.map(row))] : null,
+    !terms.length ? h("div",{class:"muted small"},"Add term dates, holidays and closed days from the crèche newsletter. They'll show in your calendar too.") : null);
+}
+const _timeline2 = timeline;
+timeline = function(){
+  const out = _timeline2(), t = todayStr(), nm = profile().childName || "Lienke";
+  for (const x of all("term")){
+    out.push({date:x.start, title:nm+": "+x.title+(x.type === "Term" ? " starts" : ""), cat:"School", auto:true});
+    if (x.type === "Term" && x.end && x.end !== x.start) out.push({date:x.end, title:nm+": "+x.title+" ends", cat:"School", auto:true});
+  }
+  const due = nextFee(t), f = feeCfg(); if (due && f && f.amount) out.push({date:due, title:"School fees "+R(f.amount), cat:"Money", auto:true});
+  return out.sort((a,b) => (a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
+};
+CAT_CLASS.School = "plum";
+const _attentionCard2 = attentionCard;
+attentionCard = function(){
+  const t = todayStr(), due = nextFee(t), f = feeCfg(), card = _attentionCard2();
+  const n = due ? diffDays(t, due) : 99;
+  if (!(f && f.amount && n <= 3)) return card;
+  const row = h("a",{class:"item attn-row c-lienke",href:"#daughter",onclick:()=>lsSet("lp-sub-daughter","school")}, icon("lienke","orb small"),
+    h("div",{class:"grow"}, h("div",{class:"t"}, "School fees "+R(f.amount)), h("div",{class:"small muted"}, n === 0 ? "Due today" : n === 1 ? "Due tomorrow" : "Due in "+n+" days")), h("span",{class:"attn-go","aria-hidden":"true"},"›"));
+  if (card){ card.querySelector(".list").append(row); return card; }
+  return h("div",{class:"card attn"}, h("h2",null,"Needs attention"), h("div",{class:"list"}, row));
+};
+
+/* ===== Family share (10) ===== */
+const SHARE_OPTS = [["lienke","Lienke's info",true],["contacts","Emergency contacts",true],["zubi","Zubi's care",false],["meds","My medicine",false],["firstaid","What to do if I have a seizure",false]];
+function shareOpts(){ let o = {}; try { o = JSON.parse(lsGet("lp-share-opts","{}")) || {}; } catch(e){} const r = {}; for (const [k,,d] of SHARE_OPTS) r[k] = k in o ? !!o[k] : d; return r; }
+function shareSections(){
+  const o = shareOpts(), p = profile(), e = items.get("emergency") || {}, z = items.get("pet") || {}, out = [];
+  const nm = p.childName || "Lienke";
+  if (o.lienke && p.childDob){
+    const rows = [["Born", niceY(p.childDob)+" ("+ageText(p.childDob)+")"]];
+    if (p.childNotes) rows.push(["Allergies, clinic, doctor", p.childNotes]);
+    const vx = (typeof VAX !== "undefined") ? VAX.filter(v => !items.get("vax-"+v.k)).map(v => ({v, d:vaxDue(p.childDob, v.at)})).filter(x => x.d >= todayStr()).sort((a,b)=>a.d.localeCompare(b.d))[0] : null;
+    if (vx) rows.push(["Next vaccination", vx.v.name+", "+niceY(vx.d)]);
+    const f = feeCfg(); if (f && f.name) rows.push(["Crèche", f.name]);
+    rows.push(["Poison helpline", "0861 555 777 (24 hours)"]);
+    out.push({h:nm, c:"#ff94cc", rows});
+  }
+  if (o.contacts){
+    const rows = [[e.c1Name,e.c1Phone],[e.c2Name,e.c2Phone],[e.doctor ? "Doctor: "+e.doctor : null, e.doctorPhone]].filter(x => x[0]||x[1]).map(([a,b]) => [a||"Contact", b||""]);
+    rows.push(["Ambulance","10177"], ["Emergency from a cellphone","112"]);
+    out.push({h:"Emergency contacts", c:"#ff8a7a", rows});
+  }
+  if (o.zubi){
+    const rows = []; if (z.vet || z.vetPhone) rows.push(["Vet", [z.vet, z.vetPhone].filter(Boolean).join(" · ")]);
+    all("med").filter(m => m.who === "dog").forEach(m => rows.push(["Medicine", m.name+(m.dose ? ", "+m.dose : "")]));
+    if (z.notes) rows.push(["Notes", z.notes]);
+    if (rows.length) out.push({h:z.name || "Zubi", c:"#f2b25c", rows});
+  }
+  if (o.meds){ const rows = all("med").filter(m => m.who !== "dog").map(m => [m.name, m.dose || ""]); if (e.allergies) rows.push(["Allergies", e.allergies]); if (rows.length) out.push({h:"My medicine", c:"#7fd1c7", rows}); }
+  if (o.firstaid){
+    const rows = [["1","Stay calm, stay with me and note the time."],["2","Move hard things away and put something soft under my head."],["3","Don't hold me down or put anything in my mouth."],["4","When the shaking stops, roll me onto my side."],["5","Call 10177 if it lasts over 5 minutes, another starts, or I'm hurt."],["6","Keep "+nm+" safe nearby until I'm fully awake."]];
+    if (e.mySeizures) rows.unshift(["What they look like", e.mySeizures]);
+    out.push({h:"If I have a seizure", c:"#ff8a7a", rows});
+  }
+  return out;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function shareText(secs){ return ["Info for family, from El ("+niceY(todayStr())+")", ...secs.flatMap(s => ["", s.h.toUpperCase(), ...s.rows.map(([a,b]) => b ? a+": "+b : a)])].join("\n"); }
+function shareHtml(secs){
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Info for family</title><style>body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#0b2230;color:#eef6f3;padding:20px}h1{font-weight:600;margin:0 0 4px}p.m{color:#9fb8b3;margin:0 0 18px;font-size:14px}section{background:#12313f;border-radius:16px;padding:14px 16px;margin:0 0 14px;border-left:4px solid var(--c)}h2{margin:0 0 8px;color:var(--c);font-size:18px}dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}dt{color:#9fb8b3}dd{margin:0;white-space:pre-wrap}a{color:inherit}</style></head><body><h1>Info for family</h1><p class="m">From El · '+esc(niceY(todayStr()))+' · read only</p>'
+    + secs.map(s => '<section style="--c:'+s.c+'"><h2>'+esc(s.h)+'</h2><dl>'+s.rows.map(([a,b]) => '<dt>'+esc(a)+'</dt><dd>'+(/^[\d +()-]{6,}$/.test(b) ? '<a href="tel:'+esc(b.replace(/[^\d+]/g,""))+'">'+esc(b)+'</a>' : esc(b))+'</dd>').join("")+'</dl></section>').join("") + '</body></html>';
+}
+async function shareFamily(asFile){
+  const secs = shareSections(); if (!secs.length){ toast("Pick at least one thing to share."); return; }
+  if (asFile){
+    const file = new File([shareHtml(secs)], "family-info.html", {type:"text/html"});
+    try { if (navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:"Info for family"}); return; } } catch(e){ if (e && e.name === "AbortError") return; }
+    const a = h("a",{href:URL.createObjectURL(file), download:"family-info.html"}); document.body.append(a); a.click(); a.remove(); toast("Saved family-info.html. Send it from your Downloads."); return;
+  }
+  shareOut("Info for family", shareText(secs));
+}
+function viewShare(){
+  const o = shareOpts(), secs = shareSections();
+  return [
+    h("div",{class:"card c-lienke"},
+      h("h2",null,"What to share"),
+      h("div",{class:"muted small"},"Nothing leaves your phone until you tap Share and pick who gets it. They get a read-only copy of today's info."),
+      h("div",{class:"list"}, SHARE_OPTS.map(([k, l]) => h("label",{class:"item"},
+        h("input",{type:"checkbox",class:"check",checked:o[k],onchange:ev=>{ lsSet("lp-share-opts", JSON.stringify({...shareOpts(), [k]:ev.target.checked})); render(); }}), h("span",{class:"t"}, l)))),
+      h("div",{class:"row"},
+        h("button",{type:"button",class:"btn primary",onclick:()=>shareFamily(false)},"Share as a message"),
+        h("button",{type:"button",class:"btn",onclick:()=>shareFamily(true)},"Share as a page")),
+      h("div",{class:"row"},
+        h("button",{type:"button",class:"btn ghost small",onclick:editEmergency},"Edit contacts"),
+        h("button",{type:"button",class:"btn ghost small",onclick:editChild},"Edit "+(profile().childName||"Lienke")+"'s info"))),
+    secs.length ? h("div",{class:"eyebrow",style:"padding:0 4px"},"Preview") : null,
+    secs.map(s => h("div",{class:"card share-prev",style:"border-left:4px solid "+s.c},
+      h("h2",{style:"color:"+s.c}, s.h),
+      h("div",{class:"list"}, s.rows.map(([a,b]) => h("div",{class:"item"}, h("div",{class:"grow"}, h("div",{class:"small muted"}, a), b ? h("div",{class:"t"}, b) : null))))))
+  ];
+}
+VIEWS.share = viewShare; TITLES.share = "Family share"; UNDER_MORE.push("share"); SEC.share = "lienke";
+{ const i = MORE.findIndex(m => m.v === "settings"); MORE.splice(i < 0 ? MORE.length : i, 0, {v:"share", name:"Family share", sub:"Send Lienke's info and contacts to family"}); }
+
+/* ===== Today: lesson and weekly idea, with a switch in Settings ===== */
+const _viewToday5 = viewToday;
+viewToday = function(){ const out = _viewToday5(); if (Array.isArray(out)){ const l = todayLessonCard(), w = weeklyIdeaCard(true); out.push(...[w, l].filter(Boolean)); } return out; };
+VIEWS.today = viewToday;
+const _viewSettings2 = viewSettings;
+viewSettings = function(){
+  const out = _viewSettings2(); const on = lsGet("lp-today-ideas","1") === "1";
+  out.push(h("div",{class:"card"}, h("h2",null,"Today page extras"),
+    h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:on,onchange:ev=>{ lsSet("lp-today-ideas", ev.target.checked ? "1" : "0"); }}),
+      h("div",{class:"grow"}, h("div",{class:"t"},"Show a 2-minute lesson and the weekly Lienke idea"), h("div",{class:"small muted"},"They disappear once done.")))));
+  return out;
+};
+VIEWS.settings = viewSettings;
+CAT_SEC.School = "lienke";
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }
