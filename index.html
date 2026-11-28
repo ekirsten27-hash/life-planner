@@ -1,0 +1,1560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Life Planner</title>
+<meta name="description" content="El's planner for meds, health, calendar, tasks, Lienke, Zubi, money, car and cooking.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e9f1e7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1914" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<style>
+/* Layout: one column app, sticky header, tab bar pinned to the bottom on phones and to the top on wide screens. */
+/* Layout: one calm column floating over a misty forest scene; frosted cards; tab bar pinned to the bottom on phones, top on wide screens. */
+:root{
+  --bg:#e9f1e7; --bg-2:#f6f1de; --surface:rgba(255,255,253,.78); --surface-solid:#fbfcf7; --surface-2:rgba(214,229,212,.7); --line:rgba(63,107,79,.16);
+  --fg:#1d3428; --muted:#5a7363; --accent:#2f6b4f; --accent-fg:#ffffff; --accent-soft:rgba(160,205,172,.38);
+  --gold:#c38a22; --eyebrow:#87621a; --glow:rgba(233,186,84,.85); --lav:#7a6cb0;
+  --warn:#9a5b00; --warn-soft:rgba(244,211,140,.45); --bad:#a8322a; --bad-soft:rgba(240,190,180,.5); --good:#2f7a3c; --good-soft:rgba(190,226,190,.6);
+  --plum:#6c5aa8; --plum-soft:rgba(205,195,240,.5);
+  --hill-1:#c9dcc4; --hill-2:#a9c7a8; --hill-3:#86ad8b; --tree:#6f9a78;
+  --display:"Cormorant Garamond","Cormorant",Georgia,serif;
+  --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:18px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1914; --bg-2:#132a22; --surface:rgba(20,40,32,.72); --surface-solid:#14281f; --surface-2:rgba(44,72,60,.6); --line:rgba(160,220,185,.14);
+  --fg:#e5efe4; --muted:#9db8a6; --accent:#8fd4a9; --accent-fg:#0b1f16; --accent-soft:rgba(80,150,110,.28);
+  --gold:#f1c86a; --eyebrow:#f1c86a; --glow:rgba(250,214,120,.95); --lav:#b8acef;
+  --warn:#f2bf6a; --warn-soft:rgba(140,100,30,.35); --bad:#ff9a8e; --bad-soft:rgba(130,45,40,.4); --good:#8fd49a; --good-soft:rgba(50,110,60,.4);
+  --plum:#c9bdf7; --plum-soft:rgba(90,75,150,.4);
+  --hill-1:#183629; --hill-2:#122b21; --hill-3:#0e2119; --tree:#0f281e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1914; --bg-2:#132a22; --surface:rgba(20,40,32,.72); --surface-solid:#14281f; --surface-2:rgba(44,72,60,.6); --line:rgba(160,220,185,.14);
+  --fg:#e5efe4; --muted:#9db8a6; --accent:#8fd4a9; --accent-fg:#0b1f16; --accent-soft:rgba(80,150,110,.28);
+  --gold:#f1c86a; --eyebrow:#f1c86a; --glow:rgba(250,214,120,.95); --lav:#b8acef;
+  --warn:#f2bf6a; --warn-soft:rgba(140,100,30,.35); --bad:#ff9a8e; --bad-soft:rgba(130,45,40,.4); --good:#8fd49a; --good-soft:rgba(50,110,60,.4);
+  --plum:#c9bdf7; --plum-soft:rgba(90,75,150,.4);
+  --hill-1:#183629; --hill-2:#122b21; --hill-3:#0e2119; --tree:#0f281e; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:1.6rem;font-weight:700} h2{font-size:1.2rem;font-weight:600} h3{font-size:1rem;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 110px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.date{color:var(--muted);font-size:.85rem}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);
+  display:flex;justify-content:space-around;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+nav.tabs a{flex:1;max-width:120px;text-align:center;text-decoration:none;color:var(--muted);font-size:.72rem;font-weight:600;padding:6px 2px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+@media (min-width:820px){nav.tabs{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding-top:calc(6px + env(safe-area-inset-top,0px))}
+  nav.tabs a{flex-direction:row;justify-content:center;gap:6px;font-size:.85rem}
+  .wrap{padding-top:70px;padding-bottom:40px} header.top{top:56px}}
+section.view{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+.eyebrow{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:.9rem}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--accent);padding-inline:8px}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.6;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:600;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--good-soft);color:var(--good)} .chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)} .chip.acc{background:var(--accent-soft);color:var(--accent)} .chip.plum{background:var(--plum-soft);color:var(--plum)}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.filters button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.filters button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.datebox{min-width:46px;text-align:center;border-radius:10px;background:var(--surface-2);padding:4px 2px;font-variant-numeric:tabular-nums}
+.datebox b{display:block;font-family:var(--display);font-size:1.15rem;line-height:1.1}
+.datebox span{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.med-days{font-family:var(--display);font-size:2.2rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.meter{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.meter.warn i{background:var(--warn)} .meter.bad i{background:var(--bad)}
+.tip{background:var(--accent-soft);border-radius:var(--r);padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.tip svg{flex:none;width:20px;height:20px;color:var(--accent);margin-top:2px}
+.tip.plum{background:var(--plum-soft)} .tip.plum svg{color:var(--plum)}
+.check{appearance:none;width:22px;height:22px;flex:none;border:2px solid var(--muted);border-radius:7px;cursor:pointer;display:grid;place-items:center;margin-top:1px;background:var(--surface)}
+.check:checked{background:var(--accent);border-color:var(--accent)}
+.check:checked::after{content:"";width:6px;height:11px;border:solid var(--accent-fg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.done .grow > .t{text-decoration:line-through;color:var(--muted)}
+.empty{color:var(--muted);font-size:.9rem;padding:4px 0}
+.banner{border-radius:var(--r);padding:12px 14px;background:var(--warn-soft);color:var(--fg);font-size:.9rem}
+.banner.bad{background:var(--bad-soft)}
+.mood{display:flex;gap:6px}
+.mood label{flex:1}
+.mood input{position:absolute;opacity:0;pointer-events:none}
+.mood span{display:block;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px 0;cursor:pointer;font-weight:600;font-size:.85rem}
+.mood input:checked + span{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.mood input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+dialog{border:0;border-radius:20px 20px 0 0;padding:0;width:100%;max-width:560px;margin:auto auto 0;background:var(--surface);color:var(--fg);max-height:92vh}
+@media (min-width:620px){dialog{border-radius:20px;margin:auto}}
+dialog::backdrop{background:rgba(5,20,17,.45)}
+.sheet{padding:18px max(18px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:92vh}
+.field{display:flex;flex-direction:column;gap:4px}
+.field > span{font-size:.82rem;font-weight:600;color:var(--muted)}
+.field input:not([type=checkbox]):not([type=radio]),.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px}
+.field textarea{min-height:80px;resize:vertical}
+.field.inline{flex-direction:row;align-items:center;gap:10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.9rem;z-index:20;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px)}
+.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+a.file{color:var(--accent);font-weight:600}
+a.hub{text-decoration:none;color:inherit}
+a.hub:hover{border-color:var(--accent)}
+.stat{display:flex;flex-direction:column}
+.stat b{font-family:var(--display);font-size:1.5rem;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;font-weight:600;color:var(--muted);padding:6px 0}
+.recipe h3{margin-bottom:2px}
+.recipe ol{margin:4px 0 0;padding-left:20px}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+html{background:var(--bg)}
+body{background:linear-gradient(180deg,var(--bg-2) 0%,var(--bg) 55%) fixed;min-height:100vh}
+.scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.scene svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:46vh;min-height:260px}
+.scene .sun{position:absolute;top:6vh;right:12vw;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,var(--glow) 0%,transparent 68%);opacity:.35;filter:blur(8px)}
+.fly{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px 3px var(--glow);opacity:.0}
+@media (prefers-reduced-motion:no-preference){
+  .fly{animation:float var(--d,14s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+  @keyframes float{0%{transform:translate(0,0);opacity:0}15%{opacity:.75}50%{transform:translate(var(--x,30px),var(--y,-60px));opacity:.4}85%{opacity:.75}100%{transform:translate(0,-120px);opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){.fly{opacity:.5}}
+h1{font-size:2.1rem;font-weight:600;letter-spacing:0}
+h2{font-size:1.45rem;font-weight:600;letter-spacing:0}
+h3{font-size:1.2rem;font-weight:600}
+.card,.tip,.banner{backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.card{box-shadow:0 1px 2px rgba(20,50,35,.05),0 8px 24px -12px rgba(20,50,35,.18)}
+header.top{background:transparent}
+header.top::after{content:"";position:absolute;inset:0 -16px;z-index:-1;background:linear-gradient(180deg,var(--bg-2),transparent);opacity:.9}
+body::before{background:var(--bg-2)}
+nav.tabs{background:var(--surface);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+nav.tabs a[aria-current="page"]{box-shadow:0 0 18px -6px var(--glow)}
+.btn.primary{box-shadow:0 4px 14px -6px var(--accent)}
+.tip{background:var(--accent-soft);border:1px solid var(--line)}
+.tip svg{color:var(--gold)}
+.med-days,.stat b{font-family:var(--display);font-weight:600}
+.med-days{font-size:2.8rem}
+.meter i{background:linear-gradient(90deg,var(--accent),var(--gold))}
+.eyebrow{color:var(--eyebrow)}
+dialog{background:var(--surface-solid)}
+.greet{font-family:var(--display);font-size:1.35rem;font-style:italic;color:var(--muted)}
+.wrap{position:relative;z-index:1}
+dialog{z-index:30}
+.card.hub{position:relative;overflow:hidden}
+</style>
+
+</head>
+<body>
+<div class="scene" aria-hidden="true"><div class="sun"></div><svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice"><path fill="var(--hill-1)" d="M0 300 C200 240 360 260 520 230 C700 200 860 250 1000 215 C1100 195 1160 205 1200 200 V500 H0Z"/><g fill="var(--tree)" opacity=".55"><path d="M120 300 l28-90 28 90z M150 300 l22-70 22 70z M960 260 l30-100 30 100z M1000 262 l22-72 22 72z M640 250 l24-80 24 80z"/></g><path fill="var(--hill-2)" d="M0 370 C180 320 330 350 480 320 C650 290 800 340 960 310 C1080 290 1150 300 1200 295 V500 H0Z"/><path fill="var(--hill-3)" d="M0 440 C220 400 380 430 600 405 C820 380 980 420 1200 395 V500 H0Z"/></svg><i class="fly" style="left:8%;top:62%;--d:13s;--dl:0s;--x:40px;--y:-70px"></i><i class="fly" style="left:18%;top:40%;--d:17s;--dl:3s;--x:-30px;--y:-50px"></i><i class="fly" style="left:27%;top:75%;--d:15s;--dl:6s;--x:25px;--y:-90px"></i><i class="fly" style="left:38%;top:55%;--d:19s;--dl:1s;--x:-40px;--y:-60px"></i><i class="fly" style="left:52%;top:68%;--d:14s;--dl:8s;--x:35px;--y:-80px"></i><i class="fly" style="left:61%;top:35%;--d:18s;--dl:4s;--x:-25px;--y:-40px"></i><i class="fly" style="left:70%;top:80%;--d:16s;--dl:2s;--x:30px;--y:-70px"></i><i class="fly" style="left:78%;top:50%;--d:20s;--dl:7s;--x:-35px;--y:-65px"></i><i class="fly" style="left:86%;top:70%;--d:13s;--dl:5s;--x:20px;--y:-55px"></i><i class="fly" style="left:93%;top:45%;--d:17s;--dl:9s;--x:-20px;--y:-75px"></i><i class="fly" style="left:45%;top:88%;--d:15s;--dl:10s;--x:30px;--y:-100px"></i><i class="fly" style="left:12%;top:85%;--d:18s;--dl:11s;--x:-25px;--y:-80px"></i></div>
+<nav class="tabs" id="tabs" aria-label="Sections">
+  <a href="#today" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Today</a>
+  <a href="#medical" data-v="medical"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="18" height="10" rx="5" transform="rotate(-45 12 12)"/><path d="M8.5 8.5l7 7"/></svg>Medical</a>
+  <a href="#calendar" data-v="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+  <a href="#tasks" data-v="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L6.5 5M3.5 12l1.2 1.2 1.8-2.2M3.5 18l1.2 1.2 1.8-2.2"/></svg>Tasks</a>
+  <a href="#more" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>More</a>
+</nav>
+
+<div class="wrap">
+  <header class="top"><div><h1 id="title">Today</h1><div class="date" id="today-date"></div></div><div id="hdr-action"></div></header>
+  <div id="status" hidden></div>
+  <main id="main"></main>
+</div>
+<dialog id="dlg"><form class="sheet" id="dlg-form" method="dialog"></form></dialog>
+
+<script>
+/* Local storage layer: makes the planner run as its own app, with data kept on this device. */
+window.LOCAL_APP = true;
+(function(){
+  const KEY = "lp-data-v1";
+  let data = {}; try { data = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){ data = {}; }
+  const listeners = new Set();
+  const snap = () => ({ docs: Object.entries(data).map(([id, d]) => ({ id, exists:true, data: () => d, metadata:{fromCache:false,hasPendingWrites:false} })), metadata:{fromCache:false,hasPendingWrites:false} });
+  const emit = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){ throw {code:"quota_exceeded"}; } const s = snap(); listeners.forEach(fn => fn(s)); };
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const col = {
+    doc: id => ({ id,
+      set: async body => { const { id:_drop, ...rest } = body || {}; data[id] = clone(rest); emit(); },
+      update: async body => { data[id] = {...(data[id]||{}), ...clone(body)}; emit(); },
+      delete: async () => { delete data[id]; emit(); },
+      get: async () => ({ id, exists: id in data, data: () => data[id] }) }),
+    onSnapshot: (next) => { listeners.add(next); setTimeout(() => next(snap()), 0); return () => listeners.delete(next); }
+  };
+  const db = { collection: () => col, doc: p => col.doc(p.split("/").pop()) };
+
+  /* Photos and PDFs live in IndexedDB on this device */
+  const idb = () => new Promise((res, rej) => { const r = indexedDB.open("lp-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const tx = async (mode, fn) => { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction("files", mode); const out = fn(t.objectStore("files")); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); }); };
+  window.LP_FILES = {
+    put: (id, blob) => tx("readwrite", s => s.put(blob, id)),
+    get: id => tx("readonly", s => s.get(id)),
+    all: async () => { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction("files"); const s = t.objectStore("files"); const out = {}; const c = s.openCursor(); c.onsuccess = () => { const cur = c.result; if (cur){ out[cur.key] = cur.value; cur.continue(); } else res(out); }; c.onerror = () => rej(c.error); }); }
+  };
+  const assets = { upload: async file => { const id = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); await LP_FILES.put(id, file); return { id, url: "#" }; } };
+
+  /* Google Calendar: open a pre-filled event in Google Calendar; the person taps Save */
+  const gfmt = s => s.replace(/[-:]/g, "");
+  const mcp = { callTool: async (server, tool, input) => {
+    const p = new URLSearchParams({ action:"TEMPLATE", text:input.summary || "Reminder", dates: gfmt(input.startTime)+"/"+gfmt(input.endTime), details:(input.description || "").replace(/Added by El's Life Planner\.?/, "").trim(), ctz:"Africa/Johannesburg" });
+    if (input.recurrenceData && input.recurrenceData[0]) p.set("recur", input.recurrenceData[0]);
+    const w = window.open("https://calendar.google.com/calendar/render?" + p.toString(), "_blank");
+    if (!w) throw { code:"tool_error", message:"Your phone blocked the pop-up. Tap the button again." };
+    return { payload:{} };
+  } };
+  const user = { id: async () => "local" };
+  window.claude = { use: async name => ({ db, user, assets, mcp })[name] || null };
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
+  window.LP_EXPORT = async () => { const files = await LP_FILES.all(); const enc = {}; for (const [k, b] of Object.entries(files)) enc[k] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); return { app:"life-planner", version:1, exported:new Date().toISOString(), data, files:enc }; };
+  window.LP_IMPORT = async obj => { if (!obj || typeof obj.data !== "object") throw new Error("Not a planner backup"); for (const [k, u] of Object.entries(obj.files || {})) { const b = await (await fetch(u)).blob(); await LP_FILES.put(k, b); } data = obj.data; emit(); };
+})();
+</script>
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if (attrs) for (const [k,v] of Object.entries(attrs)){
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "html") el.innerHTML = v; /* only ever used with our own static SVG */
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()){ if (k == null || k === false) continue; el.append(k instanceof Node ? k : document.createTextNode(String(k))); }
+  return el;
+}
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const todayStr = () => ymd(new Date());
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate()+n); return ymd(d); };
+const diffDays = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DAY = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const nice = s => { const d = parse(s); return DAY[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()]; };
+const niceY = s => { const d = parse(s); return d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear(); };
+const rel = n => n === 0 ? "today" : n === 1 ? "tomorrow" : n === -1 ? "yesterday" : n > 0 ? "in "+n+" days" : Math.abs(n)+" days ago";
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ICON_TIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>';
+const tipBox = (text, cls) => h("div",{class:"tip "+(cls||"")}, h("span",{html:ICON_TIP}), h("div",null,text));
+function toast(msg, undo){
+  document.querySelectorAll(".toast").forEach(t=>t.remove());
+  const t = h("div",{class:"toast",role:"status"}, msg, undo ? h("button",{type:"button",onclick:()=>{t.remove();undo();}},"Undo") : null);
+  document.body.append(t); setTimeout(()=>t.remove(), 6000);
+}
+
+/* ---------- state ---------- */
+let db = null, assets = null, mcp = null, me = null, col = null;
+let items = new Map(); let loaded = false;
+let ui = { taskCat:"All", recType:"All", schoolType:"All" };
+try { const s = JSON.parse(localStorage.getItem("ui")||"{}"); Object.assign(ui, s); } catch(e){}
+const saveUi = () => { try { localStorage.setItem("ui", JSON.stringify(ui)); } catch(e){} };
+const all = kind => [...items.values()].filter(x => x.kind === kind);
+const profile = () => items.get("profile") || {};
+
+async function put(id, data){
+  if (!col) { toast("Can't save right now. Reload the app and try again."); return false; }
+  try { await col.doc(id).set(data); return true; }
+  catch(e){ toast(e && e.code === "quota_exceeded" ? "Storage is full. Delete some old entries." : "Couldn't save. Check your connection and try again."); return false; }
+}
+async function del(id){
+  const before = items.get(id);
+  try { await col.doc(id).delete(); toast("Deleted", before ? ()=>put(id, before) : null); } catch(e){ toast("Couldn't delete. Try again."); }
+}
+
+/* ---------- Google Calendar ---------- */
+const GC = "Google Calendar";
+async function addToGoogle(ev){
+  // ev: {title, date, time, notes, reminders:[minutes], yearly}
+  if (!mcp) return { ok:false, msg:"Google Calendar isn't reachable from this view. Open the app in Claude to add reminders." };
+  const t = ev.time || "09:00";
+  const [hh,mm] = t.split(":").map(Number);
+  const endM = hh*60+mm+30, endT = pad(Math.floor(endM/60)%24)+":"+pad(endM%60);
+  const input = {
+    summary: ev.title,
+    startTime: ev.date+"T"+t+":00",
+    endTime: ev.date+"T"+endT+":00",
+    description: (ev.notes ? ev.notes+"\n\n" : "") + "Added by El's Life Planner.",
+    overrideReminders: (ev.reminders || [1440, 60]).map(m => ({method:"popup", minutes:m}))
+  };
+  if (ev.yearly) input.recurrenceData = ["RRULE:FREQ=YEARLY"];
+  if (ev.rrule) input.recurrenceData = [ev.rrule];
+  try { await mcp.callTool(GC, "create_event", input); return { ok:true }; }
+  catch(e){
+    const c = e && e.code;
+    if (c === "server_not_connected" || c === "server_not_found") return {ok:false, msg:"Add Google Calendar in claude.ai Settings → Connectors, then try again."};
+    if (c === "needs_reauth") return {ok:false, msg:"Reconnect Google Calendar in claude.ai Settings → Connectors, then try again."};
+    if (c === "not_in_manifest" || c === "approval_required" || c === "consent_required") return {ok:false, msg:"This app needs your OK to use Google Calendar. Tap the button again and choose Allow."};
+    if (c === "selection_required") return {ok:false, msg:"Choose which Google Calendar to use when Claude asks, then try again."};
+    if (c === "tool_error") return {ok:false, msg:"Google Calendar refused the event: "+(e.message||"unknown reason").slice(0,140)};
+    return {ok:false, unsure:true, msg:"Couldn't confirm the reminder was added. Check Google Calendar before trying again."};
+  }
+}
+async function pushToGoogle(id, ev){
+  const r = await addToGoogle(ev);
+  const cur = items.get(id);
+  if (cur) await put(id, {...cur, gcal: r.ok ? "added" : (r.unsure ? "unsure" : "failed")});
+  toast(r.ok ? "Google Calendar opened. Tap Save there." : r.msg);
+  return r.ok;
+}
+const gcalChip = (x, retry) => x.gcal === "added" ? h("span",{class:"chip acc"},"In Google Calendar")
+  : h("button",{type:"button",class:"btn ghost small",onclick:retry}, x.gcal ? "Retry Google Calendar" : "Add to Google Calendar");
+
+/* ---------- forms ---------- */
+function openForm(title, fields, init, onSave, extra){
+  const f = $("#dlg-form"); f.replaceChildren();
+  f.append(h("h2",null,title));
+  const inputs = {};
+  for (const fd of fields){
+    const id = "f_"+fd.k, v = init && init[fd.k] != null ? init[fd.k] : (fd.def ?? "");
+    let ctl;
+    if (fd.t === "textarea") ctl = h("textarea",{id, placeholder:fd.ph||""}), ctl.value = v;
+    else if (fd.t === "select"){ ctl = h("select",{id}, fd.opts.map(o => h("option",{value:o}, o))); ctl.value = v || fd.opts[0]; }
+    else if (fd.t === "check"){ ctl = h("input",{id,type:"checkbox",class:"check"}); ctl.checked = !!v; f.append(h("label",{class:"field inline",for:id}, ctl, h("span",null,fd.l))); inputs[fd.k]=ctl; continue; }
+    else if (fd.t === "scale"){
+      const wrap = h("div",{class:"mood",role:"radiogroup","aria-label":fd.l});
+      fd.opts.forEach((o,i) => { const r = h("input",{type:"radio",name:id,value:String(i+1),id:id+"_"+i}); if (String(v)===String(i+1)) r.checked = true; wrap.append(h("label",{for:id+"_"+i}, r, h("span",null,o))); });
+      f.append(h("div",{class:"field"}, h("span",null,fd.l), wrap)); inputs[fd.k] = wrap; continue;
+    }
+    else if (fd.t === "file"){ ctl = h("input",{id,type:"file",accept:"image/*,application/pdf"}); if (!assets){ f.append(h("div",{class:"field"},h("span",null,fd.l),h("div",{class:"muted small"},"Photo uploads work when the app is open inside Claude."))); continue; } }
+    else { ctl = h("input",{id,type:fd.t||"text",placeholder:fd.ph||"",step:fd.step,min:fd.min}); ctl.value = v; }
+    if (fd.req) ctl.required = true;
+    inputs[fd.k] = ctl;
+    f.append(h("label",{class:"field",for:id}, h("span",null,fd.l), ctl, fd.help ? h("span",{class:"muted small",style:"font-weight:400"},fd.help) : null));
+  }
+  const save = h("button",{class:"btn primary",type:"submit"},"Save");
+  f.append(h("div",{class:"row",style:"justify-content:flex-end;margin-top:6px"},
+    extra || null,
+    h("button",{class:"btn",type:"button",onclick:()=>$("#dlg").close()},"Cancel"), save));
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const out = {};
+    for (const fd of fields){
+      const c = inputs[fd.k]; if (!c) continue;
+      if (fd.t === "check") out[fd.k] = c.checked;
+      else if (fd.t === "scale"){ const s = c.querySelector("input:checked"); out[fd.k] = s ? Number(s.value) : null; }
+      else if (fd.t === "number") out[fd.k] = c.value === "" ? null : Number(c.value);
+      else if (fd.t === "file"){
+        const file = c.files && c.files[0];
+        if (file){ save.disabled = true; save.textContent = "Uploading…";
+          try { const a = await assets.upload(file); out.assetId = a.id; out.assetName = file.name; }
+          catch(err){ toast("The file didn't upload. Try a smaller photo."); save.disabled=false; save.textContent="Save"; return; } }
+      }
+      else out[fd.k] = c.value.trim();
+    }
+    save.disabled = true;
+    await onSave(out);
+    $("#dlg").close();
+  };
+  $("#dlg").showModal();
+  const first = f.querySelector("input,select,textarea"); if (first) first.focus();
+}
+
+/* ---------- content: tips and reference ---------- */
+const TIPS = {
+  medical: [
+    "Take Epitec at the same times each day. Setting an alarm for your morning and night dose helps if you forget.",
+    "Poor sleep is a common seizure trigger. A steady bedtime counts as part of your treatment.",
+    "Ask your pharmacy whether they can put your script on repeat so the monthly order is ready faster.",
+    "Never stop epilepsy medicine suddenly. If you run out, call your doctor or pharmacy the same day.",
+    "Keep a photo of your current script and your medical aid card in Records, so you have them on your phone.",
+    "Write down anything unusual on a seizure day: sleep, stress, missed doses. Patterns help your neurologist."
+  ],
+  tasks: [
+    "Pick three tasks for today. Finishing three feels better than starting ten.",
+    "Future tasks are big goals. Break each one into a first small step you could do this week.",
+    "Two-minute rule: if it takes under two minutes, do it now instead of writing it down."
+  ],
+  calendar: [
+    "Add birthdays once and set them to repeat. You'll get a reminder a week before, which is enough time to buy a gift.",
+    "Put the medical aid renewal date and car licence disc renewal in as Important dates."
+  ]
+};
+const tipOfDay = list => list[(new Date().getDate()) % list.length];
+
+// South African EPI schedule (Road to Health booklet). Months from birth.
+const VAX = [
+  {k:"birth",  at:0,    name:"Birth: BCG, polio drops (OPV0)"},
+  {k:"6w",     at:1.5,  name:"6 weeks: Hexavalent 1, Rotavirus 1, Pneumococcal (PCV) 1"},
+  {k:"10w",    at:2.5,  name:"10 weeks: Hexavalent 2"},
+  {k:"14w",    at:3.5,  name:"14 weeks: Hexavalent 3, Rotavirus 2, Pneumococcal (PCV) 2"},
+  {k:"6m",     at:6,    name:"6 months: Measles 1"},
+  {k:"9m",     at:9,    name:"9 months: Pneumococcal (PCV) 3"},
+  {k:"12m",    at:12,   name:"12 months: Measles 2"},
+  {k:"18m",    at:18,   name:"18 months: Hexavalent 4 (booster)"},
+  {k:"6y",     at:72,   name:"6 years: Td booster"},
+  {k:"12y",    at:144,  name:"12 years: Td booster"}
+];
+const MILESTONES = [
+  {k:"stand", from:9,  to:12, name:"Pulls up to stand and walks holding furniture", tip:"Arrange sturdy furniture so she can 'cruise' from one piece to the next."},
+  {k:"walk",  from:9,  to:18, name:"Walks on her own", tip:"Lots of children walk between 9 and 18 months, so 14 months without walking yet is common. Barefoot time on safe floors, holding both her hands, and a sturdy push toy all help. Mention it at the clinic if she isn't walking by 18 months."},
+  {k:"words", from:12, to:18, name:"Says a few words besides 'mama' and 'dada'", tip:"Name things as you go: 'cup', 'dog', 'shoes'. Pause and give her a chance to answer."},
+  {k:"point", from:12, to:18, name:"Points to show you something she wants", tip:"When she points, say the word for what she's pointing at and hand it over."},
+  {k:"cup",   from:12, to:18, name:"Drinks from an open cup with help", tip:"Use a small cup with a little water and expect spills. Practice at the table."},
+  {k:"spoon", from:15, to:24, name:"Tries to feed herself with a spoon", tip:"Thick foods like porridge, yoghurt and mash stay on the spoon best."},
+  {k:"stack", from:15, to:24, name:"Stacks two or three blocks", tip:"Empty boxes and plastic containers make good free building blocks."},
+  {k:"run",   from:18, to:30, name:"Runs and climbs on furniture", tip:"Time to check the house again: furniture straps, cupboard locks, stair gates."}
+];
+const RECIPES = [
+  // Breakfast
+  {meal:"Breakfast", name:"Banana oat pancakes", time:"10 min", ing:["1 ripe banana","1 egg","3 tbsp oats","A little oil"], steps:["Mash the banana with a fork.","Mix in the egg and oats.","Fry small spoonfuls in a little oil on medium, about 2 minutes a side.","Let them cool before serving."]},
+  {meal:"Breakfast", name:"Creamy oats with fruit", time:"8 min", ing:["3 tbsp oats","Half a cup of milk","Half a banana or a few berries"], steps:["Cook the oats in the milk on low, stirring, for 4 to 5 minutes until thick.","Stir in mashed banana or chopped berries.","Cool to warm before serving."]},
+  {meal:"Breakfast", name:"Maltabella with banana", time:"10 min", ing:["2 tbsp Maltabella","Half a cup of water","A splash of milk","Mashed banana"], steps:["Mix Maltabella with cold water in a small pot, then bring to the boil, stirring.","Simmer 5 minutes until thick.","Stir in a splash of milk and mashed banana to sweeten it naturally."]},
+  {meal:"Breakfast", name:"Scrambled egg and toast fingers", time:"5 min", ing:["1 egg","A splash of milk","Butter","1 slice of bread"], steps:["Whisk the egg with the milk.","Stir in a pan with a little butter on low until just set.","Serve with toast cut into strips she can hold."]},
+  {meal:"Breakfast", name:"Yoghurt with grated apple", time:"3 min", ing:["Half a cup of plain full-cream yoghurt","Half an apple"], steps:["Grate the apple (peel it if she struggles with skin).","Stir into the yoghurt. Plain yoghurt has far less sugar than flavoured kinds."]},
+  {meal:"Breakfast", name:"French toast fingers", time:"10 min", ing:["1 egg","2 tbsp milk","1 slice of bread","A pinch of cinnamon"], steps:["Whisk egg, milk and cinnamon in a flat bowl.","Cut the bread into strips and dip both sides.","Fry in a little butter 2 minutes a side until golden and cooked through."]},
+  // Lunch
+  {meal:"Lunch", name:"Cheesy veg muffins", time:"30 min", ing:["2 eggs","Half a cup of grated cheese","Half a cup of grated carrot or courgette","3 tbsp flour","3 tbsp milk"], steps:["Heat the oven to 180°C and grease a muffin tray.","Mix everything together.","Spoon into 6 holes and bake 18 to 20 minutes.","They freeze well. Defrost one in the fridge overnight."]},
+  {meal:"Lunch", name:"Mini cheese and tomato toasties", time:"8 min", ing:["2 slices of bread","Grated cheese","A few slices of tomato"], steps:["Make a sandwich with cheese and thin tomato.","Toast in a pan with a little butter until the cheese melts.","Cut into small squares and let it cool."]},
+  {meal:"Lunch", name:"Tuna and sweetcorn pasta", time:"15 min", ing:["Half a cup of small pasta","2 tbsp tuna in water","1 tbsp sweetcorn","1 tbsp plain yoghurt or cream cheese"], steps:["Cook the pasta until soft and drain.","Mix in flaked tuna, sweetcorn and yoghurt.","Serve warm or cold."]},
+  {meal:"Lunch", name:"Avocado and egg mash on toast", time:"10 min", ing:["Quarter of an avocado","1 hard-boiled egg","1 slice of bread"], steps:["Boil the egg for 10 minutes, cool and peel.","Mash it with the avocado.","Spread on toast and cut into fingers."]},
+  {meal:"Lunch", name:"Sweet potato and lentil mash", time:"25 min", ing:["1 small sweet potato","2 tbsp red lentils","1 cup water"], steps:["Peel and cube the sweet potato.","Simmer with the lentils in the water for 20 minutes until very soft.","Mash. Add a little butter or grated cheese."]},
+  {meal:"Lunch", name:"Bean and cheese quesadilla", time:"10 min", ing:["1 wrap","2 tbsp mashed baked beans or butter beans","Grated cheese"], steps:["Spread beans on half the wrap and add cheese.","Fold over and toast in a dry pan 2 minutes a side.","Cut into small triangles."]},
+  // Dinner
+  {meal:"Dinner", name:"Butternut and chicken mash", time:"25 min", ing:["A small piece of butternut","A few pieces of cooked chicken"], steps:["Peel and cube the butternut and boil until soft, about 15 minutes.","Add cooked chicken with no skin or bones.","Mash or blend with a little cooking water."]},
+  {meal:"Dinner", name:"Mince and veg pasta", time:"25 min", ing:["Handful of mince","1 carrot, grated","1 tbsp tomato puree","Small pasta"], steps:["Brown the mince and add the carrot and tomato puree.","Add a splash of water and simmer 10 minutes.","Stir through cooked pasta. Make a big pot for the whole family."]},
+  {meal:"Dinner", name:"Soft pap with tomato and onion gravy", time:"25 min", ing:["Half a cup of maize meal","1.5 cups water","1 tomato","Quarter of an onion"], steps:["Bring the water to the boil, whisk in the maize meal and cook on low for 15 minutes, stirring, until smooth and soft.","Fry finely chopped onion and grated tomato until soft to make a gravy.","Serve the pap soft with a spoon of gravy and some mashed veg."]},
+  {meal:"Dinner", name:"Fish fingers made at home", time:"20 min", ing:["1 hake fillet","1 egg","Breadcrumbs","Oil"], steps:["Cut the fish into fingers and check for bones.","Dip in beaten egg, then breadcrumbs.","Fry or bake at 200°C until golden and flaky inside, about 12 minutes."]},
+  {meal:"Dinner", name:"Chicken and veg rice", time:"30 min", ing:["Quarter cup of rice","A few pieces of chicken","Frozen peas and carrots"], steps:["Cook the rice until soft.","Fry small pieces of chicken until cooked through.","Add the veg for the last 5 minutes and mix with the rice."]},
+  {meal:"Dinner", name:"Cottage pie", time:"45 min", ing:["250 g mince","1 carrot","1 onion","3 potatoes","Milk and butter"], steps:["Brown the mince with chopped onion and grated carrot, add a little water and simmer 15 minutes.","Boil and mash the potatoes with milk and butter.","Put the mince in a dish, top with mash and bake at 200°C for 20 minutes. The whole family can eat this."]},
+  {meal:"Dinner", name:"Lentil and veg stew", time:"30 min", ing:["Half a cup of red lentils","1 carrot","1 potato","1 tomato","2 cups water"], steps:["Chop the veg small.","Simmer everything for 25 minutes until soft and thick.","Mash a little for her. Good for iron."]},
+  // Snacks
+  {meal:"Snack", name:"Fruit and cheese plate", time:"3 min", ing:["Soft fruit (banana, pawpaw, mango, quartered grapes)","Cheese cubes"], steps:["Cut fruit into small pieces she can pick up.","Add a few small cubes of cheese."]},
+  {meal:"Snack", name:"Steamed veg sticks with hummus", time:"10 min", ing:["Carrot and butternut sticks","Hummus or plain yoghurt"], steps:["Steam or boil the sticks until soft enough to squash between your fingers.","Serve with a little hummus or yoghurt to dip."]},
+  {meal:"Snack", name:"Rice cakes with peanut butter", time:"2 min", ing:["1 rice cake","Smooth peanut butter"], steps:["Spread a thin layer of smooth peanut butter. Never give whole nuts or thick blobs.","Break into small pieces."]},
+  {meal:"Snack", name:"Frozen yoghurt drops", time:"5 min + freezing", ing:["Plain yoghurt","Mashed berries or banana"], steps:["Mix yoghurt and fruit.","Drop small blobs onto baking paper on a tray.","Freeze 2 hours. Good for teething too."]},
+  {meal:"Snack", name:"Mini corn fritters", time:"15 min", ing:["Half a cup of creamed sweetcorn","1 egg","3 tbsp flour"], steps:["Mix everything into a thick batter.","Fry small spoonfuls in a little oil, 2 minutes a side.","Cool before serving."]}
+];
+const FOOD_SAFETY = "Toddler food safety: cut grapes and cherry tomatoes into quarters lengthwise, no whole nuts or popcorn, go easy on salt and sugar, and always let her eat sitting down.";
+
+/* ---------- derived ---------- */
+function medInfo(m){
+  const every = m.everyDays || 30;
+  if (!m.lastOrdered && !m.nextDue) return { every, due:null, left:null, state:"unknown" };
+  const due = m.lastOrdered ? addDays(m.lastOrdered, every) : m.nextDue;
+  const left = diffDays(todayStr(), due);
+  const state = left <= 0 ? "bad" : left <= 7 ? "warn" : "ok";
+  return { every, due, left, state, pct: Math.max(0, Math.min(100, (left / every) * 100)) };
+}
+function nextYearly(dateStr){
+  const t = todayStr(), d = parse(dateStr), y = parse(t).getFullYear();
+  let n = ymd(new Date(y, d.getMonth(), d.getDate()));
+  if (n < t) n = ymd(new Date(y+1, d.getMonth(), d.getDate()));
+  return n;
+}
+function ageText(dob){
+  const a = parse(dob), b = new Date();
+  let m = (b.getFullYear()-a.getFullYear())*12 + b.getMonth()-a.getMonth(); if (b.getDate() < a.getDate()) m--;
+  if (m < 24) return m+" months";
+  return Math.floor(m/12)+" years "+(m%12 ? (m%12)+" months" : "");
+}
+function ageMonths(dob){ const a = parse(dob), b = new Date(); let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth(); if (b.getDate()<a.getDate()) m--; return m; }
+function vaxDue(dob, at){ const d = parse(dob); d.setDate(d.getDate() + Math.round(at*30.44)); return ymd(d); }
+
+// Every dated thing in one timeline
+function timeline(){
+  const t = todayStr(), out = [];
+  for (const e of all("event")){
+    const date = e.yearly ? nextYearly(e.date) : e.date;
+    out.push({date, time:e.time, title:e.title, cat:e.cat, src:e});
+  }
+  for (const m of all("med")){ const i = medInfo(m); if (i.due) out.push({date:i.due, title:"Order "+m.name, cat:"Meds", auto:true}); }
+  const p = profile();
+  if (p.childDob){
+    for (const v of VAX){ const done = items.get("vax-"+v.k); if (done) continue; const d = vaxDue(p.childDob, v.at); if (d >= addDays(t,-60)) out.push({date:d, title:(p.childName||"Daughter")+": "+v.name, cat:"Vaccination", auto:true}); }
+    out.push({date:nextYearly(p.childDob), title:(p.childName||"Daughter")+"'s birthday", cat:"Birthday", auto:true});
+  }
+  for (const d of all("doc")) if (d.expires) out.push({date:d.expires, title:d.title+" expires", cat:"Important", auto:true});
+  { const logs = all("petlog").sort((a,b)=>b.date.localeCompare(a.date)), nm = (items.get("pet")||{}).name || "Zubi";
+    for (const tp of ["Vaccination","Deworming","Tick and flea"]){ const l = logs.find(x => x.type === tp); if (!l) continue; const n = l.next || addDays(l.date, PET_NEXT[tp]); out.push({date:n, title:nm+": "+tp.toLowerCase()+" due", cat:"Zubi", auto:true}); } }
+  const car = carInfo();
+  if (car.svcDate) out.push({date:car.svcDate, title:"Car service due", cat:"Car", auto:true});
+  if (car.c.licence) out.push({date:car.c.licence, title:"Car licence disc expires", cat:"Car", auto:true});
+  for (const g of all("goal")) if (g.by && (g.saved||0) < g.target) out.push({date:g.by, title:"Savings goal: "+g.name, cat:"Money", auto:true});
+  for (const x of all("task")) if (x.due && !x.done) out.push({date:x.due, title:x.title, cat:"Task", auto:true});
+  return out.sort((a,b) => (a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
+}
+const CAT_CLASS = {Appointment:"acc", Birthday:"plum", Important:"warn", Meds:"bad", Vaccination:"plum", Car:"", Task:"", Money:"acc", Zubi:"acc", Other:""};
+
+/* ---------- views ---------- */
+const VIEWS = { backup:viewBackup, emergency:viewEmergency, report:viewReport, documents:viewDocuments, meals:viewMeals, week:viewWeek, zubi:viewZubi, today:viewToday, medical:viewMedical, calendar:viewCalendar, tasks:viewTasks, more:viewMore, daughter:viewDaughter, money:viewMoney, car:viewCar, cooking:viewCooking };
+const TITLES = { backup:"Backup", emergency:"Seizure card", report:"Seizure report", documents:"Documents", meals:"Meal plan", week:"Weekly check-in", zubi:"Zubi", today:"Today", medical:"Medical", calendar:"Calendar", tasks:"Tasks", more:"More", daughter:"Daughter", money:"Money", car:"Car", cooking:"Cooking" };
+const UNDER_MORE = ["backup","daughter","money","car","cooking","documents","meals","week","zubi"];
+const UNDER_MED = ["emergency","report"];
+function current(){ const v = location.hash.slice(1); return VIEWS[v] ? v : "today"; }
+function render(){
+  const v = current();
+  document.querySelectorAll("#tabs a").forEach(a => (a.dataset.v === v || (a.dataset.v === "more" && UNDER_MORE.includes(v)) || (a.dataset.v === "medical" && UNDER_MED.includes(v))) ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  $("#title").textContent = v === "daughter" && profile().childName ? profile().childName : v === "zubi" ? ((items.get("pet")||{}).name || "Zubi") : TITLES[v];
+  $("#hdr-action").replaceChildren();
+  const main = $("#main"); const y = window.scrollY;
+  main.replaceChildren(h("section",{class:"view"}, VIEWS[v]()));
+  window.scrollTo(0, y);
+}
+const sectionHead = (title, btn) => h("div",{class:"row between"}, h("h2",null,title), btn || null);
+const addBtn = (label, fn) => h("button",{class:"btn primary",type:"button",onclick:fn},"+ "+label);
+
+function medCard(m){
+  const i = medInfo(m);
+  const chip = i.state === "unknown" ? h("span",{class:"chip"},"Set last order date")
+    : i.state === "bad" ? h("span",{class:"chip bad"}, i.left === 0 ? "Order today" : "Order now, "+Math.abs(i.left)+" days late")
+    : i.state === "warn" ? h("span",{class:"chip warn"},"Order soon") : h("span",{class:"chip ok"},"Stocked");
+  return h("div",{class:"card"},
+    h("div",{class:"row between"}, h("div",null, h("div",{class:"eyebrow"}, m.who === "dog" ? (m.forName ? m.forName+"'s medicine" : "Dog's medicine") : "My medicine"), h("h3",null,m.name)), chip),
+    m.dose ? h("div",{class:"muted small"}, m.dose) : null,
+    i.due ? [
+      h("div",{class:"row",style:"align-items:baseline"}, h("span",{class:"med-days"}, Math.max(0,i.left)), h("span",{class:"muted"}, "days until reorder · "+nice(i.due))),
+      h("div",{class:"meter "+(i.state==="ok"?"":i.state)}, h("i",{style:"width:"+i.pct+"%"})),
+      m.lastOrdered ? h("div",{class:"muted small"},"Last ordered "+niceY(m.lastOrdered)+" ("+rel(diffDays(todayStr(), m.lastOrdered))+")") : h("div",{class:"muted small"},"First order planned. Tap 'I ordered today' once it's done.")
+    ] : h("div",{class:"muted small"},"Tell me when you last ordered and I'll work out the next date."),
+    h("div",{class:"row"},
+      h("button",{class:"btn primary",type:"button",onclick:()=>markOrdered(m, todayStr())},"I ordered today"),
+      h("button",{class:"btn",type:"button",onclick:()=>openForm("When did you order "+m.name+"?",[{k:"d",l:"Order date",t:"date",req:true,def:todayStr()}],null,o=>markOrdered(m,o.d))},"Other date"),
+      h("button",{class:"btn ghost",type:"button",onclick:()=>editMed(m)},"Edit"))
+  );
+}
+async function markOrdered(m, date){
+  const before = items.get(m.id);
+  const orders = [date, ...(m.orders||[]).filter(d => d !== date)].sort().reverse().slice(0,36);
+  const next = {...m, lastOrdered: orders[0], orders};
+  if (!await put(m.id, next)) return;
+  const i = medInfo(next);
+  toast(m.name+" ordered. Next order "+nice(i.due)+".", () => put(m.id, before));
+  if (i.due >= todayStr() && (items.get(m.id)||{}).gcalFor !== i.due){
+    const r = await addToGoogle({title:"Order "+m.name+(m.who==="dog"?" for "+(m.forName||"the dog"):""), date:i.due, time:"09:00",
+      notes:"Time to reorder "+m.name+". Last ordered "+niceY(next.lastOrdered)+". Open El's Life Planner and tap 'I ordered' when done.",
+      reminders:[10080, 1440, 0]});
+    const cur = items.get(m.id) || next;
+    await put(m.id, {...cur, gcalFor: r.ok ? i.due : null});
+    toast(r.ok ? "Google Calendar opened for "+nice(i.due)+". Tap Save there." : r.msg);
+  }
+}
+function editMed(m){
+  const isNew = !m;
+  openForm(isNew ? "Add a medicine" : "Edit "+m.name, [
+    {k:"name",l:"Name",req:true,ph:"e.g. Epitec"},
+    {k:"who",l:"Who is it for?",t:"select",opts:["me","dog"]},
+    {k:"dose",l:"Dose",ph:"e.g. 200 mg morning, 200 mg night"},
+    {k:"everyDays",l:"Order every how many days?",t:"number",def:30,min:1,help:"A box of 60 at 2 a day lasts 30 days."},
+    {k:"lastOrdered",l:"Last ordered",t:"date"},
+    {k:"times",l:"Daily tick-off",t:"select",opts:Object.keys(DOSE_TIMES),def: m && m.who==="dog" ? "No daily tick-off" : "Morning and night"},
+    {k:"pharmacy",l:"Pharmacy or vet, phone number",ph:"Optional"}
+  ], m, async o => {
+    const id = m ? m.id : "med-"+uid();
+    const orders = m && m.orders ? m.orders : (o.lastOrdered ? [o.lastOrdered] : []);
+    if (o.lastOrdered && !orders.includes(o.lastOrdered)) orders.unshift(o.lastOrdered);
+    await put(id, {...(m||{}), ...o, kind:"med", orders, lastOrdered:o.lastOrdered||null});
+  }, m ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(m.id);}},"Delete") : null);
+}
+
+function viewToday(){
+  const t = todayStr(), tl = timeline().filter(x => x.date >= t && x.date <= addDays(t,7));
+  const meds = all("med");
+  const tasks = all("task").filter(x => !x.done).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")).slice(0,5);
+  const checked = all("health").some(x => x.date === t);
+  const hr = new Date().getHours();
+  return [
+    h("div",{class:"row between"}, h("div",{class:"greet"}, (hr<12?"Good morning":hr<18?"Good afternoon":"Good evening")+", El."), h("a",{href:"#emergency",class:"btn danger",style:"text-decoration:none"},"Seizure card")),
+    dosesCard(),
+    [0,1,6].includes(new Date().getDay()) ? h("a",{href:"#week",class:"card hub"}, h("div",{class:"row between"}, h("h2",null,"Weekly check-in"), h("span",{class:"chip acc"},"Open")), h("div",{class:"muted small"},"See the week ahead and how last week went.")) : null,
+    meds.length ? h("div",{class:"grid2"}, meds.map(medCard)) : h("div",{class:"card"}, h("div",{class:"empty"},"No medicines yet."), addBtn("Add medicine",()=>editMed(null))),
+    h("div",{class:"card"},
+      sectionHead("Next 7 days", h("a",{href:"#calendar",class:"btn ghost"},"Calendar")),
+      tl.length ? h("div",{class:"list"}, tl.map(evRow)) : h("div",{class:"empty"},"Nothing in the next week.")),
+    h("div",{class:"card"},
+      sectionHead("How are you today?"),
+      checked ? h("div",{class:"row"}, h("span",{class:"chip ok"},"Logged today"), h("a",{href:"#medical",class:"btn ghost"},"See health log"))
+              : h("div",{class:"row"}, h("span",{class:"muted small"},"A quick check-in builds a picture for your doctor."), h("button",{class:"btn primary",type:"button",onclick:()=>logHealth()},"Check in"))),
+    h("div",{class:"card"},
+      sectionHead("To do", h("a",{href:"#tasks",class:"btn ghost"},"All tasks")),
+      tasks.length ? h("div",{class:"list"}, tasks.map(taskRow)) : h("div",{class:"empty"},"Nothing on the list. Enjoy it.")),
+    todayMoney(),
+    tipBox(tipOfDay(TIPS.medical))
+  ];
+}
+function evRow(x){
+  const d = parse(x.date), n = diffDays(todayStr(), x.date);
+  return h("div",{class:"item"},
+    h("div",{class:"datebox"}, h("b",null,d.getDate()), h("span",null,MON[d.getMonth()])),
+    h("div",{class:"grow"}, h("div",{class:"t"}, x.title),
+      h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip "+(CAT_CLASS[x.cat]||"")}, x.cat||"Other"), (x.time ? x.time+" · " : "")+rel(n))),
+    x.src ? h("button",{class:"btn ghost small",type:"button",onclick:()=>editEvent(x.src)},"Edit") : null);
+}
+
+function viewMedical(){
+  const p = profile();
+  const health = all("health").sort((a,b)=>b.date.localeCompare(a.date));
+  const t = todayStr(), last30 = health.filter(x => x.date >= addDays(t,-30));
+  const seiz = last30.filter(x => x.seizure).length;
+  const avg = k => { const v = last30.map(x=>x[k]).filter(n=>n); return v.length ? (v.reduce((a,b)=>a+b,0)/v.length).toFixed(1) : "–"; };
+  const recs = all("record").sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const types = ["All","Script","Doctor's note","Medical aid","Doctor","Test result","Other"];
+  const shown = ui.recType === "All" ? recs : recs.filter(r => r.type === ui.recType);
+  return [
+    sectionHead("Medicines", addBtn("Add",()=>editMed(null))),
+    h("div",{class:"grid2"}, all("med").map(medCard)),
+    h("div",{class:"card"},
+      sectionHead("Health log", h("button",{class:"btn primary",type:"button",onclick:()=>logHealth()},"Check in")),
+      h("div",{class:"row",style:"gap:24px"},
+        h("div",{class:"stat"}, h("b",null,seiz), h("span",{class:"muted small"},"seizures, last 30 days")),
+        h("div",{class:"stat"}, h("b",null,avg("mood")), h("span",{class:"muted small"},"average mood (1–5)")),
+        h("div",{class:"stat"}, h("b",null,avg("body")), h("span",{class:"muted small"},"average body (1–5)"))),
+      health.length ? h("div",{class:"list"}, health.slice(0,10).map(x => h("div",{class:"item"},
+        h("div",{class:"datebox"}, h("b",null,parse(x.date).getDate()), h("span",null,MON[parse(x.date).getMonth()])),
+        h("div",{class:"grow"},
+          h("div",{class:"row",style:"gap:6px"}, x.seizure ? h("span",{class:"chip bad"},"Seizure") : null,
+            x.mood ? h("span",{class:"chip"},"Mood "+x.mood+"/5") : null, x.body ? h("span",{class:"chip"},"Body "+x.body+"/5") : null, x.stress ? h("span",{class:"chip"},"Stress "+x.stress+"/5") : null,
+            x.sleep ? h("span",{class:"chip"},x.sleep+" h sleep") : null, x.missed ? h("span",{class:"chip warn"},"Missed a dose") : null),
+          x.notes ? h("div",{class:"small",style:"margin-top:4px"}, x.notes) : null),
+        h("button",{class:"btn ghost small",type:"button",onclick:()=>logHealth(x)},"Edit"))))
+      : h("div",{class:"empty"},"No check-ins yet. Tap Check in to log today."),
+      health.length > 10 ? h("div",{class:"muted small"}, "Showing the latest 10 of "+health.length+".") : null),
+    patternsCard(),
+    h("a",{href:"#emergency",class:"card hub",style:"border-color:var(--bad)"}, h("div",{class:"row between"}, h("h2",null,"Seizure emergency card"), h("span",{class:"chip bad"},"Open")), h("div",{class:"muted small"},"First aid steps, your contacts and medicine, to show someone fast.")),
+    h("div",{class:"card"},
+      sectionHead("Medical aid", h("button",{class:"btn ghost",type:"button",onclick:editAid},"Edit")),
+      p.aidName ? h("div",{class:"list"},
+        h("div",{class:"item"}, h("div",{class:"grow"}, h("div",{class:"eyebrow"},"Scheme and plan"), h("div",null,p.aidName+(p.aidPlan?" · "+p.aidPlan:"")))),
+        p.aidNumber ? h("div",{class:"item"}, h("div",{class:"grow"}, h("div",{class:"eyebrow"},"Member number"), h("div",{style:"font-variant-numeric:tabular-nums"},p.aidNumber))) : null,
+        p.aidPhone ? h("div",{class:"item"}, h("div",{class:"grow"}, h("div",{class:"eyebrow"},"Phone"), h("div",null,p.aidPhone))) : null,
+        p.aidRenew ? h("div",{class:"item"}, h("div",{class:"grow"}, h("div",{class:"eyebrow"},"Renewal or benefit reset"), h("div",null,niceY(p.aidRenew)))) : null,
+        p.condition ? h("div",{class:"item"}, h("div",{class:"grow"}, h("div",{class:"eyebrow"},"Chronic condition registered"), h("div",null,p.condition))) : null)
+      : h("div",{class:"empty"},"Add your medical aid details so they're always on your phone.")),
+    h("div",{class:"card"},
+      sectionHead("Records", addBtn("Add",()=>editRecord(null))),
+      h("div",{class:"filters"}, types.map(tp => h("button",{type:"button","aria-pressed":String(ui.recType===tp),onclick:()=>{ui.recType=tp;saveUi();render();}},tp))),
+      shown.length ? h("div",{class:"list"}, shown.map(r => h("div",{class:"item"},
+        h("div",{class:"grow"}, h("div",{class:"t"}, r.title),
+          h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip"},r.type), r.date ? niceY(r.date) : null, r.expires ? h("span",{class: r.expires < todayStr() ? "chip bad" : "chip warn"},"Expires "+niceY(r.expires)) : null),
+          r.text ? h("div",{class:"small",style:"margin-top:4px;white-space:pre-wrap"}, r.text) : null,
+          r.assetId ? h("a",{class:"file small",href:"#",onclick:e=>openFile(e,r.assetId)},"Open "+(r.assetName||"file")) : null),
+        h("button",{class:"btn ghost small",type:"button",onclick:()=>editRecord(r)},"Edit"))))
+      : h("div",{class:"empty"},"Scripts, doctor's notes, test results and doctors' details go here. You can attach a photo.")),
+    tipBox(tipOfDay(TIPS.medical.slice().reverse()))
+  ];
+}
+function logHealth(x){
+  const t = todayStr(), existing = x || all("health").find(e => e.date === t);
+  openForm("Health check-in", [
+    {k:"date",l:"Date",t:"date",def:t,req:true},
+    {k:"mood",l:"Mood",t:"scale",opts:["Awful","Low","Okay","Good","Great"]},
+    {k:"body",l:"Body",t:"scale",opts:["Awful","Sore","Okay","Good","Great"]},
+    {k:"stress",l:"Stress",t:"scale",opts:["Calm","Okay","Busy","High","Very high"]},
+    {k:"sleep",l:"Hours of sleep last night",t:"number",step:"0.5",min:0},
+    {k:"seizure",l:"I had a seizure",t:"check"},
+    {k:"missed",l:"I missed a dose",t:"check"},
+    {k:"notes",l:"Notes",t:"textarea",ph:"Stress, triggers, symptoms, what helped"}
+  ], existing, async o => { await put(existing ? existing.id : "health-"+o.date, {...(existing||{}), ...o, kind:"health"}); toast("Check-in saved"); },
+  existing ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(existing.id);}},"Delete") : null);
+}
+function editAid(){
+  const p = profile();
+  openForm("Medical aid", [
+    {k:"aidName",l:"Medical aid scheme",ph:"e.g. Discovery, Bonitas, Momentum"},
+    {k:"aidPlan",l:"Plan or option"},
+    {k:"aidNumber",l:"Member number"},
+    {k:"aidPhone",l:"Medical aid phone number"},
+    {k:"condition",l:"Chronic condition registered",ph:"e.g. Epilepsy (on chronic medicine benefit)"},
+    {k:"aidRenew",l:"Renewal or benefit reset date",t:"date",help:"Many schemes reset benefits on 1 January."}
+  ], p, async o => { await put("profile", {...p, ...o, kind:"profile"}); });
+}
+function editRecord(r){
+  openForm(r ? "Edit record" : "Add a record", [
+    {k:"type",l:"Type",t:"select",opts:["Script","Doctor's note","Medical aid","Doctor","Test result","Other"]},
+    {k:"title",l:"Title",req:true,ph:"e.g. Epitec script, Dr Naidoo neurologist"},
+    {k:"date",l:"Date",t:"date",def:todayStr()},
+    {k:"expires",l:"Expires (scripts usually last 6 months)",t:"date"},
+    {k:"text",l:"Details",t:"textarea",ph:"Phone numbers, dosage, what the doctor said"},
+    {k:"file",l:r && r.assetId ? "Replace photo or PDF" : "Photo or PDF",t:"file"}
+  ], r, async o => { await put(r ? r.id : "rec-"+uid(), {...(r||{}), ...o, kind:"record"}); },
+  r ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(r.id);}},"Delete") : null);
+}
+
+function viewCalendar(){
+  $("#hdr-action").append(addBtn("Add",()=>editEvent(null)));
+  const t = todayStr(), tl = timeline().filter(x => x.date >= t);
+  const groups = new Map();
+  for (const x of tl){ const d = parse(x.date), k = MON[d.getMonth()]+" "+d.getFullYear(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
+  const past = all("event").filter(e => !e.yearly && e.date < t).sort((a,b)=>b.date.localeCompare(a.date));
+  return [
+    h("div",{class:"muted small"},"Med reorder dates, your daughter's vaccinations and task due dates appear here by themselves."),
+    groups.size ? [...groups].map(([k, xs]) => h("div",{class:"card"}, h("div",{class:"eyebrow"},k), h("div",{class:"list"}, xs.map(evRow))))
+      : h("div",{class:"card"}, h("div",{class:"empty"},"Nothing coming up. Add an appointment, birthday or important date.")),
+    past.length ? h("details",null, h("summary",null,"Past events ("+past.length+")"), h("div",{class:"card"}, h("div",{class:"list"}, past.slice(0,30).map(e => evRow({date:e.date,time:e.time,title:e.title,cat:e.cat,src:e}))))) : null,
+    tipBox(tipOfDay(TIPS.calendar))
+  ];
+}
+function editEvent(e){
+  openForm(e ? "Edit event" : "Add to calendar", [
+    {k:"title",l:"What",req:true,ph:"e.g. Neurologist check-up"},
+    {k:"cat",l:"Type",t:"select",opts:["Appointment","Birthday","Important","Car","Other"]},
+    {k:"date",l:"Date",t:"date",req:true,def:todayStr()},
+    {k:"time",l:"Time",t:"time",help:"Leave empty for 9:00."},
+    {k:"yearly",l:"Repeats every year (birthdays, anniversaries)",t:"check"},
+    {k:"notes",l:"Notes",t:"textarea"},
+    {k:"google",l:e && e.gcal==="added" ? "Already in Google Calendar" : "Also add to Google Calendar with phone reminders",t:"check",def:!(e && e.gcal==="added")}
+  ], e, async o => {
+    const id = e ? e.id : "ev-"+uid(); const want = o.google; delete o.google;
+    if (o.cat === "Birthday") o.yearly = true;
+    const rec = {...(e||{}), ...o, kind:"event"};
+    if (!await put(id, rec)) return;
+    if (want && !(e && e.gcal === "added")) pushToGoogle(id, eventForGoogle(rec));
+    else toast("Saved");
+  }, e ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(e.id);}},"Delete") : null);
+}
+function eventForGoogle(r){
+  const yearly = r.yearly || r.cat === "Birthday";
+  return {title:r.title, date:r.date, time:r.time||"09:00", notes:r.notes, yearly,
+    reminders: yearly ? [10080, 1440, 0] : r.cat === "Appointment" ? [1440, 120] : [1440, 0]};
+}
+
+function taskRow(x){
+  const n = x.due ? diffDays(todayStr(), x.due) : null;
+  return h("div",{class:"item"+(x.done?" done":"")},
+    h("input",{type:"checkbox",class:"check","aria-label":"Done: "+x.title,checked:!!x.done,onchange:async ev=>{ const done = ev.target.checked; await put(x.id,{...x,done,doneAt:done?todayStr():null}); if (done) toast("Nice, done.", ()=>put(x.id,{...x,done:false})); }}),
+    h("div",{class:"grow"}, h("div",{class:"t"},x.title),
+      h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip "+(x.cat==="Animals"?"acc":x.cat==="Future"?"plum":"")},x.cat||"General"),
+        x.due ? h("span",{class: !x.done && n < 0 ? "chip bad" : !x.done && n <= 1 ? "chip warn" : "chip"}, "Due "+rel(n)) : null),
+      x.notes ? h("div",{class:"small muted",style:"margin-top:2px"},x.notes) : null),
+    h("button",{class:"btn ghost small",type:"button",onclick:()=>editTask(x)},"Edit"));
+}
+function viewTasks(){
+  $("#hdr-action").append(addBtn("Add",()=>editTask(null)));
+  const cats = ["All","General","Animals","Future"];
+  const ts = all("task").filter(x => ui.taskCat === "All" || (x.cat||"General") === ui.taskCat);
+  const open = ts.filter(x=>!x.done).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
+  const done = ts.filter(x=>x.done).sort((a,b)=>(b.doneAt||"").localeCompare(a.doneAt||""));
+  return [
+    h("div",{class:"filters"}, cats.map(c => h("button",{type:"button","aria-pressed":String(ui.taskCat===c),onclick:()=>{ui.taskCat=c;saveUi();render();}},c))),
+    h("div",{class:"card"}, open.length ? h("div",{class:"list"}, open.map(taskRow)) : h("div",{class:"empty"},"Nothing here. Tap Add to write something down.")),
+    done.length ? h("details",null, h("summary",null,"Done ("+done.length+")"), h("div",{class:"card"}, h("div",{class:"list"}, done.slice(0,40).map(taskRow)))) : null,
+    tipBox(tipOfDay(TIPS.tasks))
+  ];
+}
+function editTask(x){
+  openForm(x ? "Edit task" : "Add a task", [
+    {k:"title",l:"Task",req:true,ph:"e.g. Book the dog's vet check-up"},
+    {k:"cat",l:"Category",t:"select",opts:["General","Animals","Future"],def: ui.taskCat !== "All" ? ui.taskCat : "General",help:"Future is for bigger goals that take a while."},
+    {k:"due",l:"Due date (optional)",t:"date"},
+    {k:"notes",l:"Notes",t:"textarea"}
+  ], x, async o => { await put(x ? x.id : "task-"+uid(), {...(x||{done:false}), ...o, kind:"task"}); },
+  x ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(x.id);}},"Delete") : null);
+}
+
+function viewDaughter(){
+  const p = profile(), name = p.childName || "Your daughter";
+  $("#hdr-action").append(h("button",{class:"btn",type:"button",onclick:editChild},"Details"));
+  if (!p.childDob) return [h("div",{class:"card"}, h("h2",null,"Tell me about her"), h("div",{class:"muted"},"Add her name and birth date and I'll show her milestones, vaccination dates and food ideas for her age."), h("div",null,h("button",{class:"btn primary",type:"button",onclick:editChild},"Add her details")))];
+  const age = ageMonths(p.childDob);
+  const miles = MILESTONES.filter(m => age >= m.from - 3 && age <= m.to + 3);
+  const school = all("school").sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const stypes = ["All","Invoice","Newsletter","Information","Other"];
+  const sShown = ui.schoolType === "All" ? school : school.filter(s => s.type === ui.schoolType);
+  return [
+    h("div",{class:"card"}, h("div",{class:"row between"}, h("div",null,h("div",{class:"eyebrow"},"Age"), h("h2",null,name+" is "+ageText(p.childDob))), h("span",{class:"chip plum"},"Born "+niceY(p.childDob)))),
+    h("div",{class:"card"},
+      sectionHead("Milestones for now"),
+      h("div",{class:"list"}, miles.map(m => { const d = items.get("mile-"+m.k); return h("div",{class:"item"+(d?" done":"")},
+        h("input",{type:"checkbox",class:"check","aria-label":m.name,checked:!!d,onchange:async ev=>{ if (ev.target.checked) await put("mile-"+m.k,{kind:"mile",key:m.k,date:todayStr()}); else await del("mile-"+m.k); }}),
+        h("div",{class:"grow"}, h("div",{class:"t"},m.name), h("div",{class:"small muted"}, d ? "Ticked "+niceY(d.date) : "Usually "+m.from+"–"+m.to+" months"),
+          !d ? h("div",{class:"small",style:"margin-top:4px"}, m.tip) : null)); }))),
+    h("div",{class:"card"},
+      sectionHead("Vaccinations"),
+      h("div",{class:"muted small"},"South African clinic schedule. Check the dates against her Road to Health booklet, and tick what she's had."),
+      VAX.some(v => !items.get("vax-"+v.k) && vaxDue(p.childDob, v.at) < todayStr()) ? h("div",null, h("button",{class:"btn",type:"button",onclick:async()=>{ for (const v of VAX){ if (!items.get("vax-"+v.k) && vaxDue(p.childDob, v.at) < todayStr()) await put("vax-"+v.k,{kind:"vax",key:v.k,date:vaxDue(p.childDob, v.at),bulk:true}); } toast("Marked earlier vaccinations as done"); }},"She's had all the earlier ones")) : null,
+      h("div",{class:"list"}, VAX.filter(v => v.at <= age + 24).map(v => { const d = items.get("vax-"+v.k), due = vaxDue(p.childDob, v.at), n = diffDays(todayStr(), due);
+        return h("div",{class:"item"+(d?" done":"")},
+          h("input",{type:"checkbox",class:"check","aria-label":v.name,checked:!!d,onchange:async ev=>{ if (ev.target.checked) await put("vax-"+v.k,{kind:"vax",key:v.k,date:todayStr()}); else await del("vax-"+v.k); }}),
+          h("div",{class:"grow"}, h("div",{class:"t"},v.name),
+            h("div",{class:"row small muted",style:"gap:6px"}, d ? "Done" : h("span",{class: n < 0 ? "chip" : n <= 30 ? "chip warn" : "chip"}, n < 0 ? "Due "+niceY(due)+", tick if she had it" : "Due around "+niceY(due))))); }))),
+    h("div",{class:"card"},
+      sectionHead("School and crèche", addBtn("Add",()=>editSchool(null))),
+      h("div",{class:"filters"}, stypes.map(tp => h("button",{type:"button","aria-pressed":String(ui.schoolType===tp),onclick:()=>{ui.schoolType=tp;saveUi();render();}},tp))),
+      sShown.length ? h("div",{class:"list"}, sShown.map(s => h("div",{class:"item"},
+        h("div",{class:"grow"}, h("div",{class:"t"},s.title),
+          h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip"},s.type), s.date ? niceY(s.date) : null, s.amount ? "R "+s.amount : null, s.type==="Invoice" ? h("span",{class: s.paid ? "chip ok" : "chip warn"}, s.paid ? "Paid" : "Not paid") : null),
+          s.text ? h("div",{class:"small",style:"margin-top:4px;white-space:pre-wrap"},s.text) : null,
+          s.assetId ? h("a",{class:"file small",href:"#",onclick:e=>openFile(e,s.assetId)},"Open "+(s.assetName||"file")) : null),
+        h("button",{class:"btn ghost small",type:"button",onclick:()=>editSchool(s)},"Edit"))))
+      : h("div",{class:"empty"},"Invoices, newsletters and important notices. Snap a photo of the paper ones.")),
+    h("div",{class:"card"},
+      kidFood(name))
+  ];
+}
+function kidRecipeCard(r, saved){
+  const fav = items.get("kidfav-"+(r.key||slug(r.name)));
+  return h("details",{class:"item recipe",style:"display:block"},
+    h("summary",{style:"color:var(--fg)"}, r.name, " ", h("span",{class:"muted small"}, [r.meal, r.time].filter(Boolean).join(" · ")), fav ? h("span",{class:"chip plum",style:"margin-left:6px"},"Favourite") : null),
+    r.ing && r.ing.length ? [h("div",{class:"eyebrow",style:"margin-top:6px"},"You need"), h("ul",{class:"small",style:"margin:0;padding-left:20px"}, r.ing.map(i => h("li",null,i)))] : null,
+    h("div",{class:"eyebrow",style:"margin-top:6px"},"Steps"), h("ol",{class:"small"}, (r.steps||[]).map(x => h("li",null,x))),
+    h("div",{class:"row"},
+      h("button",{class:"btn small",type:"button",onclick:()=> fav ? del("kidfav-"+(r.key||slug(r.name))) : put("kidfav-"+(r.key||slug(r.name)),{kind:"kidfav",name:r.name})}, fav ? "Remove favourite" : "Favourite"),
+      r.ing && r.ing.length ? h("button",{class:"btn small",type:"button",onclick:async()=>{ const shop = items.get("shopping") || {list:[]}; const have = new Set((shop.list||[]).map(x=>x.t.toLowerCase())); await put("shopping",{kind:"shopping", list:(shop.list||[]).concat(r.ing.filter(i=>!have.has(i.toLowerCase())).map(t=>({t,done:false})))}); toast("Added to the shopping list"); }},"Add to shopping list") : null,
+      saved ? h("button",{class:"btn ghost small danger",type:"button",onclick:()=>del(saved)},"Delete") : null));
+}
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,60);
+function kidFood(name){
+  const meals = ["All","Breakfast","Lunch","Dinner","Snack","Favourites"];
+  const savedIdeas = all("kidrecipe").map(r => ({...r, key:r.id}));
+  const pool = RECIPES.concat(savedIdeas);
+  const f = ui.kidMeal || "All";
+  const shown = f === "All" ? pool : f === "Favourites" ? pool.filter(r => items.get("kidfav-"+(r.key||slug(r.name)))) : pool.filter(r => r.meal === f);
+  const out = h("div",{id:"kid-idea"});
+  const pick = () => { const list = f === "All" || f === "Favourites" ? pool : pool.filter(r => r.meal === f); const r = list[Math.floor(Math.random()*list.length)]; out.replaceChildren(h("div",{class:"eyebrow"},"Try this"), h("div",{class:"list"}, kidRecipeCard(r))); out.querySelector("details").open = true; };
+  const have = h("input",{id:"kid-have",type:"text",placeholder:"What do you have? e.g. mince, butternut, rice",style:"flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px"});
+  const askBtn = h("button",{class:"btn primary",type:"button"},"Get new ideas");
+  askBtn.onclick = async () => {
+    const sample = await window.claude.use("sample").catch(()=>null);
+    if (!sample){ toast("New ideas work when the app is open inside Claude."); return; }
+    const age = profile().childDob ? ageMonths(profile().childDob) : 14;
+    askBtn.disabled = true; out.replaceChildren(h("div",{class:"muted"},"Thinking of ideas…"));
+    const known = pool.map(r=>r.name).join("; ");
+    const prompt = "Suggest 3 simple, cheap meals for a "+age+"-month-old toddler in South Africa, cooked by a parent who is still learning to cook. "
+      + (have.value.trim() ? "Use mostly these ingredients: "+have.value.trim().slice(0,200)+". " : "")
+      + (f !== "All" && f !== "Favourites" ? "Meal type: "+f+". " : "")
+      + "Use ingredients from an ordinary South African supermarket. She is over 1, so honey is fine, but use no added salt or sugar, no whole nuts and no choking hazards, and cut round foods small. Avoid these, which she already has: "+known.slice(0,1500)+". "
+      + 'Reply with only a JSON array of 3 objects: {"name": string, "meal": "Breakfast"|"Lunch"|"Dinner"|"Snack", "time": string like "15 min", "ing": [short strings], "steps": [2 to 5 short plain steps]}.';
+    try {
+      const ideas = await sample.json(prompt, {cache:false});
+      const list = (Array.isArray(ideas) ? ideas : []).filter(x => x && x.name && Array.isArray(x.steps)).slice(0,3).map(x => ({name:String(x.name).slice(0,80), meal:["Breakfast","Lunch","Dinner","Snack"].includes(x.meal)?x.meal:"Dinner", time:String(x.time||"").slice(0,20), ing:(x.ing||[]).map(String).slice(0,12), steps:x.steps.map(String).slice(0,6)}));
+      if (!list.length) throw {code:"invalid_json"};
+      out.replaceChildren(h("div",{class:"eyebrow"},"New ideas"), h("div",{class:"list"}, list.map(r => h("div",null, kidRecipeCard(r), h("button",{class:"btn small",type:"button",onclick:async ev=>{ ev.target.disabled = true; await put("kidrecipe-"+uid(), {kind:"kidrecipe", ...r}); toast("Saved to her recipes"); }},"Save this one")))));
+    } catch(e){
+      const c = e && e.code;
+      out.replaceChildren(h("div",{class:"muted small"}, c === "not_granted" || c === "sampling_disabled" ? "New ideas need your OK to use Claude. Tap the button again and choose Allow." : c === "rate_limited" ? "Too many requests just now. Try again in a little while." : "Couldn't get ideas this time. Try again."));
+    } finally { askBtn.disabled = false; }
+  };
+  return [
+    h("div",{class:"row between"}, h("h2",null,"Food ideas"), h("span",{class:"muted small"}, pool.length+" recipes")),
+    h("div",{class:"filters"}, meals.map(m => h("button",{type:"button","aria-pressed":String(f===m),onclick:()=>{ui.kidMeal=m;saveUi();render();}}, m))),
+    h("div",{class:"row"}, h("button",{class:"btn",type:"button",onclick:pick},"Pick one for me")),
+    window.LOCAL_APP ? null : h("div",{class:"row"}, have, askBtn),
+    out,
+    shown.length ? h("div",{class:"list"}, shown.map(r => kidRecipeCard(r, r.key && r.key.startsWith("kidrecipe-") ? r.key : null))) : h("div",{class:"empty"}, f === "Favourites" ? "Tap Favourite on the recipes she likes." : "No recipes here yet."),
+    tipBox(FOOD_SAFETY,"plum")
+  ];
+}
+function editChild(){
+  const p = profile();
+  openForm("Your daughter", [
+    {k:"childName",l:"Name",ph:"Her name"},
+    {k:"childDob",l:"Birth date",t:"date",req:true},
+    {k:"childNotes",l:"Allergies, clinic, doctor",t:"textarea"}
+  ], p, async o => { await put("profile", {...p, ...o, kind:"profile"}); });
+}
+function editSchool(s){
+  openForm(s ? "Edit" : "Add school item", [
+    {k:"type",l:"Type",t:"select",opts:["Invoice","Newsletter","Information","Other"]},
+    {k:"title",l:"Title",req:true,ph:"e.g. December fees"},
+    {k:"date",l:"Date",t:"date",def:todayStr()},
+    {k:"amount",l:"Amount in rand (invoices)",t:"number",step:"0.01",min:0},
+    {k:"paid",l:"Paid",t:"check"},
+    {k:"text",l:"Details",t:"textarea"},
+    {k:"file",l:"Photo or PDF",t:"file"}
+  ], s, async o => { await put(s ? s.id : "school-"+uid(), {...(s||{}), ...o, kind:"school"}); },
+  s ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(s.id);}},"Delete") : null);
+}
+
+/* ---------- More hub ---------- */
+const MORE = [
+  {v:"daughter", name:"Lienke", sub:"Milestones, vaccinations, school, food"},
+  {v:"money", name:"Money", sub:"Budget, spending, savings, lessons"},
+  {v:"car", name:"Car", sub:"Services, licence disc, costs"},
+  {v:"cooking", name:"Cooking", sub:"Learn the basics, easy recipes, your own"},
+  {v:"meals", name:"Meal plan", sub:"This week's dinners and the shopping list"},
+  {v:"zubi", name:"Zubi", sub:"Vet visits, vaccinations, deworming"},
+  {v:"documents", name:"Documents", sub:"IDs, cards, certificates and papers"},
+  {v:"week", name:"Weekly check-in", sub:"Your week ahead and how last week went"},
+  {v:"emergency", name:"Seizure card", sub:"Show this to someone in an emergency"},
+  {v:"backup", name:"Backup", sub:"Save or restore everything on this phone"}
+];
+function viewMore(){
+  return h("div",{class:"grid2"}, MORE.map(m => h("a",{href:"#"+m.v,class:"card hub"}, h("h2",null,m.v==="daughter" ? (profile().childName||"Daughter") : m.v==="zubi" ? ((items.get("pet")||{}).name||"Zubi") : m.name), h("div",{class:"muted small"},m.sub))));
+}
+
+/* ---------- Money ---------- */
+const MONEY_CATS = ["Groceries","Rent or bond","Transport and petrol","Medical","Lienke","Zubi","Electricity and water","Airtime and data","Insurance","Debt payments","Eating out and treats","Other"];
+const R = n => "R "+(Math.round(Number(n)||0)).toLocaleString("en-ZA").replace(/[,\s]/g," ");
+const LESSONS = [
+  {k:"track", name:"Know where your money goes", text:"For one month, write down every rand you spend here, even R20 for bread. Most people find one or two surprises, like takeaways or airtime, that add up to hundreds of rand. You can't fix what you can't see."},
+  {k:"5030", name:"The 50/30/20 starting point", text:"A simple split for your take-home pay: about 50% for needs (rent, food, transport, medical), 30% for wants (eating out, clothes, treats) and 20% for savings and paying off debt. If needs take more than half, that's normal at first. Aim to move a little closer each month."},
+  {k:"emerg", name:"Build an emergency fund", text:"Start with R1 000 in a separate savings account you don't touch. Then build it up to three months of essential costs. It's what stops a car repair or vet bill from turning into debt."},
+  {k:"debt", name:"Pay off expensive debt first", text:"Store cards, credit cards and personal loans charge the most interest. Pay the minimum on everything, then put any extra on the one with the highest interest rate. Or, if you need a quick win, the one with the smallest balance. When one is paid off, roll that payment onto the next."},
+  {k:"tfsa", name:"Tax-free savings accounts", text:"In South Africa you can put up to R36 000 a year (R500 000 in your lifetime) into a tax-free savings account. You pay no tax on the interest or growth. Don't go over the yearly limit: the extra is taxed at 40%. Even R200 a month is worth starting."},
+  {k:"pmb", name:"Epilepsy and your medical aid", text:"Epilepsy is on the Chronic Disease List, so medical schemes must cover its treatment as a Prescribed Minimum Benefit. Make sure your epilepsy is registered as a chronic condition with your scheme, so Epitec is paid from chronic benefits and not your day-to-day savings. Phone them and ask if you're not sure."},
+  {k:"debit", name:"Check your debit orders", text:"Once a month, look at your bank statement for debit orders and subscriptions. Cancel what you don't use. Watch out for small ones you never signed up for, and dispute them with your bank."},
+  {k:"groc", name:"Spend less on groceries", text:"Shop with a list and stick to it. House brands are often the same quality for less. Use your store loyalty cards, buy staples like rice, pasta and tinned food in bulk when they're on special, and plan meals for the week so less food goes to waste."},
+  {k:"fees", name:"Compare bank fees", text:"Bank fees can cost R100 to R300 a month. Digital banks and basic accounts often charge much less. Check what you pay now and what you'd pay elsewhere."}
+];
+function monthKey(d){ return d.slice(0,7); }
+function curMonth(){ return ui.month || todayStr().slice(0,7); }
+function shiftMonth(mk, n){ const [y,m] = mk.split("-").map(Number); const d = new Date(y, m-1+n, 1); return d.getFullYear()+"-"+pad(d.getMonth()+1); }
+function monthName(mk){ const [y,m] = mk.split("-").map(Number); return ["January","February","March","April","May","June","July","August","September","October","November","December"][m-1]+" "+y; }
+function moneyMonth(mk){
+  const b = items.get("budget") || {}, cats = b.cats || {};
+  const tx = all("txn").filter(t => monthKey(t.date) === mk);
+  const spent = {}; let out = 0, extraIn = 0;
+  for (const t of tx){ if (t.type === "in") extraIn += Number(t.amount)||0; else { out += Number(t.amount)||0; spent[t.cat] = (spent[t.cat]||0) + (Number(t.amount)||0); } }
+  const income = (Number(b.income)||0) + extraIn;
+  return { b, cats, tx, spent, out, income, left: income - out };
+}
+function moneyTip(m){
+  const over = Object.keys(m.cats).filter(c => m.cats[c] > 0 && (m.spent[c]||0) > m.cats[c]);
+  if (over.length) return over[0]+" is over budget this month by "+R((m.spent[over[0]]||0) - m.cats[over[0]])+". Look at the last few entries there and see which one you could skip next month.";
+  if (!m.b.income) return "Start by adding what you earn each month under Budget. Then the app can show you what's left to spend.";
+  if (!all("goal").some(g => /emerg/i.test(g.name))) return "You don't have an emergency fund goal yet. Add one and start with R1 000. It's the best protection against new debt.";
+  const top = Object.entries(m.spent).sort((a,b)=>b[1]-a[1])[0];
+  if (top) return "Your biggest spend this month is "+top[0]+" at "+R(top[1])+". Is there one small change that would bring it down by 10%?";
+  return "Add your spending as you go. Doing it the same day takes ten seconds and keeps the picture honest.";
+}
+function viewMoney(){
+  $("#hdr-action").append(addBtn("Spending",()=>editTxn(null)));
+  const mk = curMonth(), m = moneyMonth(mk);
+  const budgeted = MONEY_CATS.concat(Object.keys(m.cats).filter(c=>!MONEY_CATS.includes(c))).filter(c => (m.cats[c]||0) > 0 || (m.spent[c]||0) > 0);
+  const pct = m.income ? Math.min(100, (m.out / m.income) * 100) : 0;
+  const goals = all("goal");
+  const txs = m.tx.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  return [
+    h("div",{class:"row between"},
+      h("button",{class:"btn",type:"button","aria-label":"Previous month",onclick:()=>{ui.month=shiftMonth(mk,-1);saveUi();render();}},"‹"),
+      h("h2",null,monthName(mk)),
+      h("button",{class:"btn",type:"button","aria-label":"Next month",onclick:()=>{ui.month=shiftMonth(mk,1);saveUi();render();}},"›")),
+    h("div",{class:"card"},
+      h("div",{class:"row",style:"gap:24px"},
+        h("div",{class:"stat"}, h("b",null,R(m.income)), h("span",{class:"muted small"},"coming in")),
+        h("div",{class:"stat"}, h("b",null,R(m.out)), h("span",{class:"muted small"},"spent")),
+        h("div",{class:"stat"}, h("b",{style: m.left < 0 ? "color:var(--bad)" : ""},R(m.left)), h("span",{class:"muted small"}, m.left < 0 ? "over" : "left"))),
+      h("div",{class:"meter "+(pct>=100?"bad":pct>=85?"warn":"")}, h("i",{style:"width:"+pct+"%"})),
+      h("div",{class:"row"}, h("button",{class:"btn",type:"button",onclick:editBudget},"Budget"), h("button",{class:"btn",type:"button",onclick:()=>editTxn(null,"in")},"+ Extra income"))),
+    tipBox(moneyTip(m)),
+    h("div",{class:"card"},
+      sectionHead("By category"),
+      budgeted.length ? h("div",{class:"list"}, budgeted.map(c => { const s = m.spent[c]||0, b = m.cats[c]||0, p = b ? Math.min(100, s/b*100) : 100;
+        return h("div",{class:"item",style:"flex-direction:column;gap:6px"},
+          h("div",{class:"row between",style:"width:100%"}, h("span",null,c), h("span",{class:"small",style:"font-variant-numeric:tabular-nums"}, R(s)+(b ? " of "+R(b) : ""))),
+          h("div",{class:"meter "+(b && s>b ? "bad" : b && s>b*.85 ? "warn" : ""),style:"width:100%"}, h("i",{style:"width:"+p+"%"}))); }))
+      : h("div",{class:"empty"},"Set a budget per category, then add spending as it happens.")),
+    h("div",{class:"card"},
+      sectionHead("This month's entries"),
+      txs.length ? h("div",{class:"list"}, txs.slice(0,50).map(t => h("div",{class:"item"},
+        h("div",{class:"datebox"}, h("b",null,parse(t.date).getDate()), h("span",null,MON[parse(t.date).getMonth()])),
+        h("div",{class:"grow"}, h("div",{class:"t"}, t.note || t.cat || "Income"), h("div",{class:"small muted"}, t.type==="in" ? "Income" : t.cat)),
+        h("b",{style:"font-variant-numeric:tabular-nums;"+(t.type==="in"?"color:var(--good)":"")}, (t.type==="in"?"+":"")+R(t.amount)),
+        h("button",{class:"btn ghost small",type:"button",onclick:()=>editTxn(t)},"Edit"))))
+      : h("div",{class:"empty"},"No entries for "+monthName(mk)+" yet.")),
+    h("div",{class:"card"},
+      sectionHead("Savings goals", addBtn("Goal",()=>editGoal(null))),
+      goals.length ? h("div",{class:"list"}, goals.map(g => { const p = g.target ? Math.min(100, (g.saved||0)/g.target*100) : 0;
+        return h("div",{class:"item",style:"flex-direction:column;gap:6px"},
+          h("div",{class:"row between",style:"width:100%"}, h("b",null,g.name), h("span",{class:"small",style:"font-variant-numeric:tabular-nums"}, R(g.saved||0)+" of "+R(g.target))),
+          h("div",{class:"meter",style:"width:100%"}, h("i",{style:"width:"+p+"%"})),
+          h("div",{class:"row"}, h("button",{class:"btn",type:"button",onclick:()=>openForm("Add to "+g.name,[{k:"amt",l:"Amount (R)",t:"number",req:true,min:0,step:"0.01"}],null,async o=>{ await put(g.id,{...g,saved:(Number(g.saved)||0)+(o.amt||0)}); toast(p+(o.amt/g.target*100) >= 100 ? "Goal reached. Well done!" : "Added "+R(o.amt)); })},"+ Add money"),
+            g.by ? h("span",{class:"muted small"},"By "+niceY(g.by)) : null,
+            h("button",{class:"btn ghost small",type:"button",onclick:()=>editGoal(g)},"Edit"))); }))
+      : h("div",{class:"empty"},"Try an emergency fund first: R1 000 to start.")),
+    h("div",{class:"card"},
+      sectionHead("Learn money skills"),
+      h("div",{class:"muted small"}, LESSONS.filter(l=>items.get("learn-"+l.k)).length+" of "+LESSONS.length+" read"),
+      h("div",{class:"list"}, LESSONS.map(l => { const read = items.get("learn-"+l.k);
+        return h("details",{class:"item",style:"display:block"},
+          h("summary",{style:"color:var(--fg)"}, l.name, read ? h("span",{class:"chip ok",style:"margin-left:8px"},"Read") : null),
+          h("p",{class:"small",style:"margin:6px 0"}, l.text),
+          read ? null : h("button",{class:"btn small",type:"button",onclick:()=>put("learn-"+l.k,{kind:"learn",key:l.k,date:todayStr()})},"Mark as read")); })))
+  ];
+}
+function editTxn(t, type){
+  const isIn = t ? t.type === "in" : type === "in";
+  const fields = [{k:"amount",l:"Amount (R)",t:"number",req:true,min:0,step:"0.01"}];
+  if (!isIn) fields.push({k:"cat",l:"Category",t:"select",opts:MONEY_CATS});
+  fields.push({k:"date",l:"Date",t:"date",req:true,def:todayStr()}, {k:"note",l:isIn ? "From" : "What was it?",ph:isIn ? "e.g. Side job" : "e.g. Checkers groceries"});
+  openForm(t ? "Edit entry" : isIn ? "Extra income" : "Add spending", fields, t, async o => {
+    await put(t ? t.id : "txn-"+uid(), {...(t||{}), ...o, type: isIn ? "in" : "out", kind:"txn"});
+    if (!t){ const mk = monthKey(o.date); if (mk !== curMonth()){ ui.month = mk; saveUi(); } }
+  }, t ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(t.id);}},"Delete") : null);
+}
+function editBudget(){
+  const b = items.get("budget") || {}, cats = b.cats || {};
+  const init = {income: b.income}; MONEY_CATS.forEach((c,i) => init["c"+i] = cats[c]);
+  openForm("Monthly budget", [{k:"income",l:"Take-home pay per month (R)",t:"number",min:0,help:"What lands in your account after tax and deductions."}]
+    .concat(MONEY_CATS.map((c,i) => ({k:"c"+i,l:c+" (R)",t:"number",min:0}))), init, async o => {
+    const nc = {}; MONEY_CATS.forEach((c,i) => { if (o["c"+i]) nc[c] = o["c"+i]; });
+    await put("budget", {kind:"budget", income:o.income||0, cats:nc});
+    const total = Object.values(nc).reduce((a,b)=>a+b,0);
+    toast(o.income && total > o.income ? "Budget is "+R(total-o.income)+" more than your pay. Try trimming a want." : "Budget saved");
+  });
+}
+function editGoal(g){
+  openForm(g ? "Edit goal" : "New savings goal", [
+    {k:"name",l:"Goal",req:true,ph:"e.g. Emergency fund"},
+    {k:"target",l:"Target (R)",t:"number",req:true,min:0},
+    {k:"saved",l:"Saved so far (R)",t:"number",min:0,def:0},
+    {k:"by",l:"Target date (optional)",t:"date"}
+  ], g, async o => { await put(g ? g.id : "goal-"+uid(), {...(g||{}), ...o, kind:"goal"}); },
+  g ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(g.id);}},"Delete") : null);
+}
+
+/* ---------- Car ---------- */
+const CAR_TIPS = [
+  "Check tyre pressure once a month at a petrol station, using the numbers on the sticker inside the driver's door.",
+  "Your licence disc must be renewed every year. You can renew online in some provinces or at the post office or licensing office.",
+  "Check the oil and water every few weeks with the engine cold. The oil should sit between the two marks on the dipstick.",
+  "Tyres need at least 1 mm of tread by law. If the tread is close to the small bumps in the grooves, it's time to replace them.",
+  "Keep your service book stamped. A full service history makes the car easier to sell and keeps the warranty valid."
+];
+function carInfo(){
+  const c = items.get("car") || {};
+  const logs = all("carlog").sort((a,b)=>b.date.localeCompare(a.date));
+  const lastSvc = logs.find(l => l.type === "Service");
+  const months = c.svcMonths || 12, kmInt = c.svcKm || 15000;
+  const svcDate = lastSvc ? addDays(lastSvc.date, Math.round(months*30.44)) : null;
+  const svcKm = lastSvc && lastSvc.km ? lastSvc.km + kmInt : null;
+  return { c, logs, lastSvc, svcDate, svcKm };
+}
+function viewCar(){
+  $("#hdr-action").append(addBtn("Log",()=>editCarLog(null)));
+  const { c, logs, lastSvc, svcDate, svcKm } = carInfo(), t = todayStr();
+  const yr = t.slice(0,4), spentYr = logs.filter(l => l.date.startsWith(yr)).reduce((a,l)=>a+(Number(l.cost)||0),0);
+  const dueChip = (d, label) => { if (!d) return h("span",{class:"chip"},"Not set"); const n = diffDays(t,d); return h("span",{class: n < 0 ? "chip bad" : n <= 30 ? "chip warn" : "chip ok"}, n < 0 ? label+" overdue" : label+" "+rel(n)); };
+  const kmLeft = svcKm && c.km ? svcKm - c.km : null;
+  return [
+    h("div",{class:"card"},
+      sectionHead(c.make ? c.make+(c.model?" "+c.model:"") : "Your car", h("button",{class:"btn ghost",type:"button",onclick:editCar},"Edit")),
+      c.make ? h("div",{class:"row small muted",style:"gap:12px"}, c.reg ? "Reg "+c.reg : null, c.km ? Number(c.km).toLocaleString("en-ZA").replace(/,/g," ")+" km" : null, c.insurer ? "Insured with "+c.insurer : null)
+             : h("div",{class:"empty"},"Add your car's details: make, registration, licence disc date and service interval.")),
+    h("div",{class:"grid2"},
+      h("div",{class:"card"}, h("div",{class:"eyebrow"},"Next service"),
+        h("h3",null, svcDate ? nice(svcDate) : "Log your last service"),
+        h("div",{class:"row"}, dueChip(svcDate,"Due"), kmLeft != null ? h("span",{class: kmLeft < 0 ? "chip bad" : kmLeft < 1500 ? "chip warn" : "chip"}, kmLeft < 0 ? Math.abs(kmLeft)+" km over" : kmLeft.toLocaleString("en-ZA").replace(/,/g," ")+" km to go") : null),
+        h("div",{class:"muted small"}, lastSvc ? "Last service "+niceY(lastSvc.date)+(lastSvc.km?" at "+lastSvc.km+" km":"")+". Every "+(c.svcMonths||12)+" months or "+(c.svcKm||15000).toLocaleString("en-ZA").replace(/,/g," ")+" km." : "Add a log entry of type Service."),
+        svcDate && svcDate >= t ? gcalChip({gcal:c.gcalSvc===svcDate?"added":null}, async()=>{ const r = await addToGoogle({title:"Car service due", date:svcDate, time:"09:00", notes:"Book the car service.", reminders:[20160, 10080, 1440]}); if (r.ok) await put("car",{...c,gcalSvc:svcDate}); toast(r.ok?"Google Calendar opened. Tap Save there.":r.msg); }) : null),
+      h("div",{class:"card"}, h("div",{class:"eyebrow"},"Licence disc"),
+        h("h3",null, c.licence ? "Expires "+niceY(c.licence) : "Add the expiry date"),
+        h("div",{class:"row"}, dueChip(c.licence,"Expires")),
+        c.licence && c.licence >= t ? gcalChip({gcal:c.gcalLic===c.licence?"added":null}, async()=>{ const r = await addToGoogle({title:"Renew car licence disc", date:addDays(c.licence,-21), time:"09:00", notes:"Licence disc expires "+niceY(c.licence)+".", reminders:[1440, 0]}); if (r.ok) await put("car",{...c,gcalLic:c.licence}); toast(r.ok?"Google Calendar opened. Tap Save there.":r.msg); }) : null)),
+    h("div",{class:"card"},
+      sectionHead("Log", h("span",{class:"muted small"}, R(spentYr)+" spent in "+yr)),
+      logs.length ? h("div",{class:"list"}, logs.slice(0,40).map(l => h("div",{class:"item"},
+        h("div",{class:"datebox"}, h("b",null,parse(l.date).getDate()), h("span",null,MON[parse(l.date).getMonth()])),
+        h("div",{class:"grow"}, h("div",{class:"t"}, l.type+(l.where?" · "+l.where:"")), h("div",{class:"small muted"}, [l.km ? l.km+" km" : null, l.notes].filter(Boolean).join(" · "))),
+        l.cost ? h("b",{style:"font-variant-numeric:tabular-nums"},R(l.cost)) : null,
+        h("button",{class:"btn ghost small",type:"button",onclick:()=>editCarLog(l)},"Edit"))))
+      : h("div",{class:"empty"},"Services, tyres, repairs and licence renewals. Add costs to see what the car really costs you.")),
+    tipBox(tipOfDay(CAR_TIPS))
+  ];
+}
+function editCar(){
+  const c = items.get("car") || {};
+  openForm("Car details", [
+    {k:"make",l:"Make",ph:"e.g. Toyota"}, {k:"model",l:"Model",ph:"e.g. Corolla"},
+    {k:"reg",l:"Registration number"}, {k:"km",l:"Odometer now (km)",t:"number",min:0},
+    {k:"licence",l:"Licence disc expiry",t:"date"},
+    {k:"svcMonths",l:"Service every … months",t:"number",min:1,def:12},
+    {k:"svcKm",l:"Service every … km",t:"number",min:1000,def:15000,help:"Check the service book. 15 000 km or 12 months is common."},
+    {k:"insurer",l:"Insurer and policy number"}, {k:"roadside",l:"Roadside assistance number"}
+  ], c, async o => { await put("car", {...c, ...o, kind:"car"}); });
+}
+function editCarLog(l){
+  openForm(l ? "Edit log entry" : "Add to car log", [
+    {k:"type",l:"Type",t:"select",opts:["Service","Tyres","Repair","Licence renewal","Fuel","Other"]},
+    {k:"date",l:"Date",t:"date",req:true,def:todayStr()},
+    {k:"km",l:"Odometer (km)",t:"number",min:0},
+    {k:"cost",l:"Cost (R)",t:"number",min:0,step:"0.01"},
+    {k:"where",l:"Where",ph:"e.g. dealership, tyre shop"},
+    {k:"notes",l:"Notes",t:"textarea"}
+  ], l, async o => {
+    await put(l ? l.id : "carlog-"+uid(), {...(l||{}), ...o, kind:"carlog"});
+    const c = items.get("car") || {};
+    if (o.km && (!c.km || o.km > c.km)) await put("car", {...c, km:o.km, kind:"car"});
+    if (o.type === "Licence renewal"){ toast("Saved. Update the new licence expiry date in car details."); }
+  }, l ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(l.id);}},"Delete") : null);
+}
+
+/* ---------- Cooking ---------- */
+const SKILLS = [
+  {k:"egg", name:"Boil an egg", how:"Put the egg in a pot, cover with cold water, bring to the boil. Then 6 minutes for soft, 10 for hard. Move it to cold water so it's easy to peel."},
+  {k:"rice", name:"Cook rice", how:"1 cup of rice to 2 cups of water and a pinch of salt. Bring to the boil, put the lid on, turn to the lowest heat for 15 minutes. Don't lift the lid. Fluff with a fork."},
+  {k:"pasta", name:"Cook pasta", how:"Use a big pot of boiling salted water. Add the pasta, stir so it doesn't stick, and cook for the time on the packet. Taste a piece: it should be soft with a little bite. Drain."},
+  {k:"mince", name:"Brown mince", how:"Heat a little oil in a pan on medium-high. Add the mince and break it up with a wooden spoon. Leave it to brown before stirring. It's done when no pink is left."},
+  {k:"onion", name:"Chop and fry an onion", how:"Cut it in half through the root, peel, lay flat and slice. Fry in a little oil on medium for 5 to 8 minutes until soft and golden. Most meals start here."},
+  {k:"roast", name:"Roast vegetables", how:"Cut veg into similar-sized pieces, toss with oil and salt, spread on a tray in one layer. 200°C for 25 to 35 minutes, turning once, until brown at the edges."},
+  {k:"chicken", name:"Cook chicken safely", how:"Chicken must be cooked all the way through. Cut into the thickest part: the juices should be clear, with no pink. Wash your hands and the board after handling raw chicken."},
+  {k:"left", name:"Store leftovers safely", how:"Get leftovers into the fridge within two hours and eat them within three days. Reheat until steaming hot all the way through. Freeze anything you won't eat in time."}
+];
+const COOK = [
+  {k:"bolog", name:"One-pot spaghetti bolognese", time:"35 min", serves:"4", ing:["500 g beef mince","1 onion, chopped","1 carrot, grated","1 tin chopped tomatoes","2 tbsp tomato paste","1 stock cube","250 g spaghetti","Oil, salt, pepper"],
+    steps:["Fry the onion in a little oil for 5 minutes.","Add the mince and brown it, breaking it up.","Stir in the carrot, tomatoes, tomato paste, crumbled stock cube and 1 cup of water. Simmer 15 minutes.","Meanwhile, cook the spaghetti in another pot. Drain and serve with the sauce. Lienke can have some too, chopped small."]},
+  {k:"tray", name:"Chicken and veg tray bake", time:"45 min", serves:"3–4", ing:["6 chicken thighs or drumsticks","2 potatoes, cubed","Half a butternut, cubed","1 onion, cut in wedges","3 tbsp oil","2 tsp chicken spice"],
+    steps:["Heat the oven to 200°C.","Put everything on a big tray, add oil and spice, and mix with your hands.","Spread out in one layer with the chicken skin-side up.","Roast 40 to 45 minutes until the chicken is golden and cooked through."]},
+  {k:"friedrice", name:"Egg fried rice", time:"15 min", serves:"2", ing:["2 cups cooked rice (yesterday's is best)","2 eggs","1 cup frozen mixed veg","2 tbsp soy sauce","Oil"],
+    steps:["Heat oil in a big pan. Add the frozen veg and fry 3 minutes.","Add the rice and fry until hot, stirring.","Push the rice aside, crack in the eggs and scramble them, then mix through.","Add soy sauce and stir. Done."]},
+  {k:"curry", name:"Easy chicken curry", time:"40 min", serves:"4", ing:["500 g chicken breast or thigh, cubed","1 onion, chopped","2 tbsp mild curry powder","1 tin chopped tomatoes","1 cup water","2 potatoes, cubed","Rice to serve"],
+    steps:["Fry the onion in oil for 5 minutes. Add the curry powder and stir 1 minute.","Add the chicken and fry until it's white on the outside.","Add tomatoes, water and potatoes. Simmer 25 minutes with the lid half on, until the potatoes are soft.","Serve with rice. Use mild curry so Lienke can try it too."]},
+  {k:"soup", name:"Vegetable soup", time:"35 min", serves:"4–6", ing:["1 onion","2 carrots","2 potatoes","Half a butternut","2 stock cubes","1.5 litres water"],
+    steps:["Chop everything roughly.","Fry the onion in oil for 5 minutes, then add the rest of the veg, stock cubes and water.","Simmer 25 minutes until everything is soft.","Blend or mash. Freezes well in portions."]}
+];
+function viewCooking(){
+  $("#hdr-action").append(addBtn("My recipe",()=>editRecipe(null)));
+  const mine = all("recipe").sort((a,b)=>a.title.localeCompare(b.title));
+  const skillsDone = SKILLS.filter(s => items.get("skill-"+s.k)).length;
+  const recCard = r => { const tried = items.get("cook-"+r.k); return h("details",{class:"card recipe"},
+    h("summary",{style:"color:var(--fg)"}, h("span",{style:"font-family:var(--display);font-size:1.05rem"}, r.name), " ", h("span",{class:"muted small"}, r.time+" · serves "+r.serves), tried ? h("span",{class:"chip ok",style:"margin-left:6px"},"Made it") : null),
+    h("div",{class:"eyebrow"},"You need"), h("ul",{class:"small",style:"margin:0;padding-left:20px"}, r.ing.map(i => h("li",null,i))),
+    h("div",{class:"eyebrow"},"Steps"), h("ol",{class:"small"}, r.steps.map(s => h("li",null,s))),
+    h("div",null, tried ? h("span",{class:"muted small"},"Made "+niceY(tried.date)) : h("button",{class:"btn",type:"button",onclick:()=>put("cook-"+r.k,{kind:"cooked",key:r.k,date:todayStr()})},"I made this"))); };
+  return [
+    h("div",{class:"card"},
+      sectionHead("Kitchen basics", h("span",{class:"chip acc"}, skillsDone+" of "+SKILLS.length)),
+      h("div",{class:"muted small"},"Learn these eight and you can cook most everyday meals."),
+      h("div",{class:"list"}, SKILLS.map(s => { const d = items.get("skill-"+s.k); return h("div",{class:"item"+(d?" done":"")},
+        h("input",{type:"checkbox",class:"check","aria-label":s.name,checked:!!d,onchange:async ev=>{ if (ev.target.checked) await put("skill-"+s.k,{kind:"skill",key:s.k,date:todayStr()}); else await del("skill-"+s.k); }}),
+        h("div",{class:"grow"}, h("div",{class:"t"},s.name), h("div",{class:"small",style:"margin-top:2px"},s.how))); }))),
+    h("h2",null,"Easy recipes to start with"),
+    COOK.map(recCard),
+    h("div",{class:"card"},
+      sectionHead("My recipes"),
+      mine.length ? h("div",{class:"list"}, mine.map(r => h("div",{class:"item"},
+        h("div",{class:"grow"}, h("div",{class:"t"},r.title), r.ingredients ? h("div",{class:"small muted",style:"white-space:pre-wrap"},r.ingredients) : null, r.steps ? h("div",{class:"small",style:"white-space:pre-wrap;margin-top:4px"},r.steps) : null,
+          r.link && /^https:\/\//.test(r.link) ? h("a",{class:"file small",href:r.link,target:"_blank",rel:"noopener"},"Open recipe link") : null),
+        h("button",{class:"btn ghost small",type:"button",onclick:()=>editRecipe(r)},"Edit"))))
+      : h("div",{class:"empty"},"Save recipes you like, from family or online, so they're all in one place.")),
+    h("a",{href:"#meals",class:"btn primary",style:"align-self:flex-start;text-decoration:none"},"Plan this week's meals"),
+    h("a",{href:"#daughter",class:"btn",style:"align-self:flex-start;text-decoration:none"},"Food ideas for "+(profile().childName||"your daughter")),
+    tipBox("Cook once, eat twice: make a double batch of bolognese or curry and freeze half. That's a ready meal for a tired night.")
+  ];
+}
+function editRecipe(r){
+  openForm(r ? "Edit recipe" : "Save a recipe", [
+    {k:"title",l:"Name",req:true},
+    {k:"ingredients",l:"Ingredients",t:"textarea"},
+    {k:"steps",l:"Steps",t:"textarea"},
+    {k:"link",l:"Link (optional)",t:"url",ph:"https://"}
+  ], r, async o => { await put(r ? r.id : "recipe-"+uid(), {...(r||{}), ...o, kind:"recipe"}); },
+  r ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(r.id);}},"Delete") : null);
+}
+
+/* ---------- Daily doses ---------- */
+const DOSE_TIMES = { "Morning and night":["Morning","Night"], "Morning only":["Morning"], "Night only":["Night"], "No daily tick-off":[] };
+function medTimes(m){ if (m.times) return DOSE_TIMES[m.times] || []; return m.who === "me" ? ["Morning","Night"] : []; }
+function doseMeds(){ return all("med").filter(m => medTimes(m).length); }
+function dosesFor(date){ return (items.get("doses-"+date) || {}).taken || {}; }
+function firstDoseDay(){ const ds = all("doses").map(d => d.date).sort(); return ds[0] || null; }
+function missedOn(date){
+  const f = firstDoseDay(); if (!f || date < f || date >= todayStr()) return 0;
+  const tk = dosesFor(date); let n = 0;
+  for (const m of doseMeds()) for (const t of medTimes(m)) if (!tk[m.id+"_"+t]) n++;
+  return n;
+}
+async function toggleDose(date, key, on){
+  const cur = items.get("doses-"+date) || {kind:"doses", date, taken:{}};
+  const taken = {...(cur.taken||{})}; if (on) taken[key] = new Date().toTimeString().slice(0,5); else delete taken[key];
+  await put("doses-"+date, {...cur, kind:"doses", date, taken});
+}
+function dosesCard(){
+  const meds = doseMeds(); if (!meds.length) return null;
+  const t = todayStr(), tk = dosesFor(t), hr = new Date().getHours(), y = addDays(t,-1), ym = missedOn(y);
+  const s = items.get("settings") || {};
+  const rows = [];
+  for (const m of meds) for (const time of medTimes(m)){
+    const key = m.id+"_"+time, done = !!tk[key];
+    const late = !done && ((time === "Morning" && hr >= 10) || (time === "Night" && hr >= 22));
+    rows.push(h("div",{class:"item"+(done?" done":"")},
+      h("input",{type:"checkbox",class:"check","aria-label":m.name+" "+time,checked:done,onchange:e=>toggleDose(t,key,e.target.checked)}),
+      h("div",{class:"grow"}, h("div",{class:"t"}, m.name+" · "+time.toLowerCase()), h("div",{class:"small muted"}, done ? "Taken at "+tk[key] : (m.who==="dog" ? (m.forName||"Dog")+"'s dose" : "Not ticked yet"))),
+      late ? h("span",{class:"chip warn"},"Did you take it?") : null));
+  }
+  return h("div",{class:"card"},
+    sectionHead("Today's doses", s.doseAlarms ? h("span",{class:"chip acc"},"Daily alarms on") : h("button",{class:"btn ghost",type:"button",onclick:setDoseAlarms},"Set daily alarms")),
+    ym ? h("div",{class:"banner"}, "Yesterday "+ym+" dose"+(ym>1?"s weren't":" wasn't")+" ticked. ", h("button",{class:"btn ghost small",type:"button",onclick:()=>{ ui.doseDay=y; saveUi(); openYesterday(y); }},"Fix yesterday")) : null,
+    h("div",{class:"list"}, rows));
+}
+function openYesterday(y){
+  const fields = []; const init = {}; const tk = dosesFor(y);
+  for (const m of doseMeds()) for (const time of medTimes(m)){ const k = m.id+"_"+time; fields.push({k, l:m.name+" · "+time.toLowerCase()+" taken", t:"check"}); init[k] = !!tk[k]; }
+  openForm("Doses on "+nice(y), fields, init, async o => {
+    const taken = {}; for (const [k,v] of Object.entries(o)) if (v) taken[k] = tk[k] || "ticked later";
+    await put("doses-"+y, {kind:"doses", date:y, taken});
+  });
+}
+function setDoseAlarms(){
+  openForm("Daily dose alarms", [
+    {k:"morning",l:"Morning dose time",t:"time",def:"07:00"},
+    {k:"night",l:"Night dose time",t:"time",def:"19:00"}
+  ], null, async o => {
+    const start = todayStr(), names = doseMeds().filter(m=>m.who==="me").map(m=>m.name).join(" and ") || "your medicine";
+    const r1 = await addToGoogle({title:"Take "+names+" (morning)", date:start, time:o.morning||"07:00", notes:"Tick it off in El's Life Planner.", reminders:[0], rrule:"RRULE:FREQ=DAILY"});
+    if (r1.ok && window.LOCAL_APP){ await put("settings", {...(items.get("settings")||{}), kind:"settings", doseAlarms:{morning:o.morning, night:o.night}}); toastBtn("Morning alarm opened. Save it, then add the night one.", "Night alarm", () => addToGoogle({title:"Take "+names+" (night)", date:start, time:o.night||"19:00", notes:"Tick it off in Life Planner.", reminders:[0], rrule:"RRULE:FREQ=DAILY"})); return; }
+    const r2 = r1.ok ? await addToGoogle({title:"Take "+names+" (night)", date:start, time:o.night||"19:00", notes:"Tick it off in El's Life Planner.", reminders:[0], rrule:"RRULE:FREQ=DAILY"}) : r1;
+    if (r1.ok && r2.ok){ await put("settings", {...(items.get("settings")||{}), kind:"settings", doseAlarms:{morning:o.morning, night:o.night}}); toast("Google Calendar opened. Tap Save there."); }
+    else toast(r1.ok ? r2.msg : r1.msg);
+  });
+}
+
+/* ---------- Emergency card ---------- */
+function viewEmergency(){
+  const e = items.get("emergency") || {}, p = profile();
+  const myMeds = all("med").filter(m => m.who === "me");
+  const big = "font-size:1.15rem";
+  return [
+    h("div",{class:"card",style:"background:var(--bad-soft);border-color:var(--bad)"},
+      h("div",{class:"eyebrow",style:"color:var(--bad)"},"Medical information"),
+      h("h1",{style:"font-size:2rem"},"I have epilepsy"),
+      h("div",{style:big}, "If I'm having a seizure, please stay with me and follow the steps below."),
+      e.mySeizures ? h("div",null, h("b",null,"What my seizures look like: "), e.mySeizures) : null),
+    h("div",{class:"card"},
+      h("h2",null,"During a seizure"),
+      h("ol",{style:"margin:0;padding-left:22px;"+big},
+        h("li",null,"Stay calm and stay with me. Note the time it started."),
+        h("li",null,"Move hard or sharp things away. Put something soft under my head."),
+        h("li",null,"Do not hold me down. Do not put anything in my mouth."),
+        h("li",null,"When the shaking stops, roll me onto my side and check I'm breathing."),
+        h("li",null,"Stay with me until I'm fully awake. I may be confused for a while."))),
+    h("div",{class:"card",style:"border-color:var(--bad)"},
+      h("h2",null,"Call an ambulance if"),
+      h("ul",{style:"margin:0;padding-left:22px"},
+        h("li",null,"the seizure lasts longer than 5 minutes"),
+        h("li",null,"another seizure starts soon after the first"),
+        h("li",null,"I'm injured, having trouble breathing, or it happened in water")),
+      h("div",{class:"row",style:"gap:18px"},
+        h("div",{class:"stat"}, h("b",{style:"color:var(--bad);user-select:all"},"10177"), h("span",{class:"small muted"},"Ambulance")),
+        h("div",{class:"stat"}, h("b",{style:"color:var(--bad);user-select:all"},"112"), h("span",{class:"small muted"},"Emergency from any cellphone")))),
+    h("div",{class:"card"},
+      h("h2",null,"Contacts"),
+      h("div",{class:"list"},
+        [[e.c1Name,e.c1Phone],[e.c2Name,e.c2Phone],[e.doctor ? "Dr: "+e.doctor : null, e.doctorPhone]].filter(x=>x[0]||x[1]).map(([n,ph]) =>
+          h("div",{class:"item"}, h("div",{class:"grow"}, h("div",{class:"t"},n||"Contact")), ph ? h("b",{style:"user-select:all;font-variant-numeric:tabular-nums;"+big},ph) : null)),
+        !(e.c1Name||e.c1Phone) ? h("div",{class:"empty"},"Add an emergency contact so someone can call them.") : null)),
+    h("div",{class:"card"},
+      h("h2",null,"My medicine"),
+      myMeds.length ? h("ul",{style:"margin:0;padding-left:22px"}, myMeds.map(m => h("li",null, m.name+(m.dose?": "+m.dose:"")))) : h("div",{class:"empty"},"No medicines listed."),
+      e.allergies ? h("div",null, h("b",null,"Allergies: "), e.allergies) : null,
+      p.aidName ? h("div",null, h("b",null,"Medical aid: "), p.aidName+(p.aidNumber?" · "+p.aidNumber:"")+(p.aidPhone?" · "+p.aidPhone:"")) : null,
+      e.extra ? h("div",null, e.extra) : null),
+    h("button",{class:"btn",type:"button",style:"align-self:flex-start",onclick:editEmergency},"Edit this card"),
+    tipBox("Show your family where this is: Today, the red Seizure card button. It works without internet.")
+  ];
+}
+function editEmergency(){
+  const e = items.get("emergency") || {};
+  openForm("Emergency card", [
+    {k:"c1Name",l:"Emergency contact 1",ph:"Name and relationship"}, {k:"c1Phone",l:"Phone",t:"tel"},
+    {k:"c2Name",l:"Emergency contact 2"}, {k:"c2Phone",l:"Phone",t:"tel"},
+    {k:"doctor",l:"Doctor or neurologist"}, {k:"doctorPhone",l:"Doctor's phone",t:"tel"},
+    {k:"mySeizures",l:"What my seizures look like",t:"textarea",ph:"e.g. I stare and don't respond, then may fall and shake for 1–2 minutes"},
+    {k:"allergies",l:"Allergies"},
+    {k:"extra",l:"Anything else helpers should know",t:"textarea"}
+  ], e, async o => { await put("emergency", {...e, ...o, kind:"emergency"}); });
+}
+
+/* ---------- Seizure patterns and report ---------- */
+function patterns(days){
+  const t = todayStr(), from = addDays(t, -days);
+  const hs = all("health").filter(x => x.date >= from && x.date <= t);
+  const sz = hs.filter(x => x.seizure), other = hs.filter(x => !x.seizure);
+  const avgOf = (arr,k) => { const v = arr.map(x=>x[k]).filter(n=>n!=null && n!==""); return v.length ? v.reduce((a,b)=>a+Number(b),0)/v.length : null; };
+  const missedNear = d => (items.get("health-"+d)||{}).missed || missedOn(d) > 0 || missedOn(addDays(d,-1)) > 0;
+  const lines = [];
+  if (sz.length >= 2){
+    const s1 = avgOf(sz,"sleep"), s2 = avgOf(other,"sleep");
+    if (s1 != null && s2 != null) lines.push(s1 < s2 - 0.5 ? "On seizure days you slept about "+s1.toFixed(1)+" hours, compared with "+s2.toFixed(1)+" on other days. Less sleep may be a trigger for you." : "Sleep looks about the same on seizure days ("+s1.toFixed(1)+" h) and other days ("+s2.toFixed(1)+" h).");
+    const st1 = avgOf(sz,"stress"), st2 = avgOf(other,"stress");
+    if (st1 != null && st2 != null) lines.push(st1 > st2 + 0.5 ? "Stress was higher on seizure days ("+st1.toFixed(1)+" out of 5, against "+st2.toFixed(1)+" on other days)." : "Stress levels look similar on seizure days and other days.");
+    const m = sz.filter(x => missedNear(x.date)).length;
+    lines.push(m ? m+" of "+sz.length+" seizures came on a day with a missed dose, or the day after one." : "None of the seizures came after a missed dose.");
+  }
+  return { hs, sz, lines };
+}
+function patternsCard(){
+  const p = patterns(90);
+  return h("div",{class:"card"},
+    sectionHead("Seizure patterns", h("a",{href:"#report",class:"btn ghost"},"Report for doctor")),
+    h("div",{class:"muted small"}, p.sz.length+" seizure"+(p.sz.length===1?"":"s")+" logged in the last 90 days."),
+    p.lines.length ? h("ul",{class:"small",style:"margin:0;padding-left:20px"}, p.lines.map(l => h("li",null,l)))
+      : h("div",{class:"empty"},"Patterns appear once there are at least two seizures logged. Daily check-ins with sleep and stress make them more useful."));
+}
+function reportText(){
+  const p = patterns(90), meds = all("med").filter(m=>m.who==="me");
+  const L = ["Seizure report for El, "+niceY(addDays(todayStr(),-90))+" to "+niceY(todayStr()), "",
+    "Medicine: "+(meds.map(m=>m.name+(m.dose?" ("+m.dose+")":"")).join("; ")||"none listed"),
+    "Seizures logged: "+p.sz.length, "Check-ins logged: "+p.hs.length, ""];
+  if (p.lines.length){ L.push("Patterns:"); p.lines.forEach(l => L.push("- "+l)); L.push(""); }
+  L.push("Seizure days:");
+  p.sz.sort((a,b)=>a.date.localeCompare(b.date)).forEach(x => L.push("- "+niceY(x.date)+": "+[x.sleep!=null&&x.sleep!==""?x.sleep+" h sleep":null, x.stress?"stress "+x.stress+"/5":null, x.missed?"missed dose":null, x.notes||null].filter(Boolean).join(", ")));
+  if (!p.sz.length) L.push("- none");
+  return L.join("\n");
+}
+function viewReport(){
+  const txt = reportText();
+  const pre = h("pre",{id:"report-text",style:"white-space:pre-wrap;font-family:var(--body);margin:0;font-size:.95rem;user-select:all"}, txt);
+  return [
+    h("div",{class:"muted small"},"A summary of the last 90 days to show or send to your neurologist."),
+    h("div",{class:"card"}, pre),
+    h("div",{class:"row"},
+      h("button",{class:"btn primary",type:"button",onclick:async()=>{ try { await navigator.clipboard.writeText(txt); toast("Copied. Paste it into an email or WhatsApp."); } catch(e){ const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("Text selected. Use Copy from your phone's menu."); } }},"Copy report"),
+      h("a",{href:"#medical",class:"btn"},"Back to Medical"))
+  ];
+}
+
+/* ---------- Documents vault ---------- */
+const DOC_CATS = ["ID and personal","Medical","Lienke","Zubi","Car","Home","Money","Other"];
+function viewDocuments(){
+  $("#hdr-action").append(addBtn("Add",()=>editDoc(null)));
+  const docs = all("doc").sort((a,b)=>a.title.localeCompare(b.title)), t = todayStr();
+  const cats = ["All"].concat(DOC_CATS);
+  const shown = (ui.docCat||"All") === "All" ? docs : docs.filter(d => d.cat === ui.docCat);
+  return [
+    h("div",{class:"muted small"},"Only you can see these. Add a photo of each document and the app reminds you before anything expires."),
+    h("div",{class:"filters"}, cats.map(c => h("button",{type:"button","aria-pressed":String((ui.docCat||"All")===c),onclick:()=>{ui.docCat=c;saveUi();render();}},c))),
+    h("div",{class:"card"}, shown.length ? h("div",{class:"list"}, shown.map(d => { const n = d.expires ? diffDays(t, d.expires) : null;
+      return h("div",{class:"item"},
+        h("div",{class:"grow"}, h("div",{class:"t"},d.title),
+          h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip"},d.cat), d.number ? h("span",{style:"user-select:all"},d.number) : null,
+            d.expires ? h("span",{class: n < 0 ? "chip bad" : n <= 60 ? "chip warn" : "chip ok"}, n < 0 ? "Expired "+niceY(d.expires) : "Expires "+niceY(d.expires)) : null),
+          d.notes ? h("div",{class:"small",style:"margin-top:4px;white-space:pre-wrap"},d.notes) : null,
+          d.assetId ? h("a",{class:"file small",href:"#",onclick:e=>openFile(e,d.assetId)},"Open "+(d.assetName||"file")) : null),
+        h("button",{class:"btn ghost small",type:"button",onclick:()=>editDoc(d)},"Edit")); }))
+      : h("div",{class:"empty"},"Start with your ID, medical aid card, Lienke's birth certificate and the car's registration papers."))
+  ];
+}
+function editDoc(d){
+  openForm(d ? "Edit document" : "Add a document", [
+    {k:"cat",l:"Category",t:"select",opts:DOC_CATS},
+    {k:"title",l:"Document",req:true,ph:"e.g. My ID, Lienke's birth certificate"},
+    {k:"number",l:"Number (optional)"},
+    {k:"expires",l:"Expiry date (optional)",t:"date"},
+    {k:"notes",l:"Notes",t:"textarea",ph:"Where the original is kept"},
+    {k:"file",l:d && d.assetId ? "Replace photo or PDF" : "Photo or PDF",t:"file"}
+  ], d, async o => { await put(d ? d.id : "doc-"+uid(), {...(d||{}), ...o, kind:"doc"}); },
+  d ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(d.id);}},"Delete") : null);
+}
+
+/* ---------- Meal plan and shopping ---------- */
+function weekStart(s){ const d = parse(s); const wd = (d.getDay()+6)%7; d.setDate(d.getDate()-wd); return ymd(d); }
+function viewMeals(){
+  const ws = ui.week || weekStart(todayStr()), plan = items.get("meals-"+ws) || {days:{}};
+  const shop = items.get("shopping") || {list:[]}; const list = shop.list || [];
+  const gm = moneyMonth(todayStr().slice(0,7)), gb = gm.cats.Groceries || 0, gs = gm.spent.Groceries || 0;
+  const recipeNames = COOK.map(r=>r.name).concat(all("recipe").map(r=>r.title));
+  const days = [0,1,2,3,4,5,6].map(i => addDays(ws,i));
+  const saveShop = l => put("shopping", {kind:"shopping", list:l});
+  const addItems = async names => { const have = new Set(list.map(x=>x.t.toLowerCase())); const l = list.concat(names.filter(n => !have.has(n.toLowerCase())).map(n => ({t:n, done:false}))); await saveShop(l); toast("Added to the shopping list"); };
+  const inp = h("input",{id:"shop-add",type:"text",placeholder:"Add an item",style:"flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px"});
+  return [
+    h("div",{class:"row between"},
+      h("button",{class:"btn",type:"button","aria-label":"Previous week",onclick:()=>{ui.week=addDays(ws,-7);saveUi();render();}},"‹"),
+      h("h2",null,"Week of "+nice(ws)),
+      h("button",{class:"btn",type:"button","aria-label":"Next week",onclick:()=>{ui.week=addDays(ws,7);saveUi();render();}},"›")),
+    h("div",{class:"card"},
+      h("div",{class:"list"}, days.map(d => { const p = (plan.days||{})[d] || {};
+        return h("div",{class:"item"},
+          h("div",{class:"datebox"}, h("b",null,parse(d).getDate()), h("span",null,DAY[parse(d).getDay()])),
+          h("div",{class:"grow"}, h("div",{class:"t"}, p.dinner || h("span",{class:"muted"},"No dinner planned")), p.lienke ? h("div",{class:"small muted"}, (profile().childName||"Daughter")+": "+p.lienke) : null),
+          h("button",{class:"btn ghost small",type:"button",onclick:()=>openForm("Meals for "+nice(d), [
+            {k:"pick",l:"Pick a recipe",t:"select",opts:["(write my own)"].concat(recipeNames)},
+            {k:"dinner",l:"Or write the dinner",ph:"e.g. Leftover curry"},
+            {k:"lienke",l:(profile().childName||"Daughter")+"'s meal",ph:"e.g. Banana oat pancakes"}
+          ], {dinner:p.dinner, lienke:p.lienke, pick: recipeNames.includes(p.dinner) ? p.dinner : "(write my own)"}, async o => {
+            const dinner = o.pick !== "(write my own)" ? o.pick : o.dinner;
+            const cur = items.get("meals-"+ws) || {kind:"meals", week:ws, days:{}};
+            await put("meals-"+ws, {...cur, kind:"meals", week:ws, days:{...(cur.days||{}), [d]:{dinner, lienke:o.lienke}}});
+          })},"Plan")); })),
+      h("div",null, h("button",{class:"btn",type:"button",onclick:()=>{ const names = days.map(d => ((plan.days||{})[d]||{}).dinner).filter(Boolean); const ing = []; names.forEach(n => { const r = COOK.find(c => c.name === n); if (r) ing.push(...r.ing); }); if (!ing.length){ toast("Plan some of the easy recipes first, then I can add their ingredients."); return; } addItems(ing); }},"Add this week's ingredients to the list"))),
+    h("div",{class:"card"},
+      sectionHead("Shopping list", list.some(x=>x.done) ? h("button",{class:"btn ghost",type:"button",onclick:()=>saveShop(list.filter(x=>!x.done))},"Clear ticked") : null),
+      gb ? h("div",{class:"small muted"}, "Grocery budget: "+R(gs)+" spent of "+R(gb)+" this month, "+R(Math.max(0,gb-gs))+" left.") : h("div",{class:"small muted"},"Set a Groceries budget under Money to see what's left while you shop."),
+      h("form",{class:"row",onsubmit:e=>{ e.preventDefault(); const v = inp.value.trim(); if (v) addItems([v]); inp.value=""; }}, inp, h("button",{class:"btn primary",type:"submit"},"Add")),
+      list.length ? h("div",{class:"list"}, list.map((x,i) => h("div",{class:"item"+(x.done?" done":"")},
+        h("input",{type:"checkbox",class:"check","aria-label":x.t,checked:!!x.done,onchange:e=>{ const l = list.slice(); l[i] = {...x, done:e.target.checked}; saveShop(l); }}),
+        h("div",{class:"grow"}, h("div",{class:"t"},x.t)))))
+        : h("div",{class:"empty"},"The list is empty."),
+      h("div",null, h("button",{class:"btn",type:"button",onclick:()=>editTxn(null)},"Done shopping? Log what you spent"))),
+    tipBox("Plan dinners on Sunday, shop once with the list, and you'll spend less and waste less food.")
+  ];
+}
+
+/* ---------- Weekly check-in ---------- */
+function viewWeek(){
+  const t = todayStr(), end = addDays(t,7), s = items.get("settings") || {};
+  const tl = timeline().filter(x => x.date >= t && x.date <= end);
+  const meds = all("med").map(m => ({m, i:medInfo(m)})).filter(x => x.i.due && x.i.left <= 14);
+  const tasksOpen = all("task").filter(x => !x.done);
+  const doneWeek = all("task").filter(x => x.done && x.doneAt && x.doneAt >= addDays(t,-7)).length;
+  const hs = all("health").filter(x => x.date > addDays(t,-7));
+  const hsPrev = all("health").filter(x => x.date > addDays(t,-14) && x.date <= addDays(t,-7));
+  let missed = 0; for (let i=1;i<=7;i++) missed += missedOn(addDays(t,-i));
+  const mm = moneyMonth(t.slice(0,7));
+  const expiring = all("doc").filter(d => d.expires && d.expires >= t && d.expires <= addDays(t,60));
+  const row = (label, val, cls) => h("div",{class:"item"}, h("div",{class:"grow"},label), h("span",{class:"chip "+(cls||"")},val));
+  return [
+    h("div",{class:"muted"},"Your week from "+nice(t)+" to "+nice(end)+"."),
+    h("div",{class:"card"}, sectionHead("Coming up"), tl.length ? h("div",{class:"list"}, tl.map(evRow)) : h("div",{class:"empty"},"A quiet week.")),
+    h("div",{class:"card"}, sectionHead("Looking back"),
+      h("div",{class:"list"},
+        row("Seizures this week", hs.filter(x=>x.seizure).length+" (last week "+hsPrev.filter(x=>x.seizure).length+")", hs.some(x=>x.seizure)?"warn":"ok"),
+        row("Missed doses this week", String(missed), missed ? "warn" : "ok"),
+        row("Check-ins logged", hs.length+" of 7"),
+        row("Tasks done", doneWeek+" done, "+tasksOpen.length+" still open"))),
+    h("div",{class:"card"}, sectionHead("Keep an eye on"),
+      h("div",{class:"list"},
+        meds.map(x => row("Order "+x.m.name, x.i.left <= 0 ? "now" : "by "+nice(x.i.due), x.i.left <= 7 ? "warn" : "")),
+        row("Money left this month", R(mm.left), mm.left < 0 ? "bad" : "ok"),
+        expiring.map(d => row(d.title+" expires", niceY(d.expires), "warn")),
+        !meds.length && !expiring.length ? h("div",{class:"empty"},"Nothing urgent.") : null)),
+    h("div",{class:"row"},
+      h("a",{href:"#meals",class:"btn primary"},"Plan this week's meals"),
+      s.weekly ? h("span",{class:"chip acc"},"Sunday reminder on") : h("button",{class:"btn",type:"button",onclick:async()=>{
+        const d = parse(t); d.setDate(d.getDate() + ((7 - d.getDay()) % 7)); const sun = ymd(d);
+        const r = await addToGoogle({title:"Weekly check-in", date:sun, time:"18:00", notes:"Open Life Planner → More → Weekly check-in.", reminders:[0], rrule:"RRULE:FREQ=WEEKLY;BYDAY=SU"});
+        if (r.ok){ await put("settings", {...(items.get("settings")||{}), kind:"settings", weekly:true}); toast("Google Calendar opened. Tap Save there."); } else toast(r.msg); }},"Remind me every Sunday"))
+  ];
+}
+
+/* ---------- Zubi ---------- */
+const PET_TYPES = ["Vet visit","Vaccination","Deworming","Tick and flea","Grooming","Other"];
+const PET_NEXT = {"Vaccination":365, "Deworming":91, "Tick and flea":30};
+function viewZubi(){
+  const z = items.get("pet") || {}, name = z.name || "Zubi", t = todayStr();
+  $("#hdr-action").append(addBtn("Log",()=>editPetLog(null)));
+  const logs = all("petlog").sort((a,b)=>b.date.localeCompare(a.date));
+  const meds = all("med").filter(m => m.who === "dog");
+  const nextOf = type => { const l = logs.find(x => x.type === type); return l ? (l.next || (PET_NEXT[type] ? addDays(l.date, PET_NEXT[type]) : null)) : null; };
+  const dueBox = (type, label) => { const n = nextOf(type), last = logs.find(x => x.type === type); const d = n ? diffDays(t,n) : null;
+    return h("div",{class:"card"}, h("div",{class:"eyebrow"},label), h("h3",null, n ? nice(n) : "Not logged yet"),
+      n ? h("span",{class: d < 0 ? "chip bad" : d <= 14 ? "chip warn" : "chip ok",style:"align-self:flex-start"}, d < 0 ? "Overdue" : "Due "+rel(d)) : null,
+      h("div",{class:"small muted"}, last ? "Last: "+niceY(last.date) : "Add it to the log to start tracking.")); };
+  const yr = t.slice(0,4), cost = logs.filter(l => l.date.startsWith(yr)).reduce((a,l)=>a+(Number(l.cost)||0),0);
+  return [
+    h("div",{class:"card"},
+      sectionHead(name, h("button",{class:"btn ghost",type:"button",onclick:editPet},"Edit")),
+      h("div",{class:"row small muted",style:"gap:12px"}, z.breed||null, z.dob ? "Born "+niceY(z.dob) : null, z.weight ? z.weight+" kg" : null),
+      z.vet || z.vetPhone ? h("div",{class:"small"}, "Vet: "+[z.vet, z.vetPhone].filter(Boolean).join(" · ")) : h("div",{class:"empty"},"Add his vet's name and number.")),
+    meds.length ? h("div",{class:"grid2"}, meds.map(medCard)) : null,
+    h("div",{class:"grid2"}, dueBox("Vaccination","Vaccinations (yearly)"), dueBox("Deworming","Deworming (every 3 months)"), dueBox("Tick and flea","Tick and flea (monthly)")),
+    h("div",{class:"card"},
+      sectionHead("Log", h("span",{class:"muted small"}, R(cost)+" spent in "+yr)),
+      logs.length ? h("div",{class:"list"}, logs.slice(0,40).map(l => h("div",{class:"item"},
+        h("div",{class:"datebox"}, h("b",null,parse(l.date).getDate()), h("span",null,MON[parse(l.date).getMonth()])),
+        h("div",{class:"grow"}, h("div",{class:"t"}, l.type), l.notes ? h("div",{class:"small muted"}, l.notes) : null),
+        l.cost ? h("b",{style:"font-variant-numeric:tabular-nums"},R(l.cost)) : null,
+        h("button",{class:"btn ghost small",type:"button",onclick:()=>editPetLog(l)},"Edit"))))
+      : h("div",{class:"empty"},"Vet visits, vaccinations, deworming and tick treatments.")),
+    tipBox("Rabies vaccination is required by law for dogs in South Africa. Keep his vaccination card with your documents.")
+  ];
+}
+function editPet(){
+  const z = items.get("pet") || {name:"Zubi"};
+  openForm("About your dog", [
+    {k:"name",l:"Name",def:"Zubi"}, {k:"breed",l:"Breed"}, {k:"dob",l:"Birth date (roughly is fine)",t:"date"},
+    {k:"weight",l:"Weight (kg)",t:"number",step:"0.1",min:0}, {k:"vet",l:"Vet"}, {k:"vetPhone",l:"Vet's phone",t:"tel"}, {k:"notes",l:"Notes",t:"textarea"}
+  ], z, async o => { await put("pet", {...z, ...o, kind:"pet"}); });
+}
+function editPetLog(l){
+  openForm(l ? "Edit entry" : "Add to "+((items.get("pet")||{}).name||"Zubi")+"'s log", [
+    {k:"type",l:"Type",t:"select",opts:PET_TYPES},
+    {k:"date",l:"Date",t:"date",req:true,def:todayStr()},
+    {k:"next",l:"Next one due (optional)",t:"date",help:"Leave empty and I'll use: vaccination 1 year, deworming 3 months, tick and flea 1 month."},
+    {k:"cost",l:"Cost (R)",t:"number",min:0,step:"0.01"},
+    {k:"notes",l:"Notes",t:"textarea"},
+    {k:"money",l:"Also add the cost to Money under Zubi",t:"check",def:!l}
+  ], l, async o => {
+    const addMoney = o.money; delete o.money;
+    await put(l ? l.id : "petlog-"+uid(), {...(l||{}), ...o, kind:"petlog"});
+    if (addMoney && o.cost) await put("txn-"+uid(), {kind:"txn", type:"out", amount:o.cost, cat:"Zubi", date:o.date, note:o.type});
+  }, l ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(l.id);}},"Delete") : null);
+}
+
+
+function toastBtn(msg, label, fn){
+  document.querySelectorAll(".toast").forEach(t=>t.remove());
+  const t = h("div",{class:"toast",role:"status"}, msg, h("button",{type:"button",onclick:()=>{t.remove();fn();}},label));
+  document.body.append(t); setTimeout(()=>t.remove(), 15000);
+}
+async function openFile(e, id){
+  e.preventDefault();
+  const w = window.open("", "_blank");
+  try { const b = await LP_FILES.get(id); if (!b) throw 0; const u = URL.createObjectURL(b); if (w) w.location = u; else location.href = u; }
+  catch(err){ if (w) w.close(); toast("That file isn't on this device."); }
+}
+function viewBackup(){
+  const n = items.size;
+  const status = h("div",{class:"muted small"});
+  const file = h("input",{id:"restore-file",type:"file",accept:"application/json,.json"});
+  const confirmRow = h("div",{class:"banner",hidden:true});
+  file.onchange = async () => {
+    const f = file.files && file.files[0]; if (!f) return;
+    let obj; try { obj = JSON.parse(await f.text()); } catch(e){ toast("That isn't a planner backup file."); return; }
+    confirmRow.hidden = false;
+    confirmRow.replaceChildren("Restore this backup from "+(obj.exported ? niceY(obj.exported.slice(0,10)) : "an unknown date")+"? It replaces everything on this device. ",
+      h("button",{class:"btn primary small",type:"button",onclick:async()=>{ try { await LP_IMPORT(obj); toast("Backup restored"); confirmRow.hidden = true; } catch(e){ toast("Couldn't restore that file."); } }},"Restore"),
+      " ", h("button",{class:"btn small",type:"button",onclick:()=>{confirmRow.hidden = true; file.value="";}},"Cancel"));
+  };
+  return [
+    h("div",{class:"card"},
+      h("h2",null,"Back up your planner"),
+      h("div",null,"Everything is saved on this phone only. If the phone is lost or the app is deleted, it's gone. Save a backup every week or two and keep it in Google Drive or email it to yourself."),
+      h("div",{class:"muted small"}, n+" items saved on this device."),
+      h("div",null, h("button",{class:"btn primary",type:"button",onclick:async()=>{
+        status.textContent = "Preparing backup…";
+        const obj = await LP_EXPORT(); const blob = new Blob([JSON.stringify(obj)],{type:"application/json"});
+        const a = h("a",{href:URL.createObjectURL(blob),download:"life-planner-backup-"+todayStr()+".json"}); document.body.append(a); a.click(); a.remove();
+        await put("settings", {...(items.get("settings")||{}), kind:"settings", lastBackup:todayStr()});
+        status.textContent = "Backup saved to your Downloads.";
+      }},"Save backup")), status,
+      (items.get("settings")||{}).lastBackup ? h("div",{class:"small"},"Last backup: "+niceY(items.get("settings").lastBackup)) : null),
+    h("div",{class:"card"},
+      h("h2",null,"Restore from a backup"),
+      h("label",{class:"field",for:"restore-file"}, h("span",null,"Choose a backup file"), file),
+      confirmRow)
+  ];
+}
+function todayMoney(){
+  const m = moneyMonth(todayStr().slice(0,7));
+  if (!m.income && !m.out) return null;
+  return h("a",{href:"#money",class:"card",style:"text-decoration:none;color:inherit"},
+    h("div",{class:"row between"}, h("h2",null,"Money this month"), h("span",{class:m.left<0?"chip bad":"chip ok"}, R(m.left)+(m.left<0?" over":" left"))),
+    h("div",{class:"meter "+(m.income && m.out/m.income>=1?"bad":m.income && m.out/m.income>=.85?"warn":"")}, h("i",{style:"width:"+(m.income?Math.min(100,m.out/m.income*100):0)+"%"})));
+}
+
+/* ---------- boot ---------- */
+function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }
+function stamp(){ const d = new Date(); $("#today-date").textContent = DAY[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear(); }
+$("#dlg").addEventListener("close", () => render());
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0,0); });
+stamp(); render(); status("Loading your planner…");
+
+(async () => {
+  if (!window.claude || !window.claude.use){ status("Open this page inside Claude while signed in to see and save your planner.", true); return; }
+  const [d, u, a, m] = await Promise.all(["db","user","assets","mcp"].map(n => window.claude.use(n).catch(()=>null)));
+  db = d; assets = a; mcp = m;
+  me = u ? await u.id().catch(()=>null) : null;
+  if (!db || !me){ status("Sign in to Claude to see and save your planner.", true); return; }
+  col = db.collection("data/users/"+me);
+  const timer = setTimeout(() => status(loaded ? "Your planner may be out of date. Check your connection." : "Can't reach your saved planner yet. Check your connection."), 10000);
+  col.onSnapshot(snap => {
+    items = new Map(snap.docs.map(x => [x.id, {...x.data(), id:x.id}]));
+    if (!snap.metadata.fromCache){ loaded = true; clearTimeout(timer); status(null); }
+    if (!$("#dlg").open) render();
+  }, err => { clearTimeout(timer); status(err && err.code === "revoked" ? "This planner isn't available in this view." : "Lost the connection to your planner. Reload the page to try again.", true); });
+})();
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>

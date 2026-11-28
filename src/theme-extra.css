@@ -1,0 +1,33 @@
+html{background:var(--bg)}
+body{background:linear-gradient(180deg,var(--bg-2) 0%,var(--bg) 55%) fixed;min-height:100vh}
+.scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.scene svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:46vh;min-height:260px}
+.scene .sun{position:absolute;top:6vh;right:12vw;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,var(--glow) 0%,transparent 68%);opacity:.35;filter:blur(8px)}
+.fly{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px 3px var(--glow);opacity:.0}
+@media (prefers-reduced-motion:no-preference){
+  .fly{animation:float var(--d,14s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+  @keyframes float{0%{transform:translate(0,0);opacity:0}15%{opacity:.75}50%{transform:translate(var(--x,30px),var(--y,-60px));opacity:.4}85%{opacity:.75}100%{transform:translate(0,-120px);opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){.fly{opacity:.5}}
+h1{font-size:2.1rem;font-weight:600;letter-spacing:0}
+h2{font-size:1.45rem;font-weight:600;letter-spacing:0}
+h3{font-size:1.2rem;font-weight:600}
+.card,.tip,.banner{backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.card{box-shadow:0 1px 2px rgba(20,50,35,.05),0 8px 24px -12px rgba(20,50,35,.18)}
+header.top{background:transparent}
+header.top::after{content:"";position:absolute;inset:0 -16px;z-index:-1;background:linear-gradient(180deg,var(--bg-2),transparent);opacity:.9}
+body::before{background:var(--bg-2)}
+nav.tabs{background:var(--surface);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+nav.tabs a[aria-current="page"]{box-shadow:0 0 18px -6px var(--glow)}
+.btn.primary{box-shadow:0 4px 14px -6px var(--accent)}
+.tip{background:var(--accent-soft);border:1px solid var(--line)}
+.tip svg{color:var(--gold)}
+.med-days,.stat b{font-family:var(--display);font-weight:600}
+.med-days{font-size:2.8rem}
+.meter i{background:linear-gradient(90deg,var(--accent),var(--gold))}
+.eyebrow{color:var(--eyebrow)}
+dialog{background:var(--surface-solid)}
+.greet{font-family:var(--display);font-size:1.35rem;font-style:italic;color:var(--muted)}
+.wrap{position:relative;z-index:1}
+dialog{z-index:30}
+.card.hub{position:relative;overflow:hidden}

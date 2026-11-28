@@ -1,0 +1,26 @@
+/* Layout: one calm column floating over a misty forest scene; frosted cards; tab bar pinned to the bottom on phones, top on wide screens. */
+:root{
+  --bg:#e9f1e7; --bg-2:#f6f1de; --surface:rgba(255,255,253,.78); --surface-solid:#fbfcf7; --surface-2:rgba(214,229,212,.7); --line:rgba(63,107,79,.16);
+  --fg:#1d3428; --muted:#5a7363; --accent:#2f6b4f; --accent-fg:#ffffff; --accent-soft:rgba(160,205,172,.38);
+  --gold:#c38a22; --eyebrow:#87621a; --glow:rgba(233,186,84,.85); --lav:#7a6cb0;
+  --warn:#9a5b00; --warn-soft:rgba(244,211,140,.45); --bad:#a8322a; --bad-soft:rgba(240,190,180,.5); --good:#2f7a3c; --good-soft:rgba(190,226,190,.6);
+  --plum:#6c5aa8; --plum-soft:rgba(205,195,240,.5);
+  --hill-1:#c9dcc4; --hill-2:#a9c7a8; --hill-3:#86ad8b; --tree:#6f9a78;
+  --display:"Cormorant Garamond","Cormorant",Georgia,serif;
+  --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:18px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1914; --bg-2:#132a22; --surface:rgba(20,40,32,.72); --surface-solid:#14281f; --surface-2:rgba(44,72,60,.6); --line:rgba(160,220,185,.14);
+  --fg:#e5efe4; --muted:#9db8a6; --accent:#8fd4a9; --accent-fg:#0b1f16; --accent-soft:rgba(80,150,110,.28);
+  --gold:#f1c86a; --eyebrow:#f1c86a; --glow:rgba(250,214,120,.95); --lav:#b8acef;
+  --warn:#f2bf6a; --warn-soft:rgba(140,100,30,.35); --bad:#ff9a8e; --bad-soft:rgba(130,45,40,.4); --good:#8fd49a; --good-soft:rgba(50,110,60,.4);
+  --plum:#c9bdf7; --plum-soft:rgba(90,75,150,.4);
+  --hill-1:#183629; --hill-2:#122b21; --hill-3:#0e2119; --tree:#0f281e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1914; --bg-2:#132a22; --surface:rgba(20,40,32,.72); --surface-solid:#14281f; --surface-2:rgba(44,72,60,.6); --line:rgba(160,220,185,.14);
+  --fg:#e5efe4; --muted:#9db8a6; --accent:#8fd4a9; --accent-fg:#0b1f16; --accent-soft:rgba(80,150,110,.28);
+  --gold:#f1c86a; --eyebrow:#f1c86a; --glow:rgba(250,214,120,.95); --lav:#b8acef;
+  --warn:#f2bf6a; --warn-soft:rgba(140,100,30,.35); --bad:#ff9a8e; --bad-soft:rgba(130,45,40,.4); --good:#8fd49a; --good-soft:rgba(50,110,60,.4);
+  --plum:#c9bdf7; --plum-soft:rgba(90,75,150,.4);
+  --hill-1:#183629; --hill-2:#122b21; --hill-3:#0e2119; --tree:#0f281e; color-scheme:dark}
