@@ -321,7 +321,7 @@ window.LOCAL_APP = true;
   const user = { id: async () => "local" };
   window.claude = { use: async name => ({ db, user, assets, mcp })[name] || null };
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
-  window.LP_EXPORT = async () => { const files = await LP_FILES.all(); const enc = {}; for (const [k, b] of Object.entries(files)) enc[k] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); return { app:"life-planner", version:1, exported:new Date().toISOString(), data, files:enc }; };
+  window.LP_EXPORT = async () => { const files = await LP_FILES.all(); const enc = {}; for (const [k, b] of Object.entries(files)) if (b) enc[k] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); return { app:"life-planner", version:1, exported:new Date().toISOString(), data, files:enc }; };
   window.LP_IMPORT = async obj => { if (!obj || typeof obj.data !== "object") throw new Error("Not a planner backup"); for (const [k, u] of Object.entries(obj.files || {})) { const b = await (await fetch(u)).blob(); await LP_FILES.put(k, b); } data = obj.data; emit(); };
 })();
 </script>
@@ -332,7 +332,7 @@ window.LOCAL_APP = true;
   const cv = document.getElementById("scene"); if (!cv) return;
   const ctx = cv.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  let W = 0, H = 0, DPR = 1, night = true, base = null, parts = [], secColor = "#4fd6cf", raf = 0, last = 0, t0 = performance.now();
+  let W = 0, H = 0, DPR = 1, night = true, base = null, photo = null, parts = [], secColor = "#4fd6cf", raf = 0, last = 0, t0 = performance.now();
   const rnd = (a, b) => a + Math.random() * (b - a);
   const isNight = () => { const th = document.documentElement.dataset.theme; if (th) return th === "dark"; return matchMedia("(prefers-color-scheme: dark)").matches; };
   function seeded(n){ let s = n; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
@@ -341,6 +341,15 @@ window.LOCAL_APP = true;
     base = document.createElement("canvas"); base.width = W * DPR; base.height = H * DPR;
     const b = base.getContext("2d"); b.scale(DPR, DPR);
     const r = seeded(7);
+    if (photo){
+      // the person's own background picture, filling the screen like a phone wallpaper
+      const sc = Math.max(W / photo.width, H / photo.height), pw = photo.width * sc, ph = photo.height * sc;
+      b.drawImage(photo, (W - pw) / 2, (H - ph) / 2, pw, ph);
+      const sh = b.createLinearGradient(0, 0, 0, H);
+      sh.addColorStop(0, night ? "rgba(2,10,16,.45)" : "rgba(255,255,255,.25)"); sh.addColorStop(.5, night ? "rgba(2,10,16,.2)" : "rgba(255,255,255,.1)"); sh.addColorStop(1, night ? "rgba(2,10,16,.5)" : "rgba(255,255,255,.3)");
+      b.fillStyle = sh; b.fillRect(0, 0, W, H);
+      return;
+    }
     const g = b.createLinearGradient(0, 0, 0, H);
     if (night){ g.addColorStop(0, "#03101a"); g.addColorStop(.45, "#0a2b3b"); g.addColorStop(.75, "#082231"); g.addColorStop(1, "#04131a"); }
     else { g.addColorStop(0, "#e4f3d2"); g.addColorStop(.35, "#b5dca0"); g.addColorStop(.7, "#7fb877"); g.addColorStop(1, "#3f7a45"); }
@@ -410,7 +419,7 @@ window.LOCAL_APP = true;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.drawImage(base, 0, 0, W, H);
     // sunbeams or moon haze
-    if (!night){
+    if (!night && !photo){
       ctx.save(); ctx.globalCompositeOperation = "screen";
       for (let i = 0; i < 5; i++){
         const a = .07 + .04 * Math.sin(t * .4 + i * 1.7);
@@ -428,7 +437,7 @@ window.LOCAL_APP = true;
       g.addColorStop(0, night ? "rgba(120,200,230,.10)" : "rgba(255,255,255,.22)"); g.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = g; ctx.fillRect(x - 260, y - 260, 520, 520);
     }
-    if (night){
+    if (night && !photo){
       const wy = H * .84;
       for (let i = 0; i < 9; i++){
         const yy = wy + 8 + i * (H - wy) / 9, xx = (W * ((i * 37) % 100) / 100 + t * (4 + i)) % (W + 120) - 60;
@@ -458,7 +467,12 @@ window.LOCAL_APP = true;
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - W) > 40 || Math.abs(innerHeight - H) > 160) setup(); }, 200); });
   document.addEventListener("visibilitychange", () => document.hidden ? cancelAnimationFrame(raf) : start());
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { setup(); });
-  window.LP_SCENE = { refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
+  function loadPhoto(blob){
+    if (!blob){ photo = null; setup(); return; }
+    const img = new Image(); img.onload = () => { photo = img; setup(); }; img.onerror = () => { photo = null; setup(); }; img.src = URL.createObjectURL(blob);
+  }
+  if (window.LP_FILES) LP_FILES.get("bg-photo").then(b => { if (b) loadPhoto(b); }).catch(() => {});
+  window.LP_SCENE = { setPhoto: loadPhoto, hasPhoto: () => !!photo, refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
   setup(); start();
 })();
 </script>
@@ -1864,8 +1878,17 @@ function viewMore(){
         h("div",{style:"min-width:0"}, h("h2",null, m.v==="daughter" ? (profile().childName||"Daughter") : m.v==="zubi" ? ((items.get("pet")||{}).name||"Zubi") : m.name), h("div",{class:"muted small"},m.sub)))))),
     h("div",{class:"card"},
       h("h2",null,"Look"),
-      h("div",{class:"filters"}, [["auto","Match my phone"],["light","Sunlit forest"],["dark","Glowing night"]].map(([k,l]) => h("button",{type:"button","aria-pressed":String(pref===k),onclick:()=>setTheme(k)},l))))
+      h("div",{class:"filters"}, [["auto","Match my phone"],["light","Sunlit forest"],["dark","Glowing night"]].map(([k,l]) => h("button",{type:"button","aria-pressed":String(pref===k),onclick:()=>setTheme(k)},l))),
+      h("div",{class:"eyebrow",style:"margin-top:12px"},"Background picture"),
+      h("div",{class:"muted small"},"Use any photo from your phone as the app's background. It stays on this phone only."),
+      h("div",{class:"row",style:"margin-top:8px"}, bgPicker(),
+        window.LP_SCENE && LP_SCENE.hasPhoto() ? h("button",{class:"btn ghost small",type:"button",onclick:async()=>{ try { await LP_FILES.put("bg-photo", null); } catch(e){} LP_SCENE.setPhoto(null); toast("Back to the drawn forest"); setTimeout(render, 300); }},"Use the drawn forest") : null))
   ];
+}
+function bgPicker(){
+  const inp = h("input",{type:"file",accept:"image/*",hidden:true,onchange:async()=>{ const f = inp.files && inp.files[0]; if (!f) return;
+    try { await LP_FILES.put("bg-photo", f); LP_SCENE.setPhoto(f); toast("Background updated"); setTimeout(render, 400); } catch(e){ toast("That picture didn't save. Try a smaller one."); } }});
+  return h("label",{class:"btn primary small",style:"cursor:pointer"}, inp, window.LP_SCENE && LP_SCENE.hasPhoto() ? "Change picture" : "Choose a picture");
 }
 function applyTheme(){
   let p = "dark"; try { p = localStorage.getItem("lp-theme") || "dark"; } catch(e){}

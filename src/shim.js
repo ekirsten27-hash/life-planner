@@ -39,6 +39,6 @@ window.LOCAL_APP = true;
   const user = { id: async () => "local" };
   window.claude = { use: async name => ({ db, user, assets, mcp })[name] || null };
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
-  window.LP_EXPORT = async () => { const files = await LP_FILES.all(); const enc = {}; for (const [k, b] of Object.entries(files)) enc[k] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); return { app:"life-planner", version:1, exported:new Date().toISOString(), data, files:enc }; };
+  window.LP_EXPORT = async () => { const files = await LP_FILES.all(); const enc = {}; for (const [k, b] of Object.entries(files)) if (b) enc[k] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); return { app:"life-planner", version:1, exported:new Date().toISOString(), data, files:enc }; };
   window.LP_IMPORT = async obj => { if (!obj || typeof obj.data !== "object") throw new Error("Not a planner backup"); for (const [k, u] of Object.entries(obj.files || {})) { const b = await (await fetch(u)).blob(); await LP_FILES.put(k, b); } data = obj.data; emit(); };
 })();

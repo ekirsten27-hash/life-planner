@@ -4,7 +4,7 @@
   const cv = document.getElementById("scene"); if (!cv) return;
   const ctx = cv.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  let W = 0, H = 0, DPR = 1, night = true, base = null, parts = [], secColor = "#4fd6cf", raf = 0, last = 0, t0 = performance.now();
+  let W = 0, H = 0, DPR = 1, night = true, base = null, photo = null, parts = [], secColor = "#4fd6cf", raf = 0, last = 0, t0 = performance.now();
   const rnd = (a, b) => a + Math.random() * (b - a);
   const isNight = () => { const th = document.documentElement.dataset.theme; if (th) return th === "dark"; return matchMedia("(prefers-color-scheme: dark)").matches; };
   function seeded(n){ let s = n; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
@@ -13,6 +13,15 @@
     base = document.createElement("canvas"); base.width = W * DPR; base.height = H * DPR;
     const b = base.getContext("2d"); b.scale(DPR, DPR);
     const r = seeded(7);
+    if (photo){
+      // the person's own background picture, filling the screen like a phone wallpaper
+      const sc = Math.max(W / photo.width, H / photo.height), pw = photo.width * sc, ph = photo.height * sc;
+      b.drawImage(photo, (W - pw) / 2, (H - ph) / 2, pw, ph);
+      const sh = b.createLinearGradient(0, 0, 0, H);
+      sh.addColorStop(0, night ? "rgba(2,10,16,.45)" : "rgba(255,255,255,.25)"); sh.addColorStop(.5, night ? "rgba(2,10,16,.2)" : "rgba(255,255,255,.1)"); sh.addColorStop(1, night ? "rgba(2,10,16,.5)" : "rgba(255,255,255,.3)");
+      b.fillStyle = sh; b.fillRect(0, 0, W, H);
+      return;
+    }
     const g = b.createLinearGradient(0, 0, 0, H);
     if (night){ g.addColorStop(0, "#03101a"); g.addColorStop(.45, "#0a2b3b"); g.addColorStop(.75, "#082231"); g.addColorStop(1, "#04131a"); }
     else { g.addColorStop(0, "#e4f3d2"); g.addColorStop(.35, "#b5dca0"); g.addColorStop(.7, "#7fb877"); g.addColorStop(1, "#3f7a45"); }
@@ -82,7 +91,7 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.drawImage(base, 0, 0, W, H);
     // sunbeams or moon haze
-    if (!night){
+    if (!night && !photo){
       ctx.save(); ctx.globalCompositeOperation = "screen";
       for (let i = 0; i < 5; i++){
         const a = .07 + .04 * Math.sin(t * .4 + i * 1.7);
@@ -100,7 +109,7 @@
       g.addColorStop(0, night ? "rgba(120,200,230,.10)" : "rgba(255,255,255,.22)"); g.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = g; ctx.fillRect(x - 260, y - 260, 520, 520);
     }
-    if (night){
+    if (night && !photo){
       const wy = H * .84;
       for (let i = 0; i < 9; i++){
         const yy = wy + 8 + i * (H - wy) / 9, xx = (W * ((i * 37) % 100) / 100 + t * (4 + i)) % (W + 120) - 60;
@@ -130,6 +139,11 @@
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - W) > 40 || Math.abs(innerHeight - H) > 160) setup(); }, 200); });
   document.addEventListener("visibilitychange", () => document.hidden ? cancelAnimationFrame(raf) : start());
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { setup(); });
-  window.LP_SCENE = { refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
+  function loadPhoto(blob){
+    if (!blob){ photo = null; setup(); return; }
+    const img = new Image(); img.onload = () => { photo = img; setup(); }; img.onerror = () => { photo = null; setup(); }; img.src = URL.createObjectURL(blob);
+  }
+  if (window.LP_FILES) LP_FILES.get("bg-photo").then(b => { if (b) loadPhoto(b); }).catch(() => {});
+  window.LP_SCENE = { setPhoto: loadPhoto, hasPhoto: () => !!photo, refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
   setup(); start();
 })();

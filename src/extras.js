@@ -61,8 +61,17 @@ function viewMore(){
         h("div",{style:"min-width:0"}, h("h2",null, m.v==="daughter" ? (profile().childName||"Daughter") : m.v==="zubi" ? ((items.get("pet")||{}).name||"Zubi") : m.name), h("div",{class:"muted small"},m.sub)))))),
     h("div",{class:"card"},
       h("h2",null,"Look"),
-      h("div",{class:"filters"}, [["auto","Match my phone"],["light","Sunlit forest"],["dark","Glowing night"]].map(([k,l]) => h("button",{type:"button","aria-pressed":String(pref===k),onclick:()=>setTheme(k)},l))))
+      h("div",{class:"filters"}, [["auto","Match my phone"],["light","Sunlit forest"],["dark","Glowing night"]].map(([k,l]) => h("button",{type:"button","aria-pressed":String(pref===k),onclick:()=>setTheme(k)},l))),
+      h("div",{class:"eyebrow",style:"margin-top:12px"},"Background picture"),
+      h("div",{class:"muted small"},"Use any photo from your phone as the app's background. It stays on this phone only."),
+      h("div",{class:"row",style:"margin-top:8px"}, bgPicker(),
+        window.LP_SCENE && LP_SCENE.hasPhoto() ? h("button",{class:"btn ghost small",type:"button",onclick:async()=>{ try { await LP_FILES.put("bg-photo", null); } catch(e){} LP_SCENE.setPhoto(null); toast("Back to the drawn forest"); setTimeout(render, 300); }},"Use the drawn forest") : null))
   ];
+}
+function bgPicker(){
+  const inp = h("input",{type:"file",accept:"image/*",hidden:true,onchange:async()=>{ const f = inp.files && inp.files[0]; if (!f) return;
+    try { await LP_FILES.put("bg-photo", f); LP_SCENE.setPhoto(f); toast("Background updated"); setTimeout(render, 400); } catch(e){ toast("That picture didn't save. Try a smaller one."); } }});
+  return h("label",{class:"btn primary small",style:"cursor:pointer"}, inp, window.LP_SCENE && LP_SCENE.hasPhoto() ? "Change picture" : "Choose a picture");
 }
 function applyTheme(){
   let p = "dark"; try { p = localStorage.getItem("lp-theme") || "dark"; } catch(e){}
