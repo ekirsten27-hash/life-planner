@@ -2000,12 +2000,49 @@ function viewToday(){
 addEventListener("hashchange", () => { if (location.hash === "#today-doses"){ history.replaceState(null,"","#today"); render(); setTimeout(()=>{ const e = document.getElementById("today-doses"); if (e) e.scrollIntoView({behavior:"smooth", block:"start"}); }, 50); } });
 
 /* ---------- Recipe pictures ---------- */
+/* Real food photos: free-to-use photos from Unsplash (unsplash.com/license). Your own photo wins; the drawing shows if a photo can't load. */
+const PHOTOS = {
+"Banana oat pancakes": "1528207776546-365bb710ee93",
+"Creamy oats with fruit": "1779805903328-d64e57f3f8b4",
+"Maltabella with banana": "1598259298632-e785684cfa90",
+"Scrambled egg and toast fingers": "1687630433865-f86f07be989a",
+"Yoghurt with grated apple": "1593450298197-e6031f033a44",
+"French toast fingers": "1484723091739-30a097e8f929",
+"Cheesy veg muffins": "1784441607112-8d252798b696",
+"Mini cheese and tomato toasties": "1528736235302-52922df5c122",
+"Tuna and sweetcorn pasta": "1630492782892-74f99406dc59",
+"Avocado and egg mash on toast": "1525351484163-7529414344d8",
+"Sweet potato and lentil mash": "1633436375153-d7045cb93e38",
+"Bean and cheese quesadilla": "1673990349292-ed2dfa7988c9",
+"Butternut and chicken mash": "1476718406336-bb5a9690ee2a",
+"Mince and veg pasta": "1621996346565-e3dbc646d9a9",
+"Chicken and veg rice": "1603133872878-684f208fb84b",
+"Cottage pie": "1696935257293-9ec4f03074a1",
+"Lentil and veg stew": "1605909388460-74ec8b204127",
+"Fruit and cheese plate": "1570917333569-eb1ad88fd4c1",
+"Steamed veg sticks with hummus": "1639427444459-85a1b6ac2d68",
+"Frozen yoghurt drops": "1608753478723-494e2dc286f2",
+"Mini corn fritters": "1791409484337-f1b9fc5d5f83",
+"One-pot spaghetti bolognese": "1622973536968-3ead9e780960",
+"Chicken and veg tray bake": "1523813301608-f54a198f6b5f",
+"Egg fried rice": "1512058564366-18510be2db19",
+"Easy chicken curry": "1708782344490-9026aaa5eec7",
+"Vegetable soup": "1603105037880-880cd4edfb0d"
+};
+function stockPic(box, name, big){
+  const id = PHOTOS[name];
+  if (!id) { box.innerHTML = FOODART(name); return; }
+  const img = h("img",{alt:name, loading:"lazy", decoding:"async"});
+  img.onerror = () => { box.innerHTML = FOODART(name); };
+  img.src = "https://images.unsplash.com/photo-"+id+"?w="+(big?640:320)+"&q=70&auto=format&fit=crop";
+  box.replaceChildren(img);
+}
 function foodPic(name, big){
   const ph = items.get("rphoto-"+slug(name));
   const box = h("div",{class:"food-pic"+(big?" big":"")});
   if (ph && ph.assetId && window.LP_FILES){
-    LP_FILES.get(ph.assetId).then(b => { if (!b) { box.innerHTML = FOODART(name); return; } const img = h("img",{alt:name}); img.src = URL.createObjectURL(b); box.replaceChildren(img); }).catch(()=>{ box.innerHTML = FOODART(name); });
-  } else box.innerHTML = FOODART(name);
+    LP_FILES.get(ph.assetId).then(b => { if (!b) { stockPic(box, name, big); return; } const img = h("img",{alt:name}); img.src = URL.createObjectURL(b); box.replaceChildren(img); }).catch(()=>{ stockPic(box, name, big); });
+  } else stockPic(box, name, big);
   return box;
 }
 function photoBtn(name){
@@ -2053,6 +2090,7 @@ function viewCooking(){
       : h("div",{class:"empty"},"Save recipes you like, from family or online, so they're all in one place.")),
     h("div",{class:"row"}, h("a",{href:"#meals",class:"btn primary",style:"text-decoration:none"},"Plan this week's meals"),
       h("a",{href:"#daughter",class:"btn",style:"text-decoration:none"},"Food for "+(profile().childName||"your daughter"))),
+    h("div",{class:"muted small",style:"text-align:center;opacity:.7"},"Food photos from Unsplash. Tap \u201cAdd my photo\u201d on a recipe to use your own."),
     tipBox("Cook once, eat twice: make a double batch of bolognese or curry and freeze half. That's a ready meal for a tired night.")
   ];
 }
