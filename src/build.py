@@ -1,7 +1,7 @@
 import re, json
 src = open('planner-source.html').read()
 import sections
-theme = open('theme2.css').read() + sections.css(); extra = open('theme2-extra.css').read(); shim = open('shim.js').read(); scene_js = open('scene.js').read(); art = open('art.js').read(); extras = open('extras.js').read()
+theme = open('theme2.css').read() + sections.css(); extra = open('theme2-extra.css').read(); shim = open('shim.js').read(); scene_js = open('scene.js').read(); art = open('art.js').read(); extras = open('extras.js').read(); features = open('features.js').read()
 s = src
 def rep(a, b, count=1):
     global s
@@ -87,6 +87,7 @@ rep('const TITLES = {', 'const TITLES = { backup:"Backup",')
 rep('const UNDER_MORE = ["daughter",', 'const UNDER_MORE = ["backup","daughter",')
 rep('''  {v:"emergency", name:"Seizure card", sub:"Show this to someone in an emergency"}''', '''  {v:"emergency", name:"Seizure card", sub:"Show this to someone in an emergency"},
   {v:"backup", name:"Backup", sub:"Save or restore everything on this phone"}''')
+rep('/* ---------- boot ---------- */', features + '\n/* ---------- boot ---------- */')
 # head + shim + sw
 head = '''<!doctype html>
 <html lang="en">

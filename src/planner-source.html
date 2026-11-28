@@ -138,7 +138,7 @@ function h(tag, attrs, ...kids){
     else if (k === "html") el.innerHTML = v; /* only ever used with our own static SVG */
     else el.setAttribute(k, v === true ? "" : v);
   }
-  for (const k of kids.flat()){ if (k == null || k === false) continue; el.append(k instanceof Node ? k : document.createTextNode(String(k))); }
+  for (const k of kids.flat(Infinity)){ if (k == null || k === false) continue; el.append(k instanceof Node ? k : document.createTextNode(String(k))); }
   return el;
 }
 const pad = n => String(n).padStart(2,"0");
