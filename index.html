@@ -732,7 +732,7 @@ window.LOCAL_APP = true;
   try { bgKind = localStorage.getItem("lp-bgtheme") || "sunbeam"; } catch(e){}
   function loadUrl(u){ const img = new Image(); img.onload = () => { photo = img; setup(); }; img.onerror = () => { photo = null; setup(); }; img.src = u; }
   function applyBg(k){
-    if (!["sunbeam","tree","glade","night","own"].includes(k)) k = "sunbeam";
+    if (!["sunbeam","night","own"].includes(k)) k = "sunbeam";
     bgKind = k; try { localStorage.setItem("lp-bgtheme", k); } catch(e){}
     art = (k === "tree" || k === "glade") ? k : null;
     if (art){ photo = null; setup(); }
@@ -3174,7 +3174,7 @@ ICON.settings = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 
 SEC.settings = "today";
 
 /* ===== Settings page ===== */
-const BG_CHOICES = [["sunbeam","Sunbeam forest"],["tree","Enchanted tree"],["glade","Fairy glade"],["night","Glowing night"],["own","My own picture"]];
+const BG_CHOICES = [["sunbeam","Sunbeam forest"],["night","Glowing night"],["own","My own picture"]];
 const TAB_CHOICES = ["today","medical","calendar","tasks","daughter","money","car","cooking","meals","zubi","documents","seizures","week","passwords"];
 const tabName = v => v === "daughter" ? (profile().childName || "Lienke") : v === "zubi" ? ((items.get("pet")||{}).name || "Zubi") : v === "seizures" ? "Seizures" : v === "meals" ? "Meals" : v === "documents" ? "Docs" : v === "passwords" ? "Passwords" : v === "week" ? "Week" : (TITLES[v] || v);
 const getTabs = () => { try { const t = JSON.parse(lsGet("lp-tabs","null")); if (Array.isArray(t) && t.length === 4) return t; } catch(e){} return ["today","medical","calendar","tasks"]; };
@@ -3194,7 +3194,7 @@ function viewSettings(){
   return [
     h("div",{class:"card"}, h("h2",null,"Background"),
       h("div",{class:"bg-grid"}, BG_CHOICES.map(bgBtn)), ownInp,
-      h("div",{class:"muted small"},"Enchanted tree and Fairy glade are painted just for this app. Sunbeam forest is a free photo from Unsplash. “My own picture” stays on this phone only.")),
+      h("div",{class:"muted small"},"Sunbeam forest is a free photo from Unsplash. “My own picture” stays on this phone only.")),
     h("div",{class:"card"}, h("h2",null,"Bottom bar"),
       h("div",{class:"muted small"},"Pick the four pages you use most. More is always last."),
       h("div",{class:"tab-sel"}, [0,1,2,3].map(tabSel)),

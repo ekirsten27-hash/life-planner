@@ -286,7 +286,7 @@
   try { bgKind = localStorage.getItem("lp-bgtheme") || "sunbeam"; } catch(e){}
   function loadUrl(u){ const img = new Image(); img.onload = () => { photo = img; setup(); }; img.onerror = () => { photo = null; setup(); }; img.src = u; }
   function applyBg(k){
-    if (!["sunbeam","tree","glade","night","own"].includes(k)) k = "sunbeam";
+    if (!["sunbeam","night","own"].includes(k)) k = "sunbeam";
     bgKind = k; try { localStorage.setItem("lp-bgtheme", k); } catch(e){}
     art = (k === "tree" || k === "glade") ? k : null;
     if (art){ photo = null; setup(); }
