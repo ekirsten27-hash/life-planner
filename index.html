@@ -370,6 +370,9 @@ main#main,.wrap main{padding-bottom:90px}
 .ci-opt[aria-checked="true"]{background:color-mix(in srgb,var(--sec) 22%,transparent);border-color:var(--sec);box-shadow:0 0 16px -6px var(--sec)}
 .ci-e{font-size:1.8rem;line-height:1}
 .ci-l{font-size:.72rem;opacity:.8;text-align:center}
+nav.tabs a svg{color:var(--c);opacity:.85}
+nav.tabs a[aria-current="page"]{color:var(--c)!important;background:color-mix(in srgb,var(--c) 16%,transparent)!important;box-shadow:0 0 20px -6px var(--c)!important}
+nav.tabs a[aria-current="page"] svg{opacity:1}
 </style>
 
 </head>
@@ -513,9 +516,54 @@ window.LOCAL_APP = true;
   }
   function glow(c, x, y, r, col){ const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
 
+  let orbs = [], twinkles = [], flies = [];
   function makeParts(){
     const n = Math.round(Math.min(70, W * H / 16000));
     parts = Array.from({length: n}, () => newPart(true));
+    const oc = ["255,214,130","150,255,220","255,170,215","255,245,200"];
+    orbs = Array.from({length: Math.round(Math.min(14, W * H / 45000))}, () => ({ x: rnd(0, W), y: rnd(H * .1, H * .95), r: rnd(10, 26), c: oc[Math.floor(Math.random() * oc.length)], ph: rnd(0, 6.28), sp: rnd(.2, .5), vx: rnd(-.15, .15), vy: rnd(-.12, -.03) }));
+    const fc = [["255,200,120","255,150,60"],["170,255,230","80,220,200"],["255,190,230","240,120,190"]];
+    flies = Array.from({length: W > 700 ? 4 : 3}, (_, i) => ({ cx: rnd(.15, .85), cy: rnd(.25, .8), ax: rnd(.12, .3), ay: rnd(.06, .16), fx: rnd(.05, .11), fy: rnd(.07, .14), ph: rnd(0, 6.28), s: rnd(7, 11), c: fc[i % fc.length] }));
+    twinkles = [];
+  }
+  function drawMagic(t){
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    // big soft light orbs
+    for (const o of orbs){
+      o.x += o.vx + Math.sin(t * .3 + o.ph) * .12; o.y += o.vy;
+      if (o.y < -30) { o.y = H + 30; o.x = rnd(0, W); } if (o.x < -30) o.x = W + 30; if (o.x > W + 30) o.x = -30;
+      const a = .14 + .14 * Math.sin(t * o.sp + o.ph);
+      const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r * 2.4);
+      g.addColorStop(0, `rgba(${o.c},${a + .12})`); g.addColorStop(.35, `rgba(${o.c},${a * .6})`); g.addColorStop(1, `rgba(${o.c},0)`);
+      ctx.fillStyle = g; ctx.fillRect(o.x - o.r * 2.4, o.y - o.r * 2.4, o.r * 4.8, o.r * 4.8);
+    }
+    // twinkling star sparkles
+    if (Math.random() < .18 && twinkles.length < 10) twinkles.push({ x: rnd(0, W), y: rnd(0, H * .9), b: t, life: rnd(.7, 1.4), s: rnd(5, 11) });
+    twinkles = twinkles.filter(k => t - k.b < k.life);
+    for (const k of twinkles){
+      const p = (t - k.b) / k.life, a = Math.sin(p * Math.PI), s = k.s * (.6 + a * .6);
+      ctx.fillStyle = `rgba(255,250,225,${a * .95})`;
+      ctx.beginPath(); ctx.moveTo(k.x, k.y - s); ctx.quadraticCurveTo(k.x, k.y, k.x + s, k.y); ctx.quadraticCurveTo(k.x, k.y, k.x, k.y + s); ctx.quadraticCurveTo(k.x, k.y, k.x - s, k.y); ctx.quadraticCurveTo(k.x, k.y, k.x, k.y - s); ctx.fill();
+      glow(ctx, k.x, k.y, s * 2.2, `rgba(255,240,200,${a * .35})`);
+    }
+    // glowing butterflies
+    for (const f of flies){
+      const x = W * (f.cx + f.ax * Math.sin(t * f.fx * 6.28 * .3 + f.ph)), y = H * (f.cy + f.ay * Math.sin(t * f.fy * 6.28 * .3 + f.ph * 1.7));
+      const dx = Math.cos(t * f.fx * 6.28 * .3 + f.ph), flap = .25 + .75 * Math.abs(Math.sin(t * 9 + f.ph)), s = f.s;
+      glow(ctx, x, y, s * 4, `rgba(${f.c[0]},.28)`);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(dx * .35);
+      for (const side of [-1, 1]){
+        ctx.save(); ctx.scale(side * flap, 1);
+        const wg = ctx.createRadialGradient(s * .5, -s * .3, 0, s * .5, -s * .3, s * 1.2); wg.addColorStop(0, `rgba(${f.c[0]},.95)`); wg.addColorStop(1, `rgba(${f.c[1]},.25)`);
+        ctx.fillStyle = wg;
+        ctx.beginPath(); ctx.ellipse(s * .55, -s * .35, s * .62, s * .5, -.5, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(s * .4, s * .35, s * .42, s * .34, .5, 0, 7); ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = `rgba(255,250,235,.9)`; ctx.beginPath(); ctx.ellipse(0, 0, s * .1, s * .45, 0, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
   }
   function newPart(anywhere){
     const palette = night ? ["#ffb35c", "#6fe3f0", secColor, "#ff8fc8", "#ffd27a"] : ["#fff6c8", "#ffffff", secColor, "#e9ffd0"];
@@ -545,7 +593,7 @@ window.LOCAL_APP = true;
     if (photo && !still.matches){
       ctx.save(); ctx.globalCompositeOperation = "screen";
       for (let i = 0; i < 6; i++){
-        const sway = Math.sin(t * .13 + i * 1.9) * W * .04, a = .045 + .035 * Math.sin(t * .35 + i * 2.3);
+        const sway = Math.sin(t * .13 + i * 1.9) * W * .04, a = .06 + .05 * Math.sin(t * .35 + i * 2.3);
         const x0 = W * (.08 + i * .17) + sway, wTop = 26 + (i % 3) * 18, spread = W * (.28 + (i % 2) * .1);
         const g = ctx.createLinearGradient(x0, 0, x0 + spread * .6, H);
         g.addColorStop(0, `rgba(255,246,200,${Math.max(0, a * 2.2)})`); g.addColorStop(.55, `rgba(220,255,210,${Math.max(0, a)})`); g.addColorStop(1, "rgba(220,255,210,0)");
@@ -567,6 +615,7 @@ window.LOCAL_APP = true;
         ctx.fillStyle = `rgba(140,220,255,${.05 + .06 * Math.abs(Math.sin(t * .7 + i))})`; ctx.fillRect(xx, yy, 40 + (i % 3) * 30, 1.5);
       }
     }
+    if (!still.matches) drawMagic(t);
     // particles
     ctx.save(); ctx.globalCompositeOperation = night ? "lighter" : "screen";
     for (const p of parts){
@@ -595,10 +644,10 @@ window.LOCAL_APP = true;
     const img = new Image(); img.onload = () => { photo = img; setup(); }; img.onerror = () => { photo = null; setup(); }; img.src = URL.createObjectURL(blob);
   }
   // Built-in backgrounds: free photos from Unsplash (unsplash.com/license), or the drawn glowing night, or your own picture.
-  const BG = { glade:"1674244988698-0bfc39dad0d0", sunbeam:"1603346996604-cd77fc859e1d", bloom:"1775618205018-6ca57cd46ba7" };
+  const BG = { sunbeam:"1603346996604-cd77fc859e1d", fairy:"1573689705959-7786e029b31e", ancient:"1660137949858-087bf78d2801", glade:"1674244988698-0bfc39dad0d0", bloom:"1775618205018-6ca57cd46ba7" };
   const bgUrl = (k, w, h) => "https://images.unsplash.com/photo-" + BG[k] + "?w=" + w + "&h=" + h + "&fit=crop&q=72&auto=format";
   let bgKind = "glade";
-  try { bgKind = localStorage.getItem("lp-bgtheme") || "glade"; } catch(e){}
+  try { bgKind = localStorage.getItem("lp-bgtheme") || "sunbeam"; } catch(e){}
   function loadUrl(u){ const img = new Image(); img.onload = () => { photo = img; setup(); }; img.onerror = () => { photo = null; setup(); }; img.src = u; }
   function applyBg(k){
     bgKind = k; try { localStorage.setItem("lp-bgtheme", k); } catch(e){}
@@ -607,7 +656,7 @@ window.LOCAL_APP = true;
     else { photo = null; setup(); }
   }
   setTimeout(() => { let stored = null; try { stored = localStorage.getItem("lp-bgtheme"); } catch(e){}
-    if (!stored && window.LP_FILES) LP_FILES.get("bg-photo").then(b => applyBg(b ? "own" : "glade")).catch(() => applyBg("glade")); else applyBg(bgKind); }, 0);
+    if (!stored && window.LP_FILES) LP_FILES.get("bg-photo").then(b => applyBg(b ? "own" : "sunbeam")).catch(() => applyBg("sunbeam")); else applyBg(bgKind); }, 0);
   window.LP_SCENE = { setPhoto: b => { if (b){ bgKind = "own"; try { localStorage.setItem("lp-bgtheme","own"); } catch(e){} } loadPhoto(b); }, hasPhoto: () => !!photo, setBg: applyBg, bg: () => bgKind, themes: BG, thumb: k => bgUrl(k, 300, 520), refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
   setup(); start();
 })();
@@ -3040,7 +3089,7 @@ ICON.settings = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 
 SEC.settings = "today";
 
 /* ===== Settings page ===== */
-const BG_CHOICES = [["glade","Enchanted glade"],["sunbeam","Sunbeam forest"],["bloom","Wildflower woods"],["night","Glowing night"],["own","My own picture"]];
+const BG_CHOICES = [["sunbeam","Sunbeam forest"],["fairy","Fairy-light tree"],["ancient","Ancient tree"],["night","Glowing night"],["glade","Enchanted glade"],["bloom","Wildflower woods"],["own","My own picture"]];
 const TAB_CHOICES = ["today","medical","calendar","tasks","daughter","money","car","cooking","meals","zubi","documents","seizures","week","passwords"];
 const tabName = v => v === "daughter" ? (profile().childName || "Lienke") : v === "zubi" ? ((items.get("pet")||{}).name || "Zubi") : v === "seizures" ? "Seizures" : v === "meals" ? "Meals" : v === "documents" ? "Docs" : v === "passwords" ? "Passwords" : v === "week" ? "Week" : (TITLES[v] || v);
 const getTabs = () => { try { const t = JSON.parse(lsGet("lp-tabs","null")); if (Array.isArray(t) && t.length === 4) return t; } catch(e){} return ["today","medical","calendar","tasks"]; };
@@ -3097,7 +3146,7 @@ const NAV_SVG = {}; document.querySelectorAll("#tabs a").forEach(a => { NAV_SVG[
 function buildTabs(){
   const nav = $("#tabs"); if (!nav) return;
   const tabs = getTabs().concat(["more"]);
-  nav.replaceChildren(...tabs.map(v => { const a = h("a",{href:"#"+v,"data-v":v}); a.innerHTML = NAV_SVG[v] || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICON[SEC[v]] || ICON.today)+'</svg>'; a.append(v === "more" ? "More" : tabName(v)); return a; }));
+  nav.replaceChildren(...tabs.map(v => { const a = h("a",{href:"#"+v,"data-v":v,class:"c-"+(v === "more" ? "today" : (SEC[v]||"today"))}); a.innerHTML = NAV_SVG[v] || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICON[SEC[v]] || ICON.today)+'</svg>'; a.append(v === "more" ? "More" : tabName(v)); return a; }));
 }
 buildTabs();
 const _render2 = render;

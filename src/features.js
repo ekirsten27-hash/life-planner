@@ -695,7 +695,7 @@ ICON.settings = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 
 SEC.settings = "today";
 
 /* ===== Settings page ===== */
-const BG_CHOICES = [["glade","Enchanted glade"],["sunbeam","Sunbeam forest"],["bloom","Wildflower woods"],["night","Glowing night"],["own","My own picture"]];
+const BG_CHOICES = [["sunbeam","Sunbeam forest"],["fairy","Fairy-light tree"],["ancient","Ancient tree"],["night","Glowing night"],["glade","Enchanted glade"],["bloom","Wildflower woods"],["own","My own picture"]];
 const TAB_CHOICES = ["today","medical","calendar","tasks","daughter","money","car","cooking","meals","zubi","documents","seizures","week","passwords"];
 const tabName = v => v === "daughter" ? (profile().childName || "Lienke") : v === "zubi" ? ((items.get("pet")||{}).name || "Zubi") : v === "seizures" ? "Seizures" : v === "meals" ? "Meals" : v === "documents" ? "Docs" : v === "passwords" ? "Passwords" : v === "week" ? "Week" : (TITLES[v] || v);
 const getTabs = () => { try { const t = JSON.parse(lsGet("lp-tabs","null")); if (Array.isArray(t) && t.length === 4) return t; } catch(e){} return ["today","medical","calendar","tasks"]; };
@@ -752,7 +752,7 @@ const NAV_SVG = {}; document.querySelectorAll("#tabs a").forEach(a => { NAV_SVG[
 function buildTabs(){
   const nav = $("#tabs"); if (!nav) return;
   const tabs = getTabs().concat(["more"]);
-  nav.replaceChildren(...tabs.map(v => { const a = h("a",{href:"#"+v,"data-v":v}); a.innerHTML = NAV_SVG[v] || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICON[SEC[v]] || ICON.today)+'</svg>'; a.append(v === "more" ? "More" : tabName(v)); return a; }));
+  nav.replaceChildren(...tabs.map(v => { const a = h("a",{href:"#"+v,"data-v":v,class:"c-"+(v === "more" ? "today" : (SEC[v]||"today"))}); a.innerHTML = NAV_SVG[v] || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICON[SEC[v]] || ICON.today)+'</svg>'; a.append(v === "more" ? "More" : tabName(v)); return a; }));
 }
 buildTabs();
 const _render2 = render;

@@ -200,3 +200,6 @@ main#main,.wrap main{padding-bottom:90px}
 .ci-opt[aria-checked="true"]{background:color-mix(in srgb,var(--sec) 22%,transparent);border-color:var(--sec);box-shadow:0 0 16px -6px var(--sec)}
 .ci-e{font-size:1.8rem;line-height:1}
 .ci-l{font-size:.72rem;opacity:.8;text-align:center}
+nav.tabs a svg{color:var(--c);opacity:.85}
+nav.tabs a[aria-current="page"]{color:var(--c)!important;background:color-mix(in srgb,var(--c) 16%,transparent)!important;box-shadow:0 0 20px -6px var(--c)!important}
+nav.tabs a[aria-current="page"] svg{opacity:1}
