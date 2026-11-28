@@ -303,6 +303,12 @@ nav.tabs a[data-v="medical"]{--c:var(--sec)}
 .attn .attn-row{text-decoration:none;color:inherit;align-items:center;width:100%;text-align:left;font:inherit;cursor:pointer;background:none;border:0}
 .attn .attn-row .orb{color:var(--c)}
 .attn-go{font-size:1.4rem;opacity:.5}
+.fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:30;width:58px;height:58px;border-radius:50%;border:0;font-size:2rem;line-height:1;color:#0b1d26;background:var(--sec,#4fd6cf);box-shadow:0 10px 28px -8px color-mix(in srgb,var(--sec,#4fd6cf) 70%,transparent),0 2px 6px rgba(0,0,0,.3);cursor:pointer;display:grid;place-items:center}
+.fab:active{transform:scale(.94)}
+@media(min-width:900px){.fab{bottom:28px;right:28px}}
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.qa{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 30%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent);color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.qa .orb{color:var(--c)}
 </style>
 
 </head>
@@ -2681,6 +2687,74 @@ function installCard(){
 const _viewToday2 = viewToday;
 viewToday = function(){ const out = _viewToday2(); if (Array.isArray(out)){ const c = installCard(); if (c) out.splice(1, 0, c); } return out; };
 VIEWS.today = viewToday;
+
+/* ===== Seizure history (replaces the seizure card and report) ===== */
+function seizureList(){
+  const own = all("seizure").map(s => ({...s, src:"log"}));
+  const fromCheckin = all("health").filter(x => x.seizure && !own.some(s => s.date === x.date)).map(x => ({id:x.id, date:x.date, notes:x.notes, src:"checkin", hx:x}));
+  return own.concat(fromCheckin).sort((a,b)=>(b.date+(b.time||"")).localeCompare(a.date+(a.time||"")));
+}
+function logSeizure(s){
+  const now = new Date();
+  openForm(s ? "Edit seizure" : "Log a seizure", [
+    {k:"date",l:"Date",t:"date",req:true,def:todayStr()},
+    {k:"time",l:"Time (roughly)",t:"time",def:pad(now.getHours())+":"+pad(now.getMinutes())},
+    {k:"length",l:"How long?",t:"select",opts:["Not sure","Under 1 minute","1 to 2 minutes","2 to 5 minutes","Over 5 minutes"]},
+    {k:"notes",l:"Anything to remember",t:"textarea",ph:"Optional: where you were, how you felt after, poor sleep, missed dose…"}
+  ], s, async o => { await put(s ? s.id : "seizure-"+uid(), {...(s||{}), ...o, kind:"seizure"}); toast(s ? "Saved" : "Logged. Take it easy."); },
+  s ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(s.id);}},"Delete") : null);
+}
+function viewSeizures(){
+  const list = seizureList(), t = todayStr();
+  const inDays = n => list.filter(s => s.date >= addDays(t, -n)).length;
+  const last = list[0], since = last ? diffDays(last.date, t) : null;
+  const byMonth = new Map(); for (const s of list){ const k = s.date.slice(0,7); if (!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(s); }
+  return [
+    h("div",{class:"card c-medical"},
+      h("div",{style:"display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"},
+        h("div",{class:"stat"}, h("b",null, last ? (since === 0 ? "Today" : since) : "–"), h("span",{class:"muted small"}, last ? (since === 0 ? "last seizure" : "days since last") : "none logged")),
+        h("div",{class:"stat"}, h("b",null, inDays(30)), h("span",{class:"muted small"},"last 30 days")),
+        h("div",{class:"stat"}, h("b",null, inDays(365)), h("span",{class:"muted small"},"last 12 months"))),
+      h("button",{class:"btn primary",type:"button",style:"width:100%;justify-content:center",onclick:()=>logSeizure(null)},"Log a seizure")),
+    list.length ? [...byMonth].map(([k, xs]) => h("div",{class:"card c-medical"},
+      h("div",{class:"eyebrow"}, monthName(k)+" · "+xs.length),
+      h("div",{class:"list"}, xs.map(s => h("div",{class:"item"},
+        h("div",{class:"datebox"}, h("b",null,parse(s.date).getDate()), h("span",null,MON[parse(s.date).getMonth()])),
+        h("div",{class:"grow"}, h("div",{class:"t"}, [s.time, s.length && s.length !== "Not sure" ? s.length : null].filter(Boolean).join(" · ") || "Seizure"),
+          s.notes ? h("div",{class:"small",style:"margin-top:2px"}, s.notes) : null,
+          s.src === "checkin" ? h("div",{class:"small muted"},"From your daily check-in") : null),
+        h("button",{class:"btn ghost small",type:"button",onclick:()=> s.src === "checkin" ? logHealth(s.hx) : logSeizure(s)},"Edit"))))))
+    : h("div",{class:"card"}, h("div",{class:"empty"},"Nothing logged. When one happens, tap Log a seizure. Just the date is enough.")),
+    list.length ? h("div",{class:"muted small",style:"text-align:center"},"Show this page to your neurologist at your next visit.") : null
+  ];
+}
+VIEWS.seizures = viewSeizures; VIEWS.emergency = viewSeizures; VIEWS.report = viewSeizures;
+TITLES.seizures = "Seizure history"; TITLES.emergency = "Seizure history"; TITLES.report = "Seizure history";
+UNDER_MED.push("seizures"); SEC.seizures = "medical"; SEC.emergency = "medical"; SEC.report = "medical";
+for (let i = MORE.length - 1; i >= 0; i--) if (MORE[i].v === "emergency") MORE.splice(i, 1);
+patternsCard = function(){
+  const list = seizureList(), last = list[0];
+  return h("a",{href:"#seizures",class:"card hub c-medical"},
+    h("div",{class:"row between"}, h("h2",null,"Seizure history"), h("span",{class:"chip"}, list.length ? list.length+" logged" : "Open")),
+    h("div",{class:"muted small"}, last ? "Last one "+niceY(last.date)+" ("+rel(-diffDays(last.date, todayStr()))+")." : "Log seizures here when they happen."));
+};
+const stripEmergency = out => { (Array.isArray(out) ? out.flat(Infinity) : [out]).forEach(n => { if (n instanceof Element){ if (n.matches('a[href="#emergency"]')) n.remove(); else n.querySelectorAll('a[href="#emergency"]').forEach(a => a.remove()); } }); return Array.isArray(out) ? out.flat(Infinity).filter(n => !(n instanceof Element && n.matches('a[href="#emergency"]'))) : out; };
+const _viewMedical = viewMedical;
+viewMedical = function(){ return stripEmergency(_viewMedical()); };
+const _viewToday3 = viewToday;
+viewToday = function(){ return stripEmergency(_viewToday3()); };
+Object.assign(VIEWS, { medical:viewMedical, today:viewToday });
+
+/* ===== Quick add: one + button on every page ===== */
+function quickAdd(){
+  const opts = [["Task","tasks",()=>editTask(null)],["Spending","money",()=>editTxn(null)],["Appointment or date","calendar",()=>editEvent(null)],["How I feel today","medical",()=>logHealth()],["Seizure","medical",()=>logSeizure(null)],["Gift idea","week",()=>editGift(null)]];
+  const f = $("#dlg-form"); f.replaceChildren(h("h2",null,"Add something"),
+    h("div",{class:"qa-grid"}, opts.map(([l, sec, fn]) => h("button",{type:"button",class:"qa c-"+sec,onclick:()=>{ $("#dlg").close(); setTimeout(fn, 50); }}, icon(sec,"orb small"), h("span",null,l)))),
+    h("div",{class:"row",style:"justify-content:flex-end"}, h("button",{class:"btn",type:"button",onclick:()=>$("#dlg").close()},"Close")));
+  f.onsubmit = e => e.preventDefault();
+  $("#dlg").showModal();
+}
+document.body.append(h("button",{type:"button",class:"fab","aria-label":"Add something",onclick:quickAdd}, "+"));
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }
