@@ -191,3 +191,12 @@ main#main,.wrap main{padding-bottom:90px}
 @keyframes inL{from{transform:translateX(40px);opacity:.3}}
 @keyframes inR{from{transform:translateX(-40px);opacity:.3}}
 @media(prefers-reduced-motion:reduce){:root[data-swipe] #main .view{animation:none}}
+.ci-row{margin:10px 0 4px}
+.ci-q{font-weight:700;margin-bottom:8px}
+.ci-opts{display:flex;gap:6px}
+.ci-opt{all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border-radius:16px;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid transparent;transition:transform .15s}
+.ci-opt:focus-visible{outline:2px solid var(--sec)}
+.ci-opt:active{transform:scale(.94)}
+.ci-opt[aria-checked="true"]{background:color-mix(in srgb,var(--sec) 22%,transparent);border-color:var(--sec);box-shadow:0 0 16px -6px var(--sec)}
+.ci-e{font-size:1.8rem;line-height:1}
+.ci-l{font-size:.72rem;opacity:.8;text-align:center}

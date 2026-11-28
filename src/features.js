@@ -871,3 +871,61 @@ put = async function(id, data){
   } catch(e){}
   return r;
 };
+
+/* ===== Repeating tasks (5) ===== */
+const REPEATS = ["Doesn't repeat","Every day","Every week","Every 2 weeks","Every month"];
+function nextDue(base, rep){
+  const t = todayStr(); let d = base || t;
+  const step = x => rep === "Every day" ? addDays(x,1) : rep === "Every week" ? addDays(x,7) : rep === "Every 2 weeks" ? addDays(x,14) : (() => { const p = parse(x), day = p.getDate(); const n = new Date(p.getFullYear(), p.getMonth()+1, 1); return ymd(new Date(n.getFullYear(), n.getMonth(), Math.min(day, new Date(n.getFullYear(), n.getMonth()+1, 0).getDate()))); })();
+  d = step(d); while (d <= t) d = step(d); return d;
+}
+const _openForm2 = openForm;
+openForm = function(title, fields, init, onSave, extra){
+  if (/^(Add a task|Edit task)$/.test(title)){ fields = fields.slice(); const i = fields.findIndex(f => f.k === "notes"); fields.splice(i < 0 ? fields.length : i, 0, {k:"repeat", l:"Repeat", t:"select", opts:REPEATS, help:"When you tick it off, the next one appears by itself."}); }
+  return _openForm2(title, fields, init, onSave, extra);
+};
+const _put3 = put;
+put = async function(id, data){
+  const before = items.get(id) || null;
+  if (data && data.kind === "task"){
+    if (data.done && !(before && before.done) && data.repeat && data.repeat !== REPEATS[0]){
+      const nid = "task-"+uid(), due = nextDue(data.due, data.repeat);
+      const {id:_x, nextId:_n, doneAt:_d, ...rest} = data;
+      data = {...data, nextId:nid};
+      const r = await _put3(id, data);
+      await _put3(nid, {...rest, done:false, due});
+      const orig = before ? {...before} : null; setTimeout(() => toast("Done. The next one is due "+nice(due)+".", orig ? () => put(id, orig) : null), 60);
+      return r;
+    }
+    if (!data.done && before && before.done && before.nextId){ const nx = items.get(before.nextId); if (nx && !nx.done){ try { await col.doc(before.nextId).delete(); } catch(e){} } data = {...data}; delete data.nextId; }
+  }
+  return _put3(id, data);
+};
+const _taskRow = taskRow;
+taskRow = function(x){ const el = _taskRow(x); if (x.repeat && x.repeat !== REPEATS[0]){ const r = el.querySelector(".row.small"); if (r) r.append(h("span",{class:"chip"},"↻ "+x.repeat.replace("Every ","").replace("day","Daily").replace(/^week$/,"Weekly").replace(/^month$/,"Monthly"))); } return el; };
+
+/* ===== Check-in in 3 taps (6) ===== */
+const _logHealth = logHealth;
+logHealth = function(x){
+  if (x) return _logHealth(x);
+  const t = todayStr(), cur = {...(all("health").find(e => e.date === t) || {})};
+  const id = cur.id || "health-"+t;
+  const rows = [
+    {k:"mood", q:"How's your mood?", opts:[["😢",1,"Awful"],["😕",2,"Low"],["😐",3,"Okay"],["🙂",4,"Good"],["😄",5,"Great"]]},
+    {k:"sleep", q:"How did you sleep?", opts:[["😩",4.5,"Under 5 h"],["🥱",5.5,"5–6 h"],["😌",7.5,"7–8 h"],["😴",9,"9 h +"]]},
+    {k:"body", q:"Your energy?", opts:[["🪫",1,"Empty"],["😮‍💨",2,"Low"],["🙂",3,"Okay"],["💪",4,"Good"],["⚡",5,"Great"]]}
+  ];
+  const f = $("#dlg-form");
+  const save = async () => { const {id:_i, ...rest} = cur; await put(id, {...rest, date:t, kind:"health"}); };
+  const draw = () => f.replaceChildren(h("h2",null,"How are you today?"),
+    ...rows.map(r => h("div",{class:"ci-row"}, h("div",{class:"ci-q"}, r.q),
+      h("div",{class:"ci-opts",role:"radiogroup","aria-label":r.q}, r.opts.map(([emo, val, lab]) => h("button",{type:"button",class:"ci-opt",role:"radio","aria-checked":String(cur[r.k] === val),"aria-label":lab,onclick:async()=>{
+        cur[r.k] = val; draw(); await save();
+        if (rows.every(rr => cur[rr.k] != null)){ setTimeout(() => { if ($("#dlg").open) $("#dlg").close(); celebrate("Check-in saved. Thank you for looking after yourself."); }, 450); }
+      }}, h("span",{class:"ci-e"}, emo), h("span",{class:"ci-l"}, lab)))))),
+    h("div",{class:"row between",style:"margin-top:8px"},
+      h("button",{type:"button",class:"btn ghost small",onclick:()=>{ $("#dlg").close(); setTimeout(() => _logHealth(all("health").find(e => e.date === t) || null), 60); }},"More details"),
+      h("button",{type:"button",class:"btn",onclick:()=>$("#dlg").close()},"Close")));
+  f.onsubmit = e => e.preventDefault();
+  draw(); $("#dlg").showModal();
+};

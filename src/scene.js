@@ -102,6 +102,18 @@
       }
       ctx.restore();
     }
+    // light rays drifting slowly over a photo background
+    if (photo && !still.matches){
+      ctx.save(); ctx.globalCompositeOperation = "screen";
+      for (let i = 0; i < 6; i++){
+        const sway = Math.sin(t * .13 + i * 1.9) * W * .04, a = .045 + .035 * Math.sin(t * .35 + i * 2.3);
+        const x0 = W * (.08 + i * .17) + sway, wTop = 26 + (i % 3) * 18, spread = W * (.28 + (i % 2) * .1);
+        const g = ctx.createLinearGradient(x0, 0, x0 + spread * .6, H);
+        g.addColorStop(0, `rgba(255,246,200,${Math.max(0, a * 2.2)})`); g.addColorStop(.55, `rgba(220,255,210,${Math.max(0, a)})`); g.addColorStop(1, "rgba(220,255,210,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0, -10); ctx.lineTo(x0 + wTop, -10); ctx.lineTo(x0 + wTop + spread, H); ctx.lineTo(x0 + spread * .55, H); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
     // drifting mist
     for (let i = 0; i < 3; i++){
       const y = H * (.55 + i * .1), x = ((t * (6 + i * 3)) % (W + 600)) - 300;
