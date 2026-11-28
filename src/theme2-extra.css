@@ -203,3 +203,7 @@ main#main,.wrap main{padding-bottom:90px}
 nav.tabs a svg{color:var(--c);opacity:.85}
 nav.tabs a[aria-current="page"]{color:var(--c)!important;background:color-mix(in srgb,var(--c) 16%,transparent)!important;box-shadow:0 0 20px -6px var(--c)!important}
 nav.tabs a[aria-current="page"] svg{opacity:1}
+.bg-thumb.tree{background:radial-gradient(circle at 50% 38%,rgba(255,214,140,.65),transparent 35%),radial-gradient(circle at 50% 88%,#1f5a3c,transparent 40%),linear-gradient(#06211d,#0e3d33 50%,#04130f)}
+.bg-thumb.glade{background:radial-gradient(circle at 58% 12%,rgba(255,250,215,.95),transparent 45%),linear-gradient(#e9f6d2,#a9d68f 30%,#5f9f58 60%,#1f4d2c)}
+.bg-thumb.tree{background:url("icons/bg-tree.jpg") center/cover}
+.bg-thumb.glade{background:url("icons/bg-glade.jpg") center/cover}

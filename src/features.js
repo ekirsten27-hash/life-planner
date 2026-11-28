@@ -695,14 +695,14 @@ ICON.settings = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 
 SEC.settings = "today";
 
 /* ===== Settings page ===== */
-const BG_CHOICES = [["sunbeam","Sunbeam forest"],["fairy","Fairy-light tree"],["ancient","Ancient tree"],["night","Glowing night"],["glade","Enchanted glade"],["bloom","Wildflower woods"],["own","My own picture"]];
+const BG_CHOICES = [["sunbeam","Sunbeam forest"],["tree","Enchanted tree"],["glade","Fairy glade"],["night","Glowing night"],["own","My own picture"]];
 const TAB_CHOICES = ["today","medical","calendar","tasks","daughter","money","car","cooking","meals","zubi","documents","seizures","week","passwords"];
 const tabName = v => v === "daughter" ? (profile().childName || "Lienke") : v === "zubi" ? ((items.get("pet")||{}).name || "Zubi") : v === "seizures" ? "Seizures" : v === "meals" ? "Meals" : v === "documents" ? "Docs" : v === "passwords" ? "Passwords" : v === "week" ? "Week" : (TITLES[v] || v);
 const getTabs = () => { try { const t = JSON.parse(lsGet("lp-tabs","null")); if (Array.isArray(t) && t.length === 4) return t; } catch(e){} return ["today","medical","calendar","tasks"]; };
 function viewSettings(){
   const cur = window.LP_SCENE ? LP_SCENE.bg() : "glade";
   const bgBtn = ([k, label]) => {
-    const pic = k === "night" ? h("span",{class:"bg-thumb night"}) : k === "own" ? h("span",{class:"bg-thumb own"}, icon("backup")) : h("span",{class:"bg-thumb",style:"background-image:url('"+LP_SCENE.thumb(k)+"')"});
+    const pic = k === "night" ? h("span",{class:"bg-thumb night"}) : k === "tree" ? h("span",{class:"bg-thumb tree"}) : k === "glade" ? h("span",{class:"bg-thumb glade"}) : k === "own" ? h("span",{class:"bg-thumb own"}, icon("backup")) : h("span",{class:"bg-thumb",style:"background-image:url('"+LP_SCENE.thumb(k)+"')"});
     const pick = () => { if (k === "own"){ ownInp.click(); return; } LP_SCENE.setBg(k); setTimeout(render, 50); };
     return h("button",{type:"button",class:"bg-opt","aria-pressed":String(cur === k),onclick:pick}, pic, h("span",{class:"bg-l"}, label));
   };
@@ -715,7 +715,7 @@ function viewSettings(){
   return [
     h("div",{class:"card"}, h("h2",null,"Background"),
       h("div",{class:"bg-grid"}, BG_CHOICES.map(bgBtn)), ownInp,
-      h("div",{class:"muted small"},"Forest photos are free photos from Unsplash. “My own picture” stays on this phone only.")),
+      h("div",{class:"muted small"},"Enchanted tree and Fairy glade are painted just for this app. Sunbeam forest is a free photo from Unsplash. “My own picture” stays on this phone only.")),
     h("div",{class:"card"}, h("h2",null,"Bottom bar"),
       h("div",{class:"muted small"},"Pick the four pages you use most. More is always last."),
       h("div",{class:"tab-sel"}, [0,1,2,3].map(tabSel)),
