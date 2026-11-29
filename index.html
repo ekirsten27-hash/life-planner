@@ -781,6 +781,9 @@ html.caps section.view h2{text-transform:uppercase;letter-spacing:.07em;font-siz
 html:not(.sticky-head) header.top{position:relative!important;top:auto!important}
 @media (min-width:820px){html:not(.sticky-head) .subtabs{top:calc(64px + env(safe-area-inset-top,0px))}}
 html.nav-away .subtabs{animation:none!important;opacity:0;transform:translateY(-12px);pointer-events:none}
+/* Bar tinted clearly in each section's own colour (v57) */
+html.pagecol nav.tabs{background:color-mix(in srgb,color-mix(in srgb,var(--sec) 22%,#15171c) 92%,transparent)!important;border-color:color-mix(in srgb,var(--sec) 60%,transparent)!important}
+@media (min-width:820px){html.pagecol nav.tabs{border-width:0 0 2px 0!important;border-style:solid!important}}
 </style>
 
 </head>
@@ -5284,7 +5287,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129185007";
+const APP_VERSION = "20261129185336";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -6056,13 +6059,13 @@ function pantryCards(){
 }
 
 /* ===== Breathing room and colour per page (v49) ===== */
-function applyLookOpts(){ const r = document.documentElement; r.classList.toggle("sticky-head", lsGet("lp-stickyhead","0") === "1"); r.classList.toggle("crystal", lsGet("lp-crystal","1") === "1"); r.classList.toggle("caps", lsGet("lp-caps","1") === "1"); const fnt = lsGet("lp-font","modern"); r.classList.toggle("font-modern", fnt === "modern"); r.classList.toggle("font-round", fnt === "round"); r.classList.toggle("airy", lsGet("lp-airy","1") === "1"); r.classList.toggle("pagecol", lsGet("lp-pagecol","1") === "1"); }
+function applyLookOpts(){ const r = document.documentElement; r.classList.toggle("sticky-head", lsGet("lp-stickyhead","0") === "1"); r.classList.toggle("crystal", lsGet("lp-crystal","1") === "1"); r.classList.toggle("caps", lsGet("lp-caps","0") === "1"); const fnt = lsGet("lp-font","modern"); r.classList.toggle("font-modern", fnt === "modern"); r.classList.toggle("font-round", fnt === "round"); r.classList.toggle("airy", lsGet("lp-airy","1") === "1"); r.classList.toggle("pagecol", lsGet("lp-pagecol","1") === "1"); }
 applyLookOpts();
 const _viewSettingsAiry = viewSettings;
 viewSettings = function(){
   const out = _viewSettingsAiry();
   const card = out.find(n => n instanceof Element && headOf(n) === "Getting around");
-  const sw = (k, t, d) => h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:lsGet("lp-" + k,"1") === "1",onchange:e=>{ lsSet("lp-" + k, e.target.checked ? "1" : "0"); applyLookOpts(); }}),
+  const sw = (k, t, d) => h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:lsGet("lp-" + k, k === "caps" ? "0" : "1") === "1",onchange:e=>{ lsSet("lp-" + k, e.target.checked ? "1" : "0"); applyLookOpts(); }}),
     h("div",{class:"grow"}, h("div",{class:"t"}, t), h("div",{class:"small muted"}, d)));
   const extra = [sw("airy","More breathing room","Softer cards with fewer lines and more space."), sw("pagecol","Colour per page","Each section tints the bar and buttons in its own colour."),
     sw("caps","Headings in capitals","Page titles and section headings in ALL CAPS."),

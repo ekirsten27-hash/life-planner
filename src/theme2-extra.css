@@ -608,3 +608,6 @@ html.caps section.view h2{text-transform:uppercase;letter-spacing:.07em;font-siz
 html:not(.sticky-head) header.top{position:relative!important;top:auto!important}
 @media (min-width:820px){html:not(.sticky-head) .subtabs{top:calc(64px + env(safe-area-inset-top,0px))}}
 html.nav-away .subtabs{animation:none!important;opacity:0;transform:translateY(-12px);pointer-events:none}
+/* Bar tinted clearly in each section's own colour (v57) */
+html.pagecol nav.tabs{background:color-mix(in srgb,color-mix(in srgb,var(--sec) 22%,#15171c) 92%,transparent)!important;border-color:color-mix(in srgb,var(--sec) 60%,transparent)!important}
+@media (min-width:820px){html.pagecol nav.tabs{border-width:0 0 2px 0!important;border-style:solid!important}}
