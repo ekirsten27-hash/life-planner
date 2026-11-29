@@ -2833,3 +2833,60 @@ addEventListener("lp-change", () => setTimeout(applyLookDoc, 50));
 setTimeout(applyLookDoc, 800);
 const _renderLook = render;
 render = function(){ _renderLook(); try { applyLookDoc(); } catch(e){} };
+
+/* ===== Glass: how see-through, and its colour ===== */
+const GLASS_TINTS = [["teal","Forest teal","#0e2834","#f4fbf8"],["green","Moss green","#10291b","#f1f8ec"],["night","Midnight blue","#121a36","#eef1fb"],["plum","Plum","#28142e","#f8eef6"],["bark","Warm bark","#2c2015","#fbf4ea"],["mist","Misty grey","#1d2629","#f4f6f6"]];
+function isDarkNow(){ const th = document.documentElement.dataset.theme; return th ? th === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
+function applyGlass(){
+  const r = document.documentElement, a = Number(lsGet("lp-glass","")), t = lsGet("lp-tint","");
+  if (!a && !t){ r.classList.remove("glass-custom"); ["--surface","--g-bar","--g-tint"].forEach(v => r.style.removeProperty(v)); return; }
+  const tint = (GLASS_TINTS.find(x => x[0] === (t || "teal")) || GLASS_TINTS[0])[isDarkNow() ? 2 : 3], pct = a || 74;
+  r.classList.add("glass-custom");
+  r.style.setProperty("--g-tint", tint);
+  r.style.setProperty("--surface", "color-mix(in srgb, "+tint+" "+pct+"%, transparent)");
+  r.style.setProperty("--g-bar", Math.min(98, pct + 12) + "%");
+}
+applyGlass();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyGlass);
+const _applyThemeGlass = applyTheme;
+applyTheme = function(){ _applyThemeGlass(); applyGlass(); };
+function glassCard(){
+  const a = Number(lsGet("lp-glass","")) || 74, t = lsGet("lp-tint","teal") || "teal";
+  const lbl = h("span",{class:"small muted"}, a < 55 ? "Very see-through" : a < 75 ? "See-through" : a < 90 ? "Frosted" : "Almost solid");
+  return h("div",{class:"card"}, h("h2",null,"Glass"),
+    h("div",{class:"small muted"},"How much of the forest shows through the cards and bars, and what colour the glass is."),
+    h("label",{class:"field"}, h("span",null,"See-through ↔ Solid"),
+      h("input",{type:"range",min:"40",max:"98",step:"2",value:String(a),class:"glass-range","aria-label":"Glass solidity",oninput:e=>{ lsSet("lp-glass", e.target.value); applyGlass(); const v = Number(e.target.value); lbl.textContent = v < 55 ? "Very see-through" : v < 75 ? "See-through" : v < 90 ? "Frosted" : "Almost solid"; },onchange:()=>markLook()}), lbl),
+    h("div",{class:"tint-grid"}, GLASS_TINTS.map(([k, l, d, li]) => h("button",{type:"button",class:"tint-opt","aria-pressed":String(t === k),onclick:()=>{ lsSet("lp-tint", k); applyGlass(); markLook(); render(); }},
+      h("span",{class:"tint-sw",style:"background:"+(isDarkNow() ? d : li)}), h("span",null,l)))),
+    h("button",{type:"button",class:"btn ghost small",onclick:()=>{ try { localStorage.removeItem("lp-glass"); localStorage.removeItem("lp-tint"); } catch(e){} applyGlass(); markLook(); render(); }},"Back to the usual glass"));
+}
+const _viewSettingsGlass = viewSettings;
+viewSettings = function(){ const out = _viewSettingsGlass(); out.splice(2, 0, glassCard()); return out; };
+VIEWS.settings = viewSettings;
+// Glass settings travel with the other look settings
+const _lookNowG = lookNow;
+lookNow = function(){ return {..._lookNowG(), glass:lsGet("lp-glass",""), tint:lsGet("lp-tint","")}; };
+const _applyLookDocG = applyLookDoc;
+applyLookDoc = function(){
+  const d = items.get("look"), fresh = d && d._t && d._t > Number(lsGet("lp-look-at","0"));
+  _applyLookDocG();
+  if (fresh && ("glass" in d || "tint" in d)){ lsSet("lp-glass", d.glass || ""); lsSet("lp-tint", d.tint || ""); if (!d.glass) try { localStorage.removeItem("lp-glass"); } catch(e){} if (!d.tint) try { localStorage.removeItem("lp-tint"); } catch(e){} applyGlass(); }
+};
+
+/* ===== Firefly burst when you tick something off ===== */
+function fireflies(x, y, color){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 14; i++){
+    const s = h("span",{class:"ffly","aria-hidden":"true"}), ang = Math.random() * Math.PI * 2, dist = 26 + Math.random() * 46;
+    s.style.left = x + "px"; s.style.top = y + "px"; s.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px"); s.style.setProperty("--dy", (Math.sin(ang) * dist - 18).toFixed(1) + "px");
+    s.style.setProperty("--fc", color); s.style.animationDelay = (Math.random() * 120) + "ms";
+    document.body.append(s); setTimeout(() => s.remove(), 1300);
+  }
+}
+document.addEventListener("change", e => {
+  const el = e.target; if (!(el instanceof HTMLInputElement) || el.type !== "checkbox" || !el.checked) return;
+  if (el.closest("#dlg-form") || !el.closest(".item, .care-chip, label.item")) return;
+  const r = el.getBoundingClientRect(), col = getComputedStyle(el).getPropertyValue("--sec").trim() || "#ffd27a";
+  fireflies(r.left + r.width / 2, r.top + r.height / 2, col);
+}, true);
