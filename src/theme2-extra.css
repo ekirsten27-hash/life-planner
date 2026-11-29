@@ -582,3 +582,6 @@ html.head-gone header.top{pointer-events:none}
 .subtabs{z-index:6}
 @media (max-width:819px){.subtabs,html.scrolled .subtabs{top:calc(env(safe-area-inset-top,0px) + 8px)}}
 @media (min-width:820px){.subtabs{top:64px}}
+/* Tips tucked away (v62) */
+.tip-pill{align-self:flex-start;border:1px solid color-mix(in srgb,var(--gold,#ffcf7a) 40%,transparent);background:color-mix(in srgb,var(--gold,#ffcf7a) 10%,transparent);color:var(--gold,#ffcf7a);border-radius:999px;padding:5px 12px;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+.several-btn.small{display:inline-flex;margin-top:8px;font-size:.85rem;padding:6px 12px}

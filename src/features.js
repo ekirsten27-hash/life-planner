@@ -2801,9 +2801,21 @@ const _renderSeveral = render;
 render = function(){
   _renderSeveral();
   const m = $("#main"); if (!m) return; const tg = severalTarget(); if (!tg) return;
-  const view = m.querySelector("section.view") || m; if (view.querySelector(".several-btn")) return;
-  const bar = view.querySelector(".subtabs") || view.querySelector(".filters");
-  const b = severalBtn(tg); if (bar) bar.after(b); else view.prepend(b);
+};
+// "Add several" sits next to the file picker inside the add form, not on the page
+const _openFormSeveral = openForm;
+openForm = function(title, fields, init, onSave, extra){
+  const r = _openFormSeveral(title, fields, init, onSave, extra);
+  try {
+    const tg = severalTarget(), adding = !init || !init.id;
+    const fi = $("#dlg-form") && $("#dlg-form").querySelector('input[type="file"]:not([multiple])');
+    if (tg && adding && fi){
+      const b = severalBtn(tg); b.classList.add("small"); b.lastChild.textContent = "📎 Add several at once";
+      b.querySelector("input").addEventListener("change", () => setTimeout(() => $("#dlg").close(), 50));
+      fi.after(b);
+    }
+  } catch(e){}
+  return r;
 };
 
 /* ===== Look settings (background, day/night, forest mood) follow you between devices ===== */
@@ -2988,22 +3000,29 @@ const todayLayoutId = () => "todaylayout-" + (typeof simpleToday === "function" 
 const _viewTodayLayout = viewToday;
 viewToday = function(){
   const out = _viewTodayLayout(); if (!Array.isArray(out)) return out;
-  const flat = out.flat(Infinity).filter(Boolean), pref = items.get(todayLayoutId()) || {}, order = pref.order || [], hidden = pref.hidden || [];
+  const flat = out.flat(Infinity).filter(Boolean), pref = items.get(todayLayoutId()) || {}, order = pref.order || [];
   const keyed = flat.map((el, i) => ({el, i, k:todayKey(el)}));
-  let res = keyed.filter(x => !x.k || !hidden.includes(x.k));
+  const hidden = tidyHidden(pref, keyed);
+  let res = keyed.filter(x => x.k ? !hidden.includes(x.k) : !pref.tidy);
   if (order.length){ const pos = k => { const j = order.indexOf(k); return j < 0 ? 500 : j; }; res = res.slice().sort((a, b) => (a.k && b.k ? (pos(a.k) - pos(b.k)) : 0) || (a.i - b.i)); }
   const list = res.map(x => x.el);
-  list.push(h("div",{class:"row",style:"justify-content:center"}, h("button",{type:"button",class:"btn ghost small today-arrange",onclick:()=>arrangeToday(keyed)},"✎ Choose what's on Today")));
+  list.push(h("div",{class:"row",style:"justify-content:center;gap:8px;flex-wrap:wrap"}, h("button",{type:"button",class:"btn ghost small today-arrange",onclick:()=>arrangeToday(keyed)},"✎ Choose what's on Today"),
+    pref.tidy ? h("button",{type:"button",class:"btn ghost small",onclick:()=>put(todayLayoutId(), {kind:"todaylayout", order, hidden:[], tidy:false})},"Show everything") : null));
   return list;
 };
 VIEWS.today = viewToday;
+// Tidier Today: only Today, Tomorrow and doses until you choose more
+const TIDY_KEEP = ["h:Today", "h:Tomorrow", "h:Today's doses"];
+function tidyHidden(pref, keyed){ return pref.tidy ? keyed.filter(x => x.k && !TIDY_KEEP.includes(x.k)).map(x => x.k) : (pref.hidden || []); }
+setTimeout(() => { if (lsGet("lp-tidy-init","0") === "1") return; lsSet("lp-tidy-init","1");
+  ["simple","full"].forEach(m => { const id = "todaylayout-" + m, d = items.get(id) || {}; put(id, {kind:"todaylayout", order:d.order || [], hidden:d.hidden || [], tidy:true}); }); }, 1500);
 function arrangeToday(keyed){
-  const pref = items.get(todayLayoutId()) || {}, hidden = pref.hidden || [], order = pref.order || [];
+  const pref = items.get(todayLayoutId()) || {}, hidden = tidyHidden(pref, keyed), order = pref.order || [];
   const seen = new Set(), rows = [];
   const add = k => { if (!k || seen.has(k)) return; seen.add(k); rows.push({k, label: TODAY_LABELS[k] || k.replace(/^h:/,""), on:!hidden.includes(k)}); };
   order.forEach(k => { if (keyed.some(x => x.k === k) || hidden.includes(k)) add(k); }); keyed.forEach(x => add(x.k)); hidden.forEach(add);
   arrangeList("Choose what's on Today", "Untick cards you don't want, and move the rest with the arrows. Nothing is deleted.", rows, {hide:true},
-    rws => put(todayLayoutId(), {kind:"todaylayout", order:rws.map(r => r.k), hidden:rws.filter(r => r.on === false).map(r => r.k)}),
+    rws => put(todayLayoutId(), {kind:"todaylayout", order:rws.map(r => r.k), hidden:rws.filter(r => r.on === false).map(r => r.k), tidy:false}),
     () => put(todayLayoutId(), {kind:"todaylayout", order:[], hidden:[]}));
 }
 const _viewSettingsSound = viewSettings;
@@ -3337,3 +3356,16 @@ render = function(){ _renderBg(); setTimeout(() => { bgPullFromDrive();
   addEventListener("scroll", () => { if (!tick){ tick = true; requestAnimationFrame(fade); } }, {passive:true});
   addEventListener("hashchange", () => setTimeout(fade, 50));
 }
+
+
+/* ===== Tips tucked behind a small 💡 button (v62) ===== */
+function tuckTips(root){
+  root.querySelectorAll(".tip:not([data-tucked])").forEach(t => {
+    t.dataset.tucked = "1"; t.hidden = true;
+    const b = h("button",{type:"button",class:"tip-pill","aria-expanded":"false"},"💡 Tip");
+    b.onclick = () => { const open = t.hidden; t.hidden = !open; b.setAttribute("aria-expanded", String(open)); b.textContent = open ? "💡 Hide tip" : "💡 Tip"; };
+    t.before(b);
+  });
+}
+const _enhanceTips = enhanceView;
+enhanceView = function(root){ _enhanceTips(root); try { tuckTips(root); } catch(e){} };
