@@ -2835,16 +2835,18 @@ const _renderLook = render;
 render = function(){ _renderLook(); try { applyLookDoc(); } catch(e){} };
 
 /* ===== Glass: how see-through, and its colour ===== */
-const GLASS_TINTS = [["teal","Forest teal","#0e2834","#f4fbf8"],["green","Moss green","#10291b","#f1f8ec"],["night","Midnight blue","#121a36","#eef1fb"],["plum","Plum","#28142e","#f8eef6"],["bark","Warm bark","#2c2015","#fbf4ea"],["mist","Misty grey","#1d2629","#f4f6f6"]];
+const GLASS_TINTS = [["teal","Forest teal","#0e2834","#f4fbf8"],["green","Moss green","#10291b","#f1f8ec"],["night","Midnight blue","#121a36","#eef1fb"],["plum","Plum","#28142e","#f8eef6"],["bark","Warm bark","#2c2015","#fbf4ea"],["mist","Misty grey","#1d2629","#f4f6f6"],["frost","Frosted white","#ffffff","#ffffff"],["frostgrey","Frosted grey","#a9b4b8","#e3e8ea"]];
+const FROST = {frost:.34, frostgrey:.5};
 function isDarkNow(){ const th = document.documentElement.dataset.theme; return th ? th === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
 function applyGlass(){
   const r = document.documentElement, a = Number(lsGet("lp-glass","")), t = lsGet("lp-tint","");
-  if (!a && !t){ r.classList.remove("glass-custom"); ["--surface","--g-bar","--g-tint"].forEach(v => r.style.removeProperty(v)); return; }
-  const tint = (GLASS_TINTS.find(x => x[0] === (t || "teal")) || GLASS_TINTS[0])[isDarkNow() ? 2 : 3], pct = a || 74;
-  r.classList.add("glass-custom");
+  if (!a && !t){ r.classList.remove("glass-custom","glass-frost"); ["--surface","--g-bar","--g-tint"].forEach(v => r.style.removeProperty(v)); return; }
+  const tk = t || "teal", tint = (GLASS_TINTS.find(x => x[0] === tk) || GLASS_TINTS[0])[isDarkNow() ? 2 : 3], frost = isDarkNow() && FROST[tk];
+  const pct = frost ? Math.round((a || 74) * frost) : (a || 74);
+  r.classList.add("glass-custom"); r.classList.toggle("glass-frost", !!frost);
   r.style.setProperty("--g-tint", tint);
   r.style.setProperty("--surface", "color-mix(in srgb, "+tint+" "+pct+"%, transparent)");
-  r.style.setProperty("--g-bar", Math.min(98, pct + 12) + "%");
+  r.style.setProperty("--g-bar", Math.min(98, pct + (frost ? 6 : 12)) + "%");
 }
 applyGlass();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyGlass);
@@ -2890,3 +2892,28 @@ document.addEventListener("change", e => {
   const r = el.getBoundingClientRect(), col = getComputedStyle(el).getPropertyValue("--sec").trim() || "#ffd27a";
   fireflies(r.left + r.width / 2, r.top + r.height / 2, col);
 }, true);
+
+
+/* ===== Shake the phone to open search ===== */
+const shakeOn = () => lsGet("lp-shake","1") === "1";
+(function(){
+  let last = 0, hits = 0, firstHit = 0;
+  addEventListener("devicemotion", e => {
+    if (!shakeOn() || document.hidden || $("#dlg").open) return;
+    const g = e.accelerationIncludingGravity || e.acceleration; if (!g) return;
+    const m = Math.sqrt((g.x||0)**2 + (g.y||0)**2 + (g.z||0)**2), now = Date.now();
+    if (m < 24) return;
+    if (now - firstHit > 900){ firstHit = now; hits = 0; }
+    hits++;
+    if (hits >= 3 && now - last > 2000){ last = now; hits = 0; try { navigator.vibrate && navigator.vibrate(30); } catch(err){} openSearch(); }
+  });
+})();
+const _viewSettingsShake = viewSettings;
+viewSettings = function(){
+  const out = _viewSettingsShake();
+  out.splice(3, 0, h("div",{class:"card"}, h("label",{class:"item",style:"border:0;padding:0"},
+    h("input",{type:"checkbox",class:"check",checked:shakeOn(),onchange:e=>lsSet("lp-shake", e.target.checked ? "1" : "0")}),
+    h("div",{class:"grow"}, h("div",{class:"t"},"Shake to search"), h("div",{class:"small muted"},"Give your phone a quick shake from anywhere in the app to open search.")))));
+  return out;
+};
+VIEWS.settings = viewSettings;
