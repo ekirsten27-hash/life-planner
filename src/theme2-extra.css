@@ -371,3 +371,6 @@ header.top #title{color:color-mix(in srgb,var(--sec) 55%,var(--fg))}
 .kid-name{font-family:var(--display);font-size:1.5rem;font-weight:600;color:#ff94cc}
 .ico.kid-ico-wrap{overflow:hidden;border-radius:50%;padding:0!important;border:2px solid #ff94cc}
 .ico.kid-ico-wrap img.kid-ico{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.glance-day > .row.between{gap:8px}
+.glance-day > .row.between h2{flex:1;order:0}
+.glance-day .glance-add{order:3;padding:6px 12px}

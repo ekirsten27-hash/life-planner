@@ -544,6 +544,9 @@ header.top #title{color:color-mix(in srgb,var(--sec) 55%,var(--fg))}
 .kid-name{font-family:var(--display);font-size:1.5rem;font-weight:600;color:#ff94cc}
 .ico.kid-ico-wrap{overflow:hidden;border-radius:50%;padding:0!important;border:2px solid #ff94cc}
 .ico.kid-ico-wrap img.kid-ico{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.glance-day > .row.between{gap:8px}
+.glance-day > .row.between h2{flex:1;order:0}
+.glance-day .glance-add{order:3;padding:6px 12px}
 </style>
 
 </head>
@@ -4573,12 +4576,26 @@ function viewGlance(){
   return [0,1,2,3,4,5,6].map(i => { const d = addDays(t, i), ev = tl.filter(x => x.date === d && x.cat !== "Task"), tk = tasks.filter(x => i === 0 ? x.due <= d : x.due === d), m = plan(d);
     const empty = !ev.length && !tk.length && !m.dinner && !m.lienke;
     return h("div",{class:"card glance-day"+(i === 0 ? " today" : "")},
-      h("div",{class:"row between"}, h("h2",null, i === 0 ? "Today" : i === 1 ? "Tomorrow" : ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][parse(d).getDay()]), h("span",{class:"muted small"}, parse(d).getDate()+" "+MON[parse(d).getMonth()])),
+      h("div",{class:"row between"}, h("button",{type:"button",class:"btn ghost small glance-add","aria-label":"Add something on "+d,onclick:()=>addForDay(d)},"+ Add"), h("h2",null, i === 0 ? "Today" : i === 1 ? "Tomorrow" : ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][parse(d).getDay()]), h("span",{class:"muted small"}, parse(d).getDate()+" "+MON[parse(d).getMonth()])),
       empty ? h("div",{class:"muted small"},"Nothing planned. A gentle day.") : h("div",{class:"list"},
         ev.map(x => h("div",{class:"item c-"+(CAT_SEC[x.cat]||"calendar")}, icon(CAT_SEC[x.cat]||"calendar","orb tiny"), h("div",{class:"grow t"}, x.title), x.time ? h("span",{class:"small muted"}, x.time) : null)),
         tk.map(x => h("div",{class:"item c-tasks"}, h("input",{type:"checkbox",class:"check","aria-label":"Done: "+x.title,onchange:()=>put(x.id, {...x, done:true})}), h("div",{class:"grow t"}, x.title), x.due < t ? h("span",{class:"chip warn"},"overdue") : null)),
         m.dinner || m.lienke ? h("div",{class:"item c-cooking"}, icon("cooking","orb tiny"), h("div",{class:"grow small"}, [m.dinner ? "Dinner: "+m.dinner : null, m.lienke ? (profile().childName||"Lienke")+": "+m.lienke : null].filter(Boolean).join(" · "))) : null)); });
 }
+function addForDay(d){
+  const f = $("#dlg-form"), lbl = d === todayStr() ? "today" : d === addDays(todayStr(),1) ? "tomorrow" : ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][parse(d).getDay()]+" "+parse(d).getDate()+" "+MON[parse(d).getMonth()];
+  const go = (fn, field) => { $("#dlg").close(); setTimeout(() => { fn(null); setTimeout(() => { const el = $("#"+field); if (el){ el.value = d; el.dispatchEvent(new Event("input")); } }, 30); }, 60); };
+  f.onsubmit = e => e.preventDefault();
+  f.replaceChildren(h("h2",null,"Add for "+lbl),
+    h("div",{class:"qa-grid"},
+      h("button",{type:"button",class:"qa c-tasks",onclick:()=>go(editTask,"f_due")}, icon("tasks","orb small"), h("span",null,"Task")),
+      h("button",{type:"button",class:"qa c-calendar",onclick:()=>go(editEvent,"f_date")}, icon("calendar","orb small"), h("span",null,"Appointment or reminder")),
+      h("button",{type:"button",class:"qa c-cooking",onclick:()=>{ $("#dlg").close(); location.hash = "#meals"; }}, icon("cooking","orb small"), h("span",null,"Meal"))),
+    h("div",{class:"row",style:"justify-content:flex-end"}, h("button",{class:"btn",type:"button",onclick:()=>$("#dlg").close()},"Close")));
+  $("#dlg").showModal();
+}
+const _viewGlanceAdd = viewGlance;
+viewGlance = function(){ const ha = $("#hdr-action"); if (ha) ha.append(addBtn("Add",()=>addForDay(todayStr()))); return _viewGlanceAdd(); };
 VIEWS.glance = viewGlance; TITLES.glance = "This week"; UNDER_MORE.push("glance"); SEC.glance = "calendar";
 
 /* ===== Simple Today ===== */
@@ -5028,7 +5045,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129121436";
+const APP_VERSION = "20261129123334";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
