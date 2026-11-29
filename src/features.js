@@ -2727,3 +2727,33 @@ function flipDated(root){
 }
 const _enhanceFlip = enhanceView;
 enhanceView = function(root){ _enhanceFlip(root); try { flipDated(root); } catch(e){} };
+
+/* ===== "Add several" everywhere files can be added: one item per photo or PDF ===== */
+const fileTitle = f => f.name.replace(/\.[a-z0-9]+$/i,"").replace(/[_-]+/g," ").trim() || "Photo";
+function severalTarget(){
+  const pg = current(), sub = lsGet("lp-sub-"+pg, ""), t = todayStr();
+  if (pg === "documents") return {what:"documents", make:f => ({id:"doc-"+uid(), kind:"doc", cat:(ui.docCat && ui.docCat !== "All" && docCats().includes(ui.docCat)) ? ui.docCat : (docCats().includes("Other") ? "Other" : docCats()[0]), title:fileTitle(f)})};
+  if (pg === "medical" && sub === "records") return {what:"records", make:f => ({id:"rec-"+uid(), kind:"record", type:"Other", title:fileTitle(f), date:t})};
+  if (pg === "daughter" && sub === "diary") return {what:"photos", make:f => ({id:"memory-"+uid(), kind:"memory", title:fileTitle(f), date:t})};
+  if (pg === "daughter" && sub === "school") return {what:"school items", make:f => ({id:"school-"+uid(), kind:"school", type:"Other", title:fileTitle(f), date:t, paid:false})};
+  if (pg === "zubi" && (sub === "log" || sub === "docs")) return {what:"entries", make:f => ({id:"petlog-"+uid(), kind:"petlog", type:"Other", date:t, notes:fileTitle(f)})};
+  if (pg === "sell" && (sub === "sell" || !sub)) return {what:"items", make:f => ({id:"sale-"+uid(), kind:"sale", title:fileTitle(f), status:"Still to list"})};
+  if (pg === "car" && sub === "log") return {what:"slips or receipts", make:f => ({id:"carlog-"+uid(), kind:"carlog", carId:activeCar(), type:"Other", date:t, notes:fileTitle(f)})};
+  return null;
+}
+function severalBtn(tg){
+  const inp = h("input",{type:"file",accept:"image/*,application/pdf",multiple:true,hidden:true,onchange:async ev=>{
+    const fs = [...(ev.target.files || [])]; if (!fs.length) return; let n = 0;
+    for (const f of fs){ const aid = "f"+uid(); try { await LP_FILES.put(aid, f); } catch(e){ toast("A file didn't save. Try a smaller one."); continue; }
+      const d = tg.make(f); const id = d.id; delete d.id; await put(id, {...d, assetId:aid, assetName:f.name}); n++; }
+    if (n) toast(n+" added. Tap Edit on each to fill in the details."); }});
+  return h("label",{class:"btn ghost several-btn"}, inp, "📎 Add several "+tg.what+" at once");
+}
+const _renderSeveral = render;
+render = function(){
+  _renderSeveral();
+  const m = $("#main"); if (!m) return; const tg = severalTarget(); if (!tg) return;
+  const view = m.querySelector("section.view") || m; if (view.querySelector(".several-btn")) return;
+  const bar = view.querySelector(".subtabs") || view.querySelector(".filters");
+  const b = severalBtn(tg); if (bar) bar.after(b); else view.prepend(b);
+};

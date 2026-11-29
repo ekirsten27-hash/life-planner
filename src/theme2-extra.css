@@ -445,3 +445,4 @@ html[data-mood="blossom"] body::after{background:radial-gradient(120% 70% at 20%
 .flip-btn{all:unset;cursor:pointer;font-size:.8rem;font-weight:600;color:var(--sec);padding:6px 12px;border-radius:999px;border:1px dashed color-mix(in srgb,var(--sec) 45%,transparent)}
 .flip-btn[aria-pressed="true"]{border-style:solid;background:color-mix(in srgb,var(--sec) 15%,transparent)}
 .flip-btn:focus-visible{outline:2px solid var(--sec)}
+.several-btn{align-self:stretch;justify-content:center;border:1px dashed color-mix(in srgb,var(--sec) 55%,transparent) !important;border-radius:999px;padding:10px 14px}
