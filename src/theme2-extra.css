@@ -376,3 +376,22 @@ header.top #title{color:color-mix(in srgb,var(--sec) 55%,var(--fg))}
 .glance-day .glance-add{order:3;padding:6px 12px}
 .fe-row.cat-row{grid-template-columns:minmax(0,1fr) 40px 40px 40px}
 .filters .cat-manage{background:transparent;border:1px dashed rgba(255,255,255,.25);color:var(--muted,#aab);white-space:nowrap}
+/* Compact view */
+html.compact section.view{gap:10px}
+html.compact .card{padding:10px 12px;gap:6px}
+html.compact .item{padding:6px 0;gap:9px}
+html.compact h2{font-size:1.15rem}
+html.compact h3{font-size:1.05rem;margin:0}
+html.compact .grid2{gap:8px}
+html.compact .tiles{gap:7px}
+html.compact .tile{padding:8px 10px 10px;border-radius:14px}
+html.compact .tile .ico.orb{width:30px;height:30px}
+html.compact .hero{padding:12px}
+html.compact .btn{padding:6px 12px;font-size:.85rem}
+html.compact .btn.small{padding:4px 10px}
+html.compact .chip{padding:2px 8px;font-size:.75rem}
+html.compact .datebox{transform:scale(.88);transform-origin:left center}
+html.compact .filters button,html.compact .subtabs button{padding:6px 11px;font-size:.85rem}
+html.compact .tip{padding:8px 10px}
+html.compact .empty{padding:8px 0}
+html.compact .att-thumb{width:48px;height:48px}

@@ -2598,3 +2598,18 @@ async function saveCats(k, rows){
   try { saveUi(); } catch(e){}
   toast("Categories saved"+(moved ? ". "+moved+" "+def.name+(moved>1?"s":"")+" updated." : ""));
 }
+
+
+/* ===== Compact or comfy view ===== */
+const density = () => lsGet("lp-density","comfy");
+const applyDensity = () => document.documentElement.classList.toggle("compact", density() === "compact");
+applyDensity();
+const _viewSettingsDen = viewSettings;
+viewSettings = function(){
+  const out = _viewSettingsDen(), d = density();
+  out.splice(0, 0, h("div",{class:"card"}, h("h2",null,"How roomy"),
+    h("div",{class:"small muted"},"Compact fits more on the screen. Comfy gives everything more space."),
+    h("div",{class:"filters"}, [["comfy","Comfy"],["compact","Compact"]].map(([k, l]) => h("button",{type:"button","aria-pressed":String(d === k),onclick:()=>{ lsSet("lp-density", k); applyDensity(); render(); }}, l)))));
+  return out;
+};
+VIEWS.settings = viewSettings;
