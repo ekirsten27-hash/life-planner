@@ -350,13 +350,11 @@ function viewPasswords(){
   vTouch();
   $("#hdr-action").append(h("button",{class:"btn",type:"button",onclick:vLock},"Lock"), " ", addBtn("Add",()=>editPw(null)));
   const q = (ui.pwq || "").toLowerCase();
-  const cards = vault.entries.filter(e => e.type === "card").sort((a,b) => (a.title||"").localeCompare(b.title||""));
-  const list = vault.entries.filter(e => e.type !== "card").sort((a,b)=>(a.site||"").localeCompare(b.site||"")).filter(e => !q || (e.site+" "+(e.user||"")).toLowerCase().includes(q));
+  const list = vault.entries.slice().sort((a,b)=>a.site.localeCompare(b.site)).filter(e => !q || (e.site+" "+(e.user||"")).toLowerCase().includes(q));
   const search = h("input",{id:"pw-q",type:"search",placeholder:"Search",value:ui.pwq||"",style:"width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px",oninput:e=>{ ui.pwq = e.target.value; const pos = e.target.selectionStart; render(); const s = $("#pw-q"); if (s){ s.focus(); s.setSelectionRange(pos,pos); } }});
   const copy = async (txt, what) => { try { await navigator.clipboard.writeText(txt); toast(what+" copied"); } catch(e){ toast("Couldn't copy. Tap Show and copy it by hand."); } };
   return [
     h("div",{class:"muted small"},"Unlocked. It locks itself after 5 minutes, or when you leave the app."),
-    bankCardsCard(cards),
     search,
     h("div",{class:"card c-passwords"}, list.length ? h("div",{class:"list"}, list.map(e => h("div",{class:"item"},
       h("div",{class:"pw-badge"}, (e.site||"?").trim().charAt(0).toUpperCase()),
@@ -383,44 +381,4 @@ function editPw(e){
     if (e) vault.entries = vault.entries.map(x => x.id === e.id ? {...x, ...o} : x); else vault.entries.push({id:uid(), ...o});
     await vSave(); vTouch();
   }, h("span",{class:"row",style:"gap:6px"}, sug, e ? h("button",{type:"button",class:"btn danger",onclick:async()=>{ $("#dlg").close(); vault.entries = vault.entries.filter(x => x.id !== e.id); await vSave(); toast("Deleted"); }},"Delete") : null));
-}
-
-/* ---------- Bank cards: kept inside the locked vault, never the full number ---------- */
-const CARD_TYPES = ["Debit card","Credit card","Cheque card","Store card","Other"];
-function cardExp(e){ return /^\d{4}-\d\d$/.test(e.expiry || "") ? e.expiry : null; }
-function bankCardsCard(cards){
-  const t = todayStr().slice(0,7);
-  return h("div",{class:"card c-money bankcards"},
-    sectionHead("Bank cards", h("button",{class:"btn ghost small",type:"button",onclick:()=>editBankCard(null)},"+ Add card")),
-    h("div",{class:"muted small"},"For safety, keep only the last 4 digits here, never the full card number, the 3 numbers on the back (CVV) or your PIN. If your phone is lost, those are what someone would need to use your card."),
-    cards.length ? h("div",{class:"list"}, cards.map(e => { const ex = cardExp(e), left = ex ? (Number(ex.slice(0,4))*12 + Number(ex.slice(5))) - (Number(t.slice(0,4))*12 + Number(t.slice(5))) : null;
-      return h("div",{class:"item"},
-        h("div",{class:"bank-chip"}, h("span",null, (e.bank || "Card").slice(0,10)), h("b",null,"•••• "+(e.last4 || "····"))),
-        h("div",{class:"grow"}, h("div",{class:"t"}, e.title || e.bank || "Card"),
-          h("div",{class:"row",style:"gap:6px;margin-top:4px"}, h("span",{class:"chip"}, e.ctype || "Card"),
-            ex ? h("span",{class: left < 0 ? "chip bad" : left <= 2 ? "chip warn" : "chip ok"}, (left < 0 ? "Expired " : "Expires ")+ex.slice(5)+"/"+ex.slice(2,4)) : null),
-          e.helpline ? h("a",{class:"small",href:"tel:"+e.helpline.replace(/[^0-9+]/g,""),style:"display:inline-block;margin-top:6px"},"📞 Lost or stolen card: "+e.helpline) : null,
-          e.notes ? h("div",{class:"small muted",style:"white-space:pre-wrap"}, e.notes) : null,
-          ex && left >= 0 ? h("button",{class:"btn small",type:"button",style:"margin-top:6px",onclick:async()=>{
-            const [y, m] = ex.split("-").map(Number), d = new Date(y, m - 2, 1), date = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01";
-            const r = await addToGoogle({title:"Bank card expires soon: "+(e.title || e.bank || "card"), date, time:"09:00", notes:"Check that the bank sends a new card, and update any debit orders and apps that use it.", reminders:[1440, 0]});
-            toast(r && r.ok ? "Reminder added to Google Calendar" : (r && r.msg) || "Reminder opened"); }},"⏰ Remind me a month before") : null),
-        h("button",{class:"btn ghost small",type:"button",onclick:()=>editBankCard(e)},"Edit")); }))
-      : h("div",{class:"empty"},"Add your cards so you remember which is which, when they expire, and who to call if one gets lost."));
-}
-function editBankCard(e){
-  openForm(e ? "Edit bank card" : "Add a bank card", [
-    {k:"title",l:"Card name",req:true,ph:"e.g. Everyday card, Savings card"},
-    {k:"bank",l:"Bank",ph:"e.g. Capitec, FNB, Standard Bank"},
-    {k:"ctype",l:"Type",t:"select",opts:CARD_TYPES},
-    {k:"last4",l:"Last 4 digits only",ph:"e.g. 1234",help:"Only the last 4. Never save the full number, CVV or PIN."},
-    {k:"expiry",l:"Expiry month",t:"month"},
-    {k:"helpline",l:"Bank's lost-card number",t:"tel",ph:"Printed on the back of the card"},
-    {k:"notes",l:"Notes",t:"textarea",ph:"e.g. Used for the medical aid debit order"}
-  ], e, async o => {
-    if (!vault.key){ toast("The vault locked. Unlock it and try again."); return; }
-    o.last4 = String(o.last4 || "").replace(/\D/g,"").slice(-4); o.type = "card";
-    if (e) vault.entries = vault.entries.map(x => x.id === e.id ? {...x, ...o} : x); else vault.entries.push({id:uid(), ...o});
-    await vSave(); vTouch(); toast(e ? "Saved" : "Card saved in your locked vault");
-  }, e ? h("button",{type:"button",class:"btn danger",onclick:async()=>{ $("#dlg").close(); vault.entries = vault.entries.filter(x => x.id !== e.id); await vSave(); toast("Deleted"); }},"Delete") : null);
 }
