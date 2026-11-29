@@ -568,6 +568,52 @@ html.compact .filters button,html.compact .subtabs button{padding:6px 11px;font-
 html.compact .tip{padding:8px 10px}
 html.compact .empty{padding:8px 0}
 html.compact .att-thumb{width:48px;height:48px}
+/* Lienke age */
+.kid-age{font-size:1.05rem;font-weight:700;color:var(--fg)}
+/* Forest moods */
+#scene{transition:filter .6s ease}
+html[data-mood="misty"] #scene{filter:saturate(.55) brightness(1.12) contrast(.9)}
+html[data-mood="misty"]{--accent:#b9dbe6;--gold:#e9e3cf;--eyebrow:#d9d2bb;--glow:rgba(230,240,245,.9)}
+html[data-mood="golden"] #scene{filter:sepia(.4) saturate(1.35) hue-rotate(-12deg)}
+html[data-mood="golden"]{--accent:#ffc27a;--gold:#ffb35c;--eyebrow:#ffbf6e;--glow:rgba(255,170,80,.95)}
+html[data-mood="moon"] #scene{filter:hue-rotate(28deg) saturate(.7) brightness(.85)}
+html[data-mood="moon"]{--accent:#b8c4ff;--gold:#dcd6ff;--eyebrow:#c9c4ff;--glow:rgba(190,200,255,.9)}
+html[data-mood="blossom"] #scene{filter:hue-rotate(-45deg) saturate(1.05)}
+html[data-mood="blossom"]{--accent:#ffaad0;--gold:#ffc3de;--eyebrow:#ffb6d6;--glow:rgba(255,170,210,.9)}
+html[data-theme="light"][data-mood="misty"]{--accent:#4f7f8c;--gold:#8a7a40;--eyebrow:#6d6230}
+html[data-theme="light"][data-mood="golden"]{--accent:#a35a12;--gold:#a8650a;--eyebrow:#8a4f08}
+html[data-theme="light"][data-mood="moon"]{--accent:#4a5aa8;--gold:#5a4fa0;--eyebrow:#4a4290}
+html[data-theme="light"][data-mood="blossom"]{--accent:#a83a72;--gold:#a8457a;--eyebrow:#8c3364}
+.mood-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.mood-opt{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:10px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.05)}
+.mood-opt[aria-pressed="true"]{border-color:var(--accent)}
+.mood-opt:focus-visible{outline:2px solid var(--accent)}
+.mood-sw{height:34px;border-radius:9px;background:linear-gradient(135deg,#0a2532,#1d6b5f 55%,#ffcf7a)}
+.mood-misty .mood-sw{background:linear-gradient(135deg,#9fb6bd,#d7e4e6 60%,#f2eee0)}
+.mood-golden .mood-sw{background:linear-gradient(135deg,#3a2208,#b8661c 55%,#ffd08a)}
+.mood-moon .mood-sw{background:linear-gradient(135deg,#0a0f2e,#2d3a7a 55%,#c9d0ff)}
+.mood-blossom .mood-sw{background:linear-gradient(135deg,#3a1030,#b24d87 55%,#ffd0e6)}
+/* Rings */
+.rings{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap}
+.ring{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:70px;position:relative}
+.ring-svg{width:64px;height:64px;color:var(--fg)}
+.ring-svg circle{transition:stroke-dasharray .8s ease}
+.ring-val{position:absolute;top:21px;font-weight:700;font-size:.85rem;font-variant-numeric:tabular-nums}
+.ring-l{font-size:.75rem;color:var(--muted);margin-top:2px}
+.ring.full .ring-svg{filter:drop-shadow(0 0 6px var(--glow))}
+/* Countdowns */
+.cd-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.cd{flex:none;width:112px;scroll-snap-align:start;display:flex;flex-direction:column;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--sec) 14%,transparent);border:1px solid color-mix(in srgb,var(--sec) 35%,transparent)}
+.cd b{font-family:var(--display);font-size:2rem;line-height:1;color:var(--sec)}
+.cd-u{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.cd-t{font-size:.82rem;margin-top:4px;line-height:1.25}
+html.compact .ring-svg,html.compact .ring-svg svg{width:52px;height:52px}
+html.compact .ring-val{top:16px;font-size:.78rem}
+html[data-mood] body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;transition:background .6s ease}
+html[data-mood="misty"] body::after{background:linear-gradient(180deg,rgba(225,235,240,.30),rgba(200,215,220,.18) 60%,rgba(235,240,240,.28))}
+html[data-mood="golden"] body::after{background:radial-gradient(120% 70% at 80% 0%,rgba(255,170,60,.38),transparent 60%),linear-gradient(180deg,rgba(255,140,40,.16),rgba(120,50,10,.22))}
+html[data-mood="moon"] body::after{background:radial-gradient(90% 60% at 75% 5%,rgba(200,215,255,.30),transparent 55%),linear-gradient(180deg,rgba(40,60,140,.22),rgba(10,15,50,.28))}
+html[data-mood="blossom"] body::after{background:radial-gradient(120% 70% at 20% 0%,rgba(255,150,200,.32),transparent 60%),linear-gradient(180deg,rgba(255,120,180,.12),rgba(90,20,60,.2))}
 </style>
 
 </head>
@@ -3777,9 +3823,9 @@ viewDaughter = function(){
   const extra = [tipCard("Tips for this age", KID_TIPS, "lienke"), actCard("Games to play together", KID_GAMES, "lienke", "Helps with: "), actCard("Make it yourself", KID_DIY, "lienke", "You need: ")];
   extra[0].dataset.tab = "tips"; extra[1].dataset.tab = "games"; extra[2].dataset.tab = "diy";
   const wi = weeklyIdeaCard(false); if (wi){ wi.dataset.tab = "now"; extra.push(wi); }
-  const sc = schoolCalCard(); sc.dataset.tab = "school"; extra.push(sc);
+  const sc = schoolCalCard(); sc.dataset.tab = "school"; extra.push(sc); extra.push(kidDocsCard());
   const base = _viewDaughter2();
-  return subTabs(base.concat(extra), "daughter", [["now","Now"],["health","Health"],["diary","Diary"],["food","Food"],["tips","Tips"],["games","Games"],["diy","DIY"],["school","School"]], el => {
+  return subTabs(base.concat(extra), "daughter", [["now","Now"],["health","Health"],["docs","Documents"],["diary","Diary"],["food","Food"],["tips","Tips"],["games","Games"],["diy","DIY"],["school","School"]], el => {
     if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
     const t = headOf(el);
     if (/^Age\b/.test(t)) return "all";
@@ -5067,7 +5113,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129123756";
+const APP_VERSION = "20261129124504";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -5324,6 +5370,97 @@ viewSettings = function(){
   return out;
 };
 VIEWS.settings = viewSettings;
+
+/* ===== Lienke: exact age and her own documents ===== */
+function ageExact(dob){
+  if (!dob) return ""; const t = todayStr(); if (dob > t) return "";
+  let [y, m, d] = dob.split("-").map(Number), [ty, tm, td] = t.split("-").map(Number);
+  let months = (ty - y) * 12 + (tm - m); if (td < d) months--;
+  const since = addMonthsStr(dob, months), days = diffDays(since, t), weeks = Math.floor(days / 7);
+  const yrs = Math.floor(months / 12), mo = months % 12, pl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  if (months < 1) return pl(weeks, "week") + (days % 7 ? ", " + pl(days % 7, "day") : "");
+  if (yrs >= 2) return pl(yrs, "year") + (mo ? ", " + pl(mo, "month") : "");
+  return pl(months, "month") + (weeks ? ", " + pl(weeks, "week") : "");
+}
+const _kidHeroAge = kidHero;
+kidHero = function(){
+  const el = _kidHeroAge(), p = profile(), sub = el.querySelector(".small.muted");
+  if (p.childDob && sub){ sub.replaceChildren(h("span",{class:"kid-age"}, ageExact(p.childDob)), h("br"), h("span",null, "Born "+niceY(p.childDob)+(kidPicId() ? " · tap photo to change" : " · tap to add a photo"))); }
+  return el;
+};
+function kidDocsCard(){
+  const nm = profile().childName || "Lienke", t = todayStr();
+  const docs = all("doc").filter(d => d.cat === "Lienke").sort((a,b) => (a.title||"").localeCompare(b.title||""));
+  const addOne = () => { editDoc(null); setTimeout(() => { const s = $("#f_cat"); if (s){ if (![...s.options].some(o => o.value === "Lienke")) s.append(h("option",{value:"Lienke"},"Lienke")); s.value = "Lienke"; } }, 40); };
+  const many = h("label",{class:"btn ghost small"}, h("input",{type:"file",accept:"image/*,application/pdf",multiple:true,hidden:true,onchange:async ev=>{
+    const fs = [...(ev.target.files || [])]; if (!fs.length) return;
+    for (const f of fs){ const aid = "f"+uid(); try { await LP_FILES.put(aid, f); } catch(e){ toast("A file didn't save. Try a smaller one."); continue; }
+      await put("doc-"+uid(), {kind:"doc", cat:"Lienke", title:f.name.replace(/\.[a-z0-9]+$/i,"").replace(/[_-]+/g," "), assetId:aid, assetName:f.name}); }
+    toast(fs.length+" document"+(fs.length>1?"s":"")+" added. Tap Edit to name them."); }}), "📎 Add several");
+  const card = h("div",{class:"card c-lienke kid-docs"},
+    sectionHead(nm+"'s documents", h("div",{class:"row",style:"gap:6px"}, many, h("button",{class:"btn ghost small",type:"button",onclick:addOne},"+ Add"))),
+    docs.length ? h("div",{class:"list"}, docs.map(d => { const n = d.expires ? diffDays(t, d.expires) : null; return h("div",{class:"item"},
+      d.assetId ? attThumb(d.assetId, d.assetName || d.title || "file") : h("div",{class:"att-thumb"}, h("span",{class:"att-ext"},"NO FILE")),
+      h("div",{class:"grow"}, h("div",{class:"t"}, d.title),
+        h("div",{class:"row small muted",style:"gap:6px"}, d.number ? h("span",{style:"user-select:all"}, d.number) : null,
+          d.expires ? h("span",{class: n < 0 ? "chip bad" : n <= 60 ? "chip warn" : "chip ok"}, (n < 0 ? "Expired " : "Expires ")+niceY(d.expires)) : null),
+        d.notes ? h("div",{class:"small muted"}, d.notes) : null, extraView(d)),
+      h("button",{class:"btn ghost small",type:"button",onclick:()=>editDoc(d)},"Edit")); }))
+      : h("div",{class:"empty"},"Birth certificate, ID, clinic card (Road to Health booklet), medical aid card, passport. Add a photo or PDF of each."));
+  card.dataset.tab = "docs";
+  return card;
+}
+
+/* ===== Forest moods (colour themes) ===== */
+const MOODS = [["glow","Glowing forest","the usual"],["misty","Misty morning","soft and pale"],["golden","Golden hour","warm sunset"],["moon","Moonlit","cool blue"],["blossom","Blossom","pink and gentle"]];
+const applyMood = () => { const m = lsGet("lp-mood","glow"); if (m === "glow") delete document.documentElement.dataset.mood; else document.documentElement.dataset.mood = m; };
+applyMood();
+const _viewSettingsMood = viewSettings;
+viewSettings = function(){
+  const out = _viewSettingsMood(), cur = lsGet("lp-mood","glow");
+  out.splice(1, 0, h("div",{class:"card"}, h("h2",null,"Forest mood"),
+    h("div",{class:"small muted"},"Changes the colour of the forest and the glow. Works with day and night."),
+    h("div",{class:"mood-grid"}, MOODS.map(([k, l, s]) => h("button",{type:"button",class:"mood-opt mood-"+k,"aria-pressed":String(cur === k),onclick:()=>{ lsSet("lp-mood", k); applyMood(); render(); }},
+      h("span",{class:"mood-sw"}), h("b",null,l), h("span",{class:"small muted"}, s))))));
+  return out;
+};
+VIEWS.settings = viewSettings;
+
+/* ===== Today: progress rings and countdowns ===== */
+function ring(pct, label, val, color){
+  const r = 26, c = 2 * Math.PI * r, p = Math.max(0, Math.min(1, pct || 0));
+  return h("div",{class:"ring"+(p >= 1 ? " full" : "")},
+    h("div",{class:"ring-svg",html:'<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="7"/><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(c*p).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 32 32)"/></svg>'},),
+    h("div",{class:"ring-val"}, val), h("div",{class:"ring-l"}, label));
+}
+function ringsCard(){
+  const t = todayStr(), rings = [];
+  const c = careCfg(); if ((c.water || {}).on !== false){ const w = careDay().water || 0; rings.push(ring(w/6, "Water", w+"/6", "#6fc9f0")); }
+  const tk = all("task"), doneT = tk.filter(x => x.done && x.doneAt === t).length, openT = tk.filter(x => !x.done && x.due && x.due <= t).length;
+  rings.push(ring(doneT + openT ? doneT / (doneT + openT) : 1, "Tasks today", doneT + openT ? doneT+"/"+(doneT+openT) : "✓", "#8fe0a0"));
+  const goals = all("goal").filter(g => Number(g.target) > 0);
+  if (goals.length && !(typeof moneyLocked === "function" && moneyLocked())){ const sv = goals.reduce((a,g)=>a+(Number(g.saved)||0),0), tg = goals.reduce((a,g)=>a+Number(g.target),0);
+    rings.push(ring(sv/tg, "Savings", Math.round(100*sv/tg)+"%", "#ffcf7a")); }
+  return h("div",{class:"card rings-card"}, h("div",{class:"rings"}, rings));
+}
+function countdownCard(){
+  const t = todayStr(), lim = addDays(t, 60), seen = new Set();
+  const list = timeline().filter(x => x.date > t && x.date <= lim && x.cat !== "Task" && !(moneyLocked() && x.cat === "Money"))
+    .filter(x => { const k = x.title+x.date; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
+  if (!list.length) return null;
+  return h("div",{class:"card countdowns"}, h("div",{class:"eyebrow"},"Countdowns"),
+    h("div",{class:"cd-row"}, list.map(x => { const n = diffDays(t, x.date); return h("div",{class:"cd c-"+(CAT_SEC[x.cat] || "calendar")},
+      h("b",null, n), h("span",{class:"cd-u"}, n === 1 ? "day" : "days"), h("span",{class:"cd-t"}, x.title)); })));
+}
+const _viewTodayRings = viewToday;
+viewToday = function(){
+  const out = _viewTodayRings(); if (!Array.isArray(out)) return out;
+  const extra = [ringsCard(), countdownCard()].filter(Boolean);
+  let i = out.findIndex(n => n instanceof Element && n.classList.contains("hero"));
+  out.splice(i < 0 ? Math.min(1, out.length) : i + 1, 0, ...extra);
+  return out;
+};
+VIEWS.today = viewToday;
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }

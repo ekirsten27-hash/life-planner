@@ -395,3 +395,49 @@ html.compact .filters button,html.compact .subtabs button{padding:6px 11px;font-
 html.compact .tip{padding:8px 10px}
 html.compact .empty{padding:8px 0}
 html.compact .att-thumb{width:48px;height:48px}
+/* Lienke age */
+.kid-age{font-size:1.05rem;font-weight:700;color:var(--fg)}
+/* Forest moods */
+#scene{transition:filter .6s ease}
+html[data-mood="misty"] #scene{filter:saturate(.55) brightness(1.12) contrast(.9)}
+html[data-mood="misty"]{--accent:#b9dbe6;--gold:#e9e3cf;--eyebrow:#d9d2bb;--glow:rgba(230,240,245,.9)}
+html[data-mood="golden"] #scene{filter:sepia(.4) saturate(1.35) hue-rotate(-12deg)}
+html[data-mood="golden"]{--accent:#ffc27a;--gold:#ffb35c;--eyebrow:#ffbf6e;--glow:rgba(255,170,80,.95)}
+html[data-mood="moon"] #scene{filter:hue-rotate(28deg) saturate(.7) brightness(.85)}
+html[data-mood="moon"]{--accent:#b8c4ff;--gold:#dcd6ff;--eyebrow:#c9c4ff;--glow:rgba(190,200,255,.9)}
+html[data-mood="blossom"] #scene{filter:hue-rotate(-45deg) saturate(1.05)}
+html[data-mood="blossom"]{--accent:#ffaad0;--gold:#ffc3de;--eyebrow:#ffb6d6;--glow:rgba(255,170,210,.9)}
+html[data-theme="light"][data-mood="misty"]{--accent:#4f7f8c;--gold:#8a7a40;--eyebrow:#6d6230}
+html[data-theme="light"][data-mood="golden"]{--accent:#a35a12;--gold:#a8650a;--eyebrow:#8a4f08}
+html[data-theme="light"][data-mood="moon"]{--accent:#4a5aa8;--gold:#5a4fa0;--eyebrow:#4a4290}
+html[data-theme="light"][data-mood="blossom"]{--accent:#a83a72;--gold:#a8457a;--eyebrow:#8c3364}
+.mood-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.mood-opt{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:10px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.05)}
+.mood-opt[aria-pressed="true"]{border-color:var(--accent)}
+.mood-opt:focus-visible{outline:2px solid var(--accent)}
+.mood-sw{height:34px;border-radius:9px;background:linear-gradient(135deg,#0a2532,#1d6b5f 55%,#ffcf7a)}
+.mood-misty .mood-sw{background:linear-gradient(135deg,#9fb6bd,#d7e4e6 60%,#f2eee0)}
+.mood-golden .mood-sw{background:linear-gradient(135deg,#3a2208,#b8661c 55%,#ffd08a)}
+.mood-moon .mood-sw{background:linear-gradient(135deg,#0a0f2e,#2d3a7a 55%,#c9d0ff)}
+.mood-blossom .mood-sw{background:linear-gradient(135deg,#3a1030,#b24d87 55%,#ffd0e6)}
+/* Rings */
+.rings{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap}
+.ring{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:70px;position:relative}
+.ring-svg{width:64px;height:64px;color:var(--fg)}
+.ring-svg circle{transition:stroke-dasharray .8s ease}
+.ring-val{position:absolute;top:21px;font-weight:700;font-size:.85rem;font-variant-numeric:tabular-nums}
+.ring-l{font-size:.75rem;color:var(--muted);margin-top:2px}
+.ring.full .ring-svg{filter:drop-shadow(0 0 6px var(--glow))}
+/* Countdowns */
+.cd-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.cd{flex:none;width:112px;scroll-snap-align:start;display:flex;flex-direction:column;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--sec) 14%,transparent);border:1px solid color-mix(in srgb,var(--sec) 35%,transparent)}
+.cd b{font-family:var(--display);font-size:2rem;line-height:1;color:var(--sec)}
+.cd-u{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.cd-t{font-size:.82rem;margin-top:4px;line-height:1.25}
+html.compact .ring-svg,html.compact .ring-svg svg{width:52px;height:52px}
+html.compact .ring-val{top:16px;font-size:.78rem}
+html[data-mood] body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;transition:background .6s ease}
+html[data-mood="misty"] body::after{background:linear-gradient(180deg,rgba(225,235,240,.30),rgba(200,215,220,.18) 60%,rgba(235,240,240,.28))}
+html[data-mood="golden"] body::after{background:radial-gradient(120% 70% at 80% 0%,rgba(255,170,60,.38),transparent 60%),linear-gradient(180deg,rgba(255,140,40,.16),rgba(120,50,10,.22))}
+html[data-mood="moon"] body::after{background:radial-gradient(90% 60% at 75% 5%,rgba(200,215,255,.30),transparent 55%),linear-gradient(180deg,rgba(40,60,140,.22),rgba(10,15,50,.28))}
+html[data-mood="blossom"] body::after{background:radial-gradient(120% 70% at 20% 0%,rgba(255,150,200,.32),transparent 60%),linear-gradient(180deg,rgba(255,120,180,.12),rgba(90,20,60,.2))}

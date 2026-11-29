@@ -1066,9 +1066,9 @@ viewDaughter = function(){
   const extra = [tipCard("Tips for this age", KID_TIPS, "lienke"), actCard("Games to play together", KID_GAMES, "lienke", "Helps with: "), actCard("Make it yourself", KID_DIY, "lienke", "You need: ")];
   extra[0].dataset.tab = "tips"; extra[1].dataset.tab = "games"; extra[2].dataset.tab = "diy";
   const wi = weeklyIdeaCard(false); if (wi){ wi.dataset.tab = "now"; extra.push(wi); }
-  const sc = schoolCalCard(); sc.dataset.tab = "school"; extra.push(sc);
+  const sc = schoolCalCard(); sc.dataset.tab = "school"; extra.push(sc); extra.push(kidDocsCard());
   const base = _viewDaughter2();
-  return subTabs(base.concat(extra), "daughter", [["now","Now"],["health","Health"],["diary","Diary"],["food","Food"],["tips","Tips"],["games","Games"],["diy","DIY"],["school","School"]], el => {
+  return subTabs(base.concat(extra), "daughter", [["now","Now"],["health","Health"],["docs","Documents"],["diary","Diary"],["food","Food"],["tips","Tips"],["games","Games"],["diy","DIY"],["school","School"]], el => {
     if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
     const t = headOf(el);
     if (/^Age\b/.test(t)) return "all";
@@ -2613,3 +2613,94 @@ viewSettings = function(){
   return out;
 };
 VIEWS.settings = viewSettings;
+
+/* ===== Lienke: exact age and her own documents ===== */
+function ageExact(dob){
+  if (!dob) return ""; const t = todayStr(); if (dob > t) return "";
+  let [y, m, d] = dob.split("-").map(Number), [ty, tm, td] = t.split("-").map(Number);
+  let months = (ty - y) * 12 + (tm - m); if (td < d) months--;
+  const since = addMonthsStr(dob, months), days = diffDays(since, t), weeks = Math.floor(days / 7);
+  const yrs = Math.floor(months / 12), mo = months % 12, pl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  if (months < 1) return pl(weeks, "week") + (days % 7 ? ", " + pl(days % 7, "day") : "");
+  if (yrs >= 2) return pl(yrs, "year") + (mo ? ", " + pl(mo, "month") : "");
+  return pl(months, "month") + (weeks ? ", " + pl(weeks, "week") : "");
+}
+const _kidHeroAge = kidHero;
+kidHero = function(){
+  const el = _kidHeroAge(), p = profile(), sub = el.querySelector(".small.muted");
+  if (p.childDob && sub){ sub.replaceChildren(h("span",{class:"kid-age"}, ageExact(p.childDob)), h("br"), h("span",null, "Born "+niceY(p.childDob)+(kidPicId() ? " · tap photo to change" : " · tap to add a photo"))); }
+  return el;
+};
+function kidDocsCard(){
+  const nm = profile().childName || "Lienke", t = todayStr();
+  const docs = all("doc").filter(d => d.cat === "Lienke").sort((a,b) => (a.title||"").localeCompare(b.title||""));
+  const addOne = () => { editDoc(null); setTimeout(() => { const s = $("#f_cat"); if (s){ if (![...s.options].some(o => o.value === "Lienke")) s.append(h("option",{value:"Lienke"},"Lienke")); s.value = "Lienke"; } }, 40); };
+  const many = h("label",{class:"btn ghost small"}, h("input",{type:"file",accept:"image/*,application/pdf",multiple:true,hidden:true,onchange:async ev=>{
+    const fs = [...(ev.target.files || [])]; if (!fs.length) return;
+    for (const f of fs){ const aid = "f"+uid(); try { await LP_FILES.put(aid, f); } catch(e){ toast("A file didn't save. Try a smaller one."); continue; }
+      await put("doc-"+uid(), {kind:"doc", cat:"Lienke", title:f.name.replace(/\.[a-z0-9]+$/i,"").replace(/[_-]+/g," "), assetId:aid, assetName:f.name}); }
+    toast(fs.length+" document"+(fs.length>1?"s":"")+" added. Tap Edit to name them."); }}), "📎 Add several");
+  const card = h("div",{class:"card c-lienke kid-docs"},
+    sectionHead(nm+"'s documents", h("div",{class:"row",style:"gap:6px"}, many, h("button",{class:"btn ghost small",type:"button",onclick:addOne},"+ Add"))),
+    docs.length ? h("div",{class:"list"}, docs.map(d => { const n = d.expires ? diffDays(t, d.expires) : null; return h("div",{class:"item"},
+      d.assetId ? attThumb(d.assetId, d.assetName || d.title || "file") : h("div",{class:"att-thumb"}, h("span",{class:"att-ext"},"NO FILE")),
+      h("div",{class:"grow"}, h("div",{class:"t"}, d.title),
+        h("div",{class:"row small muted",style:"gap:6px"}, d.number ? h("span",{style:"user-select:all"}, d.number) : null,
+          d.expires ? h("span",{class: n < 0 ? "chip bad" : n <= 60 ? "chip warn" : "chip ok"}, (n < 0 ? "Expired " : "Expires ")+niceY(d.expires)) : null),
+        d.notes ? h("div",{class:"small muted"}, d.notes) : null, extraView(d)),
+      h("button",{class:"btn ghost small",type:"button",onclick:()=>editDoc(d)},"Edit")); }))
+      : h("div",{class:"empty"},"Birth certificate, ID, clinic card (Road to Health booklet), medical aid card, passport. Add a photo or PDF of each."));
+  card.dataset.tab = "docs";
+  return card;
+}
+
+/* ===== Forest moods (colour themes) ===== */
+const MOODS = [["glow","Glowing forest","the usual"],["misty","Misty morning","soft and pale"],["golden","Golden hour","warm sunset"],["moon","Moonlit","cool blue"],["blossom","Blossom","pink and gentle"]];
+const applyMood = () => { const m = lsGet("lp-mood","glow"); if (m === "glow") delete document.documentElement.dataset.mood; else document.documentElement.dataset.mood = m; };
+applyMood();
+const _viewSettingsMood = viewSettings;
+viewSettings = function(){
+  const out = _viewSettingsMood(), cur = lsGet("lp-mood","glow");
+  out.splice(1, 0, h("div",{class:"card"}, h("h2",null,"Forest mood"),
+    h("div",{class:"small muted"},"Changes the colour of the forest and the glow. Works with day and night."),
+    h("div",{class:"mood-grid"}, MOODS.map(([k, l, s]) => h("button",{type:"button",class:"mood-opt mood-"+k,"aria-pressed":String(cur === k),onclick:()=>{ lsSet("lp-mood", k); applyMood(); render(); }},
+      h("span",{class:"mood-sw"}), h("b",null,l), h("span",{class:"small muted"}, s))))));
+  return out;
+};
+VIEWS.settings = viewSettings;
+
+/* ===== Today: progress rings and countdowns ===== */
+function ring(pct, label, val, color){
+  const r = 26, c = 2 * Math.PI * r, p = Math.max(0, Math.min(1, pct || 0));
+  return h("div",{class:"ring"+(p >= 1 ? " full" : "")},
+    h("div",{class:"ring-svg",html:'<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="7"/><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(c*p).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 32 32)"/></svg>'},),
+    h("div",{class:"ring-val"}, val), h("div",{class:"ring-l"}, label));
+}
+function ringsCard(){
+  const t = todayStr(), rings = [];
+  const c = careCfg(); if ((c.water || {}).on !== false){ const w = careDay().water || 0; rings.push(ring(w/6, "Water", w+"/6", "#6fc9f0")); }
+  const tk = all("task"), doneT = tk.filter(x => x.done && x.doneAt === t).length, openT = tk.filter(x => !x.done && x.due && x.due <= t).length;
+  rings.push(ring(doneT + openT ? doneT / (doneT + openT) : 1, "Tasks today", doneT + openT ? doneT+"/"+(doneT+openT) : "✓", "#8fe0a0"));
+  const goals = all("goal").filter(g => Number(g.target) > 0);
+  if (goals.length && !(typeof moneyLocked === "function" && moneyLocked())){ const sv = goals.reduce((a,g)=>a+(Number(g.saved)||0),0), tg = goals.reduce((a,g)=>a+Number(g.target),0);
+    rings.push(ring(sv/tg, "Savings", Math.round(100*sv/tg)+"%", "#ffcf7a")); }
+  return h("div",{class:"card rings-card"}, h("div",{class:"rings"}, rings));
+}
+function countdownCard(){
+  const t = todayStr(), lim = addDays(t, 60), seen = new Set();
+  const list = timeline().filter(x => x.date > t && x.date <= lim && x.cat !== "Task" && !(moneyLocked() && x.cat === "Money"))
+    .filter(x => { const k = x.title+x.date; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
+  if (!list.length) return null;
+  return h("div",{class:"card countdowns"}, h("div",{class:"eyebrow"},"Countdowns"),
+    h("div",{class:"cd-row"}, list.map(x => { const n = diffDays(t, x.date); return h("div",{class:"cd c-"+(CAT_SEC[x.cat] || "calendar")},
+      h("b",null, n), h("span",{class:"cd-u"}, n === 1 ? "day" : "days"), h("span",{class:"cd-t"}, x.title)); })));
+}
+const _viewTodayRings = viewToday;
+viewToday = function(){
+  const out = _viewTodayRings(); if (!Array.isArray(out)) return out;
+  const extra = [ringsCard(), countdownCard()].filter(Boolean);
+  let i = out.findIndex(n => n instanceof Element && n.classList.contains("hero"));
+  out.splice(i < 0 ? Math.min(1, out.length) : i + 1, 0, ...extra);
+  return out;
+};
+VIEWS.today = viewToday;
