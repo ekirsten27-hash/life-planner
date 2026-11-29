@@ -1193,7 +1193,7 @@ render = function(){
   const inBar = barOrder().includes(v);
   if (!inBar){
     if (!back){ back = h("button",{id:"back-btn",type:"button",class:"btn ghost icon-btn back-btn","aria-label":"Back",html:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'}); hdr.prepend(back); }
-    back.onclick = () => { if (navDepth > 0 && history.length > 1){ navDepth -= 2; history.back(); } else location.hash = "#" + PARENT(v); };
+    back.onclick = () => goBack();
     back.hidden = false;
   } else if (back) back.hidden = true;
   // tap the current tab again to jump to the top
@@ -1896,7 +1896,8 @@ viewMore = function(){
   const nm = v => v === "daughter" ? (profile().childName||"Lienke") : v === "zubi" ? ((items.get("pet")||{}).name||"Zubi") : (TITLES[v] || v);
   const groups = [
     ["Family", [["daughter","lienke","Milestones, health, food, school"],["zubi","zubi","Vet, medicine, tips"],["share","lienke","Send info to family"]]],
-    ["Home and money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"],["car","car","Services, licence, km"],["documents","documents","IDs, cards, papers"]]],
+    ["Money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"]]],
+    ["Home", [["car","car","Services, licence, km"],["documents","documents","IDs, cards, papers"]]],
     ["Food", [["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]]],
     ["Me", [["glance","calendar","The next 7 days"],["week","week","How last week went"],["passwords","passwords","Locked password vault"]]],
     ["App", [["settings","today","Look, bottom bar, money lock"],["backup","documents","Sync and backup"]].concat(INBOX.items.length ? [["inbox","today", INBOX.items.length+" shared to sort"]] : [])]
@@ -1986,3 +1987,37 @@ viewMeals = function(){
 };
 VIEWS.meals = viewMeals;
 Object.assign(KIND_PAGE, {price:"meals"}); Object.assign(KIND_LABEL, {price:"Price"});
+
+/* ===== Back that always works (app button and the phone's back) ===== */
+// Every screen gets a numbered place in the history, starting with Today at 0,
+// so the phone's back steps through screens and only leaves the app from Today.
+const NAV = { depth:0, ignorePop:false };
+(function(){
+  const start = location.hash.slice(1) || "today";
+  try {
+    history.replaceState({lp:0}, "", "#today");
+    if (start !== "today"){ history.pushState({lp:1}, "", "#"+start); NAV.depth = 1; }
+  } catch(e){}
+})();
+addEventListener("hashchange", () => {
+  const st = history.state;
+  if (st && typeof st.lp === "number") NAV.depth = st.lp;
+  else { NAV.depth++; try { history.replaceState({lp:NAV.depth}, ""); } catch(e){} }
+});
+addEventListener("popstate", e => {
+  if (NAV.ignorePop){ NAV.ignorePop = false; return; }
+  const dlg = $("#dlg"); if (dlg && dlg.open){ NAV.closingByBack = true; dlg.close(); }
+  const st = e.state; if (st && typeof st.lp === "number") NAV.depth = st.lp;
+});
+function goBack(){
+  const v = current();
+  if (NAV.depth > 0) history.back();
+  else location.hash = "#" + (v === "today" ? "today" : (barOrder().includes(v) ? "today" : PARENT(v)));
+}
+// Pop-up forms: the phone's back closes the form instead of leaving the screen
+{ const dlg = $("#dlg");
+  if (dlg){
+    const _show = dlg.showModal.bind(dlg);
+    dlg.showModal = function(){ if (!dlg.open){ try { history.pushState({lp:NAV.depth, dlg:1}, ""); } catch(e){} } return _show(); };
+    dlg.addEventListener("close", () => { if (NAV.closingByBack){ NAV.closingByBack = false; return; } if (history.state && history.state.dlg){ NAV.ignorePop = true; history.back(); } });
+  } }

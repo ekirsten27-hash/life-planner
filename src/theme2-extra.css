@@ -306,3 +306,7 @@ nav.tabs a.home-tab{padding:6px 2px}
 .price-chip.empty{border-style:dashed;padding:6px 10px}
 .shop-tot{display:flex;flex-direction:column;gap:4px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,#ffab57 8%,transparent)}
 b.cheap{color:#7fe0c8}
+/* stronger section colour at the top of each page */
+header.top{background:linear-gradient(180deg,color-mix(in srgb,var(--sec) 34%,transparent),color-mix(in srgb,var(--sec) 10%,color-mix(in srgb,var(--bg) 60%,transparent)) 90%)!important;border-bottom:2px solid color-mix(in srgb,var(--sec) 70%,transparent)!important;box-shadow:0 8px 26px -14px var(--sec)!important}
+header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--sec);box-shadow:0 0 12px var(--sec);border-radius:inherit}
+header.top #title{color:color-mix(in srgb,var(--sec) 55%,var(--fg))}
