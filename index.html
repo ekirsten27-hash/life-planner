@@ -5318,7 +5318,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129202156";
+const APP_VERSION = "20261129202333";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -6356,6 +6356,33 @@ viewDaughter = function(){
   return out.filter(x => !(x && x.querySelector && x.classList.contains("card") && (x.querySelector(".eyebrow")||{}).textContent === "Age"));
 };
 VIEWS.daughter = viewDaughter;
+
+/* ===== v78: compare an item at Pick n Pay, Woolworths, Checkers and Spar ===== */
+const CMP_SHOPS = [
+  ["Pick n Pay", q => "https://www.pnp.co.za/search/"+encodeURIComponent(q)],
+  ["Woolworths", q => "https://www.woolworths.co.za/browse?searchterm="+encodeURIComponent(q)],
+  ["Checkers", q => "https://www.checkers.co.za/search?q="+encodeURIComponent(q)],
+  ["Spar specials", () => "https://www.spar.co.za/"]
+];
+function compareItem(t){
+  const q = String(t).replace(/^\s*[\d.,]+\s*(g|kg|ml|l|x)?\s+/i,"").replace(/\(.*?\)/g,"").trim() || t;
+  const f = $("#dlg-form"); f.onsubmit = e => e.preventDefault();
+  f.replaceChildren(h("h2",null,"Compare: "+q),
+    h("p",{class:"muted small"},"Opens the shop's own page with today's price and specials. Spar has no online search, so that opens their specials."),
+    h("div",{class:"list"}, CMP_SHOPS.map(([n, u]) => h("a",{class:"item",href:u(q),target:"_blank",rel:"noopener"}, h("div",{class:"grow t"}, n), h("span",{class:"muted"},"↗")))),
+    h("p",{class:"muted small"},"Tip: when you see a good price, add it under Prices so the app remembers where it's cheapest."),
+    h("div",{class:"row",style:"justify-content:flex-end"}, h("button",{type:"button",class:"btn",onclick:()=>$("#dlg").close()},"Close")));
+  $("#dlg").showModal();
+}
+const _viewMealsCmp = viewMeals;
+viewMeals = function(){
+  const out = _viewMealsCmp(); if (!Array.isArray(out)) return out;
+  const list = (items.get("shopping") || {}).list || [];
+  const card = out.flat(Infinity).find(n => n instanceof Element && headOf(n).includes("Shopping list"));
+  if (card) card.querySelectorAll(".list > .item").forEach((r, i) => { if (list[i] && !list[i].done) r.append(h("button",{type:"button",class:"btn ghost small cmp-btn",title:"Compare prices",onclick:()=>compareItem(list[i].t)},"Compare")); });
+  return out;
+};
+VIEWS.meals = viewMeals;
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }
