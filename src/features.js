@@ -1325,6 +1325,27 @@ function visitPrepCard(){
         if (o.text) await put("rec-"+uid(), {kind:"record", type:"Doctor's note", title:(nx ? nx.title : "Doctor visit"), date:todayStr(), text:o.text});
         await saveVisit({lastVisit:todayStr(), bring:{}, qs:qs.filter(q => !q.done)}); toast("Saved. The summary now starts from today."); })},"Visit done")));
 }
+function fileOf(b, name){
+  const ext = /\.[a-z0-9]+$/i.test(name || "") ? "" : (b.type === "application/pdf" ? ".pdf" : /^image\/(\w+)/.test(b.type) ? "."+b.type.split("/")[1].replace("jpeg","jpg") : "");
+  return new File([b], (name || "file")+ext, {type:b.type || "application/octet-stream"});
+}
+async function shareFile(b, name, text){
+  const file = fileOf(b, name);
+  try { if (navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:name || "", text:text || undefined}); return true; } } catch(e){ if (e && e.name === "AbortError") return true; }
+  if (text) await shareOut(name, text);
+  else { const a = h("a",{href:URL.createObjectURL(b),download:file.name}); document.body.append(a); a.click(); a.remove(); toast("This device can't share files from here, so it was saved instead. Send it from your Downloads."); }
+  return false;
+}
+async function shareItem(title, fields, x){
+  const lines = [title];
+  for (const fd of fields){ if (fd.t === "file") continue; const v = x[fd.k]; if (v == null || v === "" || v === false || String(v) === title) continue;
+    const l = fd.l.replace(/\s*\(optional\)/i, "");
+    lines.push(fd.t === "check" ? "✓ "+l : fd.t === "date" ? l+": "+niceY(v) : l+": "+v); }
+  for (const e of (x.extra || [])) if (e && (e.l || e.v)) lines.push((e.l || "Note")+": "+(e.v || ""));
+  const text = lines.join("\n");
+  if (x.assetId && window.LP_FILES){ const b = await LP_FILES.get(x.assetId).catch(() => null); if (b){ await shareFile(b, x.assetName || title, text); return; } }
+  shareOut(title, text);
+}
 async function shareOut(title, text){
   try { if (navigator.share){ await navigator.share({title, text}); return; } } catch(e){ if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(text); toast("Copied. Paste it into WhatsApp, email or notes."); } catch(e){ toast("Couldn't share on this device."); }
@@ -2053,7 +2074,7 @@ async function openAttachment(id, name){
   if (!b){ toast("That file isn't on this device. It may have been added on another phone or computer."); return; }
   const url = URL.createObjectURL(b), f = $("#dlg-form"), body = h("div",{class:"att-view"});
   f.replaceChildren(h("h2",null, name || "Attachment"), body,
-    h("div",{class:"row"}, h("a",{class:"btn",href:url,download:name || "file",style:"text-decoration:none"},"Save to phone"), h("button",{type:"button",class:"btn primary",onclick:()=>$("#dlg").close()},"Close")));
+    h("div",{class:"row"}, h("button",{type:"button",class:"btn",onclick:()=>shareFile(b, name)},"↗ Share"), h("a",{class:"btn",href:url,download:name || "file",style:"text-decoration:none"},"Save to phone"), h("button",{type:"button",class:"btn primary",onclick:()=>$("#dlg").close()},"Close")));
   f.onsubmit = e => e.preventDefault(); $("#dlg").showModal();
   if (/^image\//.test(b.type)) body.append(h("img",{src:url,alt:name||""}));
   else if (isPdf(b, name)){ body.append(h("div",{class:"muted small"},"Loading pages…"));
@@ -2429,6 +2450,9 @@ openForm = function(title, fields, init, onSave, extra){
         const cur = {...(init || {})}; fields.forEach(fd => { const c = $("#f_"+fd.k); if (c && fd.t !== "file") cur[fd.k] = fd.t === "check" ? c.checked : c.value; });
         cur.extra = collect();
         editFieldCfg(all, fkey, () => { $("#dlg").close(); setTimeout(() => openForm(title, all, cur, onSave, extra), 60); });
-      }},"✎ Rename, hide or move fields")));
+      }},"✎ Rename, hide or move fields"),
+      init && init.id ? h("button",{type:"button",class:"btn ghost small xf-share",onclick:()=>{
+        const name = init.title || init.name || init.nick || init.idea || init.make || init.type || title;
+        shareItem(String(name), applyFieldCfg(all, cfg), init); }},"↗ Share") : null));
   const btns = [...f.children].reverse().find(n => n.classList && n.classList.contains("row")); if (btns) btns.before(box); else f.append(box);
 };
