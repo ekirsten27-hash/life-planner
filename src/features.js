@@ -2511,3 +2511,32 @@ openForm = function(title, fields, init, onSave, extra){
         shareItem(String(name), applyFieldCfg(all, cfg), init); }},"↗ Share") : null));
   const btns = [...f.children].reverse().find(n => n.classList && n.classList.contains("row")); if (btns) btns.before(box); else f.append(box);
 };
+
+/* ===== Lienke's profile photo: on her page, on Today and in the menus ===== */
+const kidPicId = () => (items.get("kidpic") || {}).assetId || null;
+const KIDPIC = { id:null, url:null };
+async function kidPicUrl(){ const id = kidPicId(); if (!id || !window.LP_FILES) return null; if (KIDPIC.id === id) return KIDPIC.url;
+  const b = await LP_FILES.get(id).catch(() => null); if (!b) return null; KIDPIC.id = id; KIDPIC.url = URL.createObjectURL(b); return KIDPIC.url; }
+function pickKidPic(){
+  const inp = h("input",{type:"file",accept:"image/*",onchange:async()=>{ const f = inp.files && inp.files[0]; if (!f) return;
+    const aid = "f"+uid(); try { await LP_FILES.put(aid, f); } catch(e){ toast("That photo didn't save. Try a smaller one."); return; }
+    await put("kidpic", {kind:"kidpic", assetId:aid, assetName:f.name}); toast("Photo saved"); }});
+  inp.click();
+}
+function kidHero(){
+  const name = profile().childName || "Lienke", box = h("button",{type:"button",class:"kid-avatar big","aria-label":kidPicId() ? "Change "+name+"'s photo" : "Add a photo of "+name,onclick:pickKidPic}, h("span",{class:"kid-plus"},"📷"));
+  kidPicUrl().then(u => { if (u){ const img = h("img",{alt:name}); img.src = u; box.replaceChildren(img, h("span",{class:"kid-edit"},"✎")); } });
+  return h("div",{class:"kid-hero"}, box, h("div",null, h("div",{class:"kid-name"}, name), h("div",{class:"small muted"}, kidPicId() ? "Tap the photo to change it" : "Tap to add a photo")));
+}
+const _viewDaughterPic = viewDaughter;
+viewDaughter = function(){ const out = _viewDaughterPic(); return Array.isArray(out) ? [kidHero()].concat(out) : out; };
+VIEWS.daughter = viewDaughter;
+const _enhanceKid = enhanceView;
+enhanceView = function(root){
+  _enhanceKid(root);
+  if (!kidPicId()) return;
+  kidPicUrl().then(u => { if (!u) return;
+    document.querySelectorAll('a[href="#daughter"] .ico, button[data-go="daughter"] .ico, [data-v="daughter"] .ico').forEach(ic => {
+      if (ic.querySelector("img.kid-ico")) return; ic.classList.add("kid-ico-wrap"); const img = h("img",{class:"kid-ico",alt:""}); img.src = u; ic.replaceChildren(img); });
+  });
+};
