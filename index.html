@@ -1914,6 +1914,7 @@ function viewMeals(){
   const shop = items.get("shopping") || {list:[]}; const list = shop.list || [];
   const gm = moneyMonth(todayStr().slice(0,7)), gb = gm.cats.Groceries || 0, gs = gm.spent.Groceries || 0;
   const recipeNames = COOK.map(r=>r.name).concat(all("recipe").map(r=>r.title));
+  const kidRecipes = RECIPES.concat(all("kidrecipe")).filter(r => r && r.name); const kidNames = [...new Set(kidRecipes.map(r => r.name))];
   const days = [0,1,2,3,4,5,6].map(i => addDays(ws,i));
   const saveShop = l => put("shopping", {kind:"shopping", list:l});
   const addItems = async names => { const have = new Set(list.map(x=>x.t.toLowerCase())); const l = list.concat(names.filter(n => !have.has(n.toLowerCase())).map(n => ({t:n, done:false}))); await saveShop(l); toast("Added to the shopping list"); };
@@ -1931,13 +1932,20 @@ function viewMeals(){
           h("button",{class:"btn ghost small",type:"button",onclick:()=>openForm("Meals for "+nice(d), [
             {k:"pick",l:"Pick a recipe",t:"select",opts:["(write my own)"].concat(recipeNames)},
             {k:"dinner",l:"Or write the dinner",ph:"e.g. Leftover curry"},
-            {k:"lienke",l:(profile().childName||"Daughter")+"'s meal",ph:"e.g. Banana oat pancakes"}
-          ], {dinner:p.dinner, lienke:p.lienke, pick: recipeNames.includes(p.dinner) ? p.dinner : "(write my own)"}, async o => {
+            {k:"kpick",l:"Pick a recipe for "+(profile().childName||"Daughter"),t:"select",opts:["(write my own)"].concat(kidNames)},
+            {k:"lienke",l:"Or write "+(profile().childName||"Daughter")+"'s meal",ph:"e.g. Banana oat pancakes"}
+          ], {dinner:p.dinner, lienke:p.lienke, pick: recipeNames.includes(p.dinner) ? p.dinner : "(write my own)", kpick: kidNames.includes(p.lienke) ? p.lienke : "(write my own)"}, async o => {
             const dinner = o.pick !== "(write my own)" ? o.pick : o.dinner;
+            if (o.kpick && o.kpick !== "(write my own)") o.lienke = o.kpick;
             const cur = items.get("meals-"+ws) || {kind:"meals", week:ws, days:{}};
             await put("meals-"+ws, {...cur, kind:"meals", week:ws, days:{...(cur.days||{}), [d]:{dinner, lienke:o.lienke}}});
           })},"Plan")); })),
-      h("div",null, h("button",{class:"btn",type:"button",onclick:()=>{ const names = days.map(d => ((plan.days||{})[d]||{}).dinner).filter(Boolean); const ing = []; names.forEach(n => { const r = COOK.find(c => c.name === n); if (r) ing.push(...r.ing); }); if (!ing.length){ toast("Plan some of the easy recipes first, then I can add their ingredients."); return; } addItems(ing); }},"Add this week's ingredients to the list"))),
+      h("div",null, h("button",{class:"btn",type:"button",onclick:()=>{ const ing = []; const low = x => String(x||"").trim().toLowerCase();
+        days.forEach(d => { const p = (plan.days||{})[d] || {};
+          const r = COOK.find(c => low(c.name) === low(p.dinner)); if (r) ing.push(...r.ing);
+          const mine = all("recipe").find(c => low(c.title) === low(p.dinner)); if (mine && mine.ingredients) ing.push(...mine.ingredients.split(/\n|,/).map(x => x.trim()).filter(Boolean));
+          const k = kidRecipes.find(c => low(c.name) === low(p.lienke)); if (k && k.ing) ing.push(...k.ing); });
+        if (!ing.length){ toast("Pick recipes from the lists when you plan, then I can add their ingredients."); return; } addItems(ing); }},"Add this week's ingredients to the list"))),
     h("div",{class:"card"},
       sectionHead("Shopping list", list.some(x=>x.done) ? h("button",{class:"btn ghost",type:"button",onclick:()=>saveShop(list.filter(x=>!x.done))},"Clear ticked") : null),
       gb ? h("div",{class:"small muted"}, "Grocery budget: "+R(gs)+" spent of "+R(gb)+" this month, "+R(Math.max(0,gb-gs))+" left.") : h("div",{class:"small muted"},"Set a Groceries budget under Money to see what's left while you shop."),
