@@ -42,8 +42,8 @@
   --warn:#ffc46e; --warn-soft:rgba(160,110,30,.35); --bad:#ff9a8e; --bad-soft:rgba(150,45,40,.42); --good:#8fe0a0; --good-soft:rgba(40,120,70,.38);
   --plum:#d6c8ff; --plum-soft:rgba(110,90,180,.38);
   --card-shadow:0 12px 34px -16px rgba(0,0,0,.7); color-scheme:dark}
-:root[data-sec="today"]{--sec:#9a6a00;--sec-n:#ffd27a} .c-today{--c:#9a6a00;--c-n:#ffd27a}
-:root[data-sec="medical"]{--sec:#0d7a73;--sec-n:#5fe0d6} .c-medical{--c:#0d7a73;--c-n:#5fe0d6}
+:root[data-sec="today"]{--sec:#0d7a73;--sec-n:#5fe0d6} .c-today{--c:#0d7a73;--c-n:#5fe0d6}
+:root[data-sec="medical"]{--sec:#9a6a00;--sec-n:#ffd27a} .c-medical{--c:#9a6a00;--c-n:#ffd27a}
 :root[data-sec="emergency"]{--sec:#b3261e;--sec-n:#ff8a80} .c-emergency{--c:#b3261e;--c-n:#ff8a80}
 :root[data-sec="calendar"]{--sec:#2b5db3;--sec-n:#8ab8ff} .c-calendar{--c:#2b5db3;--c-n:#8ab8ff}
 :root[data-sec="tasks"]{--sec:#3b7a26;--sec-n:#a6e07c} .c-tasks{--c:#3b7a26;--c-n:#a6e07c}
@@ -57,8 +57,8 @@
 :root[data-sec="week"]{--sec:#7a3bb0;--sec-n:#d6a0ff} .c-week{--c:#7a3bb0;--c-n:#d6a0ff}
 :root[data-sec="sell"]{--sec:#14774a;--sec-n:#5fe3a6} .c-sell{--c:#14774a;--c-n:#5fe3a6}
 @media (prefers-color-scheme: dark){
-:root:not([data-theme="light"])[data-sec="today"]{--sec:#ffd27a} :root:not([data-theme="light"]) .c-today{--c:#ffd27a}
-:root:not([data-theme="light"])[data-sec="medical"]{--sec:#5fe0d6} :root:not([data-theme="light"]) .c-medical{--c:#5fe0d6}
+:root:not([data-theme="light"])[data-sec="today"]{--sec:#5fe0d6} :root:not([data-theme="light"]) .c-today{--c:#5fe0d6}
+:root:not([data-theme="light"])[data-sec="medical"]{--sec:#ffd27a} :root:not([data-theme="light"]) .c-medical{--c:#ffd27a}
 :root:not([data-theme="light"])[data-sec="emergency"]{--sec:#ff8a80} :root:not([data-theme="light"]) .c-emergency{--c:#ff8a80}
 :root:not([data-theme="light"])[data-sec="calendar"]{--sec:#8ab8ff} :root:not([data-theme="light"]) .c-calendar{--c:#8ab8ff}
 :root:not([data-theme="light"])[data-sec="tasks"]{--sec:#a6e07c} :root:not([data-theme="light"]) .c-tasks{--c:#a6e07c}
@@ -72,8 +72,8 @@
 :root:not([data-theme="light"])[data-sec="week"]{--sec:#d6a0ff} :root:not([data-theme="light"]) .c-week{--c:#d6a0ff}
 :root:not([data-theme="light"])[data-sec="sell"]{--sec:#5fe3a6} :root:not([data-theme="light"]) .c-sell{--c:#5fe3a6}
 }
-:root[data-theme="dark"][data-sec="today"]{--sec:#ffd27a} :root[data-theme="dark"] .c-today{--c:#ffd27a}
-:root[data-theme="dark"][data-sec="medical"]{--sec:#5fe0d6} :root[data-theme="dark"] .c-medical{--c:#5fe0d6}
+:root[data-theme="dark"][data-sec="today"]{--sec:#5fe0d6} :root[data-theme="dark"] .c-today{--c:#5fe0d6}
+:root[data-theme="dark"][data-sec="medical"]{--sec:#ffd27a} :root[data-theme="dark"] .c-medical{--c:#ffd27a}
 :root[data-theme="dark"][data-sec="emergency"]{--sec:#ff8a80} :root[data-theme="dark"] .c-emergency{--c:#ff8a80}
 :root[data-theme="dark"][data-sec="calendar"]{--sec:#8ab8ff} :root[data-theme="dark"] .c-calendar{--c:#8ab8ff}
 :root[data-theme="dark"][data-sec="tasks"]{--sec:#a6e07c} :root[data-theme="dark"] .c-tasks{--c:#a6e07c}
@@ -5281,7 +5281,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129192155";
+const APP_VERSION = "20261129192533";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
