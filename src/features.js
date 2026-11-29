@@ -1917,3 +1917,72 @@ viewSettings = function(){
   return out;
 };
 VIEWS.settings = viewSettings;
+
+/* ===== Grocery prices per shop ===== */
+const SHOPS = ["Checkers","Shoprite","Pick n Pay","Woolworths","Spar","Boxer","Usave","Clicks","Dis-Chem","Makro","Other"];
+const itemKey = s => String(s||"").toLowerCase().replace(/\(.*?\)/g," ")
+  .replace(/^\s*(a few|a little|a handful of|handful of|half a|half|quarter of an?|some)\s+/, "")
+  .replace(/^\s*[\d½¼¾.,\/\s-]+\s*(kg|g|ml|l|litres?|tbsp|tsp|cups?|tins?|packs?|packets?|slices?|bags?|bunch|x)?\b\s*(of\s+)?/, "")
+  .replace(/^\s*(slices?|cups?|tins?|tbsp|tsp|packs?|packets?|pieces?|bunch|bags?|cans?)\s+(of\s+)?/, "")
+  .replace(/,.*$/, "").replace(/\b(chopped|grated|cubed|cooked|ripe|small|large|big|fresh|frozen)\b/g," ").replace(/\s+/g," ").trim();
+function pricesFor(name){
+  const k = itemKey(name); if (!k) return [];
+  const latest = {};
+  for (const p of all("price")) if (p.key === k && (!latest[p.shop] || p.date >= latest[p.shop].date)) latest[p.shop] = p;
+  return Object.values(latest).sort((a,b) => a.price - b.price);
+}
+function logPrice(name, after){
+  const last = all("price").filter(p => p.key === itemKey(name)).sort((a,b) => b.date.localeCompare(a.date))[0];
+  openForm("Price of "+itemKey(name), [
+    {k:"shop",l:"Shop",t:"select",opts:SHOPS,def:lsGet("lp-last-shop", last ? last.shop : "Checkers")},
+    {k:"price",l:"Price (R)",t:"number",req:true,min:0,step:"0.01"},
+    {k:"size",l:"Size (optional)",ph:"e.g. 1 kg, 6 pack",def:last && last.size || ""}
+  ], null, async o => { lsSet("lp-last-shop", o.shop); const id = "price-"+uid(); await put(id, {kind:"price", key:itemKey(name), name:itemKey(name), shop:o.shop, price:Number(o.price)||0, size:o.size||"", date:todayStr()});
+    const ps = pricesFor(name); toast(ps[0] && ps[0].shop !== o.shop && ps.length > 1 ? "Saved. It's cheaper at "+ps[0].shop+" ("+R2(ps[0].price)+")" : "Price saved", () => del(id)); if (after) after(); });
+}
+const R2 = n => "R "+(Number(n)||0).toFixed(2).replace(".",",");
+function priceChip(name){
+  const ps = pricesFor(name);
+  return h("button",{type:"button",class:"price-chip"+(ps.length ? "" : " empty"),"aria-label":"Prices for "+name,onclick:ev=>{ ev.stopPropagation(); logPrice(name); }},
+    ps.length ? [h("b",null, R2(ps[0].price)), h("span",null, ps[0].shop + (ps.length > 1 ? " · cheapest" : ""))] : h("span",null,"+ R"));
+}
+function listByShop(list){
+  const open = list.filter(x => !x.done); if (open.length < 2) return null;
+  const tot = {};
+  for (const x of open) for (const p of pricesFor(x.t)){ tot[p.shop] = tot[p.shop] || {n:0, sum:0}; tot[p.shop].n++; tot[p.shop].sum += p.price; }
+  const rows = Object.entries(tot).filter(([, v]) => v.n >= Math.max(2, Math.ceil(open.length/2))).sort((a,b) => b[1].n - a[1].n || a[1].sum - b[1].sum);
+  if (!rows.length) return h("div",{class:"muted small"},"Tap “+ R” next to an item to save what it costs. Once you have prices from a few shops, I'll show where it's cheapest.");
+  return h("div",{class:"shop-tot"}, h("div",{class:"eyebrow"},"This list at each shop"),
+    rows.slice(0,4).map(([s, v], i) => h("div",{class:"row between small"}, h("span",null, s+(v.n < open.length ? " ("+v.n+" of "+open.length+" items)" : "")), h("b",{class: i === 0 && rows.length > 1 && rows[1][1].n === v.n ? "cheap" : ""}, R2(v.sum)))));
+}
+function pricesCard(){
+  const keys = {}; for (const p of all("price")) (keys[p.key] = keys[p.key] || []).push(p);
+  const q = h("input",{type:"search",placeholder:"Search prices…","aria-label":"Search prices",value:ui.priceQ||""});
+  const body = h("div",{class:"list"});
+  const draw = () => { const s = q.value.trim().toLowerCase(); ui.priceQ = q.value; const ks = Object.keys(keys).filter(k => !s || k.includes(s)).sort();
+    body.replaceChildren(...(ks.length ? ks.slice(0, 40).map(k => { const ps = pricesFor(k);
+      return h("details",{class:"item info"}, h("summary",null, h("span",{class:"t"}, k), h("span",{class:"small"}, h("b",null, R2(ps[0].price)), " "+ps[0].shop)),
+        h("div",{class:"list"}, ps.map((p, i) => h("div",{class:"row between small"}, h("span",null, p.shop+(p.size ? " · "+p.size : "")+" · "+niceY(p.date)), h("b",{class: i === 0 && ps.length > 1 ? "cheap" : ""}, R2(p.price))))),
+        h("div",{class:"row"}, h("button",{type:"button",class:"btn small",onclick:()=>logPrice(k)},"+ Add a price"),
+          h("button",{type:"button",class:"btn ghost small",onclick:async()=>{ const old = keys[k]; for (const p of old) await del(p.id); toast("Removed "+k, async () => { for (const p of old){ const {id, ...rest} = p; await put(id, rest); } }); }},"Remove"))); })
+      : [h("div",{class:"muted small"}, s ? "No prices saved for “"+s+"” yet." : "No prices yet. Tap “+ R” on the shopping list, or add one here.")])); };
+  q.oninput = draw; draw();
+  return h("div",{class:"card c-cooking"},
+    h("div",{class:"row between"}, h("h2",null,"Prices"), h("button",{type:"button",class:"btn small",onclick:()=>openForm("Which item?", [{k:"n",l:"Item",req:true,ph:"e.g. Milk 2 L"}], null, o => setTimeout(() => logPrice(o.n), 80))},"+ Add")),
+    h("div",{class:"muted small"},"What you paid at each shop, so you know where things are cheapest."), q, body);
+}
+const _viewMeals2 = viewMeals;
+viewMeals = function(){
+  const out = _viewMeals2(); if (!Array.isArray(out)) return out;
+  const list = (items.get("shopping") || {}).list || [];
+  const card = out.flat(Infinity).find(n => n instanceof Element && headOf(n).includes("Shopping list"));
+  if (card){
+    const rows = card.querySelectorAll(".list > .item");
+    rows.forEach((r, i) => { if (list[i] && !list[i].done) r.append(priceChip(list[i].t)); });
+    const tot = listByShop(list); const form = card.querySelector("form"); if (tot && form) form.after(tot);
+    const i = out.indexOf(card); out.splice(i + 1, 0, pricesCard());
+  } else out.push(pricesCard());
+  return out;
+};
+VIEWS.meals = viewMeals;
+Object.assign(KIND_PAGE, {price:"meals"}); Object.assign(KIND_LABEL, {price:"Price"});

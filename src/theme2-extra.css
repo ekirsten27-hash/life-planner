@@ -299,3 +299,10 @@ nav.tabs a.home-tab{padding:6px 2px}
 .more-row{text-decoration:none;color:inherit}
 .more-row .t{color:var(--fg)}
 .checkin-row .grow{text-align:left}
+/* grocery prices */
+.price-chip{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:4px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c,#ffab57) 40%,transparent);background:transparent;color:var(--fg);font:inherit;font-size:.75rem;cursor:pointer;line-height:1.2}
+.price-chip b{font-size:.85rem;color:#7fe0c8}
+.price-chip span{color:var(--muted,#9fb8b3)}
+.price-chip.empty{border-style:dashed;padding:6px 10px}
+.shop-tot{display:flex;flex-direction:column;gap:4px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,#ffab57 8%,transparent)}
+b.cheap{color:#7fe0c8}
