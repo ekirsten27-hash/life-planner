@@ -1706,7 +1706,9 @@ const _viewMoney9 = viewMoney;
 viewMoney = function(){
   if (moneyLocked()) return moneyLockView();
   const out = _viewMoney9();
-  if (mlCfg()){ $("#hdr-action").append(h("button",{type:"button",class:"btn ghost small",onclick:()=>{ ML.until = 0; render(); }},"Lock")); }
+  const ha = $("#hdr-action");
+  if (ha) ha.prepend(mlCfg() ? h("button",{type:"button",class:"btn ghost small",title:"Lock Money now",onclick:()=>{ ML.until = 0; render(); }},"🔒 Lock")
+    : h("button",{type:"button",class:"btn ghost small",title:"Lock Money with a PIN",onclick:setPinFlow},"🔒 Set PIN"));
   return out;
 };
 VIEWS.money = viewMoney;
