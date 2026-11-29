@@ -2099,6 +2099,7 @@ editCar = function(id, isNew){
   id = id || activeCar(); const c = isNew ? {} : (items.get(id) || {});
   openForm(isNew ? "Add a car" : "Car details", [
     {k:"nick",l:"Name it (optional)",ph:"e.g. My car, the bakkie"},
+    {k:"file",l:c.assetId ? "Change the car's photo" : "Photo of the car (optional)",t:"file"},
     {k:"make",l:"Make",ph:"e.g. Toyota"}, {k:"model",l:"Model",ph:"e.g. Corolla"},
     {k:"reg",l:"Registration number"}, {k:"km",l:"Odometer now (km)",t:"number",min:0},
     {k:"licence",l:"Licence disc expiry",t:"date"},
@@ -2138,13 +2139,15 @@ function carBase(){
   const kmLeft = svcKm && c.km ? svcKm - c.km : null, fmt = n => Number(n).toLocaleString("en-ZA").replace(/,/g," ");
   const ids = carIds();
   const switcher = h("div",{class:"car-switch",role:"tablist","aria-label":"Cars"},
-    ids.filter(x => items.get(x)).map(x => h("button",{type:"button",role:"tab","aria-selected":String(x === id),onclick:()=>{ lsSet("lp-car", x); render(); }}, carLabel(x))),
+    ids.filter(x => items.get(x)).map(x => h("button",{type:"button",role:"tab","aria-selected":String(x === id),onclick:()=>{ lsSet("lp-car", x); render(); }}, (items.get(x)||{}).assetId ? carPic(items.get(x), "car-tabpic") : null, carLabel(x))),
     h("button",{type:"button",class:"car-add",onclick:()=>editCar(null, true)},"+ Add a car"));
   switcher.dataset.tab = "all";
   return [
     switcher,
     h("div",{class:"card"},
       sectionHead(carLabel(id), h("button",{class:"btn ghost",type:"button",onclick:()=>editCar(id)},"Edit")),
+      c.assetId ? h("button",{type:"button",class:"car-photo",onclick:()=>openAttachment(c.assetId, c.assetName || carLabel(id))}, carPic(c, ""))
+        : h("label",{class:"btn small car-photo-add"}, h("input",{type:"file",accept:"image/*",hidden:true,onchange:async ev=>{ const f = ev.target.files && ev.target.files[0]; if (!f) return; const aid = "f"+uid(); await LP_FILES.put(aid, f); await put(id, {...(items.get(id)||{}), assetId:aid, assetName:f.name, kind:"car"}); toast("Photo added"); }}), "📷 Add a photo of this car"),
       c.make || c.reg ? h("div",{class:"row small muted",style:"gap:12px"}, [c.nick && c.make ? c.make+(c.model?" "+c.model:"") : null, c.reg ? "Reg "+c.reg : null, c.km ? fmt(c.km)+" km" : null, c.insurer ? "Insured with "+c.insurer : null].filter(Boolean).map(x => h("span",null,x)))
         : h("div",{class:"empty"},"Add the car's details: make, registration, licence disc date and service interval.")),
     h("div",{class:"grid2"},
@@ -2214,3 +2217,5 @@ viewSettings = function(){ const out = _viewSettings14();
     h("div",null, h("button",{type:"button",class:"btn",onclick:async()=>{ updShown = false; await checkUpdate(); if (!updShown) toast("You have the newest version"); }},"Check for updates"))));
   return out; };
 VIEWS.settings = viewSettings;
+
+function carPic(c, cls){ const box = h("span",{class:"car-pic "+(cls||"")}); if (c.assetId && window.LP_FILES) LP_FILES.get(c.assetId).then(b => { if (b){ const img = h("img",{alt:""}); img.src = URL.createObjectURL(b); box.replaceChildren(img); } }).catch(()=>{}); return box; }
