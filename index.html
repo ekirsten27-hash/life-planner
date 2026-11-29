@@ -524,6 +524,15 @@ header.top #title{color:color-mix(in srgb,var(--sec) 55%,var(--fg))}
 .extra-dl dt{color:var(--muted,#9fb8b3)}
 .extra-dl dd{margin:0;overflow-wrap:anywhere}
 .xf-row input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.35);color:var(--fg);font:inherit;outline:none}.xf-row input:focus{border-color:var(--sec)}
+.fe-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.fe-row{display:grid;grid-template-columns:28px minmax(0,1fr) 40px 40px;gap:6px;align-items:center}
+.fe-row.off .fe-name{opacity:.45;text-decoration:line-through}
+.fe-name{min-width:0;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.35);color:var(--fg);font:inherit;outline:none}
+.fe-name:focus{border-color:var(--sec)}
+.svc-next{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);margin-bottom:8px}
+.svc-next h3{margin:2px 0}
+.svc-est .t{opacity:.75;font-style:italic}
+.svc-est .datebox{opacity:.6}
 </style>
 
 </head>
@@ -4758,10 +4767,43 @@ carInfo = function(id){
   const logs = all("carlog").filter(l => (l.carId || "car") === id).sort((a,b)=>b.date.localeCompare(a.date));
   const lastSvc = logs.find(l => l.type === "Service");
   const months = c.svcMonths || 12, kmInt = c.svcKm || 15000;
-  const svcDate = lastSvc ? addDays(lastSvc.date, Math.round(months*30.44)) : null;
+  const t = todayStr(), svcs = logs.filter(l => l.type === "Service"), est = [];
+  if (c.firstSvc && /^\d{4}-\d\d-\d\d$/.test(c.firstSvc)){
+    for (let i = 0, d = c.firstSvc; d <= t && i < 60; i++, d = addMonthsStr(c.firstSvc, months * i)){
+      if (!svcs.some(l => Math.abs(diffDays(l.date, d)) <= 120)) est.push(d);
+    }
+  }
+  const lastEst = est.length ? est[est.length - 1] : null;
+  const base = lastSvc && (!lastEst || lastSvc.date >= lastEst) ? lastSvc.date : lastEst;
+  const svcDate = base ? addMonthsStr(base, months) : null;
   const svcKm = lastSvc && lastSvc.km ? lastSvc.km + kmInt : null;
-  return { c, logs, lastSvc, svcDate, svcKm, id };
+  return { c, logs, lastSvc, svcDate, svcKm, id, est, svcs, svcEstimated: !!base && base === lastEst && (!lastSvc || lastSvc.date < lastEst) };
 };
+function addMonthsStr(d, n){
+  const [y, m, dd] = d.split("-").map(Number), tm = (m - 1) + n, ny = y + Math.floor(tm / 12), nm = ((tm % 12) + 12) % 12;
+  const last = new Date(ny, nm + 1, 0).getDate(), p = x => String(x).padStart(2, "0");
+  return ny + "-" + p(nm + 1) + "-" + p(Math.min(dd, last));
+}
+function serviceCard(){
+  for (const cid of carIds()){ const cc = items.get(cid);
+    if (cc && !cc.firstSvc && /white/i.test(carLabel(cid)) && !localStorage.getItem("lp-seed-firstsvc")){
+      localStorage.setItem("lp-seed-firstsvc", "1"); setTimeout(() => put(cid, {...items.get(cid), firstSvc:"2021-01-14", kind:"car"}), 0); } }
+  const { c, est, svcs, svcDate, svcKm, svcEstimated, id } = carInfo(), fmt = n => Number(n).toLocaleString("en-ZA").replace(/,/g," ");
+  const rows = svcs.map(l => ({date:l.date, l})).concat(est.map(d => ({date:d}))).sort((a,b) => b.date.localeCompare(a.date));
+  const card = h("div",{class:"card svc-card"},
+    sectionHead("Service history", h("button",{class:"btn ghost small",type:"button",onclick:()=>editCar(id)}, c.firstSvc ? "Change" : "Set first service")),
+    svcDate ? h("div",{class:"svc-next"}, h("div",{class:"eyebrow"},"Next service"+(svcEstimated ? " (estimated)" : "")), h("h3",null, niceY(svcDate)),
+      h("div",{class:"muted small"}, svcKm ? "Or at about "+fmt(svcKm)+" km, whichever comes first." : "Log a service with the odometer reading and I'll estimate the km too.")) : null,
+    c.firstSvc ? h("div",{class:"muted small"}, "First service "+niceY(c.firstSvc)+", then every "+(c.svcMonths||12)+" months.") : h("div",{class:"empty"},"Add the date of the first service in car details, and I'll estimate every service since then and when the next one is due."),
+    rows.length ? h("div",{class:"list"}, rows.map(r => h("div",{class:"item"+(r.l ? "" : " svc-est")},
+      h("div",{class:"datebox"}, h("b",null,parse(r.date).getDate()), h("span",null,MON[parse(r.date).getMonth()]+" "+String(r.date).slice(2,4))),
+      h("div",{class:"grow"}, h("div",{class:"t"}, r.l ? "Service"+(r.l.where ? " · "+r.l.where : "") : "Service (estimated)"),
+        h("div",{class:"small muted"}, r.l ? [r.l.km ? fmt(r.l.km)+" km" : null, r.l.cost ? R(r.l.cost) : null].filter(Boolean).join(" · ") || "Logged" : "Not logged yet. Tap Log it if it was done.")),
+      r.l ? h("button",{class:"btn ghost small",type:"button",onclick:()=>editCarLog(r.l)},"Edit")
+          : h("button",{class:"btn ghost small",type:"button",onclick:()=>editCarLog({id:"carlog-"+uid(), kind:"carlog", carId:id, type:"Service", date:r.date})},"Log it")))) : null);
+  card.dataset.tab = "overview";
+  return card;
+}
 editCar = function(id, isNew){
   id = id || activeCar(); const c = isNew ? {} : (items.get(id) || {});
   openForm(isNew ? "Add a car" : "Car details", [
@@ -4770,6 +4812,7 @@ editCar = function(id, isNew){
     {k:"make",l:"Make",ph:"e.g. Toyota"}, {k:"model",l:"Model",ph:"e.g. Corolla"},
     {k:"reg",l:"Registration number"}, {k:"km",l:"Odometer now (km)",t:"number",min:0},
     {k:"licence",l:"Licence disc expiry",t:"date"},
+    {k:"firstSvc",l:"First service date",t:"date",help:"I'll estimate every service after it, using the interval below."},
     {k:"svcMonths",l:"Service every … months",t:"number",min:1,def:12},
     {k:"svcKm",l:"Service every … km",t:"number",min:1000,def:15000,help:"Check the service book. 15 000 km or 12 months is common."},
     {k:"colour",l:"Colour",ph:"e.g. White"}, {k:"vin",l:"VIN number"}, {k:"engine",l:"Engine number"},
@@ -4799,6 +4842,9 @@ editKm = function(){
   openForm(carLabel(id)+": odometer", [{k:"km",l:"What does the odometer say now? (km)",t:"number",min:0,req:true,def:c.km}], null,
     async o => { await put(id, {...c, kind:"car", km:o.km, kmDate:todayStr()}); toast("Odometer updated"); });
 };
+const CAR_FKEY = "lp-fields:nick,file,make,model,reg,km,licence,firstSvc,svcMonths,svcKm,colour,vin,engine,insurer,roadside";
+function carShown(k){ return !(fieldCfg(CAR_FKEY).hidden || []).includes(k); }
+function carLabelFor(k, l){ return (fieldCfg(CAR_FKEY).labels || {})[k] || l; }
 function carBase(){
   $("#hdr-action").append(addBtn("Log",()=>editCarLog(null)));
   const { c, logs, lastSvc, svcDate, svcKm, id } = carInfo(), t = todayStr();
@@ -4816,14 +4862,14 @@ function carBase(){
       sectionHead(carLabel(id), h("button",{class:"btn ghost",type:"button",onclick:()=>editCar(id)},"Edit")),
       c.assetId ? h("button",{type:"button",class:"car-photo",onclick:()=>openAttachment(c.assetId, c.assetName || carLabel(id))}, carPic(c, ""))
         : h("label",{class:"btn small car-photo-add"}, h("input",{type:"file",accept:"image/*",hidden:true,onchange:async ev=>{ const f = ev.target.files && ev.target.files[0]; if (!f) return; const aid = "f"+uid(); await LP_FILES.put(aid, f); await put(id, {...(items.get(id)||{}), assetId:aid, assetName:f.name, kind:"car"}); toast("Photo added"); }}), "📷 Add a photo of this car"),
-      c.make || c.reg ? h("div",{class:"row small muted",style:"gap:12px"}, [c.nick && c.make ? c.make+(c.model?" "+c.model:"") : null, c.colour || null, c.reg ? "Reg "+c.reg : null, c.km ? fmt(c.km)+" km" : null].filter(Boolean).map(x => h("span",null,x)))
+      c.make || c.reg ? h("div",{class:"row small muted",style:"gap:12px"}, [c.nick && c.make && carShown("make") ? c.make+(c.model && carShown("model")?" "+c.model:"") : null, carShown("colour") && c.colour || null, c.reg && carShown("reg") ? "Reg "+c.reg : null, c.km ? fmt(c.km)+" km" : null].filter(Boolean).map(x => h("span",null,x)))
         : h("div",{class:"empty"},"Add the car's details: make, registration, licence disc date and service interval."),
-      extraView({extra:[c.vin ? {l:"VIN", v:c.vin} : null, c.engine ? {l:"Engine number", v:c.engine} : null, c.insurer ? {l:"Insurance", v:c.insurer} : null, c.roadside ? {l:"Roadside assistance", v:c.roadside} : null].filter(Boolean).concat(c.extra || [])})),
+      extraView({extra:[["vin","VIN"],["engine","Engine number"],["insurer","Insurance"],["roadside","Roadside assistance"]].filter(([k]) => c[k] && carShown(k)).map(([k, l]) => ({l:carLabelFor(k, l), v:c[k]})).concat(c.extra || [])})),
     h("div",{class:"grid2"},
       h("div",{class:"card"}, h("div",{class:"eyebrow"},"Next service"),
         h("h3",null, svcDate ? nice(svcDate) : "Log the last service"),
         h("div",{class:"row"}, dueChip(svcDate,"Due"), kmLeft != null ? h("span",{class: kmLeft < 0 ? "chip bad" : kmLeft < 1500 ? "chip warn" : "chip"}, kmLeft < 0 ? fmt(Math.abs(kmLeft))+" km over" : fmt(kmLeft)+" km to go") : null),
-        h("div",{class:"muted small"}, lastSvc ? "Last service "+niceY(lastSvc.date)+(lastSvc.km?" at "+lastSvc.km+" km":"")+". Every "+(c.svcMonths||12)+" months or "+fmt(c.svcKm||15000)+" km." : "Add a log entry of type Service."),
+        h("div",{class:"muted small"}, lastSvc ? "Last service "+niceY(lastSvc.date)+(lastSvc.km?" at "+lastSvc.km+" km":"")+". Every "+(c.svcMonths||12)+" months or "+fmt(c.svcKm||15000)+" km." : svcDate ? "Estimated from the first service date. Every "+(c.svcMonths||12)+" months." : "Add a log entry of type Service, or the first service date in car details."),
         svcDate && svcDate >= t ? gcalChip({gcal:c.gcalSvc===svcDate?"added":null}, async()=>{ const r = await addToGoogle({title:carLabel(id)+": service due", date:svcDate, time:"09:00", notes:"Book the car service.", reminders:[20160, 10080, 1440]}); if (r.ok) await put(id,{...c,gcalSvc:svcDate}); toast(r.ok?"Service reminder added to Google Calendar":r.msg); }) : null),
       h("div",{class:"card"}, h("div",{class:"eyebrow"},"Licence disc"),
         h("h3",null, c.licence ? "Expires "+niceY(c.licence) : "Add the expiry date"),
@@ -4842,7 +4888,7 @@ function carBase(){
   ];
 }
 viewCar = function(){
-  const out = carBase(); out.splice(2, 0, kmCard());
+  const out = carBase(); out.splice(2, 0, kmCard()); out.splice(4, 0, serviceCard());
   const tips = tipCard("Car tips", CAR_TIPS.map(x => typeof x === "string" ? [null, x] : x), "car"); tips.dataset.tab = "tips";
   return subTabs(out.filter(e => !(e instanceof Element && e.classList.contains("tip"))).concat([tips]), "car", [["overview","Overview"],["log","Log"],["tips","Tips"]], el => {
     if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
@@ -4861,7 +4907,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129080527";
+const APP_VERSION = "20261129082839";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -4963,6 +5009,40 @@ VIEWS.settings = viewSettings;
 
 
 /* ===== Your own extra fields on any form (e.g. VIN, engine number) ===== */
+function fieldCfg(key){ try { return JSON.parse(localStorage.getItem(key) || "{}"); } catch(e){ return {}; } }
+function applyFieldCfg(fields, cfg){
+  const order = cfg.order || [], hid = cfg.hidden || [], lab = cfg.labels || {};
+  const pos = k => { const i = order.indexOf(k); return i < 0 ? 999 : i; };
+  return fields.map((fd, i) => ({fd, i})).sort((a, b) => (pos(a.fd.k) - pos(b.fd.k)) || (a.i - b.i)).map(x => x.fd)
+    .filter(fd => fd.req || !hid.includes(fd.k)).map(fd => lab[fd.k] ? {...fd, l:lab[fd.k]} : fd);
+}
+function editFieldCfg(all, key, reopen){
+  const cfg = fieldCfg(key), lab = cfg.labels || {}, hid = cfg.hidden || [];
+  let list = applyFieldCfg(all, {order:cfg.order}).map(fd => {
+    const orig = all.find(o => o.k === fd.k);
+    return {k:fd.k, orig:orig.l, l:lab[fd.k] || orig.l, show:!hid.includes(fd.k) || !!orig.req, req:!!orig.req};
+  });
+  const f = $("#dlg-form"); f.onsubmit = e => e.preventDefault();
+  const draw = () => {
+    f.replaceChildren(h("h2",null,"Change the fields"),
+      h("p",{class:"muted small"},"Rename a field, untick it to hide it, or use the arrows to move it. Hidden fields keep what you saved in them, so you can bring them back any time."),
+      h("div",{class:"fe-list"}, list.map((r, i) => h("div",{class:"fe-row"+(r.show ? "" : " off")},
+        h("input",{type:"checkbox",class:"check",checked:r.show,disabled:r.req,"aria-label":"Show "+r.l,title:r.req ? "This one is needed" : "Show or hide",onchange:e=>{ r.show = e.target.checked; draw(); }}),
+        h("input",{type:"text",class:"fe-name",value:r.l,"aria-label":"Name for "+r.orig,oninput:e=>{ r.l = e.target.value; }}),
+        h("button",{type:"button",class:"arr-btn","aria-label":"Move up",disabled:i===0,onclick:()=>{ [list[i-1], list[i]] = [list[i], list[i-1]]; draw(); }},"↑"),
+        h("button",{type:"button",class:"arr-btn","aria-label":"Move down",disabled:i===list.length-1,onclick:()=>{ [list[i+1], list[i]] = [list[i], list[i+1]]; draw(); }},"↓")))),
+      h("div",{class:"row",style:"justify-content:space-between;margin-top:10px;flex-wrap:wrap;gap:6px"},
+        h("button",{type:"button",class:"btn ghost small",onclick:()=>{ localStorage.removeItem(key); toast("Fields are back to how they started"); reopen(); }},"Reset to original"),
+        h("div",{class:"row",style:"gap:6px"},
+          h("button",{type:"button",class:"btn",onclick:()=>reopen()},"Back"),
+          h("button",{type:"button",class:"btn primary",onclick:()=>{
+            const labels = {}; list.forEach(r => { const t = (r.l || "").trim(); if (t && t !== r.orig) labels[r.k] = t; });
+            localStorage.setItem(key, JSON.stringify({order:list.map(r => r.k), hidden:list.filter(r => !r.show).map(r => r.k), labels}));
+            toast("Fields saved"); reopen();
+          }},"Done"))));
+  };
+  draw();
+}
 function extraView(x){
   const ex = ((x && x.extra) || []).filter(e => e && (e.l || e.v)); if (!ex.length) return null;
   return h("dl",{class:"extra-dl"}, ex.map(e => [h("dt",null, e.l || "Note"), h("dd",{style:"user-select:all"}, e.v || "")]));
@@ -4973,15 +5053,24 @@ openForm = function(title, fields, init, onSave, extra){
   const keys = (fields || []).map(f => f.k);
   const use = (fields || []).length >= 3 && keys.some(k => ["title","make","name","nick","idea","type","aidName","cat"].includes(k)) && !NO_EXTRA.test(title || "") && !(fields || []).some(f => f.t === "scale");
   if (!use) return _openForm9(title, fields, init, onSave, extra);
+  const fkey = "lp-fields:" + keys.join(","), cfg = fieldCfg(fkey), all = fields;
+  fields = applyFieldCfg(all, cfg);
+  const hiddenKeep = o => { const k = {}; all.forEach(fd => { if (!fields.includes(fd) && init && init[fd.k] != null) k[fd.k] = init[fd.k]; }); return {...k, ...o}; };
   let box;
   const collect = () => box ? [...box.querySelectorAll(".xf-row")].map(r => ({l:r.querySelector(".xf-l").value.trim(), v:r.querySelector(".xf-v").value.trim()})).filter(e => e.l || e.v) : [];
-  _openForm9(title, fields, init, o => onSave({...o, extra:collect()}), extra);
+  _openForm9(title, fields, init, o => onSave(hiddenKeep({...o, extra:collect()})), extra);
   const f = $("#dlg-form"), rowFor = (e) => { const r = h("div",{class:"xf-row"},
       h("input",{class:"xf-l",type:"text",placeholder:"Name, e.g. VIN",value:e.l || "","aria-label":"Field name"}),
       h("input",{class:"xf-v",type:"text",placeholder:"Value",value:e.v || "","aria-label":"Field value"}),
       h("button",{type:"button",class:"arr-btn","aria-label":"Remove this field",onclick:()=>r.remove()},"✕")); return r; };
   box = h("div",{class:"xf-box"}, h("div",{class:"eyebrow"},"Your own fields"), ((init && init.extra) || []).map(rowFor),
-    h("button",{type:"button",class:"btn ghost small xf-add",onclick:ev=>{ const r = rowFor({}); ev.target.before(r); r.querySelector(".xf-l").focus(); }},"+ Add a field"));
+    h("div",{class:"row",style:"gap:6px;flex-wrap:wrap"},
+      h("button",{type:"button",class:"btn ghost small xf-add",onclick:ev=>{ const r = rowFor({}); ev.currentTarget.parentNode.before(r); r.querySelector(".xf-l").focus(); }},"+ Add a field"),
+      h("button",{type:"button",class:"btn ghost small xf-edit",onclick:()=>{
+        const cur = {...(init || {})}; fields.forEach(fd => { const c = $("#f_"+fd.k); if (c && fd.t !== "file") cur[fd.k] = fd.t === "check" ? c.checked : c.value; });
+        cur.extra = collect();
+        editFieldCfg(all, fkey, () => { $("#dlg").close(); setTimeout(() => openForm(title, all, cur, onSave, extra), 60); });
+      }},"✎ Rename, hide or move fields")));
   const btns = [...f.children].reverse().find(n => n.classList && n.classList.contains("row")); if (btns) btns.before(box); else f.append(box);
 };
 

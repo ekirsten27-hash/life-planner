@@ -351,3 +351,12 @@ header.top #title{color:color-mix(in srgb,var(--sec) 55%,var(--fg))}
 .extra-dl dt{color:var(--muted,#9fb8b3)}
 .extra-dl dd{margin:0;overflow-wrap:anywhere}
 .xf-row input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.35);color:var(--fg);font:inherit;outline:none}.xf-row input:focus{border-color:var(--sec)}
+.fe-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.fe-row{display:grid;grid-template-columns:28px minmax(0,1fr) 40px 40px;gap:6px;align-items:center}
+.fe-row.off .fe-name{opacity:.45;text-decoration:line-through}
+.fe-name{min-width:0;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.35);color:var(--fg);font:inherit;outline:none}
+.fe-name:focus{border-color:var(--sec)}
+.svc-next{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);margin-bottom:8px}
+.svc-next h3{margin:2px 0}
+.svc-est .t{opacity:.75;font-style:italic}
+.svc-est .datebox{opacity:.6}
