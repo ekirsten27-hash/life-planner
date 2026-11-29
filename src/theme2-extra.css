@@ -604,5 +604,3 @@ html.font-modern .rsum-t b,html.font-round .rsum-t b{font-size:1.08rem!important
 /* ===== All-caps headings (v54) ===== */
 html.caps header.top h1{text-transform:uppercase;letter-spacing:.06em;font-size:1.55rem}
 html.caps section.view h2{text-transform:uppercase;letter-spacing:.07em;font-size:.95rem}
-html.caps nav.tabs a,html.caps .subtabs button{text-transform:uppercase;letter-spacing:.06em;font-size:.68rem}
-html.caps .subtabs button{font-size:.78rem}
