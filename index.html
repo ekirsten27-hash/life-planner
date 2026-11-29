@@ -418,6 +418,12 @@ nav.tabs a.home-tab{padding:6px 2px}
 .lesson-card summary{cursor:pointer;list-style:none}
 .lesson-card summary::-webkit-details-marker{display:none}
 .share-prev .item{padding:8px 0}
+.sync-btn.sync-ok{color:#7fe0c8}
+.sync-btn.sync-pending{color:#ffd27a;filter:drop-shadow(0 0 6px rgba(255,210,122,.6))}
+.sync-btn.sync-busy svg{animation:syncspin 1.2s linear infinite;transform-origin:50% 50%}
+.sync-btn.sync-err{color:#ff8a7a}
+.sync-btn.sync-off{opacity:.55}
+@keyframes syncspin{to{transform:rotate(360deg)}}
 </style>
 
 </head>
@@ -444,15 +450,18 @@ window.LOCAL_APP = true;
 (function(){
   const KEY = "lp-data-v1";
   let data = {}; try { data = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){ data = {}; }
+  let tomb = {}; try { tomb = JSON.parse(localStorage.getItem("lp-tomb") || "{}") || {}; } catch(e){ tomb = {}; }
+  const saveTomb = () => { const cut = Date.now() - 120*86400000; for (const k in tomb) if (tomb[k] < cut) delete tomb[k]; try { localStorage.setItem("lp-tomb", JSON.stringify(tomb)); } catch(e){} };
+  const changed = () => { try { window.dispatchEvent(new Event("lp-change")); } catch(e){} };
   const listeners = new Set();
   const snap = () => ({ docs: Object.entries(data).map(([id, d]) => ({ id, exists:true, data: () => d, metadata:{fromCache:false,hasPendingWrites:false} })), metadata:{fromCache:false,hasPendingWrites:false} });
   const emit = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){ throw {code:"quota_exceeded"}; } const s = snap(); listeners.forEach(fn => fn(s)); };
   const clone = o => JSON.parse(JSON.stringify(o));
   const col = {
     doc: id => ({ id,
-      set: async body => { const { id:_drop, ...rest } = body || {}; data[id] = clone(rest); emit(); },
-      update: async body => { data[id] = {...(data[id]||{}), ...clone(body)}; emit(); },
-      delete: async () => { delete data[id]; emit(); },
+      set: async body => { const { id:_drop, ...rest } = body || {}; data[id] = {...clone(rest), _t:Date.now()}; if (tomb[id]){ delete tomb[id]; saveTomb(); } emit(); changed(); },
+      update: async body => { data[id] = {...(data[id]||{}), ...clone(body), _t:Date.now()}; emit(); changed(); },
+      delete: async () => { delete data[id]; tomb[id] = Date.now(); saveTomb(); emit(); changed(); },
       get: async () => ({ id, exists: id in data, data: () => data[id] }) }),
     onSnapshot: (next) => { listeners.add(next); setTimeout(() => next(snap()), 0); return () => listeners.delete(next); }
   };
@@ -480,8 +489,30 @@ window.LOCAL_APP = true;
   const user = { id: async () => "local" };
   window.claude = { use: async name => ({ db, user, assets, mcp })[name] || null };
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
-  window.LP_EXPORT = async () => { const files = await LP_FILES.all(); const enc = {}; for (const [k, b] of Object.entries(files)) if (b) enc[k] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); return { app:"life-planner", version:1, exported:new Date().toISOString(), data, files:enc }; };
-  window.LP_IMPORT = async obj => { if (!obj || typeof obj.data !== "object") throw new Error("Not a planner backup"); for (const [k, u] of Object.entries(obj.files || {})) { const b = await (await fetch(u)).blob(); await LP_FILES.put(k, b); } data = obj.data; emit(); };
+  window.LP_EXPORT = async () => { const files = await LP_FILES.all(); const enc = {}; for (const [k, b] of Object.entries(files)) if (b) enc[k] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); return { app:"life-planner", version:2, exported:new Date().toISOString(), data, tomb, files:enc }; };
+  /* Two-way sync: for every entry, the newest change wins (added, edited or deleted). */
+  window.LP_MERGE = async remote => {
+    const rd = (remote && remote.data) || {}, rt = (remote && remote.tomb) || {}, rf = (remote && remote.files) || {};
+    let changedLocal = false, needPush = false;
+    const ids = new Set([...Object.keys(data), ...Object.keys(rd), ...Object.keys(tomb), ...Object.keys(rt)]);
+    const ts = (d, t) => Math.max(d ? (d._t || 0) : -1, t != null ? t : -1);
+    for (const id of ids){
+      const lt = ts(data[id], tomb[id]), rtm = ts(rd[id], rt[id]);
+      if (rtm > lt){
+        if (rd[id] && (rd[id]._t || 0) >= (rt[id] != null ? rt[id] : -1)){ data[id] = clone(rd[id]); delete tomb[id]; }
+        else { delete data[id]; tomb[id] = rt[id]; }
+        changedLocal = true;
+      } else if (lt > rtm) needPush = true;
+      else if (rd[id] && JSON.stringify(data[id]) !== JSON.stringify(rd[id])){ data[id] = clone(rd[id]); changedLocal = true; }
+    }
+    const have = await LP_FILES.all();
+    for (const [k, u] of Object.entries(rf)) if (!have[k]){ try { await LP_FILES.put(k, await (await fetch(u)).blob()); } catch(e){} }
+    if (Object.keys(have).some(k => !(k in rf))) needPush = true;
+    saveTomb();
+    if (changedLocal) emit();
+    return { changed:changedLocal, needPush };
+  };
+  window.LP_IMPORT = async obj => { if (!obj || typeof obj.data !== "object") throw new Error("Not a planner backup"); for (const [k, u] of Object.entries(obj.files || {})) { const b = await (await fetch(u)).blob(); await LP_FILES.put(k, b); } data = obj.data; tomb = obj.tomb || {}; saveTomb(); emit(); };
 })();
 </script>
 <script>
@@ -2885,8 +2916,9 @@ function googleCard(){
       h("li",null,"Under Clients, create a client of type Web application. Under Authorised JavaScript origins, add: ", h("code",null, location.origin)),
       h("li",null,"Copy the Client ID and paste it below. When Google warns that the app isn't verified, that's expected for your own app. Tap Continue.")));
   return h("div",{class:"card c-documents"},
-    sectionHead("Google Drive and Calendar", on ? h("span",{class:"chip ok"},"Connected") : null),
-    h("div",{class:"small"},"Connect your Google account so the app can save a backup to your Google Drive with one tap, and put reminders straight into Google Calendar with no extra Save step. The backup goes to a hidden app folder in your Drive that only this app can see."),
+    sectionHead("Sync, backup and Calendar", on ? h("span",{class:"chip ok"},"Connected") : null),
+    h("div",{class:"small"},"Right now, everything you add stays on the device you added it on. Connect your Google account to keep your phone and computer in sync through your own Google Drive, back up automatically, and put reminders straight into Google Calendar. The data goes to a hidden app folder in your Drive that only this app can see."),
+    h("div",{class:"small"},h("b",null,"Do the setup once on the computer, then tap Connect on the phone and on the computer with the same Client ID."), " After that, changes sync by themselves while the app is open. When the cloud at the top of Today glows gold, tap it to sync."),
     steps,
     h("label",{class:"field"}, h("span",null,"Google Client ID"), inp),
     h("div",{class:"row"},
@@ -3977,6 +4009,54 @@ viewSettings = function(){
 };
 VIEWS.settings = viewSettings;
 CAT_SEC.School = "lienke";
+
+/* ===== Sync between phone and computer (through your own Google Drive) ===== */
+const SY = { state: lsGet("lp-sync-pending","") === "1" ? "pending" : "idle", busy:false, timer:null };
+const syncReady = () => gOn() && gId();
+const hasToken = () => G.token && Date.now() < G.exp - 60000;
+function setSync(st){ SY.state = st; const b = $("#sync-btn"); if (b) paintSync(b); }
+async function gSync(fromTap){
+  if (!syncReady() || SY.busy) return;
+  if (!hasToken() && !fromTap){ setSync("pending"); return; }
+  SY.busy = true; setSync("busy");
+  try {
+    const f = await driveFind(); let needPush = !f, changed = false;
+    if (f){ const remote = await (await gFetch("https://www.googleapis.com/drive/v3/files/"+f.id+"?alt=media")).json(); const r = await LP_MERGE(remote); needPush = r.needPush; changed = r.changed; }
+    if (needPush) await driveBackup(true);
+    try { localStorage.setItem("lp-gdrive", new Date().toISOString()); } catch(e){}
+    lsSet("lp-sync-pending","0"); SY.busy = false; setSync("ok");
+    if (fromTap) toast(changed ? "Synced. Changes from your other device are in." : "All synced");
+  } catch(e){ SY.busy = false; setSync("err"); if (fromTap) gErr(e); }
+}
+addEventListener("lp-change", () => {
+  if (!syncReady() || SY.busy) return;
+  lsSet("lp-sync-pending","1");
+  if (!hasToken()){ setSync("pending"); return; }
+  setSync("pending"); clearTimeout(SY.timer); SY.timer = setTimeout(() => gSync(false), 6000);
+});
+document.addEventListener("visibilitychange", () => { if (syncReady() && hasToken()) gSync(false); });
+const SYNC_ICON = {
+  ok:'<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5H7z"/><path d="M9.5 13.5l2 2 3.5-4"/>',
+  pending:'<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5H7z"/><path d="M12 16v-5M9.8 13l2.2-2.2 2.2 2.2"/>',
+  busy:'<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5H7z"/><path d="M9.5 13.5a2.5 2.5 0 0 1 4.6-1.3M14.5 13.5a2.5 2.5 0 0 1-4.6 1.3"/>',
+  err:'<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5H7z"/><path d="M12 11v3M12 16.2v.1"/>'};
+const SYNC_LABEL = {ok:"Synced", pending:"Tap to sync", busy:"Syncing…", err:"Sync failed, tap to retry", idle:"Tap to sync"};
+function paintSync(b){ const st = SY.state === "idle" ? "pending" : SY.state;
+  b.className = "btn ghost icon-btn sync-btn sync-"+st; b.title = SYNC_LABEL[SY.state]; b.setAttribute("aria-label", SYNC_LABEL[SY.state]);
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+SYNC_ICON[st]+'</svg>'; }
+const _render6 = render;
+render = function(){
+  _render6();
+  if (current() !== "today") return;
+  const ha = $("#hdr-action"); if (!ha) return;
+  const b = h("button",{id:"sync-btn",type:"button",onclick:()=> syncReady() ? gSync(true) : (location.hash = "#backup")});
+  if (syncReady()) paintSync(b);
+  else { b.className = "btn ghost icon-btn sync-btn sync-off"; b.title = "Set up sync"; b.setAttribute("aria-label","Set up sync between phone and computer"); b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+SYNC_ICON.pending+'</svg>'; }
+  ha.prepend(b);
+};
+// Once connected, the Connect button also does the first sync.
+const _gToken2 = gToken;
+gToken = function(){ const had = hasToken(); return _gToken2().then(t => { if (!had && syncReady() && !SY.busy) setTimeout(() => gSync(false), 300); return t; }); };
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }

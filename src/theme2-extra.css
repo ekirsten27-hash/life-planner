@@ -248,3 +248,9 @@ nav.tabs a.home-tab{padding:6px 2px}
 .lesson-card summary{cursor:pointer;list-style:none}
 .lesson-card summary::-webkit-details-marker{display:none}
 .share-prev .item{padding:8px 0}
+.sync-btn.sync-ok{color:#7fe0c8}
+.sync-btn.sync-pending{color:#ffd27a;filter:drop-shadow(0 0 6px rgba(255,210,122,.6))}
+.sync-btn.sync-busy svg{animation:syncspin 1.2s linear infinite;transform-origin:50% 50%}
+.sync-btn.sync-err{color:#ff8a7a}
+.sync-btn.sync-off{opacity:.55}
+@keyframes syncspin{to{transform:rotate(360deg)}}

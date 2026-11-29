@@ -3,15 +3,18 @@ window.LOCAL_APP = true;
 (function(){
   const KEY = "lp-data-v1";
   let data = {}; try { data = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){ data = {}; }
+  let tomb = {}; try { tomb = JSON.parse(localStorage.getItem("lp-tomb") || "{}") || {}; } catch(e){ tomb = {}; }
+  const saveTomb = () => { const cut = Date.now() - 120*86400000; for (const k in tomb) if (tomb[k] < cut) delete tomb[k]; try { localStorage.setItem("lp-tomb", JSON.stringify(tomb)); } catch(e){} };
+  const changed = () => { try { window.dispatchEvent(new Event("lp-change")); } catch(e){} };
   const listeners = new Set();
   const snap = () => ({ docs: Object.entries(data).map(([id, d]) => ({ id, exists:true, data: () => d, metadata:{fromCache:false,hasPendingWrites:false} })), metadata:{fromCache:false,hasPendingWrites:false} });
   const emit = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){ throw {code:"quota_exceeded"}; } const s = snap(); listeners.forEach(fn => fn(s)); };
   const clone = o => JSON.parse(JSON.stringify(o));
   const col = {
     doc: id => ({ id,
-      set: async body => { const { id:_drop, ...rest } = body || {}; data[id] = clone(rest); emit(); },
-      update: async body => { data[id] = {...(data[id]||{}), ...clone(body)}; emit(); },
-      delete: async () => { delete data[id]; emit(); },
+      set: async body => { const { id:_drop, ...rest } = body || {}; data[id] = {...clone(rest), _t:Date.now()}; if (tomb[id]){ delete tomb[id]; saveTomb(); } emit(); changed(); },
+      update: async body => { data[id] = {...(data[id]||{}), ...clone(body), _t:Date.now()}; emit(); changed(); },
+      delete: async () => { delete data[id]; tomb[id] = Date.now(); saveTomb(); emit(); changed(); },
       get: async () => ({ id, exists: id in data, data: () => data[id] }) }),
     onSnapshot: (next) => { listeners.add(next); setTimeout(() => next(snap()), 0); return () => listeners.delete(next); }
   };
@@ -39,6 +42,28 @@ window.LOCAL_APP = true;
   const user = { id: async () => "local" };
   window.claude = { use: async name => ({ db, user, assets, mcp })[name] || null };
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
-  window.LP_EXPORT = async () => { const files = await LP_FILES.all(); const enc = {}; for (const [k, b] of Object.entries(files)) if (b) enc[k] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); return { app:"life-planner", version:1, exported:new Date().toISOString(), data, files:enc }; };
-  window.LP_IMPORT = async obj => { if (!obj || typeof obj.data !== "object") throw new Error("Not a planner backup"); for (const [k, u] of Object.entries(obj.files || {})) { const b = await (await fetch(u)).blob(); await LP_FILES.put(k, b); } data = obj.data; emit(); };
+  window.LP_EXPORT = async () => { const files = await LP_FILES.all(); const enc = {}; for (const [k, b] of Object.entries(files)) if (b) enc[k] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); return { app:"life-planner", version:2, exported:new Date().toISOString(), data, tomb, files:enc }; };
+  /* Two-way sync: for every entry, the newest change wins (added, edited or deleted). */
+  window.LP_MERGE = async remote => {
+    const rd = (remote && remote.data) || {}, rt = (remote && remote.tomb) || {}, rf = (remote && remote.files) || {};
+    let changedLocal = false, needPush = false;
+    const ids = new Set([...Object.keys(data), ...Object.keys(rd), ...Object.keys(tomb), ...Object.keys(rt)]);
+    const ts = (d, t) => Math.max(d ? (d._t || 0) : -1, t != null ? t : -1);
+    for (const id of ids){
+      const lt = ts(data[id], tomb[id]), rtm = ts(rd[id], rt[id]);
+      if (rtm > lt){
+        if (rd[id] && (rd[id]._t || 0) >= (rt[id] != null ? rt[id] : -1)){ data[id] = clone(rd[id]); delete tomb[id]; }
+        else { delete data[id]; tomb[id] = rt[id]; }
+        changedLocal = true;
+      } else if (lt > rtm) needPush = true;
+      else if (rd[id] && JSON.stringify(data[id]) !== JSON.stringify(rd[id])){ data[id] = clone(rd[id]); changedLocal = true; }
+    }
+    const have = await LP_FILES.all();
+    for (const [k, u] of Object.entries(rf)) if (!have[k]){ try { await LP_FILES.put(k, await (await fetch(u)).blob()); } catch(e){} }
+    if (Object.keys(have).some(k => !(k in rf))) needPush = true;
+    saveTomb();
+    if (changedLocal) emit();
+    return { changed:changedLocal, needPush };
+  };
+  window.LP_IMPORT = async obj => { if (!obj || typeof obj.data !== "object") throw new Error("Not a planner backup"); for (const [k, u] of Object.entries(obj.files || {})) { const b = await (await fetch(u)).blob(); await LP_FILES.put(k, b); } data = obj.data; tomb = obj.tomb || {}; saveTomb(); emit(); };
 })();

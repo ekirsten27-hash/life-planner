@@ -357,8 +357,9 @@ function googleCard(){
       h("li",null,"Under Clients, create a client of type Web application. Under Authorised JavaScript origins, add: ", h("code",null, location.origin)),
       h("li",null,"Copy the Client ID and paste it below. When Google warns that the app isn't verified, that's expected for your own app. Tap Continue.")));
   return h("div",{class:"card c-documents"},
-    sectionHead("Google Drive and Calendar", on ? h("span",{class:"chip ok"},"Connected") : null),
-    h("div",{class:"small"},"Connect your Google account so the app can save a backup to your Google Drive with one tap, and put reminders straight into Google Calendar with no extra Save step. The backup goes to a hidden app folder in your Drive that only this app can see."),
+    sectionHead("Sync, backup and Calendar", on ? h("span",{class:"chip ok"},"Connected") : null),
+    h("div",{class:"small"},"Right now, everything you add stays on the device you added it on. Connect your Google account to keep your phone and computer in sync through your own Google Drive, back up automatically, and put reminders straight into Google Calendar. The data goes to a hidden app folder in your Drive that only this app can see."),
+    h("div",{class:"small"},h("b",null,"Do the setup once on the computer, then tap Connect on the phone and on the computer with the same Client ID."), " After that, changes sync by themselves while the app is open. When the cloud at the top of Today glows gold, tap it to sync."),
     steps,
     h("label",{class:"field"}, h("span",null,"Google Client ID"), inp),
     h("div",{class:"row"},
@@ -1449,3 +1450,51 @@ viewSettings = function(){
 };
 VIEWS.settings = viewSettings;
 CAT_SEC.School = "lienke";
+
+/* ===== Sync between phone and computer (through your own Google Drive) ===== */
+const SY = { state: lsGet("lp-sync-pending","") === "1" ? "pending" : "idle", busy:false, timer:null };
+const syncReady = () => gOn() && gId();
+const hasToken = () => G.token && Date.now() < G.exp - 60000;
+function setSync(st){ SY.state = st; const b = $("#sync-btn"); if (b) paintSync(b); }
+async function gSync(fromTap){
+  if (!syncReady() || SY.busy) return;
+  if (!hasToken() && !fromTap){ setSync("pending"); return; }
+  SY.busy = true; setSync("busy");
+  try {
+    const f = await driveFind(); let needPush = !f, changed = false;
+    if (f){ const remote = await (await gFetch("https://www.googleapis.com/drive/v3/files/"+f.id+"?alt=media")).json(); const r = await LP_MERGE(remote); needPush = r.needPush; changed = r.changed; }
+    if (needPush) await driveBackup(true);
+    try { localStorage.setItem("lp-gdrive", new Date().toISOString()); } catch(e){}
+    lsSet("lp-sync-pending","0"); SY.busy = false; setSync("ok");
+    if (fromTap) toast(changed ? "Synced. Changes from your other device are in." : "All synced");
+  } catch(e){ SY.busy = false; setSync("err"); if (fromTap) gErr(e); }
+}
+addEventListener("lp-change", () => {
+  if (!syncReady() || SY.busy) return;
+  lsSet("lp-sync-pending","1");
+  if (!hasToken()){ setSync("pending"); return; }
+  setSync("pending"); clearTimeout(SY.timer); SY.timer = setTimeout(() => gSync(false), 6000);
+});
+document.addEventListener("visibilitychange", () => { if (syncReady() && hasToken()) gSync(false); });
+const SYNC_ICON = {
+  ok:'<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5H7z"/><path d="M9.5 13.5l2 2 3.5-4"/>',
+  pending:'<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5H7z"/><path d="M12 16v-5M9.8 13l2.2-2.2 2.2 2.2"/>',
+  busy:'<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5H7z"/><path d="M9.5 13.5a2.5 2.5 0 0 1 4.6-1.3M14.5 13.5a2.5 2.5 0 0 1-4.6 1.3"/>',
+  err:'<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5H7z"/><path d="M12 11v3M12 16.2v.1"/>'};
+const SYNC_LABEL = {ok:"Synced", pending:"Tap to sync", busy:"Syncing…", err:"Sync failed, tap to retry", idle:"Tap to sync"};
+function paintSync(b){ const st = SY.state === "idle" ? "pending" : SY.state;
+  b.className = "btn ghost icon-btn sync-btn sync-"+st; b.title = SYNC_LABEL[SY.state]; b.setAttribute("aria-label", SYNC_LABEL[SY.state]);
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+SYNC_ICON[st]+'</svg>'; }
+const _render6 = render;
+render = function(){
+  _render6();
+  if (current() !== "today") return;
+  const ha = $("#hdr-action"); if (!ha) return;
+  const b = h("button",{id:"sync-btn",type:"button",onclick:()=> syncReady() ? gSync(true) : (location.hash = "#backup")});
+  if (syncReady()) paintSync(b);
+  else { b.className = "btn ghost icon-btn sync-btn sync-off"; b.title = "Set up sync"; b.setAttribute("aria-label","Set up sync between phone and computer"); b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+SYNC_ICON.pending+'</svg>'; }
+  ha.prepend(b);
+};
+// Once connected, the Connect button also does the first sync.
+const _gToken2 = gToken;
+gToken = function(){ const had = hasToken(); return _gToken2().then(t => { if (!had && syncReady() && !SY.busy) setTimeout(() => gSync(false), 300); return t; }); };
