@@ -539,9 +539,9 @@ const SVG = (d, extra) => '<svg viewBox="0 0 24 24" width="20" height="20" fill=
 const I_SEARCH = '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', I_STAR = '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>', I_MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>';
 
 /* ===== Search (9) ===== */
-const KIND_PAGE = {task:"tasks", event:"calendar", txn:"money", debit:"money", goal:"money", record:"medical", med:"medical", health:"medical", seizure:"seizures", school:"daughter", growth:"daughter", memory:"daughter", kidrecipe:"daughter", recipe:"cooking", doc:"documents", carlog:"car", petlog:"zubi", };
-const KIND_LABEL = {task:"Task", event:"Calendar", txn:"Money", debit:"Debit order", goal:"Savings goal", record:"Medical record", med:"Medicine", health:"Check-in", seizure:"Seizure", school:"School", growth:"Growth", memory:"Photo diary", kidrecipe:"Lienke recipe", recipe:"My recipe", doc:"Document", carlog:"Car", petlog:"Zubi", gift:"Gift idea", page:"Page", built:"Recipe"};
-const KIND_EDIT = () => ({task:editTask, event:editEvent, txn:editTxn, debit:editDebit, record:editRecord, seizure:logSeizure, gift:editGift, memory:editMemory, growth:editGrowth, recipe:editRecipe, school:editSchool, doc:editDoc, carlog:editCarLog, petlog:editPetLog, health:logHealth, med:editMed});
+const KIND_PAGE = {task:"tasks", event:"calendar", txn:"money", debit:"money", goal:"money", record:"medical", med:"medical", health:"medical", seizure:"seizures", school:"daughter", growth:"daughter", memory:"daughter", kidrecipe:"daughter", recipe:"cooking", doc:"documents", carlog:"car", cardoc:"car", petlog:"zubi", };
+const KIND_LABEL = {task:"Task", event:"Calendar", txn:"Money", debit:"Debit order", goal:"Savings goal", record:"Medical record", med:"Medicine", health:"Check-in", seizure:"Seizure", school:"School", growth:"Growth", memory:"Photo diary", kidrecipe:"Lienke recipe", recipe:"My recipe", doc:"Document", carlog:"Car", cardoc:"Car document", petlog:"Zubi", gift:"Gift idea", page:"Page", built:"Recipe"};
+const KIND_EDIT = () => ({task:editTask, event:editEvent, txn:editTxn, debit:editDebit, record:editRecord, seizure:logSeizure, gift:editGift, memory:editMemory, growth:editGrowth, recipe:editRecipe, school:editSchool, doc:editDoc, carlog:editCarLog, cardoc:(d)=>editCarDoc(d), petlog:editPetLog, health:logHealth, med:editMed});
 const TEXT_KEYS = ["title","name","idea","person","note","notes","text","where","type","cat","ingredients","steps","dose","pharmacy","meal"];
 function searchIndex(){
   const out = [];
@@ -1112,7 +1112,7 @@ const _viewCar2 = viewCar;
 viewCar = function(){
   const out = _viewCar2(); if (!Array.isArray(out)) return out;
   const tips = tipCard("Car tips", CAR_TIPS.map(x => typeof x === "string" ? [null, x] : x), "car"); tips.dataset.tab = "tips";
-  return subTabs(out.filter(e => !(e instanceof Element && e.classList.contains("tip"))).concat([tips]), "car", [["overview","Overview"],["log","Log"],["tips","Tips"]], el => {
+  return subTabs(out.filter(e => !(e instanceof Element && e.classList.contains("tip"))).concat([tips]), "car", [["overview","Overview"],["log","Log"],["docs","Documents"],["tips","Tips"]], el => {
     if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
     const t = headOf(el); if (/^Log\b/.test(t)) return "log"; return "overview";
   });
@@ -1138,7 +1138,7 @@ viewZubi = function(){
   const out = _viewZubi(); if (!Array.isArray(out)) return out;
   const nm = (items.get("pet")||{}).name || "Zubi";
   const tips = tipCard("Tips for "+nm, ZUBI_TIPS, "zubi"); tips.dataset.tab = "tips";
-  return subTabs(out.filter(e => !(e instanceof Element && e.classList.contains("tip"))).concat([tips]), "zubi", [["overview","Overview"],["log","Log"],["tips","Tips"]], el => {
+  return subTabs(out.filter(e => !(e instanceof Element && e.classList.contains("tip"))).concat([tips]), "zubi", [["overview","Overview"],["log","Log"],["docs","Documents"],["tips","Tips"]], el => {
     if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
     const t = headOf(el); if (/^Log\b/.test(t)) return "log"; return "overview";
   });
@@ -2212,10 +2212,43 @@ function carBase(){
     tipBox(tipOfDay(CAR_TIPS))
   ];
 }
+const CARDOC_TYPES = ["Registration papers","Licence disc","Insurance","Service book","Purchase papers","Roadworthy","Warranty","Invoice","Other"];
+function editCarDoc(d){
+  const cid = d ? (d.carId || "car") : activeCar();
+  openForm(d ? "Edit document" : "Add a document for "+carLabel(cid), [
+    {k:"title",l:"Name",req:true,ph:"e.g. Registration certificate"},
+    {k:"type",l:"Type",t:"select",opts:CARDOC_TYPES},
+    {k:"file",l:d && d.assetId ? "Replace the photo or PDF" : "Photo or PDF",t:"file"},
+    {k:"expiry",l:"Expires (optional)",t:"date"},
+    {k:"notes",l:"Notes",t:"textarea"}
+  ], d, async o => { await put(d ? d.id : "cardoc-"+uid(), {...(d||{}), ...o, carId:cid, kind:"cardoc"}); toast(d ? "Saved" : "Document added"); },
+  d ? h("button",{type:"button",class:"btn danger",onclick:()=>{ $("#dlg").close(); del(d.id); }},"Delete") : null);
+}
+function carDocsCard(){
+  const id = activeCar(), t = todayStr();
+  const docs = all("cardoc").filter(d => (d.carId || "car") === id).sort((a,b) => CARDOC_TYPES.indexOf(a.type) - CARDOC_TYPES.indexOf(b.type) || (a.title||"").localeCompare(b.title||""));
+  const many = h("label",{class:"btn ghost small"}, h("input",{type:"file",accept:"image/*,application/pdf",multiple:true,hidden:true,onchange:async ev=>{
+    const fs = [...(ev.target.files || [])]; if (!fs.length) return;
+    for (const f of fs){ const aid = "f"+uid(); try { await LP_FILES.put(aid, f); } catch(e){ toast("A file didn't save. Try a smaller one."); continue; }
+      await put("cardoc-"+uid(), {kind:"cardoc", carId:id, title:f.name.replace(/\.[a-z0-9]+$/i,"").replace(/[_-]+/g," "), type:"Other", assetId:aid, assetName:f.name}); }
+    toast(fs.length+" document"+(fs.length>1?"s":"")+" added. Tap Edit to name them."); }}), "📎 Add several");
+  const card = h("div",{class:"card cardoc-card"},
+    sectionHead("Documents", h("div",{class:"row",style:"gap:6px"}, many, h("button",{class:"btn ghost small",type:"button",onclick:()=>editCarDoc(null)},"+ Add"))),
+    docs.length ? h("div",{class:"list"}, docs.map(d => { const n = d.expiry ? diffDays(t, d.expiry) : null; return h("div",{class:"item"},
+      d.assetId ? attThumb(d.assetId, d.assetName || d.title || "file") : h("div",{class:"att-thumb"}, h("span",{class:"att-ext"},"NO FILE")),
+      h("div",{class:"grow"}, h("div",{class:"t"}, d.title || d.type),
+        h("div",{class:"row",style:"gap:6px;margin-top:4px"}, h("span",{class:"chip"}, d.type || "Other"),
+          d.expiry ? h("span",{class: n < 0 ? "chip bad" : n <= 30 ? "chip warn" : "chip ok"}, n < 0 ? "Expired "+niceY(d.expiry) : "Expires "+niceY(d.expiry)) : null),
+        d.notes ? h("div",{class:"small muted"}, d.notes) : null, extraView(d)),
+      h("button",{class:"btn ghost small",type:"button",onclick:()=>editCarDoc(d)},"Edit")); }))
+      : h("div",{class:"empty"},"Keep the registration papers, licence disc, insurance, service book and purchase papers here. Add photos or PDFs."));
+  card.dataset.tab = "docs";
+  return card;
+}
 viewCar = function(){
-  const out = carBase(); out.splice(2, 0, kmCard()); out.splice(4, 0, serviceCard());
+  const out = carBase(); out.splice(2, 0, kmCard()); out.splice(4, 0, serviceCard()); out.push(carDocsCard());
   const tips = tipCard("Car tips", CAR_TIPS.map(x => typeof x === "string" ? [null, x] : x), "car"); tips.dataset.tab = "tips";
-  return subTabs(out.filter(e => !(e instanceof Element && e.classList.contains("tip"))).concat([tips]), "car", [["overview","Overview"],["log","Log"],["tips","Tips"]], el => {
+  return subTabs(out.filter(e => !(e instanceof Element && e.classList.contains("tip"))).concat([tips]), "car", [["overview","Overview"],["log","Log"],["docs","Documents"],["tips","Tips"]], el => {
     if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
     const t = headOf(el); if (/^Log\b/.test(t)) return "log"; return "overview";
   });
@@ -2228,6 +2261,7 @@ timeline = function(){
   for (const id of carIds()){ if (!items.get(id)) continue; const ci = carInfo(id), nm = many ? carLabel(id)+": " : "Car ";
     if (ci.svcDate) out.push({date:ci.svcDate, title:many ? nm+"service due" : "Car service due", cat:"Car", auto:true});
     if (ci.c.licence) out.push({date:ci.c.licence, title:many ? nm+"licence disc expires" : "Car licence disc expires", cat:"Car", auto:true}); }
+  for (const d of all("cardoc")) if (d.expiry && items.get(d.carId || "car")) out.push({date:d.expiry, title:carLabel(d.carId || "car")+": "+(d.title || d.type)+" expires", cat:"Car", auto:true});
   return out.sort((a,b) => (a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
 };
 
