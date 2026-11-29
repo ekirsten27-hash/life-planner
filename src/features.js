@@ -2704,3 +2704,26 @@ viewToday = function(){
   return out;
 };
 VIEWS.today = viewToday;
+
+/* ===== Flip the order of dated lists (newest first / oldest first), remembered per page ===== */
+const MONTH_RE = /^(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}/i;
+function flipKey(){ const pg = current(); return "lp-flip-" + pg + ":" + lsGet("lp-sub-"+pg, ""); }
+function flipDated(root){
+  const pg = current(); if (["today","calendar","glance","tasks","more","settings","search"].includes(pg)) return;
+  const lists = [...root.querySelectorAll(".list")].filter(l => { const its = [...l.children].filter(c => c.classList.contains("item")); return its.length >= 2 && its.every(c => c.querySelector(":scope > .datebox")); });
+  const parents = new Map();
+  root.querySelectorAll(".card > .eyebrow:first-child").forEach(e => { if (!MONTH_RE.test(e.textContent.trim())) return; const c = e.parentElement, p = c.parentElement; if (!parents.has(p)) parents.set(p, []); parents.get(p).push(c); });
+  const groups = [...parents.values()].filter(g => g.length >= 2);
+  if (!lists.length && !groups.length) return;
+  const flipped = lsGet(flipKey(), "") === "1";
+  if (flipped){
+    lists.forEach(l => { const its = [...l.children].filter(c => c.classList.contains("item")); const anchor = its[its.length-1].nextSibling; its.reverse().forEach(c => l.insertBefore(c, anchor)); });
+    groups.forEach(g => { const p = g[0].parentElement, anchor = g[g.length-1].nextSibling; g.slice().reverse().forEach(c => p.insertBefore(c, anchor)); });
+  }
+  const first = groups.length ? (flipped ? groups[0][groups[0].length-1] : groups[0][0]) : (lists[0].closest(".card") || lists[0]);
+  if (!first || !first.parentElement || first.parentElement.querySelector(":scope > .flip-row")) return;
+  first.before(h("div",{class:"flip-row"}, h("button",{type:"button",class:"flip-btn","aria-pressed":String(flipped),onclick:()=>{ lsSet(flipKey(), flipped ? "" : "1"); render(); }},
+    flipped ? "⇅ Order flipped · tap to undo" : "⇅ Flip order (oldest ↔ newest)")));
+}
+const _enhanceFlip = enhanceView;
+enhanceView = function(root){ _enhanceFlip(root); try { flipDated(root); } catch(e){} };

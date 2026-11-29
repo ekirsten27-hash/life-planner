@@ -441,3 +441,7 @@ html[data-mood="misty"] body::after{background:linear-gradient(180deg,rgba(225,2
 html[data-mood="golden"] body::after{background:radial-gradient(120% 70% at 80% 0%,rgba(255,170,60,.38),transparent 60%),linear-gradient(180deg,rgba(255,140,40,.16),rgba(120,50,10,.22))}
 html[data-mood="moon"] body::after{background:radial-gradient(90% 60% at 75% 5%,rgba(200,215,255,.30),transparent 55%),linear-gradient(180deg,rgba(40,60,140,.22),rgba(10,15,50,.28))}
 html[data-mood="blossom"] body::after{background:radial-gradient(120% 70% at 20% 0%,rgba(255,150,200,.32),transparent 60%),linear-gradient(180deg,rgba(255,120,180,.12),rgba(90,20,60,.2))}
+.flip-row{display:flex;justify-content:flex-end;margin-bottom:-8px}
+.flip-btn{all:unset;cursor:pointer;font-size:.8rem;font-weight:600;color:var(--sec);padding:6px 12px;border-radius:999px;border:1px dashed color-mix(in srgb,var(--sec) 45%,transparent)}
+.flip-btn[aria-pressed="true"]{border-style:solid;background:color-mix(in srgb,var(--sec) 15%,transparent)}
+.flip-btn:focus-visible{outline:2px solid var(--sec)}
