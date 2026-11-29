@@ -3141,7 +3141,7 @@ viewSettings = function(){
   const sw = (k, t, d) => h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:lsGet("lp-" + k,"1") === "1",onchange:e=>{ lsSet("lp-" + k, e.target.checked ? "1" : "0"); applyLookOpts(); }}),
     h("div",{class:"grow"}, h("div",{class:"t"}, t), h("div",{class:"small muted"}, d)));
   const extra = [sw("airy","More breathing room","Softer cards with fewer lines and more space."), sw("pagecol","Colour per page","Each section tints the bar and buttons in its own colour."),
-    sw("crystal","Crystal white bars","Bright frosted white bottom bar and tabs, like an iPhone."),
+    sw("crystal","Crystal white bubbles","The tab you're on shows as a bright frosted white bubble, like an iPhone."),
     h("div",{class:"item"}, h("div",{class:"grow"}, h("div",{class:"t"},"Font"), h("div",{class:"small muted"},"How the writing looks across the app.")),
       h("div",{class:"row",style:"gap:6px;flex-wrap:wrap"}, [["modern","Modern","Plus Jakarta Sans"],["round","Rounded","Outfit"],["classic","Classic","Cormorant Garamond"]].map(([k, l, f]) =>
         h("button",{type:"button",class:"btn small"+(lsGet("lp-font","modern") === k ? " primary" : ""),style:"font-family:'"+f+"'",onclick:()=>{ lsSet("lp-font", k); applyLookOpts(); render(); }}, l)))),
