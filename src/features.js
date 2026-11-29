@@ -3288,3 +3288,49 @@ dosesCard = function(){
   if (head) head.replaceWith(ctl); else c.prepend(ctl);
   return c;
 };
+
+/* ===== Background picture syncs through Google Drive (v59) ===== */
+const BGF = "life-planner-bg.jpg";
+const BGSYNC = { busy:false, quiet:false };
+async function bgDriveFind(){ const r = await gFetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id)&q="+encodeURIComponent("name='"+BGF+"'")); const j = await r.json(); return (j.files||[])[0] || null; }
+async function shrinkPic(blob, max){
+  try { const bmp = await createImageBitmap(blob); const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(res => c.toBlob(b => res(b || blob), "image/jpeg", .85)); } catch(e){ return blob; }
+}
+async function bgPushToDrive(blob){
+  if (!syncReady() || !hasToken()) return false;
+  const f = await bgDriveFind();
+  if (!blob){ if (f) await gFetch("https://www.googleapis.com/drive/v3/files/"+f.id, {method:"DELETE"}); return true; }
+  const small = await shrinkPic(blob, 2000), form = new FormData();
+  form.append("metadata", new Blob([JSON.stringify(f ? {} : {name:BGF, parents:["appDataFolder"]})], {type:"application/json"}));
+  form.append("file", small);
+  await gFetch("https://www.googleapis.com/upload/drive/v3/files"+(f ? "/"+f.id : "")+"?uploadType=multipart", {method: f ? "PATCH" : "POST", body:form});
+  return true;
+}
+async function bgPullFromDrive(){
+  const d = items.get("bgphoto"); if (!d || !d._t || BGSYNC.busy) return;
+  if (d._t <= Number(lsGet("lp-bgphoto-at","0")) || !syncReady() || !hasToken()) return;
+  BGSYNC.busy = true;
+  try {
+    if (d.has){ const f = await bgDriveFind(); if (!f) return; const b = await (await gFetch("https://www.googleapis.com/drive/v3/files/"+f.id+"?alt=media")).blob();
+      await LP_FILES.put("bg-photo", b); BGSYNC.quiet = true; LP_SCENE.setPhoto(b); }
+    else { await LP_FILES.put("bg-photo", null).catch(() => {}); BGSYNC.quiet = true; LP_SCENE.setPhoto(null); }
+    lsSet("lp-bgphoto-at", String(d._t));
+  } catch(e){} finally { BGSYNC.quiet = false; BGSYNC.busy = false; }
+}
+async function bgShare(blob){
+  await put("bgphoto", {kind:"bgphoto", has:!!blob});
+  setTimeout(() => { const d = items.get("bgphoto"); if (d && d._t) lsSet("lp-bgphoto-at", String(d._t)); }, 50);
+  try { if (!hasToken()) await gToken(); if (await bgPushToDrive(blob)) toast(blob ? "Background saved. It will show on your other devices after they sync." : "Background removed on all devices"); }
+  catch(e){ toast("Background set here. It couldn't reach Google Drive yet, so tap sync later."); lsSet("lp-bg-pending", "1"); }
+}
+setTimeout(() => {
+  if (!window.LP_SCENE) return;
+  const _setPhoto = LP_SCENE.setPhoto;
+  LP_SCENE.setPhoto = function(b){ _setPhoto(b); if (!BGSYNC.quiet && syncReady()) bgShare(b || null); };
+}, 0);
+const _renderBg = render;
+render = function(){ _renderBg(); setTimeout(() => { bgPullFromDrive();
+  if (!items.get("bgphoto") && hasToken() && LP_SCENE.bg() === "own" && lsGet("lp-bg-first","0") !== "1") { lsSet("lp-bg-first","1"); LP_FILES.get("bg-photo").then(b => { if (b) bgShare(b); }).catch(() => {}); }
+  if (lsGet("lp-bg-pending","0") === "1" && hasToken()) { lsSet("lp-bg-pending","0"); LP_FILES.get("bg-photo").then(b => bgPushToDrive(b || null)).catch(() => {}); } }, 300); };
