@@ -2874,7 +2874,8 @@ function gToken(){
   if (G.token && Date.now() < G.exp - 60000) return Promise.resolve(G.token);
   return gLoad().then(() => new Promise((res, rej) => {
     const tc = google.accounts.oauth2.initTokenClient({ client_id:gId(), scope:"https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/calendar.events",
-      callback: r => { if (r && r.access_token){ G.token = r.access_token; G.exp = Date.now() + (Number(r.expires_in)||3600)*1000; try { localStorage.setItem("lp-gon","1"); } catch(e){} res(G.token); } else rej(new Error(r && r.error || "denied")); },
+      callback: r => { if (r && r.access_token && r.scope && !/drive\.appdata/.test(r.scope)){ rej(new Error("scope drive")); return; }
+        if (r && r.access_token){ G.token = r.access_token; G.exp = Date.now() + (Number(r.expires_in)||3600)*1000; try { localStorage.setItem("lp-gon","1"); } catch(e){} res(G.token); } else rej(new Error(r && r.error || "denied")); },
       error_callback: e => rej(new Error(e && e.type || "popup")) });
     tc.requestAccessToken({prompt: gOn() ? "" : "consent"});
   }));
@@ -2883,7 +2884,9 @@ async function gFetch(url, opts){
   const tok = await gToken();
   const r = await fetch(url, {...(opts||{}), headers:{...((opts||{}).headers||{}), Authorization:"Bearer "+tok}});
   if (r.status === 401){ G.token = null; throw new Error("expired"); }
-  if (!r.ok) throw new Error("http "+r.status);
+  if (!r.ok){ let j = null; try { j = await r.json(); } catch(e){} const er = (j && j.error) || {};
+    const reasons = [er.status, ...((er.errors||[]).map(x => x.reason)), ...((er.details||[]).map(x => x.reason))].filter(Boolean).join(" ");
+    const err = new Error("http "+r.status+" "+reasons); err.http = r.status; err.reasons = reasons; err.gmsg = er.message || ""; err.api = /calendar/.test(url) ? "calendar" : "drive"; throw err; }
   return r;
 }
 const BK = "life-planner-backup.json";
@@ -2903,7 +2906,38 @@ async function driveRestore(){
   toastBtn("Replace everything on this phone with the Drive backup from "+niceY(f.modifiedTime.slice(0,10))+"?", "Restore", async () => { try { await LP_IMPORT(obj); toast("Restored from Google Drive"); } catch(e){ toast("Couldn't restore that backup."); } });
 }
 const lastDrive = () => { try { return localStorage.getItem("lp-gdrive"); } catch(e){ return null; } };
-const gErr = e => toast(/popup|denied|access_denied/.test(String(e && e.message)) ? "Google sign-in was closed or blocked. Try again and allow the pop-up." : /load/.test(String(e && e.message)) ? "Couldn't reach Google. Check your internet." : "Google didn't accept that. Check the setup steps.");
+const gErr = e => gHelp(e);
+function gHelp(e){
+  const m = String(e && e.message || ""), rs = (e && e.reasons) || "", proj = (gId().match(/^(\d+)-/) || [])[1];
+  const apiLink = api => "https://console.cloud.google.com/apis/library/"+(api === "calendar" ? "calendar-json" : "drive")+".googleapis.com"+(proj ? "?project="+proj : "");
+  let title = "Google didn't accept that", text, links = [];
+  if (/SERVICE_DISABLED|accessNotConfigured/i.test(rs) || /has not been used|is disabled/i.test((e && e.gmsg) || "")){
+    title = "Switch on the Google Drive API";
+    text = "Your Google project is set up, but the "+(e.api === "calendar" ? "Google Calendar" : "Google Drive")+" API is still switched off. Open the link below on your computer, check it shows your Life Planner project at the top, and tap Enable. Do the same for the other one. Wait 2 minutes, then try again here.";
+    links = [["Enable Google Drive API", apiLink("drive")], ["Enable Google Calendar API", apiLink("calendar")]];
+  } else if (/scope|insufficient|ACCESS_TOKEN_SCOPE/i.test(m + " " + rs)){
+    title = "Allow Google Drive";
+    text = "When Google asked for permission, the Google Drive box wasn't ticked. Tap Reconnect, and on Google's screen tick both boxes (Drive and Calendar), then Continue.";
+  } else if (/access_denied|denied/i.test(m)){
+    title = "Add yourself as a test user";
+    text = "Google blocked the sign-in. In Google Cloud, open Google Auth Platform → Audience, and under Test users add the same Gmail address you sign in with. Then tap Reconnect.";
+    links = [["Open Audience settings", "https://console.cloud.google.com/auth/audience"+(proj ? "?project="+proj : "")]];
+  } else if (/popup/i.test(m)){
+    title = "Allow the Google pop-up"; text = "The Google sign-in window was closed or blocked. Tap Reconnect again and let the pop-up open.";
+  } else if (/load/i.test(m)){
+    title = "Can't reach Google"; text = "Check your internet connection and try again.";
+  } else if (/expired|http 401/.test(m)){
+    title = "Sign in again"; text = "Your Google sign-in expired. Tap Reconnect, then try again.";
+  } else if (/origin|redirect_uri/i.test(m + " " + rs)){
+    title = "Add the app's web address"; text = "In Google Cloud, open your Life Planner client and under Authorised JavaScript origins add: "+location.origin;
+  } else {
+    text = "Google said: "+(((e && e.gmsg) || m || "unknown error").slice(0, 200))+". Check the setup steps on this page, or send me a screenshot of this message.";
+  }
+  const f = $("#dlg-form"); f.replaceChildren(h("h2",null,title), h("div",null,text),
+    links.length ? h("div",{class:"row"}, links.map(([l, u]) => h("a",{class:"btn primary",href:u,target:"_blank",rel:"noopener",style:"text-decoration:none"}, l))) : null,
+    h("div",{class:"row"}, h("button",{type:"button",class:"btn",onclick:()=>$("#dlg").close()},"OK")));
+  f.onsubmit = ev => ev.preventDefault(); $("#dlg").showModal();
+}
 // Calendar: add events directly when connected, otherwise open Google Calendar to save by hand.
 const _addToGoogle = addToGoogle;
 addToGoogle = async function(ev){
@@ -2933,10 +2967,10 @@ function googleCard(){
   const steps = h("details",{class:"small",open:!id}, h("summary",null,"How to set it up (about 10 minutes, free)"),
     h("ol",null,
       h("li",null,"On a computer, open ", h("a",{href:"https://console.cloud.google.com/",target:"_blank",rel:"noopener"},"console.cloud.google.com"), " and sign in with your Gmail. Create a project called Life Planner."),
-      h("li",null,"Search for “Google Drive API” and tap Enable. Do the same for “Google Calendar API”."),
-      h("li",null,"Open Google Auth Platform (OAuth consent screen). Choose External, name it Life Planner and add your email. Under Audience, add your own Gmail as a test user."),
+      h("li",null,"Switch on both APIs (tap Enable on each): ", h("a",{href:"https://console.cloud.google.com/apis/library/drive.googleapis.com",target:"_blank",rel:"noopener"},"Google Drive API"), " and ", h("a",{href:"https://console.cloud.google.com/apis/library/calendar-json.googleapis.com",target:"_blank",rel:"noopener"},"Google Calendar API"), ". Check your Life Planner project is picked at the top first."),
+      h("li",null,"Open Google Auth Platform (OAuth consent screen). Choose External, name it Life Planner and add your email. Then open Audience and, under Test users, add the same Gmail you'll sign in with. Without this, Google blocks the sign-in."),
       h("li",null,"Under Clients, create a client of type Web application. Under Authorised JavaScript origins, add: ", h("code",null, location.origin)),
-      h("li",null,"Copy the Client ID and paste it below. When Google warns that the app isn't verified, that's expected for your own app. Tap Continue.")));
+      h("li",null,"Copy the Client ID and paste it below. When Google warns that the app isn't verified, that's expected for your own app. Tap Continue, and tick both boxes (Drive and Calendar) when Google asks.")));
   return h("div",{class:"card c-documents"},
     sectionHead("Sync, backup and Calendar", on ? h("span",{class:"chip ok"},"Connected") : null),
     h("div",{class:"small"},"Right now, everything you add stays on the device you added it on. Connect your Google account to keep your phone and computer in sync through your own Google Drive, back up automatically, and put reminders straight into Google Calendar. The data goes to a hidden app folder in your Drive that only this app can see."),
