@@ -781,6 +781,7 @@ header.top{margin-bottom:16px!important}
 /* v76: Lienke's photo + age sits in a card, not floating */
 .kid-hero.card{display:flex!important;flex-direction:row!important;align-items:center!important;padding:16px 18px!important;gap:16px}
 .kid-hero.card .kid-avatar.big{width:84px!important;height:84px!important;flex:none}
+.cam-btn{margin-top:6px;margin-right:6px;display:inline-flex}
 </style>
 
 </head>
@@ -5318,7 +5319,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129202333";
+const APP_VERSION = "20261129202412";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -6383,6 +6384,23 @@ viewMeals = function(){
   return out;
 };
 VIEWS.meals = viewMeals;
+
+/* ===== v79: "Take a photo" next to every file picker in forms (opens the camera on the phone) ===== */
+const _openFormCam = openForm;
+openForm = function(title, fields, init, onSave, extra){
+  const r = _openFormCam(title, fields, init, onSave, extra);
+  try {
+    const fi = $("#dlg-form") && $("#dlg-form").querySelector('input[type="file"]:not([multiple])');
+    if (fi && !fi.dataset.cam){
+      fi.dataset.cam = "1";
+      const cam = h("input",{type:"file",accept:"image/*",capture:"environment",hidden:true,onchange:()=>{
+        const f = cam.files && cam.files[0]; if (!f) return;
+        try { const dt = new DataTransfer(); dt.items.add(new File([f], f.name || ("photo-"+todayStr()+".jpg"), {type:f.type || "image/jpeg"})); fi.files = dt.files; fi.dispatchEvent(new Event("change",{bubbles:true})); toast("Photo added"); } catch(e){ toast("Couldn't use that photo. Try choosing it as a file."); } }});
+      fi.after(h("label",{class:"btn ghost small cam-btn"}, cam, "📷 Take a photo"));
+    }
+  } catch(e){}
+  return r;
+};
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }

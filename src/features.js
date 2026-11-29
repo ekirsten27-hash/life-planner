@@ -3425,3 +3425,20 @@ viewMeals = function(){
   return out;
 };
 VIEWS.meals = viewMeals;
+
+/* ===== v79: "Take a photo" next to every file picker in forms (opens the camera on the phone) ===== */
+const _openFormCam = openForm;
+openForm = function(title, fields, init, onSave, extra){
+  const r = _openFormCam(title, fields, init, onSave, extra);
+  try {
+    const fi = $("#dlg-form") && $("#dlg-form").querySelector('input[type="file"]:not([multiple])');
+    if (fi && !fi.dataset.cam){
+      fi.dataset.cam = "1";
+      const cam = h("input",{type:"file",accept:"image/*",capture:"environment",hidden:true,onchange:()=>{
+        const f = cam.files && cam.files[0]; if (!f) return;
+        try { const dt = new DataTransfer(); dt.items.add(new File([f], f.name || ("photo-"+todayStr()+".jpg"), {type:f.type || "image/jpeg"})); fi.files = dt.files; fi.dispatchEvent(new Event("change",{bubbles:true})); toast("Photo added"); } catch(e){ toast("Couldn't use that photo. Try choosing it as a file."); } }});
+      fi.after(h("label",{class:"btn ghost small cam-btn"}, cam, "📷 Take a photo"));
+    }
+  } catch(e){}
+  return r;
+};
