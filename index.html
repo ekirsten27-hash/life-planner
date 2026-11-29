@@ -773,6 +773,7 @@ header.top #sec-orb{flex:none!important}
 
 /* ===== Title bar and tabs simply scroll up with the page, no fade (v65) ===== */
 header.top{position:relative!important;top:auto!important;opacity:1!important}
+header.top{margin-bottom:16px!important}
 </style>
 
 </head>
@@ -5276,7 +5277,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129191329";
+const APP_VERSION = "20261129191511";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
