@@ -871,7 +871,7 @@ Object.assign(VIEWS, { daughter:viewDaughter, money:viewMoney });
 
 /* ===== Swipe between pages (7) ===== */
 { let sx = 0, sy = 0, st = 0, ok = false;
-  addEventListener("touchstart", e => { const t = e.touches[0]; ok = e.touches.length === 1 && !$("#dlg").open && !e.target.closest("input,textarea,select,.pins,.filters,.subtabs,.gchart,.hbars,.vbars,.tabs,.item[data-swipe],.cd-row"); sx = t.clientX; sy = t.clientY; st = Date.now(); }, {passive:true});
+  addEventListener("touchstart", e => { const t = e.touches[0]; ok = e.touches.length === 1 && !$("#dlg").open && !e.target.closest("input,textarea,select,.pins,.filters,.subtabs,.gchart,.hbars,.vbars,.tabs,.item[data-swipe],.cd-row") && !(t.clientX < 26 && !barOrder().includes(current()) && current() !== "today"); sx = t.clientX; sy = t.clientY; st = Date.now(); }, {passive:true});
   addEventListener("touchend", e => {
     if (!ok || lsGet("lp-swipe","1") !== "1") return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) * .5 || Date.now() - st > 600) return;
@@ -2937,9 +2937,9 @@ enhanceView = function(root){ _enhanceSwipe(root); try { markSwipeTasks(root); }
     it.classList.toggle("sw-done", dx > 70); it.classList.toggle("sw-later", dx < -70); }, {passive:true});
   addEventListener("touchend", async () => { if (!it) return; const el = it; it = null; el.style.transition = "transform .25s ease"; 
     const title = el.dataset.title, task = all("task").find(t => !t.done && t.title === title);
-    if (locked === "x" && dx > 90 && task){ el.style.transform = "translateX(110%)"; chime(); fireflies(el.getBoundingClientRect().left + 40, el.getBoundingClientRect().top + 20, "#8fe0a0");
+    if (locked === "x" && dx > 90 && task){ el.style.transform = "translateX(110%)"; chime(); buzz([10,40,14]); fireflies(el.getBoundingClientRect().left + 40, el.getBoundingClientRect().top + 20, "#8fe0a0");
       setTimeout(() => put(task.id, {...task, done:true, doneAt:todayStr()}), 180); return; }
-    if (locked === "x" && dx < -90 && task){ el.style.transform = "translateX(-110%)"; const before = task.due || "";
+    if (locked === "x" && dx < -90 && task){ el.style.transform = "translateX(-110%)"; buzz(10); const before = task.due || "";
       setTimeout(async () => { await put(task.id, {...task, due:addDays(todayStr(), 1)}); toast("Moved to tomorrow", async () => { await put(task.id, {...items.get(task.id), due:before}); }); }, 180); return; }
     el.style.transform = ""; el.classList.remove("sw-done","sw-later"); });
 })();
@@ -3008,6 +3008,64 @@ viewSettings = function(){
   out.splice(3, 0, h("div",{class:"card"}, h("label",{class:"item",style:"border:0;padding:0"},
     h("input",{type:"checkbox",class:"check",checked:soundOn(),onchange:e=>{ lsSet("lp-sound", e.target.checked ? "1" : "0"); if (e.target.checked) chime(); }}),
     h("div",{class:"grow"}, h("div",{class:"t"},"Nature sounds"), h("div",{class:"small muted"},"A soft wind chime and bird chirp when you tick something off.")))));
+  return out;
+};
+VIEWS.settings = viewSettings;
+
+/* ===== Navigation polish (v48) ===== */
+function navOpt(k){ return lsGet("lp-" + k, "1") === "1"; }
+function buzz(ms){ try { if (navOpt("haptic") && navigator.vibrate) navigator.vibrate(ms || 8); } catch(e){} }
+function applyNavOpts(){ const r = document.documentElement; r.classList.toggle("nav-pill", navOpt("pill")); }
+applyNavOpts();
+// Soft taps on buttons, tabs and ticks
+addEventListener("click", e => { if (e.target.closest && e.target.closest("nav.tabs a,.fab,.voice-fab,.subtabs button,.subtabs a,.filters button,button.chip,.btn,button")) buzz(6); }, true);
+addEventListener("change", e => { if (e.target.matches && e.target.matches("input.check") && e.target.checked) buzz([10,40,14]); }, true);
+// Hide bar on scroll down, show on scroll up; shrink the big title
+{ let lastY = scrollY, acc = 0, ticking = false;
+  addEventListener("scroll", () => { if (ticking) return; ticking = true; requestAnimationFrame(() => {
+    const y = scrollY, r = document.documentElement, d = y - lastY; lastY = y; ticking = false;
+    r.classList.toggle("scrolled", y > 36);
+    if (!navOpt("autohide") || y < 60) { r.classList.remove("nav-away"); acc = 0; return; }
+    acc = (d > 0) === (acc > 0) ? acc + d : d;
+    if (acc > 24) r.classList.add("nav-away"); else if (acc < -12) r.classList.remove("nav-away");
+    if (innerHeight + y >= document.documentElement.scrollHeight - 4) r.classList.remove("nav-away");
+  }); }, {passive:true});
+  addEventListener("hashchange", () => document.documentElement.classList.remove("nav-away", "scrolled"));
+}
+// Swipe in from the left edge to go back (on pages that aren't on the bar)
+{ let on = false, sx = 0, sy = 0, dx = 0, bub = null;
+  const isSub = () => !barOrder().includes(current()) && current() !== "today";
+  addEventListener("touchstart", e => { const t = e.touches[0]; on = false;
+    if (e.touches.length !== 1 || t.clientX > 26 || $("#dlg").open || !isSub()) return;
+    on = true; sx = t.clientX; sy = t.clientY; dx = 0;
+    bub = bub || document.body.appendChild(h("div",{class:"edge-back","aria-hidden":"true"},"‹"));
+    bub.style.top = (t.clientY - 22) + "px"; bub.style.transition = "none"; }, {passive:true, capture:true});
+  addEventListener("touchmove", e => { if (!on) return; const t = e.touches[0]; dx = t.clientX - sx;
+    if (Math.abs(t.clientY - sy) > 60 && dx < 40) { on = false; bub.style.transform = ""; return; }
+    const p = Math.min(1, Math.max(0, dx / 90)); bub.style.transform = `translateX(${p * 64}px) scale(${.6 + p * .4})`; bub.style.opacity = p;
+    bub.classList.toggle("ready", p >= 1); }, {passive:true, capture:true});
+  addEventListener("touchend", () => { if (!on) return; on = false; bub.style.transition = ""; bub.style.transform = ""; bub.style.opacity = 0;
+    if (dx >= 90){ buzz(10); goBack(); } }, {passive:true, capture:true});
+  window.__edgeBack = () => on;
+}
+// Drag a pop-up form down by its top to close it
+{ const dlg = $("#dlg"), sheet = $("#dlg-form"); let y0 = null, dy = 0;
+  dlg.addEventListener("touchstart", e => { const r = sheet.getBoundingClientRect(), t = e.touches[0];
+    y0 = (t.clientY - r.top < 40 && sheet.scrollTop <= 0 && innerWidth < 620) ? t.clientY : null; dy = 0; if (y0 !== null) sheet.style.transition = "none"; }, {passive:true});
+  dlg.addEventListener("touchmove", e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); sheet.style.transform = `translateY(${dy}px)`; }, {passive:true});
+  dlg.addEventListener("touchend", () => { if (y0 === null) return; y0 = null; sheet.style.transition = ""; sheet.style.transform = "";
+    if (dy > 110){ buzz(8); dlg.close(); } });
+}
+// Settings: navigation switches
+const _viewSettingsNav = viewSettings;
+viewSettings = function(){
+  const out = _viewSettingsNav();
+  const sw = (k, t, d, after) => h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:navOpt(k),onchange:e=>{ lsSet("lp-" + k, e.target.checked ? "1" : "0"); applyNavOpts(); after && after(); }}),
+    h("div",{class:"grow"}, h("div",{class:"t"}, t), h("div",{class:"small muted"}, d)));
+  out.splice(3, 0, h("div",{class:"card"}, h("h2",{}, "Getting around"),
+    sw("pill", "Floating bottom bar", "The bottom bar floats as a soft rounded pill."),
+    sw("autohide", "Hide the bar while scrolling", "Scroll down to hide it, scroll up a little to bring it back."),
+    sw("haptic", "Soft taps", "A tiny buzz when you tap, tick or swipe (Android).")));
   return out;
 };
 VIEWS.settings = viewSettings;
