@@ -590,3 +590,14 @@ html.crystal .subtabs button{color:#3d4a52;opacity:1}
 html.crystal .subtabs button[aria-selected="true"]{color:#14212a;background:color-mix(in srgb,var(--sec) 45%,#fff);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 8px -4px rgba(0,0,0,.3)}
 html.crystal .subtabs .sub-arrange{color:#3d4a52;background:linear-gradient(90deg,rgba(250,252,253,0),rgba(250,252,253,.97) 40%)!important}
 html.crystal nav.tabs a.home-tab .home-orb{box-shadow:0 0 0 3px #fff,0 4px 14px -4px rgba(0,0,0,.35)}
+
+/* ===== Fonts: clean modern by default (v52) ===== */
+html.font-modern{--display:"Plus Jakarta Sans",system-ui,sans-serif;--body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html.font-round{--display:"Outfit",system-ui,sans-serif;--body:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html.font-modern body,html.font-round body{font-family:var(--body)}
+html.font-modern h1,html.font-round h1{font-size:1.75rem;font-weight:700;letter-spacing:-.02em}
+html.font-modern h2,html.font-round h2{font-size:1.12rem;font-weight:700;letter-spacing:-.01em}
+html.font-modern h3,html.font-round h3{font-size:1rem;font-weight:700}
+html.font-modern :is(h1,h2,h3,.greet,em,i),html.font-round :is(h1,h2,h3,.greet,em,i){font-style:normal}
+html.font-modern.sticky-head.scrolled header.top h1,html.font-round.sticky-head.scrolled header.top h1{font-size:1.25rem}
+html.font-modern .rsum-t b,html.font-round .rsum-t b{font-size:1.08rem!important;font-weight:700!important;line-height:1.3}
