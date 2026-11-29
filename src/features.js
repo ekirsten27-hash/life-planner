@@ -3189,3 +3189,98 @@ viewCalendar = function(){
   return out;
 };
 VIEWS.calendar = viewCalendar;
+
+/* ===== Keep reminding me until the dose is ticked (v51) ===== */
+const NAG_OFFSETS = [0, 15, 30, 45, 60, 90, 120];
+const nagDoc = () => items.get("nag") || null;
+const mySlots = () => [...new Set(doseMeds().filter(m => m.who === "me").flatMap(m => medTimes(m)))];
+const myNames = () => doseMeds().filter(m => m.who === "me").map(m => m.name).join(" and ") || "your medicine";
+const addMin = (t, n) => { const [a, b] = t.split(":").map(Number), m = (a * 60 + b + n) % 1440; return pad(Math.floor(m / 60)) + ":" + pad(m % 60); };
+function slotTicked(date, slot){ const tk = dosesFor(date); const ms = doseMeds().filter(m => m.who === "me" && medTimes(m).includes(slot)); return ms.length && ms.every(m => tk[m.id + "_" + slot]); }
+async function gCreateDaily(title, time, notes){
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Johannesburg", d = todayStr();
+  const body = { summary:title, description:notes, start:{dateTime:d + "T" + time + ":00", timeZone:tz}, end:{dateTime:d + "T" + addMin(time, 5) + ":00", timeZone:tz},
+    recurrence:["RRULE:FREQ=DAILY"], reminders:{useDefault:false, overrides:[{method:"popup", minutes:0}]}, transparency:"transparent" };
+  if (addMin(time, 5) < time) body.end.dateTime = addDays(d, 1) + "T" + addMin(time, 5) + ":00";
+  const r = await gFetch("https://www.googleapis.com/calendar/v3/calendars/primary/events", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  return (await r.json()).id;
+}
+async function nagRemoveAll(){
+  const n = nagDoc(); if (!n || !n.ids) return;
+  for (const id of Object.values(n.ids).flat()) { try { await gFetch("https://www.googleapis.com/calendar/v3/calendars/primary/events/" + encodeURIComponent(id), {method:"DELETE"}); } catch(e){ if (e.message === "expired") throw e; } }
+}
+async function setupNag(){
+  if (!gOn() || !gId()){ toast("Connect Google first (More → Backup), then come back here."); location.hash = "#backup"; return; }
+  const n = nagDoc() || {}, slots = mySlots(); if (!slots.length){ toast("Add your medicine under Medical first, with morning and night doses."); return; }
+  const fields = slots.map(s => ({k:s, l:s + " dose time", t:"time", def:(n.times || {})[s] || (s === "Morning" ? "07:00" : "19:00")}));
+  openForm("Keep reminding me", fields, null, async o => {
+    toast("Setting up your reminders…");
+    try {
+      await nagRemoveAll();
+      const ids = {}, times = {}, names = myNames();
+      for (const s of slots){ const t = o[s] || (s === "Morning" ? "07:00" : "19:00"); times[s] = t; ids[s] = [];
+        for (const off of NAG_OFFSETS){
+          const title = off === 0 ? "💊 Take " + names + " (" + s.toLowerCase() + ")" : "💊 Still not ticked: " + names + " (" + s.toLowerCase() + ")";
+          ids[s].push(await gCreateDaily(title, addMin(t, off), "Take your " + s.toLowerCase() + " dose, then tick it off in Life Planner: " + location.origin + location.pathname + "#today\nOnce it's ticked, the rest of today's nudges disappear."));
+        } }
+      await put("nag", {kind:"nag", on:true, times, ids, offsets:NAG_OFFSETS});
+      toast("Done. You'll be reminded every 15 to 30 minutes until you tick it.");
+    } catch(e){ toast("Google Calendar didn't accept it. Check you're connected under Backup, then try again."); }
+  });
+  const hd = $("#dlg-form h2"); if (hd) hd.after(h("div",{class:"small muted"}, "Your phone will ping you at the dose time, then again after 15, 30, 45 and 60 minutes, then at 1½ and 2 hours. As soon as you tick the dose in this app, the rest of that day's pings are cancelled. The reminders come from Google Calendar, so they work even when this app is closed."));
+}
+async function stopNag(){ try { await nagRemoveAll(); } catch(e){} await put("nag", {kind:"nag", on:false}); toast("Dose nudges switched off"); }
+// When a slot is ticked, cancel the rest of today's pings for it
+async function nagCancelToday(slot){
+  const n = nagDoc(); if (!n || !n.on || !n.ids || !n.ids[slot] || !gOn() || !gId()) return false;
+  const d = todayStr(), mark = "nagdone-" + d, doneDoc = items.get(mark) || {kind:"nagdone", date:d, slots:{}};
+  if (doneDoc.slots && doneDoc.slots[slot]) return true;
+  const from = new Date(d + "T00:00:00").toISOString(), to = new Date(addDays(d, 1) + "T00:00:00").toISOString();
+  try {
+    for (const id of n.ids[slot]){
+      const r = await gFetch("https://www.googleapis.com/calendar/v3/calendars/primary/events/" + encodeURIComponent(id) + "/instances?timeMin=" + encodeURIComponent(from) + "&timeMax=" + encodeURIComponent(to));
+      const j = await r.json();
+      for (const ins of (j.items || [])) if (ins.status !== "cancelled") await gFetch("https://www.googleapis.com/calendar/v3/calendars/primary/events/" + encodeURIComponent(ins.id), {method:"DELETE"});
+    }
+    await put(mark, {...doneDoc, slots:{...(doneDoc.slots || {}), [slot]:true}});
+    return true;
+  } catch(e){ return false; }
+}
+const _toggleDoseNag = toggleDose;
+toggleDose = async function(date, key, on){
+  await _toggleDoseNag(date, key, on);
+  if (!on || date !== todayStr()) return;
+  const slot = key.split("_").pop();
+  if (slotTicked(date, slot) && await nagCancelToday(slot)) toast("Well done 💚 The rest of today's " + slot.toLowerCase() + " reminders are cancelled.");
+};
+// Catch ticks made on another device (after sync)
+let nagSweepAt = 0;
+function nagSweep(){
+  if (Date.now() - nagSweepAt < 60000) return; nagSweepAt = Date.now();
+  const n = nagDoc(); if (!n || !n.on || !gOn() || !gId() || !G.token) return;
+  const d = todayStr(); mySlots().forEach(s => { if (slotTicked(d, s) && !((items.get("nagdone-" + d) || {}).slots || {})[s]) nagCancelToday(s); });
+}
+// While the app is open: a gentle buzz and chime every 10 minutes for an overdue dose
+let nagLocalAt = 0;
+setInterval(() => {
+  try {
+    const n = nagDoc(), d = todayStr(), now = new Date(), hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    const times = (n && n.times) || {Morning:"07:00", Night:"19:00"};
+    const due = mySlots().filter(s => times[s] && hm >= times[s] && hm <= addMin(times[s], 180) && !slotTicked(d, s));
+    nagSweep();
+    if (!due.length || Date.now() - nagLocalAt < 10 * 60000 || document.hidden) return;
+    nagLocalAt = Date.now(); buzz([200, 100, 200]); if (soundOn()) chime();
+    toast("💊 Time for your " + due[0].toLowerCase() + " " + myNames() + ". Tick it on Today when done.");
+  } catch(e){}
+}, 30000);
+// Today's doses card: setup button / status
+const _dosesCardNag = dosesCard;
+dosesCard = function(){
+  const c = _dosesCardNag(); if (!c) return c;
+  const n = nagDoc(), head = c.querySelector(".chip.acc, .btn.ghost");
+  const ctl = n && n.on
+    ? h("button",{class:"chip acc",type:"button",title:"Change or switch off",onclick:()=>openForm("Dose nudges", [], null, async()=>{}, h("div",{class:"row"}, h("button",{type:"button",class:"btn",onclick:()=>{ $("#dlg").close(); setupNag(); }},"Change times"), h("button",{type:"button",class:"btn danger",onclick:()=>{ $("#dlg").close(); stopNag(); }},"Switch off")))},"🔔 Nudges on")
+    : h("button",{class:"btn ghost",type:"button",onclick:setupNag},"🔔 Keep reminding me");
+  if (head) head.replaceWith(ctl); else c.prepend(ctl);
+  return c;
+};
