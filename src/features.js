@@ -1130,7 +1130,8 @@ const _viewCooking = viewCooking;
 viewCooking = function(){
   const out = _viewCooking(); if (!Array.isArray(out)) return out;
   const cl = cookLessonsCard(); cl.dataset.tab = "basics";
-  return subTabs(out.concat([cl]), "cooking", [["recipes","Recipes"],["basics","Basics"],["mine","My recipes"]], el => {
+  const pc = pantryCards(); pc.forEach(c => c.dataset.tab = "pantry");
+  return subTabs(out.concat([cl], pc), "cooking", [["recipes","Recipes"],["pantry","Pantry"],["basics","Basics"],["mine","My recipes"]], el => {
     if (!(el instanceof Element)) return "recipes";
     if (el.dataset.tab) return el.dataset.tab;
     if (el.tagName === "DETAILS") return "basics";
@@ -2033,6 +2034,9 @@ viewMeals = function(){
     const rows = card.querySelectorAll(".list > .item");
     rows.forEach((r, i) => { if (list[i] && !list[i].done) r.append(priceChip(list[i].t)); });
     const tot = listByShop(list); const form = card.querySelector("form"); if (tot && form) form.after(tot);
+    if (list.some(x => x.done)) { const clr = [...card.querySelectorAll("button")].find(b => /Clear ticked/.test(b.textContent));
+      const pb = h("button",{class:"btn ghost",type:"button",title:"Move ticked items into your pantry",onclick:async()=>{ const got = list.filter(x => x.done).map(x => x.t); await pantryAdd(got); await put("shopping", {kind:"shopping", list:list.filter(x => !x.done)}); toast("Put " + got.length + " in the pantry"); }},"Into pantry");
+      if (clr) clr.before(pb); }
     const i = out.indexOf(card); out.splice(i + 1, 0, pricesCard());
   } else out.push(pricesCard());
   return out;
@@ -3069,3 +3073,118 @@ viewSettings = function(){
   return out;
 };
 VIEWS.settings = viewSettings;
+
+/* ===== Pantry (v49) ===== */
+const PANTRY_STAPLES = ["salt","pepper","oil","water","sugar"];
+const pantryList = () => ((items.get("pantry") || {}).list || []);
+const pantryNorm = t => String(t || "").toLowerCase().replace(/\([^)]*\)/g, " ").replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim();
+const pantryStem = w => w.replace(/(oes|ies)$/, m => m === "ies" ? "y" : "o").replace(/([^s])s$/, "$1");
+async function pantryAdd(names){
+  const l = pantryList().slice(), have = new Set(l.map(x => pantryNorm(x.t)));
+  names.map(n => String(n).trim()).filter(Boolean).forEach(n => { if (!have.has(pantryNorm(n))){ have.add(pantryNorm(n)); l.push({t:n}); } });
+  await put("pantry", {kind:"pantry", list:l});
+}
+function pantryHas(ing, keys){
+  const words = pantryNorm(ing).split(" ").map(pantryStem);
+  return keys.some(k => k.length && k.every(w => words.includes(w)));
+}
+function pantryMatches(){
+  const keys = pantryList().map(x => pantryNorm(x.t).split(" ").filter(w => w.length > 2 && !/^(tin|tins|tinned|canned|pack|bag|box|jar|fresh|frozen|large|small|of|and)$/.test(w)).map(pantryStem));
+  const staple = i => { const w = pantryNorm(i).split(" ").map(pantryStem); return w.length && w.every(x => PANTRY_STAPLES.includes(x) || ["a","half","little","some","to","taste","splash","pinch","tbsp","tsp","cup","of","and","boiling","cold","warm","hot"].includes(x)); };
+  const all_ = [];
+  COOK.forEach(r => all_.push({name:r.name, who:"", ing:r.ing, steps:r.steps || []}));
+  all("recipe").forEach(r => all_.push({name:r.title, who:"", ing:String(r.ingredients || "").split(/\n|,/).map(x => x.trim()).filter(Boolean), steps:r.steps ? [r.steps] : []}));
+  RECIPES.concat(all("kidrecipe")).filter(r => r && r.name && r.ing).forEach(r => all_.push({name:r.name, who:profile().childName || "Lienke", ing:r.ing, steps:r.steps || []}));
+  return all_.filter(r => r.ing.length).map(r => {
+    const need = r.ing.filter(i => !staple(i)); const missing = need.filter(i => !pantryHas(i, keys));
+    return {...r, need:need.length, have:need.length - missing.length, missing};
+  }).filter(r => r.need && r.have > 0 && (r.missing.length <= 2 || r.have / r.need >= .6)).sort((a, b) => a.missing.length - b.missing.length || b.have - a.have);
+}
+function pantryCards(){
+  const list = pantryList();
+  const inp = h("input",{type:"text",placeholder:"e.g. rice, eggs, tinned tomatoes",style:"flex:1;min-width:0"});
+  const save = l => put("pantry", {kind:"pantry", list:l});
+  const toShop = async names => { const shop = items.get("shopping") || {list:[]}; const have = new Set((shop.list || []).map(x => x.t.toLowerCase()));
+    await put("shopping", {kind:"shopping", list:(shop.list || []).concat(names.filter(n => !have.has(n.toLowerCase())).map(t => ({t, done:false})))}); };
+  const pantry = h("div",{class:"card c-cooking"},
+    sectionHead("My pantry", list.length ? h("span",{class:"chip"}, list.length + " items") : null),
+    h("div",{class:"small muted"},"What's in your cupboards and fridge. I'll show you what you can cook with it. Add several at once with commas."),
+    h("form",{class:"row",onsubmit:async e => { e.preventDefault(); const v = inp.value.split(/,|\n/).map(x => x.trim()).filter(Boolean); if (v.length){ await pantryAdd(v); buzz(8); } inp.value = ""; }}, inp, h("button",{class:"btn primary",type:"submit"},"Add")),
+    list.length ? h("div",{class:"pantry-chips"}, list.map((x, i) => h("span",{class:"pchip"},
+      h("span",null, x.t),
+      h("button",{type:"button",class:"pchip-x",title:"Used up: move to the shopping list","aria-label":"Used up "+x.t,onclick:async()=>{ const l = list.slice(); l.splice(i, 1); await save(l); await toShop([x.t]); toast(x.t + " is on the shopping list", async () => { await save(list); }); }},"↻"),
+      h("button",{type:"button",class:"pchip-x",title:"Remove","aria-label":"Remove "+x.t,onclick:async()=>{ const l = list.slice(); l.splice(i, 1); await save(l); toast("Removed " + x.t, () => save(list)); }},"×"))))
+      : h("div",{class:"empty"},"Your pantry is empty. Add what you have, or tick things on the shopping list and tap “Into pantry”."),
+    list.length ? h("div",{class:"small muted"},"↻ means used up: it goes onto the shopping list. × just removes it.") : null);
+  const m = list.length ? pantryMatches() : [];
+  const can = h("div",{class:"card c-cooking"}, sectionHead("What can I make?"),
+    !list.length ? h("div",{class:"small muted"},"Add a few things to your pantry first.")
+    : !m.length ? h("div",{class:"small muted"},"Nothing matches yet. Add a few more pantry items, like onions, eggs, rice or tinned tomatoes.")
+    : h("div",{class:"list"}, m.slice(0, 12).map(r => h("details",{class:"item pmatch"},
+        h("summary",null, h("div",{class:"grow"}, h("div",{class:"t"}, r.name, r.who ? h("span",{class:"chip",style:"margin-left:6px"}, "for " + r.who) : null),
+          h("div",{class:"small " + (r.missing.length ? "muted" : "ok-text")}, r.missing.length ? "You have " + r.have + " of " + r.need + ". Missing: " + r.missing.join(", ") : "You have everything 🎉")),
+          h("span",{class:"pm-ring",style:"--p:" + Math.round(r.have / r.need * 100)}, Math.round(r.have / r.need * 100) + "%")),
+        h("div",{class:"pm-body"},
+          h("div",{class:"eyebrow"},"You need"), h("ul",{class:"small",style:"margin:0;padding-left:20px"}, r.ing.map(i => h("li",{class:r.missing.includes(i) ? "pm-miss" : ""}, i))),
+          r.steps.length ? [h("div",{class:"eyebrow"},"Steps"), h("ol",{class:"small",style:"margin:0;padding-left:20px"}, r.steps.map(s => h("li",null, s)))] : null,
+          r.missing.length ? h("div",null, h("button",{class:"btn small",type:"button",onclick:async()=>{ await toShop(r.missing); toast("Missing items added to the shopping list"); }},"+ Add missing to shopping list")) : null)))));
+  return [can, pantry];
+}
+
+/* ===== Breathing room and colour per page (v49) ===== */
+function applyLookOpts(){ const r = document.documentElement; r.classList.toggle("sticky-head", lsGet("lp-stickyhead","0") === "1"); r.classList.toggle("airy", lsGet("lp-airy","1") === "1"); r.classList.toggle("pagecol", lsGet("lp-pagecol","1") === "1"); }
+applyLookOpts();
+const _viewSettingsAiry = viewSettings;
+viewSettings = function(){
+  const out = _viewSettingsAiry();
+  const card = out.find(n => n instanceof Element && headOf(n) === "Getting around");
+  const sw = (k, t, d) => h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:lsGet("lp-" + k,"1") === "1",onchange:e=>{ lsSet("lp-" + k, e.target.checked ? "1" : "0"); applyLookOpts(); }}),
+    h("div",{class:"grow"}, h("div",{class:"t"}, t), h("div",{class:"small muted"}, d)));
+  const extra = [sw("airy","More breathing room","Softer cards with fewer lines and more space."), sw("pagecol","Colour per page","Each section tints the bar and buttons in its own colour."),
+    h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:lsGet("lp-stickyhead","0") === "1",onchange:e=>{ lsSet("lp-stickyhead", e.target.checked ? "1" : "0"); applyLookOpts(); }}),
+      h("div",{class:"grow"}, h("div",{class:"t"},"Keep the page title at the top"), h("div",{class:"small muted"},"Off: the title scrolls away with the page.")))];
+  if (card) card.append(...extra); else out.splice(3, 0, h("div",{class:"card"}, ...extra));
+  return out;
+};
+VIEWS.settings = viewSettings;
+
+/* ===== Birthdays from Google Calendar (v49) ===== */
+async function importGBirthdays(){
+  if (!gId()){ toast("Connect Google first under Backup."); return; }
+  const t = todayStr(), end = addDays(t, 366);
+  const base = "https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&maxResults=2500&orderBy=startTime"
+    + "&timeMin=" + encodeURIComponent(t + "T00:00:00Z") + "&timeMax=" + encodeURIComponent(end + "T00:00:00Z");
+  let evs = [];
+  try {
+    for (const q of ["&q=birthday", "&eventTypes=birthday", "&q=verjaar"]){
+      try { const r = await gFetch(base + q); const j = await r.json(); evs = evs.concat(j.items || []); } catch(e){ if (e.message === "expired") throw e; }
+    }
+  } catch(e){ toast("Couldn't reach Google Calendar. Try again."); return; }
+  const childBday = profile().childDob ? profile().childDob.slice(5) : "";
+  const have = all("event").filter(x => x.cat === "Birthday" || x.yearly);
+  const norm = s => String(s || "").toLowerCase().replace(/[’'`]s\b|birthday|verjaarsdag|happy|[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+  const seen = new Set(); let added = 0, skipped = 0;
+  for (const e of evs){
+    if (e.status === "cancelled") continue;
+    const key = e.recurringEventId || e.id; if (seen.has(key)) continue; seen.add(key);
+    const date = (e.start && (e.start.date || (e.start.dateTime || "").slice(0, 10))) || ""; if (!date) continue;
+    const isB = e.eventType === "birthday" || /birthday|verjaar/i.test(e.summary || ""); if (!isB) continue;
+    let title = String(e.summary || "").trim();
+    if (/^happy birthday!?$/i.test(title) && e.eventType === "birthday") title = "My birthday";
+    if (childBday && date.slice(5) === childBday && e.eventType === "birthday" && /lienke|prinses/i.test(title)) { skipped++; continue; }
+    const id = "gbday-" + key.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 60);
+    if (items.get(id) || have.some(x => x.date && x.date.slice(5) === date.slice(5) && (norm(x.title) === norm(title) || norm(x.title).includes(norm(title)) || norm(title).includes(norm(x.title))))) { skipped++; continue; }
+    await put(id, {kind:"event", title, cat:"Birthday", date, yearly:true, gcal:"added", from:"google"}); added++;
+  }
+  toast(added ? "Added " + added + " birthday" + (added === 1 ? "" : "s") + (skipped ? " (" + skipped + " were already here)" : "") : "No new birthdays found" + (skipped ? ", " + skipped + " already here" : ""));
+}
+const _viewCalendarB = viewCalendar;
+viewCalendar = function(){
+  const out = _viewCalendarB(); if (!Array.isArray(out)) return out;
+  const n = all("event").filter(x => x.from === "google" && x.cat === "Birthday").length;
+  out.push(h("div",{class:"card c-calendar"}, h("div",{class:"row between",style:"gap:12px;align-items:center"},
+    h("div",{class:"grow"}, h("div",{class:"t"},"🎂 Birthdays from Google Calendar"), h("div",{class:"small muted"}, n ? n + " brought in. Tap again any time to pick up new ones." : "Bring in all the birthdays you already have in Google Calendar.")),
+    h("button",{class:"btn",type:"button",onclick:async e => { e.target.disabled = true; e.target.textContent = "Looking…"; await importGBirthdays(); }}, n ? "Check again" : "Bring them in"))));
+  return out;
+};
+VIEWS.calendar = viewCalendar;

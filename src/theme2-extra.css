@@ -527,9 +527,9 @@ nav.tabs,.fab,.voice-fab{transition:transform .32s cubic-bezier(.2,.8,.2,1),opac
   header.top h1,header.top #title{transition:font-size .28s ease,letter-spacing .28s}
   header.top .date{transition:opacity .2s,max-height .28s;max-height:24px;overflow:hidden}
   header.top{transition:padding .28s}
-  html.scrolled header.top{padding-block:6px 6px}
-  html.scrolled header.top h1{font-size:1.45rem}
-  html.scrolled header.top .date{opacity:0;max-height:0}
+  html.sticky-head.scrolled header.top{padding-block:6px 6px}
+  html.sticky-head.scrolled header.top h1{font-size:1.45rem}
+  html.sticky-head.scrolled header.top .date{opacity:0;max-height:0}
 }
 .edge-back{position:fixed;left:-30px;width:44px;height:44px;border-radius:50%;z-index:60;display:grid;place-items:center;font-size:1.8rem;line-height:1;opacity:0;pointer-events:none;
   color:var(--sec);background:color-mix(in srgb,var(--surface-solid) 85%,transparent);border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 18px -6px rgba(0,0,0,.6);transition:transform .25s,opacity .25s,background .15s}
@@ -539,3 +539,38 @@ nav.tabs,.fab,.voice-fab{transition:transform .32s cubic-bezier(.2,.8,.2,1),opac
   #dlg-form::before{content:"";display:block;width:42px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--fg) 30%,transparent);margin:-8px auto 2px;flex:none}
 }
 @media (max-width:819px){.subtabs{transition:top .28s ease} html.scrolled .subtabs{top:calc(env(safe-area-inset-top,0px) + 60px)}}
+
+/* ===== Pantry (v49) ===== */
+.pantry-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{display:inline-flex;align-items:center;gap:2px;padding:4px 4px 4px 12px;border-radius:999px;background:color-mix(in srgb,var(--c,var(--sec)) 14%,transparent);border:1px solid color-mix(in srgb,var(--c,var(--sec)) 30%,transparent);font-size:.9rem}
+.pchip-x{border:0;background:none;color:var(--muted);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:1rem;line-height:1}
+.pchip-x:hover{background:rgba(255,255,255,.08);color:var(--fg)}
+details.pmatch{display:block}
+details.pmatch>summary{display:flex;gap:12px;align-items:center;list-style:none;cursor:pointer}
+details.pmatch>summary::-webkit-details-marker{display:none}
+.pm-body{display:flex;flex-direction:column;gap:6px;padding:10px 0 4px}
+.pm-miss{color:var(--warn)}
+.ok-text{color:var(--good)}
+.pm-ring{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:700;
+  background:radial-gradient(closest-side,var(--surface-solid) 76%,transparent 78%),conic-gradient(var(--c,var(--sec)) calc(var(--p)*1%),color-mix(in srgb,var(--fg) 12%,transparent) 0)}
+
+/* ===== Breathing room (v49) ===== */
+html.airy:not(.compact) section.view{gap:24px}
+html.airy:not(.compact) .card{padding:18px 18px;gap:12px;border-color:transparent!important;box-shadow:0 18px 40px -22px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.06)}
+html.airy:not(.compact) .item{border-top-color:color-mix(in srgb,var(--line) 45%,transparent);padding-block:12px}
+html.airy:not(.compact) .list>.item:first-child{border-top-color:transparent}
+:root[data-theme="light"] html.airy .card,html.airy[data-theme="light"] .card{box-shadow:0 14px 34px -20px rgba(20,60,35,.35)}
+
+/* ===== Colour per page (v49) ===== */
+html.pagecol{--accent:var(--sec);--accent-soft:color-mix(in srgb,var(--sec) 20%,transparent)}
+html.pagecol nav.tabs{border-color:color-mix(in srgb,var(--sec) 35%,rgba(255,255,255,.1))!important;background:color-mix(in srgb,var(--surface-solid) 84%,var(--sec) 16%)!important}
+html.pagecol .btn.primary{background:var(--sec);border-color:var(--sec)}
+html.pagecol input.check:checked,html.pagecol input[type=checkbox]:checked{accent-color:var(--sec)}
+html.pagecol .chip.on,html.pagecol .filters button[aria-pressed="true"]{border-color:var(--sec)}
+html.pagecol header.top{border-color:color-mix(in srgb,var(--sec) 45%,transparent)}
+
+/* ===== Title scrolls away with the page (v49) ===== */
+@media (max-width:819px){
+  html:not(.sticky-head) header.top{position:relative;top:auto}
+  html:not(.sticky-head) .subtabs,html:not(.sticky-head).scrolled .subtabs{top:calc(env(safe-area-inset-top,0px) + 8px)}
+}
