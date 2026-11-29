@@ -775,7 +775,7 @@ function viewSettings(){
     h("div",{class:"card"}, h("h2",null,"Your data"),
       h("div",{class:"list"},
         h("a",{href:"#backup",class:"item set-row link-row"}, h("div",{class:"grow"}, h("div",{class:"t"},"Backup and Google"), h("div",{class:"small muted"},"Save a copy, restore, connect Google Drive and Calendar")), h("span",{class:"attn-go"},"›")),
-        h("a",{href:"#passwords",class:"item set-row link-row"}, h("div",{class:"grow"}, h("div",{class:"t"},"Passwords"), h("div",{class:"small muted"},"Locked with your master password")), h("span",{class:"attn-go"},"›")))),
+        h("a",{href:"#passwords",class:"item set-row link-row"}, h("div",{class:"grow"}, h("div",{class:"t"},"Passwords and cards"), h("div",{class:"small muted"},"Locked with your master password")), h("span",{class:"attn-go"},"›")))),
     isStandalone() ? null : h("div",{class:"card"}, h("h2",null,"App icon"), h("div",{class:"small"},"To get the flower icon on your home screen, open this in Chrome, tap ⋮ and then “Add to home screen”."))
   ];
 }
@@ -1935,7 +1935,7 @@ viewMore = function(){
     ["Money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"]]],
     ["Home", [["car","car","Services, licence, km"],["documents","documents","IDs, cards, papers"]]],
     ["Food", [["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]]],
-    ["Me", [["glance","calendar","The next 7 days"],["week","week","How last week went"],["passwords","passwords","Locked password vault"]]],
+    ["Me", [["glance","calendar","The next 7 days"],["week","week","How last week went"],["passwords","passwords","Passwords and bank cards, locked"]]],
     ["App", [["settings","today","Look, bottom bar, money lock"],["backup","documents","Sync and backup"]].concat(INBOX.items.length ? [["inbox","today", INBOX.items.length+" shared to sort"]] : [])]
   ];
   return groups.map(([g, rows]) => h("div",{class:"card more-group"}, h("div",{class:"eyebrow"}, g),
@@ -2480,7 +2480,7 @@ function extraView(x){
   const ex = ((x && x.extra) || []).filter(e => e && (e.l || e.v)); if (!ex.length) return null;
   return h("dl",{class:"extra-dl"}, ex.map(e => [h("dt",null, e.l || "Note"), h("dd",{style:"user-select:all"}, e.v || "")]));
 }
-const NO_EXTRA = /PIN|times$|^Which item|^Price of|After the visit|Sold:|odometer|Odometer|Daily dose|Emergency card|^Add to |Add money|Budget|Gentle|Your daughter/i;
+const NO_EXTRA = /bank card|password|PIN|times$|^Which item|^Price of|After the visit|Sold:|odometer|Odometer|Daily dose|Emergency card|^Add to |Add money|Budget|Gentle|Your daughter/i;
 const _openForm9 = openForm;
 openForm = function(title, fields, init, onSave, extra){
   const keys = (fields || []).map(f => f.k);
