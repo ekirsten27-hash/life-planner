@@ -1951,7 +1951,7 @@ viewMore = function(){
     ["Family", [["daughter","lienke","Milestones, health, food, school"],["zubi","zubi","Vet, medicine, tips"],["share","lienke","Send info to family"]]],
     ["Money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"]]],
     ["Home", [["car","car","Services, licence, km"],["documents","documents","IDs, cards, papers"]]],
-    ["Food", [["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]]],
+    ["Food", [["pantry","cooking","What I have, and what I can make"],["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]]],
     ["Me", [["glance","calendar","The next 7 days"],["week","week","How last week went"],["passwords","passwords","Locked password vault"]]],
     ["App", [["settings","today","Look, bottom bar, money lock"],["backup","documents","Sync and backup"]].concat(INBOX.items.length ? [["inbox","today", INBOX.items.length+" shared to sort"]] : [])]
   ];
@@ -3369,3 +3369,23 @@ function tuckTips(root){
 }
 const _enhanceTips = enhanceView;
 enhanceView = function(root){ _enhanceTips(root); try { tuckTips(root); } catch(e){} };
+
+
+/* ===== Pantry gets its own page in Food (v68) ===== */
+const PANTRY_QUICK = ["Rice","Pasta","Eggs","Milk","Bread","Butter","Cheese","Onions","Potatoes","Carrots","Tinned tomatoes","Chicken","Mince","Oats","Bananas","Flour","Maize meal","Frozen veg","Stock cubes","Garlic"];
+function pantryQuickCard(){
+  const have = new Set(pantryList().map(x => pantryNorm(x.t)));
+  return h("div",{class:"card c-cooking"}, sectionHead("Quick add"),
+    h("div",{class:"small muted"},"Tap what you have. Tap again to take it off."),
+    h("div",{class:"pantry-chips"}, PANTRY_QUICK.map(n => { const on = have.has(pantryNorm(n));
+      return h("button",{type:"button",class:"pchip pq"+(on ? " on" : ""),"aria-pressed":String(on),onclick:async()=>{
+        if (on){ await put("pantry", {kind:"pantry", list:pantryList().filter(x => pantryNorm(x.t) !== pantryNorm(n))}); }
+        else await pantryAdd([n]);
+      }}, (on ? "✓ " : "+ ") + n); })));
+}
+function viewPantry(){
+  const [can, pantry] = pantryCards();
+  return [pantry, pantryQuickCard(), can, h("div",{class:"row",style:"gap:8px;flex-wrap:wrap"},
+    h("a",{class:"btn ghost small",href:"#meals"},"🛒 Shopping list"), h("a",{class:"btn ghost small",href:"#cooking"},"📖 All recipes"))];
+}
+VIEWS.pantry = viewPantry; TITLES.pantry = "Pantry"; UNDER_MORE.push("pantry"); SEC.pantry = "cooking";

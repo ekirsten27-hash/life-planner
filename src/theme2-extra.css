@@ -614,3 +614,6 @@ html.glass-custom .filters{background:color-mix(in srgb,var(--g-tint) var(--g-ba
 .filters button[aria-pressed="true"],:root .filters button[aria-pressed="true"]{opacity:1;color:#0b1d26!important;background:var(--sec)!important;box-shadow:0 0 18px -6px var(--sec)}
 .filters .cat-manage{flex:0 0 auto;border:0!important;opacity:.75}
 html.compact .filters button{padding:6px 11px;font-size:.85rem}
+/* Pantry quick add (v68) */
+.pchip.pq{cursor:pointer;padding:7px 13px;font:inherit;font-size:.9rem;color:var(--fg);opacity:.85}
+.pchip.pq.on{opacity:1;background:color-mix(in srgb,var(--c,var(--sec)) 35%,transparent);border-color:var(--c,var(--sec));font-weight:600}

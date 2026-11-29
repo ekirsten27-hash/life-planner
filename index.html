@@ -787,6 +787,9 @@ html.glass-custom .filters{background:color-mix(in srgb,var(--g-tint) var(--g-ba
 .filters button[aria-pressed="true"],:root .filters button[aria-pressed="true"]{opacity:1;color:#0b1d26!important;background:var(--sec)!important;box-shadow:0 0 18px -6px var(--sec)}
 .filters .cat-manage{flex:0 0 auto;border:0!important;opacity:.75}
 html.compact .filters button{padding:6px 11px;font-size:.85rem}
+/* Pantry quick add (v68) */
+.pchip.pq{cursor:pointer;padding:7px 13px;font:inherit;font-size:.9rem;color:var(--fg);opacity:.85}
+.pchip.pq.on{opacity:1;background:color-mix(in srgb,var(--c,var(--sec)) 35%,transparent);border-color:var(--c,var(--sec));font-weight:600}
 </style>
 
 </head>
@@ -4881,7 +4884,7 @@ viewMore = function(){
     ["Family", [["daughter","lienke","Milestones, health, food, school"],["zubi","zubi","Vet, medicine, tips"],["share","lienke","Send info to family"]]],
     ["Money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"]]],
     ["Home", [["car","car","Services, licence, km"],["documents","documents","IDs, cards, papers"]]],
-    ["Food", [["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]]],
+    ["Food", [["pantry","cooking","What I have, and what I can make"],["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]]],
     ["Me", [["glance","calendar","The next 7 days"],["week","week","How last week went"],["passwords","passwords","Locked password vault"]]],
     ["App", [["settings","today","Look, bottom bar, money lock"],["backup","documents","Sync and backup"]].concat(INBOX.items.length ? [["inbox","today", INBOX.items.length+" shared to sort"]] : [])]
   ];
@@ -5290,7 +5293,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129191741";
+const APP_VERSION = "20261129192146";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -6299,6 +6302,26 @@ function tuckTips(root){
 }
 const _enhanceTips = enhanceView;
 enhanceView = function(root){ _enhanceTips(root); try { tuckTips(root); } catch(e){} };
+
+
+/* ===== Pantry gets its own page in Food (v68) ===== */
+const PANTRY_QUICK = ["Rice","Pasta","Eggs","Milk","Bread","Butter","Cheese","Onions","Potatoes","Carrots","Tinned tomatoes","Chicken","Mince","Oats","Bananas","Flour","Maize meal","Frozen veg","Stock cubes","Garlic"];
+function pantryQuickCard(){
+  const have = new Set(pantryList().map(x => pantryNorm(x.t)));
+  return h("div",{class:"card c-cooking"}, sectionHead("Quick add"),
+    h("div",{class:"small muted"},"Tap what you have. Tap again to take it off."),
+    h("div",{class:"pantry-chips"}, PANTRY_QUICK.map(n => { const on = have.has(pantryNorm(n));
+      return h("button",{type:"button",class:"pchip pq"+(on ? " on" : ""),"aria-pressed":String(on),onclick:async()=>{
+        if (on){ await put("pantry", {kind:"pantry", list:pantryList().filter(x => pantryNorm(x.t) !== pantryNorm(n))}); }
+        else await pantryAdd([n]);
+      }}, (on ? "✓ " : "+ ") + n); })));
+}
+function viewPantry(){
+  const [can, pantry] = pantryCards();
+  return [pantry, pantryQuickCard(), can, h("div",{class:"row",style:"gap:8px;flex-wrap:wrap"},
+    h("a",{class:"btn ghost small",href:"#meals"},"🛒 Shopping list"), h("a",{class:"btn ghost small",href:"#cooking"},"📖 All recipes"))];
+}
+VIEWS.pantry = viewPantry; TITLES.pantry = "Pantry"; UNDER_MORE.push("pantry"); SEC.pantry = "cooking";
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }
