@@ -1,9 +1,26 @@
-const CACHE = "life-planner-v17";
+const CACHE = "life-planner-v18";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
+// Things shared into the app from other apps (Android share menu) wait in an inbox until sorted.
+const idbOpen = (name, store) => new Promise((res, rej) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => r.result.createObjectStore(store); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const idbPut = async (name, store, key, val) => { const d = await idbOpen(name, store); return new Promise((res, rej) => { const t = d.transaction(store, "readwrite"); t.objectStore(store).put(val, key); t.oncomplete = res; t.onerror = () => rej(t.error); }); };
+async function takeShare(req){
+  try {
+    const fd = await req.formData(), at = Date.now();
+    const base = {title:String(fd.get("title")||""), text:String(fd.get("text")||""), url:String(fd.get("url")||""), at};
+    const files = fd.getAll("files").filter(f => f && typeof f !== "string" && f.size);
+    let n = 0;
+    if (!files.length) await idbPut("lp-inbox", "items", "in"+at.toString(36), {...base, id:"in"+at.toString(36)});
+    for (const f of files){ const key = "f"+at.toString(36)+(n++)+Math.random().toString(36).slice(2,5); await idbPut("lp-files", "files", key, f);
+      const id = "in"+at.toString(36)+n; await idbPut("lp-inbox", "items", id, {...base, id, assetId:key, name:f.name||"Shared file", type:f.type||""}); }
+  } catch(e){}
+  return Response.redirect(self.registration.scope + "#inbox", 303);
+}
 self.addEventListener("fetch", e => {
-  const req = e.request; if (req.method !== "GET") return;
+  const req = e.request;
+  if (req.method === "POST" && new URL(req.url).pathname.endsWith("/share-in")){ e.respondWith(takeShare(req)); return; }
+  if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin === location.origin){
     // App files: try the network first so updates arrive, fall back to the saved copy offline

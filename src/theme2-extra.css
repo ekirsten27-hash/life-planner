@@ -273,3 +273,9 @@ nav.tabs a.home-tab{padding:6px 2px}
 .pin-key{width:64px;height:64px;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 8%,transparent);color:var(--fg);font:500 1.4rem/1 inherit;cursor:pointer;transition:background .15s,box-shadow .15s}
 .pin-key:active{background:color-mix(in srgb,var(--c) 30%,transparent);box-shadow:0 0 18px -4px var(--c)}
 #dlg-form .pin-card{border:0;background:none;box-shadow:none}
+/* share inbox */
+.in-pic .in-ext{font-weight:700;font-size:.8rem;letter-spacing:.06em;color:var(--c)}
+.in-dest{display:flex;flex-wrap:wrap;gap:8px}
+.in-dest .btn{display:inline-flex;align-items:center;gap:6px;border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.ico.tiny svg{width:16px;height:16px}
+.ico.tiny{color:var(--c);display:inline-grid;place-items:center}
