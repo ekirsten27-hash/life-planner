@@ -43,7 +43,7 @@
   --plum:#d6c8ff; --plum-soft:rgba(110,90,180,.38);
   --card-shadow:0 12px 34px -16px rgba(0,0,0,.7); color-scheme:dark}
 :root[data-sec="today"]{--sec:#0d7a73;--sec-n:#5fe0d6} .c-today{--c:#0d7a73;--c-n:#5fe0d6}
-:root[data-sec="medical"]{--sec:#2f42b8;--sec-n:#6f8cff} .c-medical{--c:#2f42b8;--c-n:#6f8cff}
+:root[data-sec="medical"]{--sec:#9c4f55;--sec-n:#e8ae9f} .c-medical{--c:#9c4f55;--c-n:#e8ae9f}
 :root[data-sec="emergency"]{--sec:#b3261e;--sec-n:#ff8a80} .c-emergency{--c:#b3261e;--c-n:#ff8a80}
 :root[data-sec="calendar"]{--sec:#2b5db3;--sec-n:#8ab8ff} .c-calendar{--c:#2b5db3;--c-n:#8ab8ff}
 :root[data-sec="tasks"]{--sec:#3b7a26;--sec-n:#a6e07c} .c-tasks{--c:#3b7a26;--c-n:#a6e07c}
@@ -58,7 +58,7 @@
 :root[data-sec="sell"]{--sec:#14774a;--sec-n:#5fe3a6} .c-sell{--c:#14774a;--c-n:#5fe3a6}
 @media (prefers-color-scheme: dark){
 :root:not([data-theme="light"])[data-sec="today"]{--sec:#5fe0d6} :root:not([data-theme="light"]) .c-today{--c:#5fe0d6}
-:root:not([data-theme="light"])[data-sec="medical"]{--sec:#6f8cff} :root:not([data-theme="light"]) .c-medical{--c:#6f8cff}
+:root:not([data-theme="light"])[data-sec="medical"]{--sec:#e8ae9f} :root:not([data-theme="light"]) .c-medical{--c:#e8ae9f}
 :root:not([data-theme="light"])[data-sec="emergency"]{--sec:#ff8a80} :root:not([data-theme="light"]) .c-emergency{--c:#ff8a80}
 :root:not([data-theme="light"])[data-sec="calendar"]{--sec:#8ab8ff} :root:not([data-theme="light"]) .c-calendar{--c:#8ab8ff}
 :root:not([data-theme="light"])[data-sec="tasks"]{--sec:#a6e07c} :root:not([data-theme="light"]) .c-tasks{--c:#a6e07c}
@@ -73,7 +73,7 @@
 :root:not([data-theme="light"])[data-sec="sell"]{--sec:#5fe3a6} :root:not([data-theme="light"]) .c-sell{--c:#5fe3a6}
 }
 :root[data-theme="dark"][data-sec="today"]{--sec:#5fe0d6} :root[data-theme="dark"] .c-today{--c:#5fe0d6}
-:root[data-theme="dark"][data-sec="medical"]{--sec:#6f8cff} :root[data-theme="dark"] .c-medical{--c:#6f8cff}
+:root[data-theme="dark"][data-sec="medical"]{--sec:#e8ae9f} :root[data-theme="dark"] .c-medical{--c:#e8ae9f}
 :root[data-theme="dark"][data-sec="emergency"]{--sec:#ff8a80} :root[data-theme="dark"] .c-emergency{--c:#ff8a80}
 :root[data-theme="dark"][data-sec="calendar"]{--sec:#8ab8ff} :root[data-theme="dark"] .c-calendar{--c:#8ab8ff}
 :root[data-theme="dark"][data-sec="tasks"]{--sec:#a6e07c} :root[data-theme="dark"] .c-tasks{--c:#a6e07c}
@@ -5281,7 +5281,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129192945";
+const APP_VERSION = "20261129193339";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;

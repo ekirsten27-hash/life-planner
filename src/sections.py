@@ -1,6 +1,6 @@
 # (night colour, day colour) per section
 PAL = {
- "today":("#5fe0d6","#0d7a73"), "medical":("#6f8cff","#2f42b8"), "emergency":("#ff8a80","#b3261e"),
+ "today":("#5fe0d6","#0d7a73"), "medical":("#e8ae9f","#9c4f55"), "emergency":("#ff8a80","#b3261e"),
  "calendar":("#8ab8ff","#2b5db3"), "tasks":("#a6e07c","#3b7a26"), "lienke":("#ff94cc","#b0357a"),
  "zubi":("#f6bd6a","#95601a"), "money":("#ffd65c","#876800"), "car":("#ff9f73","#a6481e"),
  "cooking":("#ffab57","#ad540c"), "documents":("#bca8ff","#5b45b0"), "passwords":("#86e4ff","#1c6a8c"), "week":("#d6a0ff","#7a3bb0"), "sell":("#5fe3a6","#14774a"),
