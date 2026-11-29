@@ -3019,7 +3019,7 @@ VIEWS.settings = viewSettings;
 /* ===== Navigation polish (v48) ===== */
 function navOpt(k){ return lsGet("lp-" + k, "1") === "1"; }
 function buzz(ms){ try { if (navOpt("haptic") && navigator.vibrate) navigator.vibrate(ms || 8); } catch(e){} }
-function applyNavOpts(){ const r = document.documentElement; r.classList.toggle("nav-pill", navOpt("pill")); }
+function applyNavOpts(){ const r = document.documentElement; r.classList.toggle("nav-pill", navOpt("pill")); r.classList.toggle("autohide", lsGet("lp-autohide","0") === "1"); }
 applyNavOpts();
 // Soft taps on buttons, tabs and ticks
 addEventListener("click", e => { if (e.target.closest && e.target.closest("nav.tabs a,.fab,.voice-fab,.subtabs button,.subtabs a,.filters button,button.chip,.btn,button")) buzz(6); }, true);
@@ -3029,7 +3029,7 @@ addEventListener("change", e => { if (e.target.matches && e.target.matches("inpu
   addEventListener("scroll", () => { if (ticking) return; ticking = true; requestAnimationFrame(() => {
     const y = scrollY, r = document.documentElement, d = y - lastY; lastY = y; ticking = false;
     r.classList.toggle("scrolled", y > 36);
-    if (!navOpt("autohide") || y < 60) { r.classList.remove("nav-away"); acc = 0; return; }
+    if (y < 60) { r.classList.remove("nav-away"); acc = 0; return; }
     acc = (d > 0) === (acc > 0) ? acc + d : d;
     if (acc > 24) r.classList.add("nav-away"); else if (acc < -12) r.classList.remove("nav-away");
     if (innerHeight + y >= document.documentElement.scrollHeight - 4) r.classList.remove("nav-away");
@@ -3068,7 +3068,7 @@ viewSettings = function(){
     h("div",{class:"grow"}, h("div",{class:"t"}, t), h("div",{class:"small muted"}, d)));
   out.splice(3, 0, h("div",{class:"card"}, h("h2",{}, "Getting around"),
     sw("pill", "Floating bottom bar", "The bottom bar floats as a soft rounded pill."),
-    sw("autohide", "Hide the bar while scrolling", "Scroll down to hide it, scroll up a little to bring it back."),
+    h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:lsGet("lp-autohide","0") === "1",onchange:e=>{ lsSet("lp-autohide", e.target.checked ? "1" : "0"); applyNavOpts(); }}), h("div",{class:"grow"}, h("div",{class:"t"},"Hide the bottom bar while scrolling"), h("div",{class:"small muted"},"Off: the bottom bar always stays in place."))),
     sw("haptic", "Soft taps", "A tiny buzz when you tap, tick or swipe (Android).")));
   return out;
 };

@@ -695,8 +695,8 @@ nav.tabs,.fab,.voice-fab{transition:transform .32s cubic-bezier(.2,.8,.2,1),opac
   html.nav-pill nav.tabs a{border-radius:18px}
   html.nav-pill .fab{bottom:calc(94px + env(safe-area-inset-bottom,0px))}
   html.nav-pill .voice-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 166px)}
-  html.nav-away nav.tabs{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
-  html.nav-away .fab,html.nav-away .voice-fab{transform:translateY(68px)}
+  html.autohide.nav-away nav.tabs{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
+  html.autohide.nav-away .fab,html.autohide.nav-away .voice-fab{transform:translateY(68px)}
   header.top h1,header.top #title{transition:font-size .28s ease,letter-spacing .28s}
   header.top .date{transition:opacity .2s,max-height .28s;max-height:24px;overflow:hidden}
   header.top{transition:padding .28s}
@@ -5287,7 +5287,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129185336";
+const APP_VERSION = "20261129185554";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -5946,7 +5946,7 @@ VIEWS.settings = viewSettings;
 /* ===== Navigation polish (v48) ===== */
 function navOpt(k){ return lsGet("lp-" + k, "1") === "1"; }
 function buzz(ms){ try { if (navOpt("haptic") && navigator.vibrate) navigator.vibrate(ms || 8); } catch(e){} }
-function applyNavOpts(){ const r = document.documentElement; r.classList.toggle("nav-pill", navOpt("pill")); }
+function applyNavOpts(){ const r = document.documentElement; r.classList.toggle("nav-pill", navOpt("pill")); r.classList.toggle("autohide", lsGet("lp-autohide","0") === "1"); }
 applyNavOpts();
 // Soft taps on buttons, tabs and ticks
 addEventListener("click", e => { if (e.target.closest && e.target.closest("nav.tabs a,.fab,.voice-fab,.subtabs button,.subtabs a,.filters button,button.chip,.btn,button")) buzz(6); }, true);
@@ -5956,7 +5956,7 @@ addEventListener("change", e => { if (e.target.matches && e.target.matches("inpu
   addEventListener("scroll", () => { if (ticking) return; ticking = true; requestAnimationFrame(() => {
     const y = scrollY, r = document.documentElement, d = y - lastY; lastY = y; ticking = false;
     r.classList.toggle("scrolled", y > 36);
-    if (!navOpt("autohide") || y < 60) { r.classList.remove("nav-away"); acc = 0; return; }
+    if (y < 60) { r.classList.remove("nav-away"); acc = 0; return; }
     acc = (d > 0) === (acc > 0) ? acc + d : d;
     if (acc > 24) r.classList.add("nav-away"); else if (acc < -12) r.classList.remove("nav-away");
     if (innerHeight + y >= document.documentElement.scrollHeight - 4) r.classList.remove("nav-away");
@@ -5995,7 +5995,7 @@ viewSettings = function(){
     h("div",{class:"grow"}, h("div",{class:"t"}, t), h("div",{class:"small muted"}, d)));
   out.splice(3, 0, h("div",{class:"card"}, h("h2",{}, "Getting around"),
     sw("pill", "Floating bottom bar", "The bottom bar floats as a soft rounded pill."),
-    sw("autohide", "Hide the bar while scrolling", "Scroll down to hide it, scroll up a little to bring it back."),
+    h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:lsGet("lp-autohide","0") === "1",onchange:e=>{ lsSet("lp-autohide", e.target.checked ? "1" : "0"); applyNavOpts(); }}), h("div",{class:"grow"}, h("div",{class:"t"},"Hide the bottom bar while scrolling"), h("div",{class:"small muted"},"Off: the bottom bar always stays in place."))),
     sw("haptic", "Soft taps", "A tiny buzz when you tap, tick or swipe (Android).")));
   return out;
 };

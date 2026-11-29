@@ -522,8 +522,8 @@ nav.tabs,.fab,.voice-fab{transition:transform .32s cubic-bezier(.2,.8,.2,1),opac
   html.nav-pill nav.tabs a{border-radius:18px}
   html.nav-pill .fab{bottom:calc(94px + env(safe-area-inset-bottom,0px))}
   html.nav-pill .voice-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 166px)}
-  html.nav-away nav.tabs{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
-  html.nav-away .fab,html.nav-away .voice-fab{transform:translateY(68px)}
+  html.autohide.nav-away nav.tabs{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
+  html.autohide.nav-away .fab,html.autohide.nav-away .voice-fab{transform:translateY(68px)}
   header.top h1,header.top #title{transition:font-size .28s ease,letter-spacing .28s}
   header.top .date{transition:opacity .2s,max-height .28s;max-height:24px;overflow:hidden}
   header.top{transition:padding .28s}
