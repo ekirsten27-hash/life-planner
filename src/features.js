@@ -3329,3 +3329,11 @@ const _renderBg = render;
 render = function(){ _renderBg(); setTimeout(() => { bgPullFromDrive();
   if (!items.get("bgphoto") && hasToken() && LP_SCENE.bg() === "own" && lsGet("lp-bg-first","0") !== "1") { lsSet("lp-bg-first","1"); LP_FILES.get("bg-photo").then(b => { if (b) bgShare(b); }).catch(() => {}); }
   if (lsGet("lp-bg-pending","0") === "1" && hasToken()) { lsSet("lp-bg-pending","0"); LP_FILES.get("bg-photo").then(b => bgPushToDrive(b || null)).catch(() => {}); } }, 300); };
+
+/* ===== Title bar fades out instead of scrolling with the page (v61) ===== */
+{ let tick = false;
+  const fade = () => { tick = false; const hd = $("header.top"); if (!hd) return; const y = scrollY, o = Math.max(0, 1 - y / 110);
+    hd.style.opacity = o.toFixed(2); document.documentElement.classList.toggle("head-gone", o < .05); };
+  addEventListener("scroll", () => { if (!tick){ tick = true; requestAnimationFrame(fade); } }, {passive:true});
+  addEventListener("hashchange", () => setTimeout(fade, 50));
+}

@@ -747,6 +747,14 @@ html.pagecol header.top{border-color:color-mix(in srgb,var(--sec) 45%,transparen
   html:not(.sticky-head) header.top{position:relative;top:auto}
   html:not(.sticky-head) .subtabs,html:not(.sticky-head).scrolled .subtabs{top:calc(env(safe-area-inset-top,0px) + 8px)}
 }
+
+/* ===== Title bar stays put and fades out on scroll (v61) ===== */
+header.top{position:sticky!important;top:env(safe-area-inset-top,0px)!important;transition:opacity .15s linear;will-change:opacity}
+@media (min-width:820px){header.top{top:56px!important}}
+html.head-gone header.top{pointer-events:none}
+.subtabs{z-index:6}
+@media (max-width:819px){.subtabs,html.scrolled .subtabs{top:calc(env(safe-area-inset-top,0px) + 8px)}}
+@media (min-width:820px){.subtabs{top:64px}}
 </style>
 
 </head>
@@ -5250,7 +5258,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129185907";
+const APP_VERSION = "20261129190140";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -6219,6 +6227,14 @@ const _renderBg = render;
 render = function(){ _renderBg(); setTimeout(() => { bgPullFromDrive();
   if (!items.get("bgphoto") && hasToken() && LP_SCENE.bg() === "own" && lsGet("lp-bg-first","0") !== "1") { lsSet("lp-bg-first","1"); LP_FILES.get("bg-photo").then(b => { if (b) bgShare(b); }).catch(() => {}); }
   if (lsGet("lp-bg-pending","0") === "1" && hasToken()) { lsSet("lp-bg-pending","0"); LP_FILES.get("bg-photo").then(b => bgPushToDrive(b || null)).catch(() => {}); } }, 300); };
+
+/* ===== Title bar fades out instead of scrolling with the page (v61) ===== */
+{ let tick = false;
+  const fade = () => { tick = false; const hd = $("header.top"); if (!hd) return; const y = scrollY, o = Math.max(0, 1 - y / 110);
+    hd.style.opacity = o.toFixed(2); document.documentElement.classList.toggle("head-gone", o < .05); };
+  addEventListener("scroll", () => { if (!tick){ tick = true; requestAnimationFrame(fade); } }, {passive:true});
+  addEventListener("hashchange", () => setTimeout(fade, 50));
+}
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }

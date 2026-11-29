@@ -574,3 +574,11 @@ html.pagecol header.top{border-color:color-mix(in srgb,var(--sec) 45%,transparen
   html:not(.sticky-head) header.top{position:relative;top:auto}
   html:not(.sticky-head) .subtabs,html:not(.sticky-head).scrolled .subtabs{top:calc(env(safe-area-inset-top,0px) + 8px)}
 }
+
+/* ===== Title bar stays put and fades out on scroll (v61) ===== */
+header.top{position:sticky!important;top:env(safe-area-inset-top,0px)!important;transition:opacity .15s linear;will-change:opacity}
+@media (min-width:820px){header.top{top:56px!important}}
+html.head-gone header.top{pointer-events:none}
+.subtabs{z-index:6}
+@media (max-width:819px){.subtabs,html.scrolled .subtabs{top:calc(env(safe-area-inset-top,0px) + 8px)}}
+@media (min-width:820px){.subtabs{top:64px}}
