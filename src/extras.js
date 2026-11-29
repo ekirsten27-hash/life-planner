@@ -233,7 +233,24 @@ const PHOTOS = {
 "Chicken and veg tray bake": "1523813301608-f54a198f6b5f",
 "Egg fried rice": "1512058564366-18510be2db19",
 "Easy chicken curry": "1708782344490-9026aaa5eec7",
-"Vegetable soup": "1603105037880-880cd4edfb0d"
+"Vegetable soup": "1603105037880-880cd4edfb0d",
+"Mini egg muffins": "1518310532637-f5225f94f3c3",
+"Peanut butter banana toast": "1579028222499-e13cfb21995f",
+"Chicken and avo wrap": "1626700051175-6818013e1d4f",
+"Mini pita pizzas": "1594007654729-407eedc4be65",
+"Meatballs in tomato sauce": "1565086869529-8c7802cca7a0",
+"Macaroni cheese with peas": "1667499989723-c4ab9549d63c",
+"Apple oat bites": "1678554427018-3d8beeeaf08b",
+"Baked apple with cinnamon": "1635876021223-bc7717e2b11e",
+"Banana nice cream": "1628815870980-f416105d89b3",
+"Custard with fruit": "1663446783008-c34241daff22",
+"Berry crumble": "1567977750379-8f3550644c2b",
+"Creamy rice pudding": "1590055619273-44b5b6ce52e8",
+"Banana smoothie": "1594489428504-5c0c480a15fd",
+"Mango yoghurt lassi": "1601493700631-2b16ec4b4716",
+"Warm cinnamon milk": "1550583724-b2692b85b150",
+"Fruity water": "1566739732978-7aade5d19832",
+"Green smoothie": "1610622930110-3c076902312a"
 };
 function stockPic(box, name, big){
   const id = PHOTOS[name];
