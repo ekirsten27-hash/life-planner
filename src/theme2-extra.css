@@ -594,5 +594,6 @@ header.top #sec-orb{margin-left:2px;flex:none}
 #hdr-action{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;min-width:0;margin-right:2px}
 header.top > div:not(#hdr-action){min-width:0}
 header.top{flex-wrap:wrap;row-gap:6px}
-header.top > div:not(#hdr-action){flex:1 1 auto}
+header.top > div:not(#hdr-action):not(#sec-orb){flex:1 1 auto}
+header.top #sec-orb{flex:none!important}
 #hdr-action{margin-left:auto}
