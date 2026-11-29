@@ -99,8 +99,8 @@ head = '''<!doctype html>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#dcefd2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#05141c" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icons/icon-192.png?v=2">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
 '''
 s = s.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '')
