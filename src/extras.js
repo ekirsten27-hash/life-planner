@@ -350,7 +350,7 @@ function viewPasswords(){
   vTouch();
   $("#hdr-action").append(h("button",{class:"btn",type:"button",onclick:vLock},"Lock"), " ", addBtn("Add",()=>editPw(null)));
   const q = (ui.pwq || "").toLowerCase();
-  const list = vault.entries.slice().sort((a,b)=>a.site.localeCompare(b.site)).filter(e => !q || (e.site+" "+(e.user||"")).toLowerCase().includes(q));
+  const list = vault.entries.filter(e => e.type !== "card").sort((a,b)=>(a.site||"").localeCompare(b.site||"")).filter(e => !q || (e.site+" "+(e.user||"")).toLowerCase().includes(q));
   const search = h("input",{id:"pw-q",type:"search",placeholder:"Search",value:ui.pwq||"",style:"width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px",oninput:e=>{ ui.pwq = e.target.value; const pos = e.target.selectionStart; render(); const s = $("#pw-q"); if (s){ s.focus(); s.setSelectionRange(pos,pos); } }});
   const copy = async (txt, what) => { try { await navigator.clipboard.writeText(txt); toast(what+" copied"); } catch(e){ toast("Couldn't copy. Tap Show and copy it by hand."); } };
   return [
