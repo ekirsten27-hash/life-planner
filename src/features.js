@@ -2021,3 +2021,169 @@ function goBack(){
     dlg.showModal = function(){ if (!dlg.open){ try { history.pushState({lp:NAV.depth, dlg:1}, ""); } catch(e){} } return _show(); };
     dlg.addEventListener("close", () => { if (NAV.closingByBack){ NAV.closingByBack = false; return; } if (history.state && history.state.dlg){ NAV.ignorePop = true; history.back(); } });
   } }
+
+/* ===== Attachments as thumbnails, long entries folded ===== */
+const PDFJS = { p:null };
+function loadPdfJs(){
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!PDFJS.p) PDFJS.p = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"; s.onload = () => { try { pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; res(pdfjsLib); } catch(e){ rej(e); } }; s.onerror = () => { PDFJS.p = null; rej(new Error("load")); }; document.head.append(s); });
+  return PDFJS.p;
+}
+async function pdfPages(blob, max, width){
+  const lib = await loadPdfJs(), doc = await lib.getDocument({data: new Uint8Array(await blob.arrayBuffer())}).promise, out = [];
+  for (let i = 1; i <= Math.min(max, doc.numPages); i++){ const pg = await doc.getPage(i), vp0 = pg.getViewport({scale:1}), vp = pg.getViewport({scale: width / vp0.width});
+    const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height; await pg.render({canvasContext:c.getContext("2d"), viewport:vp}).promise; out.push(c); }
+  return {pages:out, total:doc.numPages};
+}
+const THUMBS = new Map();
+const isPdf = (b, name) => (b && b.type === "application/pdf") || /\.pdf$/i.test(name||"");
+function attThumb(id, name){
+  const btn = h("button",{type:"button",class:"att-thumb","aria-label":"Open "+name,title:name}, h("span",{class:"att-ext"}, /\.pdf$/i.test(name) ? "PDF" : "FILE"));
+  btn.onclick = e => { e.preventDefault(); e.stopPropagation(); openAttachment(id, name); };
+  const show = src => { const img = h("img",{alt:"",loading:"lazy"}); img.src = src; btn.replaceChildren(img); if (isPdf(null, name)) btn.append(h("span",{class:"att-badge"},"PDF")); };
+  if (THUMBS.has(id)) show(THUMBS.get(id));
+  else if (window.LP_FILES) LP_FILES.get(id).then(async b => { if (!b) return;
+    if (/^image\//.test(b.type)){ const u = URL.createObjectURL(b); THUMBS.set(id, u); show(u); }
+    else if (isPdf(b, name)){ try { const r = await pdfPages(b, 1, 160); const u = r.pages[0].toDataURL("image/jpeg", .8); THUMBS.set(id, u); show(u); } catch(e){} } }).catch(()=>{});
+  return btn;
+}
+async function openAttachment(id, name){
+  const b = window.LP_FILES ? await LP_FILES.get(id).catch(() => null) : null;
+  if (!b){ toast("That file isn't on this device. It may have been added on another phone or computer."); return; }
+  const url = URL.createObjectURL(b), f = $("#dlg-form"), body = h("div",{class:"att-view"});
+  f.replaceChildren(h("h2",null, name || "Attachment"), body,
+    h("div",{class:"row"}, h("a",{class:"btn",href:url,download:name || "file",style:"text-decoration:none"},"Save to phone"), h("button",{type:"button",class:"btn primary",onclick:()=>$("#dlg").close()},"Close")));
+  f.onsubmit = e => e.preventDefault(); $("#dlg").showModal();
+  if (/^image\//.test(b.type)) body.append(h("img",{src:url,alt:name||""}));
+  else if (isPdf(b, name)){ body.append(h("div",{class:"muted small"},"Loading pages…"));
+    try { const r = await pdfPages(b, 12, Math.min(900, (body.clientWidth || 340) * 2)); body.replaceChildren(...r.pages, r.total > 12 ? h("div",{class:"muted small"},"Showing 12 of "+r.total+" pages. Tap Save to phone to see the rest.") : null); }
+    catch(e){ body.replaceChildren(h("div",{class:"small"},"I can't show this PDF here without internet. Tap Save to phone to open it.")); } }
+  else body.append(h("div",{class:"small"},"Tap Save to phone to open this file."));
+}
+function enhanceView(root){
+  root.querySelectorAll('a.file[data-asset]').forEach(a => {
+    const id = a.dataset.asset, name = a.dataset.name || a.textContent.replace(/^Open\s+/,"");
+    const item = a.closest(".item"), th = attThumb(id, name);
+    if (item && !item.querySelector(".att-thumb")){ const db = item.querySelector(":scope > .datebox"), gr = item.querySelector(":scope > .grow"); if (db && gr){ th.classList.add("small"); gr.after(th); } else item.prepend(th); a.remove(); } else a.replaceWith(th);
+  });
+  root.querySelectorAll('.item .grow > div[style*="pre-wrap"]').forEach(d => {
+    if (d.textContent.length < 70 && (d.textContent.match(/\n/g)||[]).length < 2) return;
+    const item = d.closest(".item"), grow = d.parentElement; if (!item || item.classList.contains("fold-item")) return;
+    item.classList.add("fold-item","folded");
+    grow.querySelectorAll(':scope > div[style*="pre-wrap"]').forEach(x => x.classList.add("fold-body"));
+    const t = grow.querySelector(".t"); if (t) t.append(h("span",{class:"fold-chev","aria-hidden":"true"},"›"));
+    grow.setAttribute("role","button"); grow.tabIndex = 0; grow.setAttribute("aria-expanded","false");
+    const tog = () => { const open = item.classList.toggle("folded") === false; grow.setAttribute("aria-expanded", String(open)); };
+    grow.onclick = e => { if (e.target.closest("a,button,input")) return; tog(); };
+    grow.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); tog(); } };
+  });
+}
+const _render12 = render;
+render = function(){ _render12(); const m = $("#main"); if (m) enhanceView(m); };
+
+/* ===== More than one car ===== */
+const carIds = () => { const ids = all("car").map(c => c.id).sort((a,b) => a === "car" ? -1 : b === "car" ? 1 : (items.get(a).added||"").localeCompare(items.get(b).added||"")); return ids.length ? ids : ["car"]; };
+const activeCar = () => { const id = lsGet("lp-car","car"); return items.get(id) ? id : (carIds()[0] || "car"); };
+const carLabel = id => { const c = items.get(id) || {}, i = carIds().indexOf(id); return c.nick || (c.make ? c.make+(c.model ? " "+c.model : "") : (i > 0 ? "Car "+(i+1) : "My car")); };
+carInfo = function(id){
+  id = id || activeCar();
+  const c = items.get(id) || {};
+  const logs = all("carlog").filter(l => (l.carId || "car") === id).sort((a,b)=>b.date.localeCompare(a.date));
+  const lastSvc = logs.find(l => l.type === "Service");
+  const months = c.svcMonths || 12, kmInt = c.svcKm || 15000;
+  const svcDate = lastSvc ? addDays(lastSvc.date, Math.round(months*30.44)) : null;
+  const svcKm = lastSvc && lastSvc.km ? lastSvc.km + kmInt : null;
+  return { c, logs, lastSvc, svcDate, svcKm, id };
+};
+editCar = function(id, isNew){
+  id = id || activeCar(); const c = isNew ? {} : (items.get(id) || {});
+  openForm(isNew ? "Add a car" : "Car details", [
+    {k:"nick",l:"Name it (optional)",ph:"e.g. My car, the bakkie"},
+    {k:"make",l:"Make",ph:"e.g. Toyota"}, {k:"model",l:"Model",ph:"e.g. Corolla"},
+    {k:"reg",l:"Registration number"}, {k:"km",l:"Odometer now (km)",t:"number",min:0},
+    {k:"licence",l:"Licence disc expiry",t:"date"},
+    {k:"svcMonths",l:"Service every … months",t:"number",min:1,def:12},
+    {k:"svcKm",l:"Service every … km",t:"number",min:1000,def:15000,help:"Check the service book. 15 000 km or 12 months is common."},
+    {k:"insurer",l:"Insurer and policy number"}, {k:"roadside",l:"Roadside assistance number"}
+  ], c, async o => { const nid = isNew ? (items.get("car") ? "car-"+uid() : "car") : id; await put(nid, {...c, ...o, kind:"car", added:c.added || new Date().toISOString()}); if (isNew){ lsSet("lp-car", nid); toast("Car added"); } },
+  !isNew && carIds().length > 1 ? h("button",{type:"button",class:"btn danger",onclick:async()=>{ $("#dlg").close(); const logs = all("carlog").filter(l => (l.carId||"car") === id); await del(id); for (const l of logs) await del(l.id); lsSet("lp-car", carIds().find(x => x !== id) || "car"); toast("Removed "+carLabel(id)); }},"Remove this car") : null);
+};
+editCarLog = function(l){
+  const cid = l ? (l.carId || "car") : activeCar();
+  openForm(l ? "Edit log entry" : "Add to "+carLabel(cid)+"'s log", [
+    {k:"type",l:"Type",t:"select",opts:["Service","Tyres","Repair","Licence renewal","Fuel","Other"]},
+    {k:"date",l:"Date",t:"date",req:true,def:todayStr()},
+    {k:"km",l:"Odometer (km)",t:"number",min:0},
+    {k:"cost",l:"Cost (R)",t:"number",min:0,step:"0.01"},
+    {k:"where",l:"Where",ph:"e.g. dealership, tyre shop"},
+    {k:"notes",l:"Notes",t:"textarea"},
+    {k:"file",l:l && l.assetId ? "Replace photo" : "Photo or invoice (optional)",t:"file"}
+  ], l, async o => {
+    await put(l ? l.id : "carlog-"+uid(), {...(l||{}), ...o, carId:cid, kind:"carlog"});
+    const c = items.get(cid) || {};
+    if (o.km && (!c.km || o.km > c.km)) await put(cid, {...c, km:o.km, kmDate:o.date, kind:"car"});
+    if (o.type === "Licence renewal") toast("Saved. Update the new licence expiry date in car details.");
+  }, l ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(l.id);}},"Delete") : null);
+};
+editKm = function(){
+  const id = activeCar(), c = items.get(id) || {};
+  openForm(carLabel(id)+": odometer", [{k:"km",l:"What does the odometer say now? (km)",t:"number",min:0,req:true,def:c.km}], null,
+    async o => { await put(id, {...c, kind:"car", km:o.km, kmDate:todayStr()}); toast("Odometer updated"); });
+};
+function carBase(){
+  $("#hdr-action").append(addBtn("Log",()=>editCarLog(null)));
+  const { c, logs, lastSvc, svcDate, svcKm, id } = carInfo(), t = todayStr();
+  const yr = t.slice(0,4), spentYr = logs.filter(l => l.date.startsWith(yr)).reduce((a,l)=>a+(Number(l.cost)||0),0);
+  const dueChip = (d, label) => { if (!d) return h("span",{class:"chip"},"Not set"); const n = diffDays(t,d); return h("span",{class: n < 0 ? "chip bad" : n <= 30 ? "chip warn" : "chip ok"}, n < 0 ? label+" overdue" : label+" "+rel(n)); };
+  const kmLeft = svcKm && c.km ? svcKm - c.km : null, fmt = n => Number(n).toLocaleString("en-ZA").replace(/,/g," ");
+  const ids = carIds();
+  const switcher = h("div",{class:"car-switch",role:"tablist","aria-label":"Cars"},
+    ids.filter(x => items.get(x)).map(x => h("button",{type:"button",role:"tab","aria-selected":String(x === id),onclick:()=>{ lsSet("lp-car", x); render(); }}, carLabel(x))),
+    h("button",{type:"button",class:"car-add",onclick:()=>editCar(null, true)},"+ Add a car"));
+  switcher.dataset.tab = "all";
+  return [
+    switcher,
+    h("div",{class:"card"},
+      sectionHead(carLabel(id), h("button",{class:"btn ghost",type:"button",onclick:()=>editCar(id)},"Edit")),
+      c.make || c.reg ? h("div",{class:"row small muted",style:"gap:12px"}, [c.nick && c.make ? c.make+(c.model?" "+c.model:"") : null, c.reg ? "Reg "+c.reg : null, c.km ? fmt(c.km)+" km" : null, c.insurer ? "Insured with "+c.insurer : null].filter(Boolean).map(x => h("span",null,x)))
+        : h("div",{class:"empty"},"Add the car's details: make, registration, licence disc date and service interval.")),
+    h("div",{class:"grid2"},
+      h("div",{class:"card"}, h("div",{class:"eyebrow"},"Next service"),
+        h("h3",null, svcDate ? nice(svcDate) : "Log the last service"),
+        h("div",{class:"row"}, dueChip(svcDate,"Due"), kmLeft != null ? h("span",{class: kmLeft < 0 ? "chip bad" : kmLeft < 1500 ? "chip warn" : "chip"}, kmLeft < 0 ? fmt(Math.abs(kmLeft))+" km over" : fmt(kmLeft)+" km to go") : null),
+        h("div",{class:"muted small"}, lastSvc ? "Last service "+niceY(lastSvc.date)+(lastSvc.km?" at "+lastSvc.km+" km":"")+". Every "+(c.svcMonths||12)+" months or "+fmt(c.svcKm||15000)+" km." : "Add a log entry of type Service."),
+        svcDate && svcDate >= t ? gcalChip({gcal:c.gcalSvc===svcDate?"added":null}, async()=>{ const r = await addToGoogle({title:carLabel(id)+": service due", date:svcDate, time:"09:00", notes:"Book the car service.", reminders:[20160, 10080, 1440]}); if (r.ok) await put(id,{...c,gcalSvc:svcDate}); toast(r.ok?"Service reminder added to Google Calendar":r.msg); }) : null),
+      h("div",{class:"card"}, h("div",{class:"eyebrow"},"Licence disc"),
+        h("h3",null, c.licence ? "Expires "+niceY(c.licence) : "Add the expiry date"),
+        h("div",{class:"row"}, dueChip(c.licence,"Expires")),
+        c.licence && c.licence >= t ? gcalChip({gcal:c.gcalLic===c.licence?"added":null}, async()=>{ const r = await addToGoogle({title:"Renew licence disc: "+carLabel(id), date:addDays(c.licence,-21), time:"09:00", notes:"Licence disc expires "+niceY(c.licence)+".", reminders:[1440, 0]}); if (r.ok) await put(id,{...c,gcalLic:c.licence}); toast(r.ok?"Licence reminder added to Google Calendar":r.msg); }) : null)),
+    h("div",{class:"card"},
+      sectionHead("Log", h("span",{class:"muted small"}, R(spentYr)+" spent in "+yr)),
+      logs.length ? h("div",{class:"list"}, logs.slice(0,40).map(l => h("div",{class:"item"},
+        h("div",{class:"datebox"}, h("b",null,parse(l.date).getDate()), h("span",null,MON[parse(l.date).getMonth()])),
+        h("div",{class:"grow"}, h("div",{class:"t"}, l.type+(l.where?" · "+l.where:"")), h("div",{class:"small muted"}, [l.km ? l.km+" km" : null, l.notes].filter(Boolean).join(" · "))),
+        l.assetId ? attThumb(l.assetId, l.assetName || "photo") : null,
+        l.cost ? h("b",{style:"font-variant-numeric:tabular-nums"},R(l.cost)) : null,
+        h("button",{class:"btn ghost small",type:"button",onclick:()=>editCarLog(l)},"Edit"))))
+      : h("div",{class:"empty"},"Services, tyres, repairs and licence renewals. Add costs to see what the car really costs you.")),
+    tipBox(tipOfDay(CAR_TIPS))
+  ];
+}
+viewCar = function(){
+  const out = carBase(); out.splice(2, 0, kmCard());
+  const tips = tipCard("Car tips", CAR_TIPS.map(x => typeof x === "string" ? [null, x] : x), "car"); tips.dataset.tab = "tips";
+  return subTabs(out.filter(e => !(e instanceof Element && e.classList.contains("tip"))).concat([tips]), "car", [["overview","Overview"],["log","Log"],["tips","Tips"]], el => {
+    if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
+    const t = headOf(el); if (/^Log\b/.test(t)) return "log"; return "overview";
+  });
+};
+VIEWS.car = viewCar;
+const _timeline13 = timeline;
+timeline = function(){
+  const out = _timeline13().filter(x => !(x.auto && (x.title === "Car service due" || x.title === "Car licence disc expires")));
+  const many = carIds().filter(id => items.get(id)).length > 1;
+  for (const id of carIds()){ if (!items.get(id)) continue; const ci = carInfo(id), nm = many ? carLabel(id)+": " : "Car ";
+    if (ci.svcDate) out.push({date:ci.svcDate, title:many ? nm+"service due" : "Car service due", cat:"Car", auto:true});
+    if (ci.c.licence) out.push({date:ci.c.licence, title:many ? nm+"licence disc expires" : "Car licence disc expires", cat:"Car", auto:true}); }
+  return out.sort((a,b) => (a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
+};

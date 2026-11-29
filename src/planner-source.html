@@ -857,6 +857,7 @@ function viewMoney(){
         h("div",{class:"datebox"}, h("b",null,parse(t.date).getDate()), h("span",null,MON[parse(t.date).getMonth()])),
         h("div",{class:"grow"}, h("div",{class:"t"}, t.note || t.cat || "Income"), h("div",{class:"small muted"}, t.type==="in" ? "Income" : t.cat)),
         h("b",{style:"font-variant-numeric:tabular-nums;"+(t.type==="in"?"color:var(--good)":"")}, (t.type==="in"?"+":"")+R(t.amount)),
+        t.assetId ? h("a",{class:"file small",href:"/_blob/"+t.assetId,target:"_blank",rel:"noopener"},"Open "+(t.assetName||"file")) : null,
         h("button",{class:"btn ghost small",type:"button",onclick:()=>editTxn(t)},"Edit"))))
       : h("div",{class:"empty"},"No entries for "+monthName(mk)+" yet.")),
     h("div",{class:"card"},
@@ -884,6 +885,7 @@ function editTxn(t, type){
   const fields = [{k:"amount",l:"Amount (R)",t:"number",req:true,min:0,step:"0.01"}];
   if (!isIn) fields.push({k:"cat",l:"Category",t:"select",opts:MONEY_CATS});
   fields.push({k:"date",l:"Date",t:"date",req:true,def:todayStr()}, {k:"note",l:isIn ? "From" : "What was it?",ph:isIn ? "e.g. Side job" : "e.g. Checkers groceries"});
+  fields.push({k:"file",l:t && t.assetId ? "Replace slip photo" : "Slip or receipt photo (optional)",t:"file"});
   openForm(t ? "Edit entry" : isIn ? "Extra income" : "Add spending", fields, t, async o => {
     await put(t ? t.id : "txn-"+uid(), {...(t||{}), ...o, type: isIn ? "in" : "out", kind:"txn"});
     if (!t){ const mk = monthKey(o.date); if (mk !== curMonth()){ ui.month = mk; saveUi(); } }
@@ -1359,6 +1361,7 @@ function viewZubi(){
         h("div",{class:"datebox"}, h("b",null,parse(l.date).getDate()), h("span",null,MON[parse(l.date).getMonth()])),
         h("div",{class:"grow"}, h("div",{class:"t"}, l.type), l.notes ? h("div",{class:"small muted"}, l.notes) : null),
         l.cost ? h("b",{style:"font-variant-numeric:tabular-nums"},R(l.cost)) : null,
+        l.assetId ? h("a",{class:"file small",href:"/_blob/"+l.assetId,target:"_blank",rel:"noopener"},"Open "+(l.assetName||"file")) : null,
         h("button",{class:"btn ghost small",type:"button",onclick:()=>editPetLog(l)},"Edit"))))
       : h("div",{class:"empty"},"Vet visits, vaccinations, deworming and tick treatments.")),
     tipBox("Rabies vaccination is required by law for dogs in South Africa. Keep his vaccination card with your documents.")
@@ -1378,6 +1381,7 @@ function editPetLog(l){
     {k:"next",l:"Next one due (optional)",t:"date",help:"Leave empty and I'll use: vaccination 1 year, deworming 3 months, tick and flea 1 month."},
     {k:"cost",l:"Cost (R)",t:"number",min:0,step:"0.01"},
     {k:"notes",l:"Notes",t:"textarea"},
+    {k:"file",l:l && l.assetId ? "Replace photo" : "Photo or vet slip (optional)",t:"file"},
     {k:"money",l:"Also add the cost to Money under Zubi",t:"check",def:!l}
   ], l, async o => {
     const addMoney = o.money; delete o.money;

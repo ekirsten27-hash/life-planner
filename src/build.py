@@ -23,7 +23,7 @@ rep('<nav class="tabs"', scene + '\n<nav class="tabs"')
 rep('h("div",{class:"muted"}, (hr<12?"Good morning"', 'h("div",{class:"greet"}, (hr<12?"Good morning"')
 # file links
 s = re.sub(r'h\("a",\{class:"file small",href:"/_blob/"\+(\w)\.assetId,target:"_blank",rel:"noopener"\}',
-           r'h("a",{class:"file small",href:"#",onclick:e=>openFile(e,\1.assetId)}', s)
+           r'h("a",{class:"file small",href:"#","data-asset":\1.assetId,"data-name":\1.assetName||"",onclick:e=>openFile(e,\1.assetId)}', s)
 assert '/_blob/' not in s
 # Claude-only wording
 rep('Open this page inside Claude while signed in.', 'Reload the app and try again.')
