@@ -2699,7 +2699,7 @@ function kidDocsCard(){
 
 /* ===== Forest moods (colour themes) ===== */
 const MOODS = [["glow","Glowing forest","the usual"],["misty","Misty morning","soft and pale"],["golden","Golden hour","warm sunset"],["moon","Moonlit","cool blue"],["blossom","Blossom","pink and gentle"]];
-const applyMood = () => { const m = lsGet("lp-mood","glow"); if (m === "glow") delete document.documentElement.dataset.mood; else document.documentElement.dataset.mood = m; };
+let applyMood = () => { const m = lsGet("lp-mood","glow"); if (m === "glow") delete document.documentElement.dataset.mood; else document.documentElement.dataset.mood = m; };
 applyMood();
 const _viewSettingsMood = viewSettings;
 viewSettings = function(){
@@ -2801,3 +2801,35 @@ render = function(){
   const bar = view.querySelector(".subtabs") || view.querySelector(".filters");
   const b = severalBtn(tg); if (bar) bar.after(b); else view.prepend(b);
 };
+
+/* ===== Look settings (background, day/night, forest mood) follow you between devices ===== */
+const LOOK = { applying:false, born:Date.now() };
+function lookNow(){ return { bg:(window.LP_SCENE && LP_SCENE.bg()) || lsGet("lp-bgtheme","sunbeam"), theme:lsGet("lp-theme","dark"), mood:lsGet("lp-mood","glow") }; }
+function markLook(){
+  if (LOOK.applying) return;
+  setTimeout(() => { lsSet("lp-look-at", String(Date.now())); put("look", {kind:"look", ...lookNow()}); }, 60);
+}
+function applyLookDoc(){
+  const d = items.get("look"); if (!d || !d._t) return;
+  if (d._t <= Number(lsGet("lp-look-at","0"))) return;
+  const cur = lookNow(); LOOK.applying = true;
+  try {
+    lsSet("lp-look-at", String(d._t));
+    if (d.theme && d.theme !== cur.theme){ lsSet("lp-theme", d.theme); applyTheme(); }
+    if (d.mood && d.mood !== cur.mood){ lsSet("lp-mood", d.mood); applyMood(); }
+    if (d.bg && d.bg !== cur.bg && window.LP_SCENE) LP_SCENE.setBg(d.bg);
+  } finally { LOOK.applying = false; }
+}
+setTimeout(function wrapScene(){ if (!window.LP_SCENE){ setTimeout(wrapScene, 300); return; }
+  const _setBg = LP_SCENE.setBg, _setPhoto = LP_SCENE.setPhoto;
+  LP_SCENE.setBg = k => { _setBg(k); markLook(); };
+  LP_SCENE.setPhoto = b => { _setPhoto(b); markLook(); };
+}, 0);
+const _applyThemeLook = applyTheme;
+applyTheme = function(){ _applyThemeLook(); if (Date.now() - LOOK.born > 1500) markLook(); };
+const _applyMoodLook = applyMood;
+applyMood = function(){ _applyMoodLook(); if (Date.now() - LOOK.born > 1500) markLook(); };
+addEventListener("lp-change", () => setTimeout(applyLookDoc, 50));
+setTimeout(applyLookDoc, 800);
+const _renderLook = render;
+render = function(){ _renderLook(); try { applyLookDoc(); } catch(e){} };
