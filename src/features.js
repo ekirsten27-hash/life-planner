@@ -2807,7 +2807,7 @@ const _openFormSeveral = openForm;
 openForm = function(title, fields, init, onSave, extra){
   const r = _openFormSeveral(title, fields, init, onSave, extra);
   try {
-    const tg = severalTarget(), adding = !init || !init.id;
+    const tg = severalTarget(), adding = true;
     const fi = $("#dlg-form") && $("#dlg-form").querySelector('input[type="file"]:not([multiple])');
     if (tg && adding && fi){
       const b = severalBtn(tg); b.classList.add("small"); b.lastChild.textContent = "📎 Add several at once";
