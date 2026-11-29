@@ -615,3 +615,8 @@ html.lp-simple section.view > .muted.small{display:none}
 html.lp-simple[data-sec="cooking"] .flip-row{display:none}
 .tip-link{background:none;border:0;padding:4px 0 0;color:var(--sec);font:inherit;font-size:.85rem;cursor:pointer;display:block}
 .later-block > summary{cursor:pointer;padding:10px 4px;color:var(--muted)}
+/* v81: page tabs fit without cutting words */
+html.lp-simple .subtabs{gap:2px}
+html.lp-simple .subtabs button{padding:8px 11px;font-size:.86rem;flex:1 0 auto}
+html.lp-simple .subtabs .sub-arrange{position:static;background:none!important;padding:6px 8px;min-width:0;font-size:.95rem}
+.meal-empty{padding:4px 2px;align-items:center}

@@ -3492,3 +3492,26 @@ viewSettings = function(){
   return out;
 };
 VIEWS.settings = viewSettings;
+
+/* ===== v81: Simple layout extras: empty meal week in one line, no Set PIN in Money's title bar ===== */
+const _viewMoneySimple = viewMoney;
+viewMoney = function(){
+  const out = _viewMoneySimple();
+  if (simpleOn()) { const ha = $("#hdr-action"); const b = ha && [...ha.querySelectorAll("button")].find(x => /Set PIN/.test(x.textContent)); if (b) b.remove();
+    const lk = ha && [...ha.querySelectorAll("button")].find(x => /🔒 Lock$/.test(x.textContent.trim())); if (lk) { lk.textContent = "🔒"; lk.setAttribute("aria-label","Lock Money now"); } }
+  return out;
+};
+VIEWS.money = viewMoney;
+const _enhanceMealSimple = enhanceView;
+enhanceView = function(root){
+  _enhanceMealSimple(root);
+  if (!simpleOn() || current() !== "meals") return;
+  const list = [...root.querySelectorAll(".card > .list")].find(l => l.querySelector(":scope > .item > .datebox"));
+  if (!list || list.dataset.simple) return;
+  const rows = [...list.children].filter(c => c.classList.contains("item"));
+  if (rows.length !== 7 || !rows.every(r => /No dinner planned/.test(r.textContent))) return;
+  list.dataset.simple = "1"; list.hidden = true;
+  const line = h("div",{class:"row between meal-empty"}, h("div",{class:"muted"},"Nothing planned this week."),
+    h("button",{type:"button",class:"btn primary small",onclick:()=>{ list.hidden = false; line.remove(); }},"Plan"));
+  list.before(line);
+};
