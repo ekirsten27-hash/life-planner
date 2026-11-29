@@ -279,3 +279,23 @@ nav.tabs a.home-tab{padding:6px 2px}
 .in-dest .btn{display:inline-flex;align-items:center;gap:6px;border-color:color-mix(in srgb,var(--c) 45%,transparent)}
 .ico.tiny svg{width:16px;height:16px}
 .ico.tiny{color:var(--c);display:inline-grid;place-items:center}
+/* simple today */
+.care-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+.care-strip::-webkit-scrollbar{display:none}
+.care-chip{flex:none;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(10,30,40,.55);backdrop-filter:blur(10px);color:var(--fg);font:inherit;font-size:.9rem;cursor:pointer}
+.care-chip.done{border-color:#7fe0c8;box-shadow:0 0 14px -6px #7fe0c8}
+.care-chip.soft{cursor:default;opacity:.85}
+.care-e{font-size:1.1rem}
+.care-plus{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(127,224,200,.18);color:#7fe0c8;font-weight:700}
+.checkin-row{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.go-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.go-row .go{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:18px;background:rgba(10,30,40,.5);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);text-decoration:none;color:var(--fg);font-size:.85rem;text-align:center}
+.go-row .go:active{box-shadow:0 0 18px -6px var(--c)}
+/* week at a glance */
+.glance-day.today{border-color:color-mix(in srgb,#ffd27a 50%,transparent);box-shadow:0 0 24px -12px #ffd27a}
+.glance-day .item{padding:8px 0}
+/* more menu */
+.more-group{padding-top:12px;padding-bottom:6px}
+.more-row{text-decoration:none;color:inherit}
+.more-row .t{color:var(--fg)}
+.checkin-row .grow{text-align:left}

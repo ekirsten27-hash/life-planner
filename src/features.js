@@ -1797,3 +1797,123 @@ attentionCard = function(){
 inboxLoad().then(() => { if (INBOX.items.length) render(); });
 addEventListener("hashchange", () => { if (current() === "inbox" || current() === "today") inboxLoad().then(() => { if (current() === "inbox" || current() === "today") render(); }); });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") inboxLoad().then(render); });
+
+/* ===== Gentle self-care: water, a short walk, bed on time ===== */
+const CARE = [
+  {k:"water", name:"Drink water", ico:"💧", times:["10:00","13:00","16:00"], note:"A glass of water. Staying hydrated helps with headaches and tiredness."},
+  {k:"walk", name:"Short walk", ico:"🌿", times:["16:30"], note:"10 minutes outside, with Lienke in the pram or Zubi on the lead."},
+  {k:"bed", name:"Bed on time", ico:"🌙", times:["21:30"], note:"Start winding down. Good sleep is one of the best seizure protections."}
+];
+const careCfg = () => items.get("selfcare") || {kind:"selfcare"};
+const careDay = () => items.get("care-"+todayStr()) || {kind:"care", date:todayStr(), water:0};
+const saveCareDay = o => put("care-"+todayStr(), {...careDay(), ...o, kind:"care", date:todayStr()});
+function careStrip(){
+  const c = careCfg(), d = careDay(), hr = new Date().getHours(), on = k => (c[k] || {}).on !== false;
+  const goal = 6, w = Math.min(goal, d.water || 0);
+  const chips = [];
+  if (on("water")) chips.push(h("button",{type:"button",class:"care-chip"+(w >= goal ? " done" : ""),onclick:()=>{ saveCareDay({water:(d.water||0)+1}); if ((d.water||0)+1 === goal) celebrate("6 glasses today. Well done!"); },"aria-label":"Add a glass of water"},
+    h("span",{class:"care-e"},"💧"), h("span",null, w+" of "+goal+" glasses"), h("span",{class:"care-plus"},"+")));
+  if (on("walk")) chips.push(h("button",{type:"button",class:"care-chip"+(d.walk ? " done" : ""),onclick:()=>{ saveCareDay({walk:!d.walk}); if (!d.walk) celebrate("Lovely. Fresh air helps."); }},
+    h("span",{class:"care-e"},"🌿"), h("span",null, d.walk ? "Walk done" : "Short walk")));
+  if (on("bed") && hr >= 17) chips.push(h("div",{class:"care-chip soft"}, h("span",{class:"care-e"},"🌙"), h("span",null, "Bed by "+(((c.bed||{}).times||[])[0] || "21:30"))));
+  if (!chips.length) return null;
+  return h("div",{class:"care-strip"}, chips);
+}
+async function careReminders(){
+  const c = careCfg(), done = [], failed = [];
+  for (const n of CARE){ const cf = c[n.k] || {}; if (cf.on === false) continue;
+    for (const t of (cf.times || n.times)){ const r = await addToGoogle({title:n.ico+" "+n.name, date:todayStr(), time:t, notes:n.note, reminders:[0], rrule:"RRULE:FREQ=DAILY"}); (r.ok ? done : failed).push(n.name+" "+t); if (!r.ok) break; } }
+  await put("selfcare", {...careCfg(), gcal:todayStr(), kind:"selfcare"});
+  toast(failed.length ? "Some reminders didn't save: "+failed.join(", ") : "Daily nudges are in your Google Calendar");
+}
+function careCard(){
+  const c = careCfg();
+  return h("div",{class:"card c-week"},
+    h("h2",null,"Gentle nudges"),
+    h("div",{class:"small"},"Little reminders to look after yourself. Choose which ones and when."),
+    h("div",{class:"list"}, CARE.map(n => { const cf = c[n.k] || {}, on = cf.on !== false, times = (cf.times || n.times).join(", ");
+      return h("div",{class:"item"},
+        h("input",{type:"checkbox",class:"check","aria-label":n.name,checked:on,onchange:ev=>put("selfcare", {...careCfg(), [n.k]:{...(careCfg()[n.k]||{}), on:ev.target.checked}, kind:"selfcare"})}),
+        h("div",{class:"grow"}, h("div",{class:"t"}, n.ico+" "+n.name), h("div",{class:"small muted"}, times)),
+        h("button",{type:"button",class:"btn ghost small",onclick:()=>openForm(n.name+" times", [{k:"times",l:"Times (comma between them)",def:times,ph:"e.g. 10:00, 15:00"}], null, async o => {
+          const ts = String(o.times||"").split(/[,\s]+/).map(x => x.trim()).filter(x => /^\d{1,2}:\d{2}$/.test(x)).map(x => x.padStart(5,"0"));
+          await put("selfcare", {...careCfg(), [n.k]:{...(careCfg()[n.k]||{}), times: ts.length ? ts : n.times}, kind:"selfcare"}); })},"Times")); })),
+    h("div",{class:"row"}, h("button",{type:"button",class:"btn primary",onclick:careReminders}, c.gcal ? "Update phone reminders" : "Turn on phone reminders")),
+    h("div",{class:"muted small"}, c.gcal ? "Reminders were added to Google Calendar on "+niceY(c.gcal)+". After changing times, delete the old “💧 Drink water” style events in Google Calendar, then tap Update." : "Reminders go into Google Calendar as daily events, so your phone pings you even when the app is closed."));
+}
+
+/* ===== Week at a glance ===== */
+function viewGlance(){
+  const t = todayStr(), tl = timeline(), ws = weekStart(t);
+  const plan = d => (((items.get("meals-"+weekStart(d))||{}).days||{})[d]) || {};
+  const tasks = all("task").filter(x => !x.done && x.due);
+  return [0,1,2,3,4,5,6].map(i => { const d = addDays(t, i), ev = tl.filter(x => x.date === d && x.cat !== "Task"), tk = tasks.filter(x => i === 0 ? x.due <= d : x.due === d), m = plan(d);
+    const empty = !ev.length && !tk.length && !m.dinner && !m.lienke;
+    return h("div",{class:"card glance-day"+(i === 0 ? " today" : "")},
+      h("div",{class:"row between"}, h("h2",null, i === 0 ? "Today" : i === 1 ? "Tomorrow" : ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][parse(d).getDay()]), h("span",{class:"muted small"}, parse(d).getDate()+" "+MON[parse(d).getMonth()])),
+      empty ? h("div",{class:"muted small"},"Nothing planned. A gentle day.") : h("div",{class:"list"},
+        ev.map(x => h("div",{class:"item c-"+(CAT_SEC[x.cat]||"calendar")}, icon(CAT_SEC[x.cat]||"calendar","orb tiny"), h("div",{class:"grow t"}, x.title), x.time ? h("span",{class:"small muted"}, x.time) : null)),
+        tk.map(x => h("div",{class:"item c-tasks"}, h("input",{type:"checkbox",class:"check","aria-label":"Done: "+x.title,onchange:()=>put(x.id, {...x, done:true})}), h("div",{class:"grow t"}, x.title), x.due < t ? h("span",{class:"chip warn"},"overdue") : null)),
+        m.dinner || m.lienke ? h("div",{class:"item c-cooking"}, icon("cooking","orb tiny"), h("div",{class:"grow small"}, [m.dinner ? "Dinner: "+m.dinner : null, m.lienke ? (profile().childName||"Lienke")+": "+m.lienke : null].filter(Boolean).join(" · "))) : null)); });
+}
+VIEWS.glance = viewGlance; TITLES.glance = "This week"; UNDER_MORE.push("glance"); SEC.glance = "calendar";
+
+/* ===== Simple Today ===== */
+const simpleToday = () => lsGet("lp-today-mode","simple") === "simple";
+const _viewToday11 = viewToday;
+viewToday = function(){
+  const full = _viewToday11();
+  if (!simpleToday() || !Array.isArray(full)) return full;
+  const flat = full.flat(Infinity).filter(n => n instanceof Element);
+  const hero = flat.find(n => n.classList.contains("hero")), attn = flat.find(n => n.classList.contains("attn")), doses = flat.find(n => n.id === "today-doses"), pins = flat.find(n => n.classList.contains("pins")), inst = flat.find(n => /Add to your home screen|Install/i.test(headOf(n)));
+  const t = todayStr(), tm = addDays(t, 1), tl = timeline();
+  const tasks = all("task").filter(x => !x.done);
+  const dayList = (d, isToday) => { const ev = tl.filter(x => x.date === d && x.cat !== "Task"), tk = tasks.filter(x => x.due && (isToday ? x.due <= d : x.due === d));
+    return { n: ev.length + tk.length, el: h("div",{class:"list"},
+      ev.map(evRow),
+      tk.map(x => h("div",{class:"item c-tasks"}, h("input",{type:"checkbox",class:"check","aria-label":"Done: "+x.title,onchange:()=>put(x.id, {...x, done:true})}), h("div",{class:"grow"}, h("div",{class:"t"}, x.title), h("div",{class:"small muted"}, x.due < t ? "Overdue" : "Task")))) )}; };
+  const td = dayList(t, true), tmr = dayList(tm, false);
+  const go = [["daughter", profile().childName || "Lienke", "lienke"], ["money","Money","money"], ["meals","Meals","cooking"], ["zubi",(items.get("pet")||{}).name || "Zubi","zubi"], ["glance","Week","calendar"], ["sell","Buy & sell","sell"]];
+  const checked = all("health").some(x => x.date === t);
+  return [
+    hero,
+    careStrip(),
+    attn,
+    doses,
+    h("div",{class:"card c-today"}, h("h2",null,"Today"), td.n ? td.el : h("div",{class:"muted small"},"Nothing else due today. Breathe.")),
+    h("div",{class:"card c-calendar"}, h("div",{class:"row between"}, h("h2",null,"Tomorrow"), h("a",{href:"#glance",class:"btn ghost small"},"Whole week")), tmr.n ? tmr.el : h("div",{class:"muted small"},"Nothing planned yet.")),
+    checked ? null : h("button",{type:"button",class:"card c-medical checkin-row",onclick:()=>logHealth()}, icon("medical","orb small"), h("div",{class:"grow"}, h("div",{class:"t"},"How are you today?"), h("div",{class:"small muted"},"3 taps")), h("span",{class:"attn-go","aria-hidden":"true"},"›")),
+    h("div",{class:"go-row",role:"navigation","aria-label":"Go to"}, go.map(([v, l, s]) => h("a",{href:"#"+v,class:"go c-"+s}, icon(s,"orb small"), h("span",null,l)))),
+    pins, inst,
+    weeklyIdeaCard(true), todayLessonCard(),
+    h("div",{style:"text-align:center"}, h("button",{type:"button",class:"btn ghost small",onclick:()=>{ lsSet("lp-today-mode","full"); render(); }},"Show the full Today page"))
+  ].filter(Boolean);
+};
+VIEWS.today = viewToday;
+
+/* ===== A simpler More menu, in groups ===== */
+viewMore = function(){
+  const nm = v => v === "daughter" ? (profile().childName||"Lienke") : v === "zubi" ? ((items.get("pet")||{}).name||"Zubi") : (TITLES[v] || v);
+  const groups = [
+    ["Family", [["daughter","lienke","Milestones, health, food, school"],["zubi","zubi","Vet, medicine, tips"],["share","lienke","Send info to family"]]],
+    ["Home and money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"],["car","car","Services, licence, km"],["documents","documents","IDs, cards, papers"]]],
+    ["Food", [["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]]],
+    ["Me", [["glance","calendar","The next 7 days"],["week","week","How last week went"],["passwords","passwords","Locked password vault"]]],
+    ["App", [["settings","today","Look, bottom bar, money lock"],["backup","documents","Sync and backup"]].concat(INBOX.items.length ? [["inbox","today", INBOX.items.length+" shared to sort"]] : [])]
+  ];
+  return groups.map(([g, rows]) => h("div",{class:"card more-group"}, h("div",{class:"eyebrow"}, g),
+    h("div",{class:"list"}, rows.filter(([v]) => VIEWS[v]).map(([v, s, sub]) => h("a",{href:"#"+v,class:"item more-row c-"+s}, icon(v === "meals" ? "meals" : v === "backup" ? "backup" : s, "orb small"),
+      h("div",{class:"grow"}, h("div",{class:"t"}, nm(v)), h("div",{class:"small muted"}, sub)), h("span",{class:"attn-go","aria-hidden":"true"},"›"))))));
+};
+VIEWS.more = viewMore;
+TITLES.backup = TITLES.backup || "Backup";
+// Settings: Today style and nudges
+const _viewSettings11 = viewSettings;
+viewSettings = function(){
+  const out = _viewSettings11(), simple = simpleToday();
+  out.splice(1, 0, h("div",{class:"card"}, h("h2",null,"Today page"),
+    h("div",{class:"filters"}, [["simple","Simple"],["full","Everything"]].map(([k, l]) => h("button",{type:"button","aria-pressed":String((k === "simple") === simple),onclick:()=>{ lsSet("lp-today-mode", k); render(); }}, l))),
+    h("div",{class:"muted small"},"Simple shows just today, tomorrow and quick links. Everything shows all the tiles and cards.")), careCard());
+  return out;
+};
+VIEWS.settings = viewSettings;
