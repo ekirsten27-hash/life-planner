@@ -747,6 +747,22 @@ html.pagecol header.top{border-color:color-mix(in srgb,var(--sec) 45%,transparen
   html:not(.sticky-head) header.top{position:relative;top:auto}
   html:not(.sticky-head) .subtabs,html:not(.sticky-head).scrolled .subtabs{top:calc(env(safe-area-inset-top,0px) + 8px)}
 }
+
+/* ===== Crystal white bars, iPhone style (v50) ===== */
+html.crystal nav.tabs,html.crystal .subtabs{
+  background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(244,248,251,.88))!important;
+  backdrop-filter:blur(30px) saturate(1.8)!important;-webkit-backdrop-filter:blur(30px) saturate(1.8)!important;
+  border:1px solid rgba(255,255,255,.95)!important;
+  box-shadow:0 12px 34px -14px rgba(0,0,0,.45),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.05)!important;
+  text-shadow:none!important}
+html.crystal nav.tabs a{color:#3d4a52!important}
+html.crystal nav.tabs a svg{color:#3d4a52!important;opacity:.9}
+html.crystal nav.tabs a[aria-current="page"]{color:#14212a!important;background:color-mix(in srgb,var(--sec) 28%,#fff)!important;box-shadow:inset 0 1px 0 #fff,0 2px 8px -4px rgba(0,0,0,.25)!important}
+html.crystal nav.tabs a[aria-current="page"] svg{color:color-mix(in srgb,var(--sec) 55%,#14212a)!important;opacity:1}
+html.crystal .subtabs button{color:#3d4a52;opacity:1}
+html.crystal .subtabs button[aria-selected="true"]{color:#14212a;background:color-mix(in srgb,var(--sec) 45%,#fff);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 8px -4px rgba(0,0,0,.3)}
+html.crystal .subtabs .sub-arrange{color:#3d4a52;background:linear-gradient(90deg,rgba(250,252,253,0),rgba(250,252,253,.97) 40%)!important}
+html.crystal nav.tabs a.home-tab .home-orb{box-shadow:0 0 0 3px #fff,0 4px 14px -4px rgba(0,0,0,.35)}
 </style>
 
 </head>
@@ -5250,7 +5266,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129153706";
+const APP_VERSION = "20261129183722";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -6022,7 +6038,7 @@ function pantryCards(){
 }
 
 /* ===== Breathing room and colour per page (v49) ===== */
-function applyLookOpts(){ const r = document.documentElement; r.classList.toggle("sticky-head", lsGet("lp-stickyhead","0") === "1"); r.classList.toggle("airy", lsGet("lp-airy","1") === "1"); r.classList.toggle("pagecol", lsGet("lp-pagecol","1") === "1"); }
+function applyLookOpts(){ const r = document.documentElement; r.classList.toggle("sticky-head", lsGet("lp-stickyhead","0") === "1"); r.classList.toggle("crystal", lsGet("lp-crystal","1") === "1"); r.classList.toggle("airy", lsGet("lp-airy","1") === "1"); r.classList.toggle("pagecol", lsGet("lp-pagecol","1") === "1"); }
 applyLookOpts();
 const _viewSettingsAiry = viewSettings;
 viewSettings = function(){
@@ -6031,6 +6047,7 @@ viewSettings = function(){
   const sw = (k, t, d) => h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:lsGet("lp-" + k,"1") === "1",onchange:e=>{ lsSet("lp-" + k, e.target.checked ? "1" : "0"); applyLookOpts(); }}),
     h("div",{class:"grow"}, h("div",{class:"t"}, t), h("div",{class:"small muted"}, d)));
   const extra = [sw("airy","More breathing room","Softer cards with fewer lines and more space."), sw("pagecol","Colour per page","Each section tints the bar and buttons in its own colour."),
+    sw("crystal","Crystal white bars","Bright frosted white bottom bar and tabs, like an iPhone."),
     h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:lsGet("lp-stickyhead","0") === "1",onchange:e=>{ lsSet("lp-stickyhead", e.target.checked ? "1" : "0"); applyLookOpts(); }}),
       h("div",{class:"grow"}, h("div",{class:"t"},"Keep the page title at the top"), h("div",{class:"small muted"},"Off: the title scrolls away with the page.")))];
   if (card) card.append(...extra); else out.splice(3, 0, h("div",{class:"card"}, ...extra));

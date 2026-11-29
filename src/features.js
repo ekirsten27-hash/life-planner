@@ -3132,7 +3132,7 @@ function pantryCards(){
 }
 
 /* ===== Breathing room and colour per page (v49) ===== */
-function applyLookOpts(){ const r = document.documentElement; r.classList.toggle("sticky-head", lsGet("lp-stickyhead","0") === "1"); r.classList.toggle("airy", lsGet("lp-airy","1") === "1"); r.classList.toggle("pagecol", lsGet("lp-pagecol","1") === "1"); }
+function applyLookOpts(){ const r = document.documentElement; r.classList.toggle("sticky-head", lsGet("lp-stickyhead","0") === "1"); r.classList.toggle("crystal", lsGet("lp-crystal","1") === "1"); r.classList.toggle("airy", lsGet("lp-airy","1") === "1"); r.classList.toggle("pagecol", lsGet("lp-pagecol","1") === "1"); }
 applyLookOpts();
 const _viewSettingsAiry = viewSettings;
 viewSettings = function(){
@@ -3141,6 +3141,7 @@ viewSettings = function(){
   const sw = (k, t, d) => h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:lsGet("lp-" + k,"1") === "1",onchange:e=>{ lsSet("lp-" + k, e.target.checked ? "1" : "0"); applyLookOpts(); }}),
     h("div",{class:"grow"}, h("div",{class:"t"}, t), h("div",{class:"small muted"}, d)));
   const extra = [sw("airy","More breathing room","Softer cards with fewer lines and more space."), sw("pagecol","Colour per page","Each section tints the bar and buttons in its own colour."),
+    sw("crystal","Crystal white bars","Bright frosted white bottom bar and tabs, like an iPhone."),
     h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:lsGet("lp-stickyhead","0") === "1",onchange:e=>{ lsSet("lp-stickyhead", e.target.checked ? "1" : "0"); applyLookOpts(); }}),
       h("div",{class:"grow"}, h("div",{class:"t"},"Keep the page title at the top"), h("div",{class:"small muted"},"Off: the title scrolls away with the page.")))];
   if (card) card.append(...extra); else out.splice(3, 0, h("div",{class:"card"}, ...extra));
