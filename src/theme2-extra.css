@@ -328,3 +328,4 @@ header.top #title{color:color-mix(in srgb,var(--sec) 55%,var(--fg))}
 .car-switch button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--sec) 35%,transparent);background:rgba(10,30,40,.5);color:var(--fg);font:inherit;font-size:.9rem;cursor:pointer}
 .car-switch button[aria-selected="true"]{background:color-mix(in srgb,var(--sec) 28%,transparent);border-color:var(--sec);box-shadow:0 0 16px -6px var(--sec)}
 .car-switch .car-add{border-style:dashed;color:var(--sec)}
+.update-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 14px;border-radius:16px;background:rgba(8,30,40,.92);border:1px solid #ffd27a;box-shadow:0 0 24px -8px #ffd27a;color:var(--fg);backdrop-filter:blur(12px);max-width:560px;margin:0 auto}

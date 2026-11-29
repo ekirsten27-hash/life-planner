@@ -112,5 +112,9 @@ s = s.rstrip() + '''
 </body>
 </html>
 '''
+import time
+ver = time.strftime("%Y%m%d%H%M%S")
+s = s.replace("__APP_VERSION__", ver)
+open('../version.txt','w').write(ver)
 open('../index.html','w').write(s)
-print("built", len(s))
+print("built", len(s), ver)

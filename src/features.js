@@ -2187,3 +2187,30 @@ timeline = function(){
     if (ci.c.licence) out.push({date:ci.c.licence, title:many ? nm+"licence disc expires" : "Car licence disc expires", cat:"Car", auto:true}); }
   return out.sort((a,b) => (a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
 };
+
+/* ===== Updates: notice a newer version and offer a one-tap update ===== */
+const APP_VERSION = "__APP_VERSION__";
+let updShown = false;
+async function checkUpdate(){
+  if (updShown || location.protocol === "file:") return;
+  try {
+    const r = await fetch("version.txt?t="+Date.now(), {cache:"no-store"}); if (!r.ok) return;
+    const v = (await r.text()).trim();
+    if (v && /^\d{14}$/.test(v) && v > APP_VERSION){ updShown = true;
+      const bar = h("div",{class:"update-bar",role:"status"}, h("span",null,"A new version of the app is ready."),
+        h("button",{type:"button",class:"btn primary small",onclick:async()=>{ bar.querySelector("button").textContent = "Updating…";
+          try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch(e){}
+          location.replace(location.pathname + "?v=" + v + location.hash); }},"Update now"));
+      document.body.append(bar); }
+  } catch(e){}
+}
+setTimeout(checkUpdate, 2500);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(); });
+setInterval(checkUpdate, 30*60000);
+// Settings: show the version and a manual check
+const _viewSettings14 = viewSettings;
+viewSettings = function(){ const out = _viewSettings14();
+  out.push(h("div",{class:"card"}, h("h2",null,"App version"), h("div",{class:"muted small"},"Version "+APP_VERSION.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d).*/, "$3/$2/$1 $4:$5")),
+    h("div",null, h("button",{type:"button",class:"btn",onclick:async()=>{ updShown = false; await checkUpdate(); if (!updShown) toast("You have the newest version"); }},"Check for updates"))));
+  return out; };
+VIEWS.settings = viewSettings;
