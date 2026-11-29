@@ -782,6 +782,12 @@ header.top{margin-bottom:16px!important}
 .kid-hero.card{display:flex!important;flex-direction:row!important;align-items:center!important;padding:16px 18px!important;gap:16px}
 .kid-hero.card .kid-avatar.big{width:84px!important;height:84px!important;flex:none}
 .cam-btn{margin-top:6px;margin-right:6px;display:inline-flex}
+/* v80 Simple layout */
+html.lp-simple #voice-fab{display:none!important}
+html.lp-simple section.view > .muted.small{display:none}
+html.lp-simple[data-sec="cooking"] .flip-row{display:none}
+.tip-link{background:none;border:0;padding:4px 0 0;color:var(--sec);font:inherit;font-size:.85rem;cursor:pointer;display:block}
+.later-block > summary{cursor:pointer;padding:10px 4px;color:var(--muted)}
 </style>
 
 </head>
@@ -5319,7 +5325,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129202412";
+const APP_VERSION = "20261129204136";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -6401,6 +6407,56 @@ openForm = function(title, fields, init, onSave, extra){
   } catch(e){}
   return r;
 };
+
+/* ===== v80: Simple layout (on by default, switch off in Settings) =====
+   One round button instead of two, no loose text floating between cards,
+   milestone tips behind a tap, calendar shows the next 12 months first. */
+const simpleOn = () => lsGet("lp-simple","1") === "1";
+const applySimple = () => document.documentElement.classList.toggle("lp-simple", simpleOn());
+applySimple();
+const _quickAddSimple = quickAdd;
+quickAdd = function(){
+  _quickAddSimple();
+  if (!simpleOn() || typeof startVoice !== "function" || !(window.SpeechRecognition || window.webkitSpeechRecognition)) return;
+  const g = $("#dlg-form .qa-grid"); if (!g) return;
+  g.append(h("button",{type:"button",class:"qa c-today",onclick:()=>{ $("#dlg").close(); setTimeout(startVoice, 50); }}, h("span",{class:"ico orb small",html:SVG(I_MIC)}), h("span",null,"Say it")));
+};
+const _viewCalSimple = viewCalendar;
+viewCalendar = function(){
+  const out = _viewCalSimple(); if (!simpleOn() || !Array.isArray(out)) return out;
+  const lim = addMonthsStr(todayStr(), 12), later = [], keep = [];
+  const flat = out.flat(Infinity);
+  for (const n of flat){
+    const eb = n instanceof Element && n.classList.contains("card") && n.querySelector(":scope > .eyebrow");
+    let far = false;
+    if (eb){ const t = eb.textContent.trim().match(/^([A-Za-z]{3})\w*\s+(\d{4})/); if (t){ const mi = MON.findIndex(x => x.slice(0,3).toLowerCase() === t[1].toLowerCase()); if (mi >= 0){ const ym = t[2]+"-"+String(mi+1).padStart(2,"0"); far = ym > lim.slice(0,7); } } }
+    (far ? later : keep).push(n);
+  }
+  if (later.length){ const tip = keep.findIndex(n => n instanceof Element && (n.classList.contains("tip") || n.classList.contains("tip-pill")));
+    const d = h("details",{class:"later-block"}, h("summary",null,"Later dates ("+later.reduce((s, c) => s + c.querySelectorAll(".item").length, 0)+")"), later);
+    keep.splice(tip >= 0 ? tip : keep.length, 0, d); }
+  return keep;
+};
+VIEWS.calendar = viewCalendar;
+const _enhanceSimple = enhanceView;
+enhanceView = function(root){
+  _enhanceSimple(root);
+  if (!simpleOn() || current() !== "daughter") return;
+  root.querySelectorAll('.item .small[style*="margin-top:4px"]').forEach(tp => {
+    if (tp.dataset.tucked) return; tp.dataset.tucked = "1"; tp.hidden = true;
+    const b = h("button",{type:"button",class:"tip-link",onclick:()=>{ tp.hidden = !tp.hidden; b.textContent = tp.hidden ? "💡 Tip" : "Hide tip"; }},"💡 Tip");
+    tp.before(b);
+  });
+};
+const _viewSettingsSimple = viewSettings;
+viewSettings = function(){
+  const out = _viewSettingsSimple(), on = simpleOn();
+  out.splice(0, 0, h("div",{class:"card"}, h("h2",null,"Simple layout"),
+    h("div",{class:"small muted"},"Fewer floating buttons and less text on each page. Switch off to go back to how it was."),
+    h("div",{class:"filters"}, [["1","On"],["0","Off"]].map(([k, l]) => h("button",{type:"button","aria-pressed":String((on ? "1" : "0") === k),onclick:()=>{ lsSet("lp-simple", k); applySimple(); render(); }}, l)))));
+  return out;
+};
+VIEWS.settings = viewSettings;
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }
