@@ -4866,6 +4866,45 @@ editKm = function(){
 const CAR_FKEY = "lp-fields:nick,file,make,model,reg,km,licence,firstSvc,svcMonths,svcKm,colour,vin,engine,insurer,roadside";
 function carShown(k){ return !(fieldCfg(CAR_FKEY).hidden || []).includes(k); }
 function carLabelFor(k, l){ return (fieldCfg(CAR_FKEY).labels || {})[k] || l; }
+function shareCar(id){
+  const { c, svcDate, svcKm, lastSvc } = carInfo(id), docs = all("cardoc").filter(d => (d.carId || "car") === id);
+  const fmt = n => Number(n).toLocaleString("en-ZA").replace(/,/g," ");
+  const rows = [
+    ["make","Make and model", [c.make, c.model].filter(Boolean).join(" ")], ["colour","Colour", c.colour], ["reg","Registration", c.reg],
+    ["vin","VIN", c.vin], ["engine","Engine number", c.engine], ["km","Odometer", c.km ? fmt(c.km)+" km" : ""],
+    ["licence","Licence disc expires", c.licence ? niceY(c.licence) : ""], ["insurer","Insurance", c.insurer], ["roadside","Roadside assistance", c.roadside],
+    ["lastsvc","Last service", lastSvc ? niceY(lastSvc.date)+(lastSvc.km ? " at "+fmt(lastSvc.km)+" km" : "") : ""],
+    ["nextsvc","Next service due", svcDate ? niceY(svcDate)+(svcKm ? " or "+fmt(svcKm)+" km" : "") : ""]
+  ].concat((c.extra || []).filter(e => e && e.v).map((e, i) => ["x"+i, e.l || "Note", e.v])).filter(r => r[2]);
+  const PRIV = ["vin","engine","insurer"];
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem("lp-carshare") || "{}"); } catch(e){}
+  const on = k => saved[k] != null ? saved[k] : !PRIV.includes(k);
+  const files = [c.assetId ? {k:"photo", l:"Photo of the car", id:c.assetId, name:c.assetName || carLabel(id)} : null]
+    .concat(docs.filter(d => d.assetId).map(d => ({k:"doc-"+d.id, l:(d.title || d.type), id:d.assetId, name:d.assetName || d.title}))).filter(Boolean);
+  const f = $("#dlg-form"); f.onsubmit = e => e.preventDefault();
+  const box = k => h("input",{type:"checkbox",class:"check","data-k":k,checked:on(k)});
+  f.replaceChildren(...[h("h2",null,"Share "+carLabel(id)),
+    h("p",{class:"muted small"},"Tick what to send. VIN, engine and insurance start unticked. Nothing is sent until you pick who gets it."),
+    rows.length ? h("div",{class:"list"}, rows.map(([k, l, v]) => h("label",{class:"item"}, box(k), h("div",{class:"grow"}, h("div",{class:"t"}, l), h("div",{class:"small muted"}, v))))) : h("div",{class:"empty"},"Add the car's details first (tap Edit)."),
+    files.length ? h("div",{class:"eyebrow",style:"margin-top:10px"},"Photos and documents") : null,
+    files.length ? h("div",{class:"list"}, files.map(x => h("label",{class:"item"}, h("input",{type:"checkbox",class:"check","data-k":x.k,checked:saved[x.k] === true}), h("div",{class:"grow t"}, x.l)))) : null,
+    h("div",{class:"row",style:"justify-content:flex-end;margin-top:8px"},
+      h("button",{type:"button",class:"btn",onclick:()=>$("#dlg").close()},"Cancel"),
+      h("button",{type:"button",class:"btn primary",onclick:async()=>{
+        const pick = {}; f.querySelectorAll("input[data-k]").forEach(i => pick[i.dataset.k] = i.checked);
+        try { localStorage.setItem("lp-carshare", JSON.stringify(pick)); } catch(e){}
+        const text = [carLabel(id)].concat(rows.filter(r => pick[r[0]]).map(r => r[1]+": "+r[2])).join("\n");
+        const blobs = [];
+        for (const x of files) if (pick[x.k] && window.LP_FILES){ const b = await LP_FILES.get(x.id).catch(() => null); if (b) blobs.push(fileOf(b, x.name)); }
+        $("#dlg").close();
+        if (blobs.length){
+          try { if (navigator.canShare && navigator.canShare({files:blobs})){ await navigator.share({files:blobs, title:carLabel(id), text}); return; } } catch(e){ if (e && e.name === "AbortError") return; }
+          toast("Files couldn't be attached on this device, so only the details were shared.");
+        }
+        shareOut(carLabel(id), text);
+      }},"↗ Share"))].filter(Boolean));
+  $("#dlg").showModal();
+}
 function carBase(){
   $("#hdr-action").append(addBtn("Log",()=>editCarLog(null)));
   const { c, logs, lastSvc, svcDate, svcKm, id } = carInfo(), t = todayStr();
@@ -4880,7 +4919,7 @@ function carBase(){
   return [
     switcher,
     h("div",{class:"card"},
-      sectionHead(carLabel(id), h("button",{class:"btn ghost",type:"button",onclick:()=>editCar(id)},"Edit")),
+      sectionHead(carLabel(id), h("div",{class:"row",style:"gap:6px"}, h("button",{class:"btn ghost car-share",type:"button",onclick:()=>shareCar(id)},"↗ Share"), h("button",{class:"btn ghost",type:"button",onclick:()=>editCar(id)},"Edit"))),
       c.assetId ? h("button",{type:"button",class:"car-photo",onclick:()=>openAttachment(c.assetId, c.assetName || carLabel(id))}, carPic(c, ""))
         : h("label",{class:"btn small car-photo-add"}, h("input",{type:"file",accept:"image/*",hidden:true,onchange:async ev=>{ const f = ev.target.files && ev.target.files[0]; if (!f) return; const aid = "f"+uid(); await LP_FILES.put(aid, f); await put(id, {...(items.get(id)||{}), assetId:aid, assetName:f.name, kind:"car"}); toast("Photo added"); }}), "📷 Add a photo of this car"),
       c.make || c.reg ? h("div",{class:"row small muted",style:"gap:12px"}, [c.nick && c.make && carShown("make") ? c.make+(c.model && carShown("model")?" "+c.model:"") : null, carShown("colour") && c.colour || null, c.reg && carShown("reg") ? "Reg "+c.reg : null, c.km ? fmt(c.km)+" km" : null].filter(Boolean).map(x => h("span",null,x)))
@@ -4962,7 +5001,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129095401";
+const APP_VERSION = "20261129095601";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
