@@ -1873,7 +1873,7 @@ viewToday = function(){
       ev.map(evRow),
       tk.map(x => h("div",{class:"item c-tasks"}, h("input",{type:"checkbox",class:"check","aria-label":"Done: "+x.title,onchange:()=>put(x.id, {...x, done:true})}), h("div",{class:"grow"}, h("div",{class:"t"}, x.title), h("div",{class:"small muted"}, x.due < t ? "Overdue" : "Task")))) )}; };
   const td = dayList(t, true), tmr = dayList(tm, false);
-  const go = [["daughter", profile().childName || "Lienke", "lienke"], ["money","Money","money"], ["meals","Meals","cooking"], ["zubi",(items.get("pet")||{}).name || "Zubi","zubi"], ["glance","Week","calendar"], ["sell","Buy & sell","sell"]];
+  const go = goList().map(v => [v, goLabel(v), SEC[v] || "today"]);
   const checked = all("health").some(x => x.date === t);
   return [
     hero,
@@ -1884,6 +1884,7 @@ viewToday = function(){
     h("div",{class:"card c-calendar"}, h("div",{class:"row between"}, h("h2",null,"Tomorrow"), h("a",{href:"#glance",class:"btn ghost small"},"Whole week")), tmr.n ? tmr.el : h("div",{class:"muted small"},"Nothing planned yet.")),
     checked ? null : h("button",{type:"button",class:"card c-medical checkin-row",onclick:()=>logHealth()}, icon("medical","orb small"), h("div",{class:"grow"}, h("div",{class:"t"},"How are you today?"), h("div",{class:"small muted"},"3 taps")), h("span",{class:"attn-go","aria-hidden":"true"},"›")),
     h("div",{class:"go-row",role:"navigation","aria-label":"Go to"}, go.map(([v, l, s]) => h("a",{href:"#"+v,class:"go c-"+s}, icon(s,"orb small"), h("span",null,l)))),
+    h("div",{style:"text-align:right;margin-top:-6px"}, h("button",{type:"button",class:"btn ghost small",onclick:arrangeGo},"⇅ Arrange buttons")),
     pins, inst,
     weeklyIdeaCard(true), todayLessonCard(),
     h("div",{style:"text-align:center"}, h("button",{type:"button",class:"btn ghost small",onclick:()=>{ lsSet("lp-today-mode","full"); render(); }},"Show the full Today page"))
@@ -2219,3 +2220,75 @@ viewSettings = function(){ const out = _viewSettings14();
 VIEWS.settings = viewSettings;
 
 function carPic(c, cls){ const box = h("span",{class:"car-pic "+(cls||"")}); if (c.assetId && window.LP_FILES) LP_FILES.get(c.assetId).then(b => { if (b){ const img = h("img",{alt:""}); img.src = URL.createObjectURL(b); box.replaceChildren(img); } }).catch(()=>{}); return box; }
+
+/* ===== Arrange: reorder and choose tabs, the bottom bar and Today's buttons ===== */
+function arrangeList(title, note, list, opts, onSave, onReset){
+  // list: [{k, label, on}]; opts: {hide:true|false, exact:n}
+  let rows = list.map(x => ({...x}));
+  const f = $("#dlg-form");
+  const draw = () => {
+    const onCount = rows.filter(r => r.on !== false).length;
+    f.replaceChildren(h("h2",null,title), note ? h("div",{class:"muted small"}, note) : null,
+      h("div",{class:"list arrange"}, rows.map((r, i) => h("div",{class:"item arr-row"+(r.on === false ? " off" : "")},
+        opts.hide ? h("input",{type:"checkbox",class:"check","aria-label":"Show "+r.label,checked:r.on !== false,onchange:ev=>{ if (!ev.target.checked && onCount <= 1){ ev.target.checked = true; toast("Keep at least one."); return; } if (ev.target.checked && opts.exact && onCount >= opts.exact){ ev.target.checked = false; toast("Pick "+opts.exact+". Untick one first."); return; } r.on = ev.target.checked; draw(); }}) : null,
+        h("div",{class:"grow t"}, r.label),
+        h("button",{type:"button",class:"arr-btn","aria-label":"Move "+r.label+" up",disabled:i === 0,onclick:()=>{ [rows[i-1], rows[i]] = [rows[i], rows[i-1]]; draw(); }},"↑"),
+        h("button",{type:"button",class:"arr-btn","aria-label":"Move "+r.label+" down",disabled:i === rows.length-1,onclick:()=>{ [rows[i+1], rows[i]] = [rows[i], rows[i+1]]; draw(); }},"↓")))),
+      h("div",{class:"row between"},
+        h("button",{type:"button",class:"btn ghost small",onclick:()=>{ onReset(); $("#dlg").close(); render(); toast("Back to the usual order"); }},"Reset"),
+        h("div",{class:"row"}, h("button",{type:"button",class:"btn",onclick:()=>$("#dlg").close()},"Cancel"),
+          h("button",{type:"button",class:"btn primary",onclick:()=>{ if (opts.exact && rows.filter(r => r.on !== false).length !== opts.exact){ toast("Pick exactly "+opts.exact+"."); return; } onSave(rows); $("#dlg").close(); render(); toast("Saved"); }},"Save"))));
+  };
+  draw(); f.onsubmit = e => e.preventDefault(); $("#dlg").showModal();
+}
+// Tabs inside each page
+const tabPref = page => { try { return JSON.parse(lsGet("lp-taborder-"+page, "null")); } catch(e){ return null; } };
+const _subTabs2 = subTabs;
+subTabs = function(out, page, tabs, classify){
+  const pref = tabPref(page); let use = tabs;
+  if (pref && Array.isArray(pref.order)){
+    const byK = Object.fromEntries(tabs.map(t => [t[0], t]));
+    use = pref.order.filter(k => byK[k]).map(k => byK[k]).concat(tabs.filter(t => !pref.order.includes(t[0])));
+    const hidden = pref.hidden || []; const vis = use.filter(t => !hidden.includes(t[0])); if (vis.length) use = vis;
+  }
+  const kept = _subTabs2(out, page, use, classify);
+  const bar = kept.find(n => n instanceof Element && n.classList.contains("subtabs"));
+  if (bar) bar.append(h("button",{type:"button",class:"sub-arrange","aria-label":"Arrange these tabs",title:"Arrange tabs",onclick:()=>{
+    const p2 = tabPref(page) || {}, hidden = p2.hidden || [];
+    const all2 = (p2.order ? p2.order.filter(k => tabs.some(t => t[0] === k)).map(k => tabs.find(t => t[0] === k)).concat(tabs.filter(t => !p2.order.includes(t[0]))) : tabs);
+    arrangeList("Arrange tabs", "Move tabs up or down. Untick any you don't use to hide them.", all2.map(([k, l]) => ({k, label:l, on:!hidden.includes(k)})), {hide:true},
+      rows => lsSet("lp-taborder-"+page, JSON.stringify({order:rows.map(r => r.k), hidden:rows.filter(r => r.on === false).map(r => r.k)})),
+      () => { try { localStorage.removeItem("lp-taborder-"+page); } catch(e){} });
+  }}, "⇅"));
+  return kept;
+};
+// Bottom bar: pick 3 and their order (Today stays in the middle)
+function arrangeBar(){
+  const cur = getTabs(), pool = TAB_CHOICES.filter(v => v !== "today" && VIEWS[v]);
+  const list = cur.map(v => ({k:v, label:tabName(v), on:true})).concat(pool.filter(v => !cur.includes(v)).map(v => ({k:v, label:tabName(v), on:false})));
+  arrangeList("Bottom bar", "Tick the 3 pages you want in the bar. The first two go left of Today, the third goes right.", list, {hide:true, exact:3},
+    rows => { lsSet("lp-tabs", JSON.stringify(rows.filter(r => r.on !== false).map(r => r.k))); buildTabs(); },
+    () => { lsSet("lp-tabs", JSON.stringify(["medical","calendar","tasks"])); buildTabs(); });
+}
+// Today's quick buttons
+const GO_DEFAULT = ["daughter","money","meals","zubi","glance","sell"];
+const GO_POOL = ["daughter","money","meals","zubi","glance","sell","car","documents","cooking","medical","calendar","tasks","share","week","passwords","seizures"];
+const goLabel = v => v === "glance" ? "Week" : v === "sell" ? "Buy & sell" : tabName(v);
+function goList(){ let l = null; try { l = JSON.parse(lsGet("lp-go","null")); } catch(e){} return (Array.isArray(l) ? l : GO_DEFAULT).filter(v => VIEWS[v]); }
+function arrangeGo(){
+  const cur = goList();
+  arrangeList("Today's buttons", "Tick the pages you want as big buttons on Today, and put them in your order.", cur.map(v => ({k:v, label:goLabel(v), on:true})).concat(GO_POOL.filter(v => !cur.includes(v) && VIEWS[v]).map(v => ({k:v, label:goLabel(v), on:false}))), {hide:true},
+    rows => lsSet("lp-go", JSON.stringify(rows.filter(r => r.on !== false).map(r => r.k))), () => { try { localStorage.removeItem("lp-go"); } catch(e){} });
+}
+// Settings: one place to arrange everything
+const _viewSettings15 = viewSettings;
+viewSettings = function(){
+  const out = _viewSettings15();
+  const card = out.find(n => n instanceof Element && headOf(n).includes("Bottom bar"));
+  const arr = h("div",{class:"card"}, h("h2",null,"Arrange"),
+    h("div",{class:"muted small"},"Swap things around to suit you. Every page with tabs also has a ⇅ button at the end of its tabs."),
+    h("div",{class:"row"}, h("button",{type:"button",class:"btn",onclick:arrangeBar},"Bottom bar"), h("button",{type:"button",class:"btn",onclick:arrangeGo},"Today's buttons")));
+  if (card) card.after ? out.splice(out.indexOf(card) + 1, 0, arr) : out.push(arr); else out.splice(1, 0, arr);
+  return out;
+};
+VIEWS.settings = viewSettings;

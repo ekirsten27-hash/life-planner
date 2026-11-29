@@ -335,3 +335,10 @@ header.top #title{color:color-mix(in srgb,var(--sec) 55%,var(--fg))}
 .car-photo-add{align-self:flex-start;cursor:pointer}
 .car-tabpic{width:24px;height:24px;border-radius:50%;overflow:hidden;display:inline-block;margin:-4px 2px -4px -6px}
 .car-tabpic img{width:100%;height:100%;object-fit:cover}
+/* arrange */
+.arrange .arr-row{gap:8px;padding:8px 0}
+.arrange .arr-row.off .t{opacity:.5}
+.arr-btn{width:40px;height:40px;flex:none;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--fg);font-size:1.1rem;cursor:pointer}
+.arr-btn:disabled{opacity:.25}
+.sub-arrange{flex:none;min-width:40px;border:0;background:none;color:var(--sec);font-size:1.1rem;cursor:pointer;padding:6px 10px}
+.subtabs .sub-arrange{position:sticky;right:0;background:linear-gradient(90deg,transparent,rgba(8,26,36,.95) 35%);border-radius:0 999px 999px 0;padding-left:18px}
