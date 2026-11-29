@@ -597,3 +597,6 @@ header.top{flex-wrap:wrap;row-gap:6px}
 header.top > div:not(#hdr-action):not(#sec-orb){flex:1 1 auto}
 header.top #sec-orb{flex:none!important}
 #hdr-action{margin-left:auto}
+
+/* ===== Title bar and tabs simply scroll up with the page, no fade (v65) ===== */
+header.top{position:relative!important;top:auto!important;opacity:1!important}

@@ -3351,7 +3351,7 @@ render = function(){ _renderBg(); setTimeout(() => { bgPullFromDrive();
 
 /* ===== Title bar fades out instead of scrolling with the page (v61) ===== */
 { let tick = false;
-  const fade = () => { tick = false; const hd = $("header.top"); if (!hd) return; const y = scrollY, o = Math.max(0, 1 - y / 110);
+  const fade = () => { tick = false; const hd = $("header.top"); if (!hd) return; const o = 1;
     hd.style.opacity = o.toFixed(2); document.documentElement.classList.toggle("head-gone", o < .05); };
   addEventListener("scroll", () => { if (!tick){ tick = true; requestAnimationFrame(fade); } }, {passive:true});
   addEventListener("hashchange", () => setTimeout(fade, 50));
