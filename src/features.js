@@ -2587,7 +2587,7 @@ function pickKidPic(){
 function kidHero(){
   const name = profile().childName || "Lienke", box = h("button",{type:"button",class:"kid-avatar big","aria-label":kidPicId() ? "Change "+name+"'s photo" : "Add a photo of "+name,onclick:pickKidPic}, h("span",{class:"kid-plus"},"📷"));
   kidPicUrl().then(u => { if (u){ const img = h("img",{alt:name}); img.src = u; box.replaceChildren(img, h("span",{class:"kid-edit"},"✎")); } });
-  return h("div",{class:"kid-hero"}, box, h("div",null, h("div",{class:"kid-name"}, name), h("div",{class:"small muted"}, kidPicId() ? "Tap the photo to change it" : "Tap to add a photo")));
+  return h("div",{class:"kid-hero card c-lienke"}, box, h("div",null, h("div",{class:"kid-name"}, name), h("div",{class:"small muted"}, kidPicId() ? "Tap the photo to change it" : "Tap to add a photo")));
 }
 const _viewDaughterPic = viewDaughter;
 viewDaughter = function(){ const out = _viewDaughterPic(); return Array.isArray(out) ? [kidHero()].concat(out) : out; };

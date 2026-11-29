@@ -605,3 +605,6 @@ header.top{margin-bottom:16px!important}
 /* Pantry quick add (v68) */
 .pchip.pq{cursor:pointer;padding:7px 13px;font:inherit;font-size:.9rem;color:var(--fg);opacity:.85}
 .pchip.pq.on{opacity:1;background:color-mix(in srgb,var(--c,var(--sec)) 35%,transparent);border-color:var(--c,var(--sec));font-weight:600}
+/* v76: Lienke's photo + age sits in a card, not floating */
+.kid-hero.card{display:flex!important;flex-direction:row!important;align-items:center!important;padding:16px 18px!important;gap:16px}
+.kid-hero.card .kid-avatar.big{width:84px!important;height:84px!important;flex:none}

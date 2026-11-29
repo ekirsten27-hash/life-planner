@@ -778,6 +778,9 @@ header.top{margin-bottom:16px!important}
 /* Pantry quick add (v68) */
 .pchip.pq{cursor:pointer;padding:7px 13px;font:inherit;font-size:.9rem;color:var(--fg);opacity:.85}
 .pchip.pq.on{opacity:1;background:color-mix(in srgb,var(--c,var(--sec)) 35%,transparent);border-color:var(--c,var(--sec));font-weight:600}
+/* v76: Lienke's photo + age sits in a card, not floating */
+.kid-hero.card{display:flex!important;flex-direction:row!important;align-items:center!important;padding:16px 18px!important;gap:16px}
+.kid-hero.card .kid-avatar.big{width:84px!important;height:84px!important;flex:none}
 </style>
 
 </head>
@@ -5281,7 +5284,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129194604";
+const APP_VERSION = "20261129194810";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -5508,7 +5511,7 @@ function pickKidPic(){
 function kidHero(){
   const name = profile().childName || "Lienke", box = h("button",{type:"button",class:"kid-avatar big","aria-label":kidPicId() ? "Change "+name+"'s photo" : "Add a photo of "+name,onclick:pickKidPic}, h("span",{class:"kid-plus"},"📷"));
   kidPicUrl().then(u => { if (u){ const img = h("img",{alt:name}); img.src = u; box.replaceChildren(img, h("span",{class:"kid-edit"},"✎")); } });
-  return h("div",{class:"kid-hero"}, box, h("div",null, h("div",{class:"kid-name"}, name), h("div",{class:"small muted"}, kidPicId() ? "Tap the photo to change it" : "Tap to add a photo")));
+  return h("div",{class:"kid-hero card c-lienke"}, box, h("div",null, h("div",{class:"kid-name"}, name), h("div",{class:"small muted"}, kidPicId() ? "Tap the photo to change it" : "Tap to add a photo")));
 }
 const _viewDaughterPic = viewDaughter;
 viewDaughter = function(){ const out = _viewDaughterPic(); return Array.isArray(out) ? [kidHero()].concat(out) : out; };
