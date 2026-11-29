@@ -3389,3 +3389,12 @@ function viewPantry(){
     h("a",{class:"btn ghost small",href:"#meals"},"🛒 Shopping list"), h("a",{class:"btn ghost small",href:"#cooking"},"📖 All recipes"))];
 }
 VIEWS.pantry = viewPantry; TITLES.pantry = "Pantry"; UNDER_MORE.push("pantry"); SEC.pantry = "cooking";
+
+/* ===== v75: one Lienke card. The photo card already shows her age, so drop the separate Age card ===== */
+const _viewDaughterOne = viewDaughter;
+viewDaughter = function(){
+  const out = _viewDaughterOne();
+  if (!Array.isArray(out) || !out.some(x => x && x.classList && x.classList.contains("kid-hero"))) return out;
+  return out.filter(x => !(x && x.querySelector && x.classList.contains("card") && (x.querySelector(".eyebrow")||{}).textContent === "Age"));
+};
+VIEWS.daughter = viewDaughter;
