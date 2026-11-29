@@ -1498,3 +1498,196 @@ render = function(){
 // Once connected, the Connect button also does the first sync.
 const _gToken2 = gToken;
 gToken = function(){ const had = hasToken(); return _gToken2().then(t => { if (!had && syncReady() && !SY.busy) setTimeout(() => gSync(false), 300); return t; }); };
+
+/* ===== Buy and sell: things to sell, wishlist, sold ===== */
+ICON.sell = '<path d="M3.5 12.5l8-8H20v8.5l-8 8z"/><circle cx="16" cy="8" r="1.4"/>';
+SEC.sell = "sell";
+const SELL_WHERE = ["Facebook Marketplace","Gumtree","WhatsApp groups","Baby market","Friends and family","Other"];
+const WISH_FOR = ["Me","Lienke","Zubi","Home","Car","Other"];
+const SELL_TIPS = [
+  ["Good photos sell", "Use daylight near a window, a plain background, and 3 to 5 photos from different sides. Show any marks honestly. Buyers trust that."],
+  ["Price it right", "Search for the same thing on Marketplace and price a little below the cheapest good one if you want it gone fast. Baby things in good condition often sell for half the new price."],
+  ["Stay safe", "Meet in a busy public place, like a shopping centre or police station parking. Take someone with you if you can. Don't share your home address in public posts."],
+  ["Getting paid", "Cash, or an instant payment that shows in your account before they leave. Fake “proof of payment” screenshots are common, so check your banking app first."],
+  ["Wishlist trick", "Wait until something on your wishlist goes on special, or look for it second-hand first. Saving for it with a savings goal under Money feels great when you buy it."]
+];
+function sellThumb(x){ const box = h("div",{class:"sell-pic"}); if (x.assetId && window.LP_FILES) LP_FILES.get(x.assetId).then(b => { if (b){ const img = h("img",{alt:x.title,loading:"lazy"}); img.src = URL.createObjectURL(b); box.replaceChildren(img); } }).catch(()=>{}); else box.append(icon("sell")); return box; }
+function editSale(x){
+  openForm(x ? "Edit item" : "Something to sell", [
+    {k:"title",l:"What is it?",req:true,ph:"e.g. Baby walker"},
+    {k:"price",l:"Asking price (R)",t:"number",min:0,step:"1"},
+    {k:"status",l:"Where is it at?",t:"select",opts:["Still to list","Listed","Sold"]},
+    {k:"where",l:"Selling on",t:"select",opts:SELL_WHERE},
+    {k:"notes",l:"Notes",t:"textarea",ph:"Size, condition, who's interested…"},
+    {k:"file",l:x && x.assetId ? "Replace photo" : "Photo",t:"file"}
+  ], x, async o => { if (o.status === "Sold" && !(x && x.status === "Sold")){ o.soldFor = o.soldFor || o.price; o.soldDate = todayStr(); } await put(x ? x.id : "sale-"+uid(), {...(x||{}), ...o, kind:"sale"}); },
+  x ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(x.id);}},"Delete") : null);
+}
+function markSold(x){
+  openForm("Sold: "+x.title, [{k:"soldFor",l:"Sold for (R)",t:"number",min:0,step:"1",def:x.price||""},{k:"toMoney",l:"Add it to Money as income",t:"check",def:true}], null, async o => {
+    await put(x.id, {...x, status:"Sold", soldFor:o.soldFor||0, soldDate:todayStr(), kind:"sale"});
+    if (o.toMoney && o.soldFor) await put("txn-"+uid(), {kind:"txn", type:"in", amount:o.soldFor, date:todayStr(), note:"Sold: "+x.title});
+    celebrate("Sold for "+R(o.soldFor||0)+"!");
+  });
+}
+function editWish(x){
+  openForm(x ? "Edit wish" : "Add to wishlist", [
+    {k:"title",l:"What would you like?",req:true,ph:"e.g. Air fryer"},
+    {k:"price",l:"Roughly how much (R)",t:"number",min:0,step:"1"},
+    {k:"for",l:"For",t:"select",opts:WISH_FOR},
+    {k:"want",l:"How much do you want it?",t:"select",opts:["Really want","Would be nice","One day"]},
+    {k:"link",l:"Link (optional)",ph:"https://…"},
+    {k:"notes",l:"Notes",t:"textarea",ph:"Colour, size, where it's cheapest…"}
+  ], x, async o => { await put(x ? x.id : "wish-"+uid(), {...(x||{}), ...o, kind:"wish"}); },
+  x ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(x.id);}},"Delete") : null);
+}
+function viewSell(){
+  const sales = all("sale"), open = sales.filter(x => x.status !== "Sold").sort((a,b) => (a.status === "Listed" ? 0 : 1) - (b.status === "Listed" ? 0 : 1) || a.title.localeCompare(b.title));
+  const sold = sales.filter(x => x.status === "Sold").sort((a,b) => (b.soldDate||"").localeCompare(a.soldDate||""));
+  const wishes = all("wish").filter(w => !w.bought), got = all("wish").filter(w => w.bought);
+  const order = {"Really want":0, "Would be nice":1, "One day":2};
+  wishes.sort((a,b) => (order[a.want]??1) - (order[b.want]??1) || (Number(a.price)||0) - (Number(b.price)||0));
+  const sum = l => l.reduce((s, x) => s + (Number(x) || 0), 0);
+  const tab = lsGet("lp-sub-sell","sell");
+  $("#hdr-action").append(tab === "wish" ? addBtn("Add", () => editWish(null)) : addBtn("Add", () => editSale(null)));
+  const sellCard = h("div",{class:"card c-sell"},
+    h("div",{class:"sell-stats"},
+      h("div",{class:"stat"}, h("b",null, String(open.length)), h("span",{class:"muted small"},"to sell")),
+      h("div",{class:"stat"}, h("b",null, R(sum(open.map(x => x.price)))), h("span",{class:"muted small"},"asking")),
+      h("div",{class:"stat"}, h("b",null, R(sum(sold.map(x => x.soldFor)))), h("span",{class:"muted small"},"made so far"))),
+    open.length ? h("div",{class:"list"}, open.map(x => h("div",{class:"item sell-row"}, sellThumb(x),
+      h("div",{class:"grow"}, h("div",{class:"t"}, x.title), h("div",{class:"small muted"}, [x.price ? R(x.price) : null, x.where].filter(Boolean).join(" · ")),
+        h("span",{class:"chip"+(x.status === "Listed" ? " ok" : "")}, x.status || "Still to list")),
+      h("div",{class:"sell-act"},
+        x.status !== "Listed" ? h("button",{type:"button",class:"btn small",onclick:()=>put(x.id, {...x, status:"Listed", listed:todayStr(), kind:"sale"})},"Listed") : null,
+        h("button",{type:"button",class:"btn primary small",onclick:()=>markSold(x)},"Sold"),
+        h("button",{type:"button",class:"btn ghost small",onclick:()=>editSale(x)},"Edit")))))
+      : h("div",{class:"empty"},"Add things you want to sell, like clothes and toys Lienke has outgrown. Tap Sold when they go and I'll add the money to your income."));
+  sellCard.dataset.tab = "sell";
+  const wishCard = h("div",{class:"card c-sell"},
+    h("div",{class:"row between"}, h("h2",null,"Wishlist"), wishes.length ? h("span",{class:"chip"}, "About "+R(sum(wishes.map(w => w.price)))) : null),
+    wishes.length ? h("div",{class:"list"}, wishes.map(w => h("div",{class:"item"},
+      h("input",{type:"checkbox",class:"check","aria-label":"Got it: "+w.title,onchange:async()=>{ await put(w.id, {...w, bought:todayStr(), kind:"wish"}); celebrate("Enjoy your "+w.title+"!"); }}),
+      h("div",{class:"grow"}, h("div",{class:"t"}, w.title), h("div",{class:"small muted"}, [w.price ? R(w.price) : null, w.for && w.for !== "Me" ? "for "+w.for : null, w.want].filter(Boolean).join(" · ")),
+        w.link && /^https:\/\//.test(w.link) ? h("a",{class:"file small",href:w.link,target:"_blank",rel:"noopener"},"Open link") : null,
+        w.notes ? h("div",{class:"small"}, w.notes) : null),
+      h("div",{class:"sell-act"},
+        w.price ? h("button",{type:"button",class:"btn small",onclick:async()=>{ const id = "goal-"+uid(); await put(id, {kind:"goal", name:w.title, target:Number(w.price), saved:0}); toast("Savings goal added under Money"); }},"Save for it") : null,
+        h("button",{type:"button",class:"btn ghost small",onclick:()=>editWish(w)},"Edit")))))
+      : h("div",{class:"empty"},"Things you'd like one day. Tick them off when you get them."));
+  wishCard.dataset.tab = "wish";
+  const soldCard = h("div",{class:"card c-sell"}, h("h2",null,"Sold"),
+    sold.length ? h("div",{class:"list"}, sold.map(x => h("div",{class:"item"}, sellThumb(x),
+      h("div",{class:"grow"}, h("div",{class:"t"}, x.title), h("div",{class:"small muted"}, (x.soldDate ? niceY(x.soldDate) : "")+(x.where ? " · "+x.where : ""))),
+      h("b",null, R(x.soldFor||0)), h("button",{type:"button",class:"btn ghost small",onclick:()=>editSale(x)},"Edit"))))
+      : h("div",{class:"empty"},"Nothing sold yet."),
+    got.length ? [h("div",{class:"eyebrow",style:"margin-top:8px"},"Wishes you got"), h("div",{class:"list"}, got.map(w => h("div",{class:"item done"}, h("div",{class:"grow t"}, w.title), h("span",{class:"small muted"}, niceY(w.bought)),
+      h("button",{type:"button",class:"btn ghost small",onclick:()=>put(w.id, {...w, bought:null, kind:"wish"})},"Undo"))))] : null);
+  soldCard.dataset.tab = "sold";
+  const tips = tipCard("Selling tips", SELL_TIPS, "sell"); tips.dataset.tab = "sell";
+  return subTabs([sellCard, wishCard, soldCard, tips], "sell", [["sell","To sell"],["wish","Wishlist"],["sold","Sold"]], el => el.dataset.tab);
+}
+VIEWS.sell = viewSell; TITLES.sell = "Buy & sell"; UNDER_MORE.push("sell");
+TAB_CHOICES.push("sell");
+{ const i = MORE.findIndex(m => m.v === "documents"); MORE.splice(i < 0 ? MORE.length : i, 0, {v:"sell", name:"Buy and sell", sub:"Things to sell and your wishlist"}); }
+Object.assign(KIND_PAGE, {sale:"sell", wish:"sell"}); Object.assign(KIND_LABEL, {sale:"To sell", wish:"Wishlist"});
+// More hub: give the newer pages their colour and icon
+const _viewMore2 = viewMore;
+viewMore = function(){
+  const out = _viewMore2();
+  const fix = { sell:"sell", share:"lienke", settings:"today" };
+  (Array.isArray(out) ? out : [out]).forEach(n => { if (n instanceof Element) n.querySelectorAll("a.hub").forEach(a => { const v = a.getAttribute("href").slice(1); if (fix[v]){ a.className = "card hub c-"+fix[v]; const o = a.querySelector(".ico"); if (o) o.replaceWith(icon(fix[v] === "today" ? "today" : fix[v], "orb")); } }); });
+  return out;
+};
+VIEWS.more = viewMore;
+
+/* ===== Money lock: a PIN that keeps the Money page private on this phone ===== */
+const ML = { until:0 };
+const mlCfg = () => { try { return JSON.parse(lsGet("lp-mpin","null")); } catch(e){ return null; } };
+const moneyLocked = () => !!mlCfg() && Date.now() > ML.until;
+const unlockMoney = () => { ML.until = Date.now() + 5*60000; };
+async function pinHash(pin, salt){
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name:"PBKDF2", salt:new TextEncoder().encode(salt), iterations:150000, hash:"SHA-256"}, k, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2,"0")).join("");
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") ML.until = 0; });
+addEventListener("hashchange", () => { if (ML.until && current() !== "money") ML.until = Math.min(ML.until, Date.now() + 60000); });
+function pinPad(title, sub, onDone, extra){
+  let val = "";
+  const dots = h("div",{class:"pin-dots","aria-live":"polite"});
+  const paint = () => { dots.replaceChildren(...[0,1,2,3].map(i => h("span",{class: i < val.length ? "on" : ""}))); dots.setAttribute("aria-label", val.length+" of 4 digits"); };
+  const press = async d => { if (d === "del"){ val = val.slice(0,-1); paint(); return; } if (val.length >= 4) return; val += d; paint();
+    if (val.length === 4){ const v = val; setTimeout(async () => { const ok = await onDone(v); if (!ok){ val = ""; paint(); dots.classList.remove("shake"); void dots.offsetWidth; dots.classList.add("shake"); } }, 120); } };
+  paint();
+  return h("div",{class:"card c-money lockcard pin-card"},
+    icon("money","orb big"), h("h2",null,title), sub ? h("div",{class:"muted small",style:"text-align:center"}, sub) : null, dots,
+    h("div",{class:"pin-pad"}, ["1","2","3","4","5","6","7","8","9","","0","del"].map(d => d === "" ? h("span") :
+      h("button",{type:"button",class:"pin-key","aria-label":d === "del" ? "Delete" : d,onclick:()=>press(d)}, d === "del" ? "⌫" : d))),
+    extra || null);
+}
+function moneyLockView(){
+  const c = mlCfg();
+  const forgot = h("div",{class:"small",style:"text-align:center"},
+    h("button",{type:"button",class:"btn ghost small",onclick:()=>{ forgot.replaceChildren(h("div",{class:"muted small"},"Forgot your PIN? You can switch the lock off. Your money info stays, and you can set a new PIN in Settings."),
+      h("button",{type:"button",class:"btn small",onclick:()=>{ lsSet("lp-mpin","null"); try { localStorage.removeItem("lp-mpin"); } catch(e){} toast("Money lock is off. Set a new PIN in Settings."); render(); }},"Switch the lock off")); }},"Forgot PIN?"));
+  return [pinPad("Money is locked", "Enter your 4-digit PIN", async v => { if (await pinHash(v, c.salt) === c.hash){ unlockMoney(); render(); return true; } toast("That's not the right PIN."); return false; }, forgot)];
+}
+const _viewMoney9 = viewMoney;
+viewMoney = function(){
+  if (moneyLocked()) return moneyLockView();
+  const out = _viewMoney9();
+  if (mlCfg()){ $("#hdr-action").append(h("button",{type:"button",class:"btn ghost small",onclick:()=>{ ML.until = 0; render(); }},"Lock")); }
+  return out;
+};
+VIEWS.money = viewMoney;
+// Hide money details elsewhere while it's locked
+const _timeline9 = timeline;
+timeline = function(){ const out = _timeline9(); return moneyLocked() ? out.filter(x => x.cat !== "Money") : out; };
+const _attentionCard9 = attentionCard;
+attentionCard = function(){ const c = _attentionCard9(); if (c && moneyLocked()){ c.querySelectorAll(".attn-row.c-money").forEach(r => r.remove()); if (!c.querySelector(".attn-row")) return null; } return c; };
+const _searchIndex9 = searchIndex;
+searchIndex = function(){ const out = _searchIndex9(); return moneyLocked() ? out.filter(r => r.page !== "money" || r.kind === "page") : out; };
+const _viewToday9 = viewToday;
+viewToday = function(){
+  const out = _viewToday9();
+  if (moneyLocked() && Array.isArray(out)) out.flat(Infinity).forEach(n => { if (n instanceof Element) n.querySelectorAll('a.tile[href="#money"]').forEach(t => t.replaceWith(tile("money","money","Money","Locked","tap to open","#money"))); });
+  return out;
+};
+VIEWS.today = viewToday;
+const _viewWeek9 = viewWeek;
+viewWeek = function(){
+  const out = _viewWeek9();
+  if (moneyLocked()) (Array.isArray(out) ? out.flat(Infinity) : [out]).forEach(n => { if (!(n instanceof Element)) return; [...n.querySelectorAll("*")].filter(e => e.children.length === 0 && /^Money left this month$/.test(e.textContent)).forEach(e => { const row = e.parentElement; [...row.children].forEach(ch => { if (ch !== e) ch.textContent = "Locked"; }); }); });
+  return out;
+};
+VIEWS.week = viewWeek;
+// Settings: set, change or remove the PIN
+function setPinFlow(){
+  let first = null;
+  const dlgBody = () => { const f = $("#dlg-form"); f.replaceChildren(
+    pinPad(first ? "Type it again" : "Choose a 4-digit PIN", first ? "To make sure it's right" : "Pick something other people won't guess", async v => {
+      if (!first){ first = v; dlgBody(); return true; }
+      if (v !== first){ toast("Those didn't match. Try again."); first = null; dlgBody(); return true; }
+      const salt = uid(); lsSet("lp-mpin", JSON.stringify({salt, hash: await pinHash(v, salt)})); ML.until = 0; $("#dlg").close(); toast("Money is now locked with your PIN"); render(); return true; }),
+    h("div",{class:"row",style:"justify-content:center"}, h("button",{type:"button",class:"btn ghost",onclick:()=>$("#dlg").close()},"Cancel"))); };
+  dlgBody(); $("#dlg-form").onsubmit = e => e.preventDefault(); $("#dlg").showModal();
+}
+function removePinFlow(){
+  const c = mlCfg(), f = $("#dlg-form");
+  f.replaceChildren(pinPad("Enter your PIN", "To switch the Money lock off", async v => { if (await pinHash(v, c.salt) !== c.hash){ toast("That's not the right PIN."); return false; } try { localStorage.removeItem("lp-mpin"); } catch(e){} $("#dlg").close(); toast("Money lock is off"); render(); return true; }),
+    h("div",{class:"row",style:"justify-content:center"}, h("button",{type:"button",class:"btn ghost",onclick:()=>$("#dlg").close()},"Cancel")));
+  f.onsubmit = e => e.preventDefault(); $("#dlg").showModal();
+}
+const _viewSettings9 = viewSettings;
+viewSettings = function(){
+  const out = _viewSettings9(), on = !!mlCfg();
+  out.splice(1, 0, h("div",{class:"card c-money"},
+    h("div",{class:"row between"}, h("h2",null,"Money lock"), on ? h("span",{class:"chip ok"},"On") : null),
+    h("div",{class:"small"},"Keep your Money page private with a 4-digit PIN. It locks again when you leave the app or after a few minutes, and amounts are hidden on Today and in search."),
+    h("div",{class:"muted small"},"This keeps people who pick up your phone out. It isn't bank-level security, so don't store bank passwords here. Use Passwords for those."),
+    h("div",{class:"row"}, on ? [h("button",{type:"button",class:"btn",onclick:setPinFlow},"Change PIN"), h("button",{type:"button",class:"btn ghost",onclick:removePinFlow},"Switch off")]
+      : h("button",{type:"button",class:"btn primary",onclick:setPinFlow},"Set a PIN"))));
+  return out;
+};
+VIEWS.settings = viewSettings;
