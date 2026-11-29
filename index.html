@@ -777,6 +777,10 @@ html.font-modern .rsum-t b,html.font-round .rsum-t b{font-size:1.08rem!important
 /* ===== All-caps headings (v54) ===== */
 html.caps header.top h1{text-transform:uppercase;letter-spacing:.06em;font-size:1.55rem}
 html.caps section.view h2{text-transform:uppercase;letter-spacing:.07em;font-size:.95rem}
+/* Title header never follows the page, on any screen size (v56) */
+html:not(.sticky-head) header.top{position:relative!important;top:auto!important}
+@media (min-width:820px){html:not(.sticky-head) .subtabs{top:calc(64px + env(safe-area-inset-top,0px))}}
+html.nav-away .subtabs{animation:none!important;opacity:0;transform:translateY(-12px);pointer-events:none}
 </style>
 
 </head>
@@ -5280,7 +5284,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129184639";
+const APP_VERSION = "20261129185007";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
