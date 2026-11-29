@@ -43,7 +43,7 @@
   --plum:#d6c8ff; --plum-soft:rgba(110,90,180,.38);
   --card-shadow:0 12px 34px -16px rgba(0,0,0,.7); color-scheme:dark}
 :root[data-sec="today"]{--sec:#0d7a73;--sec-n:#5fe0d6} .c-today{--c:#0d7a73;--c-n:#5fe0d6}
-:root[data-sec="medical"]{--sec:#9c4f55;--sec-n:#e8ae9f} .c-medical{--c:#9c4f55;--c-n:#e8ae9f}
+:root[data-sec="medical"]{--sec:#14774a;--sec-n:#5fe3a6} .c-medical{--c:#14774a;--c-n:#5fe3a6}
 :root[data-sec="emergency"]{--sec:#b3261e;--sec-n:#ff8a80} .c-emergency{--c:#b3261e;--c-n:#ff8a80}
 :root[data-sec="calendar"]{--sec:#2b5db3;--sec-n:#8ab8ff} .c-calendar{--c:#2b5db3;--c-n:#8ab8ff}
 :root[data-sec="tasks"]{--sec:#3b7a26;--sec-n:#a6e07c} .c-tasks{--c:#3b7a26;--c-n:#a6e07c}
@@ -55,10 +55,10 @@
 :root[data-sec="documents"]{--sec:#5b45b0;--sec-n:#bca8ff} .c-documents{--c:#5b45b0;--c-n:#bca8ff}
 :root[data-sec="passwords"]{--sec:#1c6a8c;--sec-n:#86e4ff} .c-passwords{--c:#1c6a8c;--c-n:#86e4ff}
 :root[data-sec="week"]{--sec:#7a3bb0;--sec-n:#d6a0ff} .c-week{--c:#7a3bb0;--c-n:#d6a0ff}
-:root[data-sec="sell"]{--sec:#14774a;--sec-n:#5fe3a6} .c-sell{--c:#14774a;--c-n:#5fe3a6}
+:root[data-sec="sell"]{--sec:#9c4f55;--sec-n:#e8ae9f} .c-sell{--c:#9c4f55;--c-n:#e8ae9f}
 @media (prefers-color-scheme: dark){
 :root:not([data-theme="light"])[data-sec="today"]{--sec:#5fe0d6} :root:not([data-theme="light"]) .c-today{--c:#5fe0d6}
-:root:not([data-theme="light"])[data-sec="medical"]{--sec:#e8ae9f} :root:not([data-theme="light"]) .c-medical{--c:#e8ae9f}
+:root:not([data-theme="light"])[data-sec="medical"]{--sec:#5fe3a6} :root:not([data-theme="light"]) .c-medical{--c:#5fe3a6}
 :root:not([data-theme="light"])[data-sec="emergency"]{--sec:#ff8a80} :root:not([data-theme="light"]) .c-emergency{--c:#ff8a80}
 :root:not([data-theme="light"])[data-sec="calendar"]{--sec:#8ab8ff} :root:not([data-theme="light"]) .c-calendar{--c:#8ab8ff}
 :root:not([data-theme="light"])[data-sec="tasks"]{--sec:#a6e07c} :root:not([data-theme="light"]) .c-tasks{--c:#a6e07c}
@@ -70,10 +70,10 @@
 :root:not([data-theme="light"])[data-sec="documents"]{--sec:#bca8ff} :root:not([data-theme="light"]) .c-documents{--c:#bca8ff}
 :root:not([data-theme="light"])[data-sec="passwords"]{--sec:#86e4ff} :root:not([data-theme="light"]) .c-passwords{--c:#86e4ff}
 :root:not([data-theme="light"])[data-sec="week"]{--sec:#d6a0ff} :root:not([data-theme="light"]) .c-week{--c:#d6a0ff}
-:root:not([data-theme="light"])[data-sec="sell"]{--sec:#5fe3a6} :root:not([data-theme="light"]) .c-sell{--c:#5fe3a6}
+:root:not([data-theme="light"])[data-sec="sell"]{--sec:#e8ae9f} :root:not([data-theme="light"]) .c-sell{--c:#e8ae9f}
 }
 :root[data-theme="dark"][data-sec="today"]{--sec:#5fe0d6} :root[data-theme="dark"] .c-today{--c:#5fe0d6}
-:root[data-theme="dark"][data-sec="medical"]{--sec:#e8ae9f} :root[data-theme="dark"] .c-medical{--c:#e8ae9f}
+:root[data-theme="dark"][data-sec="medical"]{--sec:#5fe3a6} :root[data-theme="dark"] .c-medical{--c:#5fe3a6}
 :root[data-theme="dark"][data-sec="emergency"]{--sec:#ff8a80} :root[data-theme="dark"] .c-emergency{--c:#ff8a80}
 :root[data-theme="dark"][data-sec="calendar"]{--sec:#8ab8ff} :root[data-theme="dark"] .c-calendar{--c:#8ab8ff}
 :root[data-theme="dark"][data-sec="tasks"]{--sec:#a6e07c} :root[data-theme="dark"] .c-tasks{--c:#a6e07c}
@@ -85,7 +85,7 @@
 :root[data-theme="dark"][data-sec="documents"]{--sec:#bca8ff} :root[data-theme="dark"] .c-documents{--c:#bca8ff}
 :root[data-theme="dark"][data-sec="passwords"]{--sec:#86e4ff} :root[data-theme="dark"] .c-passwords{--c:#86e4ff}
 :root[data-theme="dark"][data-sec="week"]{--sec:#d6a0ff} :root[data-theme="dark"] .c-week{--c:#d6a0ff}
-:root[data-theme="dark"][data-sec="sell"]{--sec:#5fe3a6} :root[data-theme="dark"] .c-sell{--c:#5fe3a6}
+:root[data-theme="dark"][data-sec="sell"]{--sec:#e8ae9f} :root[data-theme="dark"] .c-sell{--c:#e8ae9f}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;margin:0}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
@@ -5281,7 +5281,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129193339";
+const APP_VERSION = "20261129193535";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
