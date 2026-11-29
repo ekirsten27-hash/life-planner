@@ -10,7 +10,7 @@ def rep(a, b, count=1):
     s = s.replace(a, b)
 # fonts + title
 s = re.sub(r'<link rel="stylesheet" href="https://fonts.googleapis.com/css2[^"]*">',
-  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">', s)
+  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">', s)
 rep("<title>El's Life Planner</title>", "")
 # tokens
 a = s.index(':root{'); b = s.index('*{box-sizing')

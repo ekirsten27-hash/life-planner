@@ -3132,20 +3132,15 @@ function pantryCards(){
 }
 
 /* ===== Breathing room and colour per page (v49) ===== */
-function applyLookOpts(){ const r = document.documentElement; r.classList.toggle("sticky-head", lsGet("lp-stickyhead","0") === "1"); r.classList.toggle("crystal", lsGet("lp-crystal","1") === "1"); r.classList.toggle("caps", lsGet("lp-caps","0") === "1"); const fnt = lsGet("lp-font","modern"); r.classList.toggle("font-modern", fnt === "modern"); r.classList.toggle("font-round", fnt === "round"); r.classList.toggle("airy", lsGet("lp-airy","1") === "1"); r.classList.toggle("pagecol", lsGet("lp-pagecol","1") === "1"); }
+function applyLookOpts(){ const r = document.documentElement; r.classList.toggle("sticky-head", lsGet("lp-stickyhead","0") === "1"); r.classList.toggle("airy", lsGet("lp-airy","1") === "1"); r.classList.toggle("pagecol", lsGet("lp-pagecol","1") === "1"); }
 applyLookOpts();
 const _viewSettingsAiry = viewSettings;
 viewSettings = function(){
   const out = _viewSettingsAiry();
   const card = out.find(n => n instanceof Element && headOf(n) === "Getting around");
-  const sw = (k, t, d) => h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:lsGet("lp-" + k, k === "caps" ? "0" : "1") === "1",onchange:e=>{ lsSet("lp-" + k, e.target.checked ? "1" : "0"); applyLookOpts(); }}),
+  const sw = (k, t, d) => h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:lsGet("lp-" + k,"1") === "1",onchange:e=>{ lsSet("lp-" + k, e.target.checked ? "1" : "0"); applyLookOpts(); }}),
     h("div",{class:"grow"}, h("div",{class:"t"}, t), h("div",{class:"small muted"}, d)));
   const extra = [sw("airy","More breathing room","Softer cards with fewer lines and more space."), sw("pagecol","Colour per page","Each section tints the bar and buttons in its own colour."),
-    sw("caps","Headings in capitals","Page titles and section headings in ALL CAPS."),
-    sw("crystal","Crystal white bubbles","The tab you're on shows as a bright frosted white bubble, like an iPhone."),
-    h("div",{class:"item"}, h("div",{class:"grow"}, h("div",{class:"t"},"Font"), h("div",{class:"small muted"},"How the writing looks across the app.")),
-      h("div",{class:"row",style:"gap:6px;flex-wrap:wrap"}, [["modern","Modern","Plus Jakarta Sans"],["round","Rounded","Outfit"],["classic","Classic","Cormorant Garamond"]].map(([k, l, f]) =>
-        h("button",{type:"button",class:"btn small"+(lsGet("lp-font","modern") === k ? " primary" : ""),style:"font-family:'"+f+"'",onclick:()=>{ lsSet("lp-font", k); applyLookOpts(); render(); }}, l)))),
     h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:lsGet("lp-stickyhead","0") === "1",onchange:e=>{ lsSet("lp-stickyhead", e.target.checked ? "1" : "0"); applyLookOpts(); }}),
       h("div",{class:"grow"}, h("div",{class:"t"},"Keep the page title at the top"), h("div",{class:"small muted"},"Off: the title scrolls away with the page.")))];
   if (card) card.append(...extra); else out.splice(3, 0, h("div",{class:"card"}, ...extra));
