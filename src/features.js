@@ -1792,7 +1792,7 @@ function saveShared(x, dest){
       {k:"title",l:"Title",req:true,def:t}, {k:"date",l:"Date",t:"date",def:d}, {k:"text",l:"Details",t:"textarea",def:txt}],
     null, o => done({...o, kind:"record"}, "rec-"+uid()));
   else if (dest.k === "doc") openForm("Save to Documents", [
-      {k:"cat",l:"Category",t:"select",opts:DOC_CATS}, {k:"title",l:"Document",req:true,def:t}, {k:"expires",l:"Expiry date (optional)",t:"date"}, {k:"notes",l:"Notes",t:"textarea",def:txt}],
+      {k:"cat",l:"Category",t:"select",opts:docCats()}, {k:"title",l:"Document",req:true,def:t}, {k:"expires",l:"Expiry date (optional)",t:"date"}, {k:"notes",l:"Notes",t:"textarea",def:txt}],
     null, o => done({...o, kind:"doc"}, "doc-"+uid()));
   else if (dest.k === "memory") openForm("Add to the photo diary", [
       {k:"title",l:"What happened?",req:true,def:x.title || ""}, {k:"date",l:"Date",t:"date",req:true,def:d}, {k:"note",l:"A few words",t:"textarea",def:x.text || ""}],
@@ -1801,7 +1801,7 @@ function saveShared(x, dest){
       {k:"title",l:"What is it?",req:true,def:x.title || ""}, {k:"price",l:"Asking price (R)",t:"number",min:0,step:"1"}, {k:"notes",l:"Notes",t:"textarea",def:txt}],
     null, o => done({...o, status:"Still to list", kind:"sale"}, "sale-"+uid()));
   else openForm("Make it a task", [
-      {k:"title",l:"Task",req:true,def:t}, {k:"cat",l:"Category",t:"select",opts:["General","Animals","Future"]}, {k:"due",l:"Due date (optional)",t:"date"}, {k:"notes",l:"Notes",t:"textarea",def:txt}],
+      {k:"title",l:"Task",req:true,def:t}, {k:"cat",l:"Category",t:"select",opts:taskCats()}, {k:"due",l:"Due date (optional)",t:"date"}, {k:"notes",l:"Notes",t:"textarea",def:txt}],
     null, o => done({...o, done:false, kind:"task"}, "task-"+uid()));
 }
 function sharedPreview(x){
@@ -2554,3 +2554,47 @@ enhanceView = function(root){
       if (ic.querySelector("img.kid-ico")) return; ic.classList.add("kid-ico-wrap"); const img = h("img",{class:"kid-ico",alt:""}); img.src = u; ic.replaceChildren(img); });
   });
 };
+
+
+/* ===== Your own categories: add, rename, remove and reorder the filter chips ===== */
+const CAT_DEF = { doc:{list:["ID and personal","Medical","Lienke","Zubi","Car","Home","Money","Other"], kind:"doc", fallback:"Other", name:"document"},
+                  task:{list:["General","Animals","Future"], kind:"task", fallback:"General", name:"task"} };
+function catList(k){ const d = items.get("cats-"+k); return d && Array.isArray(d.list) && d.list.length ? d.list.slice() : CAT_DEF[k].list.slice(); }
+const docCats = () => catList("doc"), taskCats = () => catList("task");
+function catOpts(k, cur){ const l = catList(k); return cur && !l.includes(cur) ? l.concat([cur]) : l; }
+function catManageBtn(k){ return h("button",{type:"button",class:"cat-manage","aria-label":"Add, rename or arrange categories",title:"Add, rename or arrange",onclick:()=>manageCats(k)},"⇅ Edit"); }
+function manageCats(k){
+  const def = CAT_DEF[k];
+  let rows = catList(k).map(c => ({orig:c, name:c}));
+  const f = $("#dlg-form"); f.onsubmit = e => e.preventDefault();
+  const draw = () => f.replaceChildren(h("h2",null,"Your categories"),
+    h("p",{class:"muted small"},"Rename, move with the arrows, or remove with ✕. If you remove one, its "+def.name+"s move to "+def.fallback+" (or your first category), so nothing is deleted."),
+    h("div",{class:"fe-list"}, rows.map((r, i) => h("div",{class:"fe-row cat-row"},
+      h("input",{type:"text",class:"fe-name",value:r.name,"aria-label":"Category name",oninput:e=>{ r.name = e.target.value; }}),
+      h("button",{type:"button",class:"arr-btn","aria-label":"Move up",disabled:i===0,onclick:()=>{ [rows[i-1], rows[i]] = [rows[i], rows[i-1]]; draw(); }},"↑"),
+      h("button",{type:"button",class:"arr-btn","aria-label":"Move down",disabled:i===rows.length-1,onclick:()=>{ [rows[i+1], rows[i]] = [rows[i], rows[i+1]]; draw(); }},"↓"),
+      h("button",{type:"button",class:"arr-btn","aria-label":"Remove "+r.name,disabled:rows.length<=1,onclick:()=>{ rows.splice(i, 1); draw(); }},"✕")))),
+    h("button",{type:"button",class:"btn ghost small",style:"margin-top:6px",onclick:()=>{ rows.push({orig:null, name:""}); draw(); const ins = f.querySelectorAll(".fe-name"); ins[ins.length-1].focus(); }},"+ Add a category"),
+    h("div",{class:"row",style:"justify-content:space-between;margin-top:10px;flex-wrap:wrap;gap:6px"},
+      h("button",{type:"button",class:"btn ghost small",onclick:async()=>{ await saveCats(k, def.list.map(c => ({orig:c, name:c}))); }},"Back to original"),
+      h("div",{class:"row",style:"gap:6px"},
+        h("button",{type:"button",class:"btn",onclick:()=>$("#dlg").close()},"Cancel"),
+        h("button",{type:"button",class:"btn primary",onclick:()=>saveCats(k, rows)},"Save"))));
+  draw(); $("#dlg").showModal();
+}
+async function saveCats(k, rows){
+  const def = CAT_DEF[k], seen = new Set(), clean = [];
+  for (const r of rows){ const n = (r.name || "").trim(); if (!n || seen.has(n.toLowerCase())) continue; seen.add(n.toLowerCase()); clean.push({orig:r.orig, name:n}); }
+  if (!clean.length){ toast("Keep at least one category."); return; }
+  const list = clean.map(r => r.name), ren = {}; clean.forEach(r => { if (r.orig && r.orig !== r.name) ren[r.orig] = r.name; });
+  const first = list.includes(def.fallback) ? def.fallback : list[0];
+  $("#dlg").close();
+  let moved = 0;
+  for (const x of all(def.kind)){ const c = x.cat || (k === "task" ? "General" : "Other");
+    const nc = ren[c] || (list.includes(c) ? c : first); if (nc !== c){ await put(x.id, {...x, cat:nc}); moved++; } }
+  await put("cats-"+k, {kind:"cats", list});
+  if (k === "doc" && ui.docCat && ui.docCat !== "All" && !list.includes(ui.docCat)) ui.docCat = ren[ui.docCat] || "All";
+  if (k === "task" && ui.taskCat && ui.taskCat !== "All" && !list.includes(ui.taskCat)) ui.taskCat = ren[ui.taskCat] || "All";
+  try { saveUi(); } catch(e){}
+  toast("Categories saved"+(moved ? ". "+moved+" "+def.name+(moved>1?"s":"")+" updated." : ""));
+}

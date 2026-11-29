@@ -374,3 +374,5 @@ header.top #title{color:color-mix(in srgb,var(--sec) 55%,var(--fg))}
 .glance-day > .row.between{gap:8px}
 .glance-day > .row.between h2{flex:1;order:0}
 .glance-day .glance-add{order:3;padding:6px 12px}
+.fe-row.cat-row{grid-template-columns:minmax(0,1fr) 40px 40px 40px}
+.filters .cat-manage{background:transparent;border:1px dashed rgba(255,255,255,.25);color:var(--muted,#aab);white-space:nowrap}

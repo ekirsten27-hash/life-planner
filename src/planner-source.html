@@ -639,12 +639,13 @@ function taskRow(x){
 }
 function viewTasks(){
   $("#hdr-action").append(addBtn("Add",()=>editTask(null)));
-  const cats = ["All","General","Animals","Future"];
+  const cats = ["All"].concat(taskCats());
+  if (ui.taskCat !== "All" && !taskCats().includes(ui.taskCat)) ui.taskCat = "All";
   const ts = all("task").filter(x => ui.taskCat === "All" || (x.cat||"General") === ui.taskCat);
   const open = ts.filter(x=>!x.done).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
   const done = ts.filter(x=>x.done).sort((a,b)=>(b.doneAt||"").localeCompare(a.doneAt||""));
   return [
-    h("div",{class:"filters"}, cats.map(c => h("button",{type:"button","aria-pressed":String(ui.taskCat===c),onclick:()=>{ui.taskCat=c;saveUi();render();}},c))),
+    h("div",{class:"filters"}, cats.map(c => h("button",{type:"button","aria-pressed":String(ui.taskCat===c),onclick:()=>{ui.taskCat=c;saveUi();render();}},c)), catManageBtn("task")),
     h("div",{class:"card"}, open.length ? h("div",{class:"list"}, open.map(taskRow)) : h("div",{class:"empty"},"Nothing here. Tap Add to write something down.")),
     done.length ? h("details",null, h("summary",null,"Done ("+done.length+")"), h("div",{class:"card"}, h("div",{class:"list"}, done.slice(0,40).map(taskRow)))) : null,
     tipBox(tipOfDay(TIPS.tasks))
@@ -653,7 +654,7 @@ function viewTasks(){
 function editTask(x){
   openForm(x ? "Edit task" : "Add a task", [
     {k:"title",l:"Task",req:true,ph:"e.g. Book the dog's vet check-up"},
-    {k:"cat",l:"Category",t:"select",opts:["General","Animals","Future"],def: ui.taskCat !== "All" ? ui.taskCat : "General",help:"Future is for bigger goals that take a while."},
+    {k:"cat",l:"Category",t:"select",opts:catOpts("task", x && x.cat),def: ui.taskCat !== "All" && taskCats().includes(ui.taskCat) ? ui.taskCat : taskCats()[0],help:"Future is for bigger goals that take a while."},
     {k:"due",l:"Due date (optional)",t:"date"},
     {k:"notes",l:"Notes",t:"textarea"}
   ], x, async o => { await put(x ? x.id : "task-"+uid(), {...(x||{done:false}), ...o, kind:"task"}); },
@@ -1219,11 +1220,11 @@ const DOC_CATS = ["ID and personal","Medical","Lienke","Zubi","Car","Home","Mone
 function viewDocuments(){
   $("#hdr-action").append(addBtn("Add",()=>editDoc(null)));
   const docs = all("doc").sort((a,b)=>a.title.localeCompare(b.title)), t = todayStr();
-  const cats = ["All"].concat(DOC_CATS);
-  const shown = (ui.docCat||"All") === "All" ? docs : docs.filter(d => d.cat === ui.docCat);
+  const cats = ["All"].concat(docCats());
+  const shown = (ui.docCat||"All") === "All" || !docCats().includes(ui.docCat) ? docs : docs.filter(d => d.cat === ui.docCat);
   return [
     h("div",{class:"muted small"},"Only you can see these. Add a photo of each document and the app reminds you before anything expires."),
-    h("div",{class:"filters"}, cats.map(c => h("button",{type:"button","aria-pressed":String((ui.docCat||"All")===c),onclick:()=>{ui.docCat=c;saveUi();render();}},c))),
+    h("div",{class:"filters"}, cats.map(c => h("button",{type:"button","aria-pressed":String((ui.docCat||"All")===c),onclick:()=>{ui.docCat=c;saveUi();render();}},c)), catManageBtn("doc")),
     h("div",{class:"card"}, shown.length ? h("div",{class:"list"}, shown.map(d => { const n = d.expires ? diffDays(t, d.expires) : null;
       return h("div",{class:"item"},
         h("div",{class:"grow"}, h("div",{class:"t"},d.title),
@@ -1238,7 +1239,7 @@ function viewDocuments(){
 }
 function editDoc(d){
   openForm(d ? "Edit document" : "Add a document", [
-    {k:"cat",l:"Category",t:"select",opts:DOC_CATS},
+    {k:"cat",l:"Category",t:"select",opts:catOpts("doc", d && d.cat)},
     {k:"title",l:"Document",req:true,ph:"e.g. My ID, Lienke's birth certificate"},
     {k:"number",l:"Number (optional)"},
     {k:"expires",l:"Expiry date (optional)",t:"date"},
