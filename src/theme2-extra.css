@@ -494,3 +494,22 @@ html.glass-frost .card,html.glass-frost .subtabs,html.glass-frost nav.tabs,html.
 html.glass-frost .card,html.glass-frost .subtabs,html.glass-frost nav.tabs{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 html.glass-frost .tint-sw{border-color:rgba(0,0,0,.2)}
 html.glass-custom .subtabs .sub-arrange{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--g-tint) var(--g-bar),transparent) 35%)!important}
+/* Swipe tasks */
+.item[data-swipe]{position:relative;touch-action:pan-y;will-change:transform}
+.item.sw-done{box-shadow:inset 6px 0 0 #8fe0a0;background:linear-gradient(90deg,rgba(143,224,160,.22),transparent 60%)}
+.item.sw-later{box-shadow:inset -6px 0 0 #ffcf7a;background:linear-gradient(270deg,rgba(255,207,122,.22),transparent 60%)}
+/* Voice button */
+.voice-fab{position:fixed;right:calc(max(16px,env(safe-area-inset-right,0px)) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 158px);z-index:40;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:color-mix(in srgb,var(--surface-solid) 80%,#d8f4f0 20%);color:var(--sec);display:grid;place-items:center;box-shadow:0 6px 18px -6px rgba(0,0,0,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer}
+.voice-fab svg{width:22px;height:22px}
+.today-arrange{opacity:.85}
+/* Smoother page changes */
+@keyframes pageIn{from{opacity:0;transform:translateY(12px) scale(.985);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+@keyframes inL{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
+@keyframes inR{from{transform:translateX(-48px);opacity:0}to{transform:none;opacity:1}}
+#main .view.enter{animation:pageIn .42s cubic-bezier(.22,.8,.24,1)}
+:root[data-swipe="left"] #main .view{animation:inL .38s cubic-bezier(.22,.8,.24,1)}
+:root[data-swipe="right"] #main .view{animation:inR .38s cubic-bezier(.22,.8,.24,1)}
+#main .view.enter > *{animation:cardIn .5s cubic-bezier(.22,.8,.24,1) both}
+#main .view.enter > *:nth-child(2){animation-delay:.03s}#main .view.enter > *:nth-child(3){animation-delay:.06s}#main .view.enter > *:nth-child(4){animation-delay:.09s}#main .view.enter > *:nth-child(5){animation-delay:.12s}#main .view.enter > *:nth-child(n+6){animation-delay:.15s}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#main .view.enter,#main .view.enter > *,:root[data-swipe] #main .view{animation:none!important}}

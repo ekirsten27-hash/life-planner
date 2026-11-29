@@ -667,6 +667,25 @@ html.glass-frost .card,html.glass-frost .subtabs,html.glass-frost nav.tabs,html.
 html.glass-frost .card,html.glass-frost .subtabs,html.glass-frost nav.tabs{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 html.glass-frost .tint-sw{border-color:rgba(0,0,0,.2)}
 html.glass-custom .subtabs .sub-arrange{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--g-tint) var(--g-bar),transparent) 35%)!important}
+/* Swipe tasks */
+.item[data-swipe]{position:relative;touch-action:pan-y;will-change:transform}
+.item.sw-done{box-shadow:inset 6px 0 0 #8fe0a0;background:linear-gradient(90deg,rgba(143,224,160,.22),transparent 60%)}
+.item.sw-later{box-shadow:inset -6px 0 0 #ffcf7a;background:linear-gradient(270deg,rgba(255,207,122,.22),transparent 60%)}
+/* Voice button */
+.voice-fab{position:fixed;right:calc(max(16px,env(safe-area-inset-right,0px)) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 158px);z-index:40;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:color-mix(in srgb,var(--surface-solid) 80%,#d8f4f0 20%);color:var(--sec);display:grid;place-items:center;box-shadow:0 6px 18px -6px rgba(0,0,0,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer}
+.voice-fab svg{width:22px;height:22px}
+.today-arrange{opacity:.85}
+/* Smoother page changes */
+@keyframes pageIn{from{opacity:0;transform:translateY(12px) scale(.985);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+@keyframes inL{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
+@keyframes inR{from{transform:translateX(-48px);opacity:0}to{transform:none;opacity:1}}
+#main .view.enter{animation:pageIn .42s cubic-bezier(.22,.8,.24,1)}
+:root[data-swipe="left"] #main .view{animation:inL .38s cubic-bezier(.22,.8,.24,1)}
+:root[data-swipe="right"] #main .view{animation:inR .38s cubic-bezier(.22,.8,.24,1)}
+#main .view.enter > *{animation:cardIn .5s cubic-bezier(.22,.8,.24,1) both}
+#main .view.enter > *:nth-child(2){animation-delay:.03s}#main .view.enter > *:nth-child(3){animation-delay:.06s}#main .view.enter > *:nth-child(4){animation-delay:.09s}#main .view.enter > *:nth-child(5){animation-delay:.12s}#main .view.enter > *:nth-child(n+6){animation-delay:.15s}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#main .view.enter,#main .view.enter > *,:root[data-swipe] #main .view{animation:none!important}}
 </style>
 
 </head>
@@ -3681,7 +3700,7 @@ Object.assign(VIEWS, { daughter:viewDaughter, money:viewMoney });
 
 /* ===== Swipe between pages (7) ===== */
 { let sx = 0, sy = 0, st = 0, ok = false;
-  addEventListener("touchstart", e => { const t = e.touches[0]; ok = e.touches.length === 1 && !$("#dlg").open && !e.target.closest("input,textarea,select,.pins,.filters,.subtabs,.gchart,.hbars,.vbars,.tabs"); sx = t.clientX; sy = t.clientY; st = Date.now(); }, {passive:true});
+  addEventListener("touchstart", e => { const t = e.touches[0]; ok = e.touches.length === 1 && !$("#dlg").open && !e.target.closest("input,textarea,select,.pins,.filters,.subtabs,.gchart,.hbars,.vbars,.tabs,.item[data-swipe],.cd-row"); sx = t.clientX; sy = t.clientY; st = Date.now(); }, {passive:true});
   addEventListener("touchend", e => {
     if (!ok || lsGet("lp-swipe","1") !== "1") return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) * .5 || Date.now() - st > 600) return;
@@ -5166,7 +5185,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129152033";
+const APP_VERSION = "20261129153100";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -5724,6 +5743,100 @@ viewSettings = function(){
   out.splice(3, 0, h("div",{class:"card"}, h("label",{class:"item",style:"border:0;padding:0"},
     h("input",{type:"checkbox",class:"check",checked:shakeOn(),onchange:e=>lsSet("lp-shake", e.target.checked ? "1" : "0")}),
     h("div",{class:"grow"}, h("div",{class:"t"},"Shake to search"), h("div",{class:"small muted"},"Give your phone a quick shake from anywhere in the app to open search.")))));
+  return out;
+};
+VIEWS.settings = viewSettings;
+
+/* ===== Swipe a task: right to finish, left to move it to tomorrow ===== */
+function markSwipeTasks(root){
+  root.querySelectorAll('.item input.check[aria-label^="Done: "]').forEach(cb => {
+    if (cb.checked) return; const it = cb.closest(".item"); if (!it || it.dataset.swipe) return;
+    it.dataset.swipe = "task"; it.dataset.title = cb.getAttribute("aria-label").slice(6);
+  });
+}
+const _enhanceSwipe = enhanceView;
+enhanceView = function(root){ _enhanceSwipe(root); try { markSwipeTasks(root); } catch(e){} };
+(function(){
+  let it = null, sx = 0, sy = 0, dx = 0, locked = null;
+  addEventListener("touchstart", e => { const el = e.target.closest && e.target.closest('.item[data-swipe="task"]'); if (!el || e.target.closest("input,button,a")) { it = null; return; }
+    it = el; sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; locked = null; it.style.transition = "none"; }, {passive:true});
+  addEventListener("touchmove", e => { if (!it) return; const x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+    if (locked === null && (Math.abs(x) > 8 || Math.abs(y) > 8)) locked = Math.abs(x) > Math.abs(y) ? "x" : "y";
+    if (locked !== "x") return; dx = x; it.style.transform = "translateX("+dx+"px)";
+    it.classList.toggle("sw-done", dx > 70); it.classList.toggle("sw-later", dx < -70); }, {passive:true});
+  addEventListener("touchend", async () => { if (!it) return; const el = it; it = null; el.style.transition = "transform .25s ease"; 
+    const title = el.dataset.title, task = all("task").find(t => !t.done && t.title === title);
+    if (locked === "x" && dx > 90 && task){ el.style.transform = "translateX(110%)"; chime(); fireflies(el.getBoundingClientRect().left + 40, el.getBoundingClientRect().top + 20, "#8fe0a0");
+      setTimeout(() => put(task.id, {...task, done:true, doneAt:todayStr()}), 180); return; }
+    if (locked === "x" && dx < -90 && task){ el.style.transform = "translateX(-110%)"; const before = task.due || "";
+      setTimeout(async () => { await put(task.id, {...task, due:addDays(todayStr(), 1)}); toast("Moved to tomorrow", async () => { await put(task.id, {...items.get(task.id), due:before}); }); }, 180); return; }
+    el.style.transform = ""; el.classList.remove("sw-done","sw-later"); });
+})();
+
+/* ===== Gentle nature sounds when you tick something off ===== */
+const soundOn = () => lsGet("lp-sound","1") === "1";
+let ACX = null;
+function chime(){
+  if (!soundOn()) return;
+  try {
+    ACX = ACX || new (window.AudioContext || window.webkitAudioContext)(); const ctx = ACX, t0 = ctx.currentTime;
+    const note = (f, start, dur, vol, type) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0+start); g.gain.exponentialRampToValueAtTime(vol, t0+start+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0+start+dur);
+      o.connect(g).connect(ctx.destination); o.start(t0+start); o.stop(t0+start+dur+0.05); return o; };
+    // a soft wind-chime pair, then a tiny bird chirp
+    note(1318.5, 0, 1.2, 0.06); note(1760, 0.09, 1.1, 0.045); note(2637, 0.18, 0.8, 0.018);
+    const b = note(3200, 0.32, 0.12, 0.02, "triangle"); b.frequency.setValueAtTime(3200, t0+0.32); b.frequency.exponentialRampToValueAtTime(4400, t0+0.42);
+    const b2 = note(3400, 0.47, 0.1, 0.016, "triangle"); b2.frequency.setValueAtTime(3400, t0+0.47); b2.frequency.exponentialRampToValueAtTime(4600, t0+0.55);
+  } catch(e){}
+}
+document.addEventListener("change", e => {
+  const el = e.target; if (!(el instanceof HTMLInputElement) || el.type !== "checkbox" || !el.checked) return;
+  if (el.closest("#dlg-form") || !el.closest(".item, .care-chip, label.item")) return; chime();
+}, true);
+
+/* ===== Voice: a small mic button next to + ===== */
+const _renderMic = render;
+render = function(){ _renderMic();
+  if (!SR || $("#voice-fab")) return;
+  document.body.append(h("button",{id:"voice-fab",type:"button",class:"voice-fab","aria-label":"Add by voice",title:"Say it, e.g. “Dentist Friday at 10”",onclick:startVoice,html:SVG(I_MIC)}));
+};
+
+/* ===== Build your own Today: choose which cards show and their order ===== */
+const TODAY_LABELS = {hero:"Greeting and weather", rings:"Progress rings", countdowns:"Countdowns", care:"Water and walk", attn:"Needs attention", install:"Install the app", tiles:"Tiles", hub:"Weekly check-in", checkin:"How are you today", go:"Quick buttons", idea:"Lienke idea of the week", lesson:"2-minute lesson", tip:"Tip of the day"};
+function todayKey(el){
+  if (!(el instanceof Element)) return null; const c = el.classList;
+  const map = [["hero","hero"],["rings-card","rings"],["countdowns","countdowns"],["care-strip","care"],["attn","attn"],["install","install"],["tiles","tiles"],["tiles-edit","tiles"],["hub","hub"],["checkin-row","checkin"],["go-row","go"],["idea-card","idea"],["lesson-card","lesson"],["tip","tip"]];
+  for (const [cl, k] of map) if (c.contains(cl)) return k;
+  const hd = el.querySelector("h2,h3"); return hd && hd.textContent.trim() ? "h:"+hd.textContent.trim().slice(0,40) : null;
+}
+const todayLayoutId = () => "todaylayout-" + (typeof simpleToday === "function" && simpleToday() ? "simple" : "full");
+const _viewTodayLayout = viewToday;
+viewToday = function(){
+  const out = _viewTodayLayout(); if (!Array.isArray(out)) return out;
+  const flat = out.flat(Infinity).filter(Boolean), pref = items.get(todayLayoutId()) || {}, order = pref.order || [], hidden = pref.hidden || [];
+  const keyed = flat.map((el, i) => ({el, i, k:todayKey(el)}));
+  let res = keyed.filter(x => !x.k || !hidden.includes(x.k));
+  if (order.length){ const pos = k => { const j = order.indexOf(k); return j < 0 ? 500 : j; }; res = res.slice().sort((a, b) => (a.k && b.k ? (pos(a.k) - pos(b.k)) : 0) || (a.i - b.i)); }
+  const list = res.map(x => x.el);
+  list.push(h("div",{class:"row",style:"justify-content:center"}, h("button",{type:"button",class:"btn ghost small today-arrange",onclick:()=>arrangeToday(keyed)},"✎ Choose what's on Today")));
+  return list;
+};
+VIEWS.today = viewToday;
+function arrangeToday(keyed){
+  const pref = items.get(todayLayoutId()) || {}, hidden = pref.hidden || [], order = pref.order || [];
+  const seen = new Set(), rows = [];
+  const add = k => { if (!k || seen.has(k)) return; seen.add(k); rows.push({k, label: TODAY_LABELS[k] || k.replace(/^h:/,""), on:!hidden.includes(k)}); };
+  order.forEach(k => { if (keyed.some(x => x.k === k) || hidden.includes(k)) add(k); }); keyed.forEach(x => add(x.k)); hidden.forEach(add);
+  arrangeList("Choose what's on Today", "Untick cards you don't want, and move the rest with the arrows. Nothing is deleted.", rows, {hide:true},
+    rws => put(todayLayoutId(), {kind:"todaylayout", order:rws.map(r => r.k), hidden:rws.filter(r => r.on === false).map(r => r.k)}),
+    () => put(todayLayoutId(), {kind:"todaylayout", order:[], hidden:[]}));
+}
+const _viewSettingsSound = viewSettings;
+viewSettings = function(){
+  const out = _viewSettingsSound();
+  out.splice(3, 0, h("div",{class:"card"}, h("label",{class:"item",style:"border:0;padding:0"},
+    h("input",{type:"checkbox",class:"check",checked:soundOn(),onchange:e=>{ lsSet("lp-sound", e.target.checked ? "1" : "0"); if (e.target.checked) chime(); }}),
+    h("div",{class:"grow"}, h("div",{class:"t"},"Nature sounds"), h("div",{class:"small muted"},"A soft wind chime and bird chirp when you tick something off.")))));
   return out;
 };
 VIEWS.settings = viewSettings;
