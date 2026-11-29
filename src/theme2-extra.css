@@ -605,3 +605,6 @@ header.top{margin-bottom:16px!important}
 /* Pantry quick add (v68) */
 .pchip.pq{cursor:pointer;padding:7px 13px;font:inherit;font-size:.9rem;color:var(--fg);opacity:.85}
 .pchip.pq.on{opacity:1;background:color-mix(in srgb,var(--c,var(--sec)) 35%,transparent);border-color:var(--c,var(--sec));font-weight:600}
+/* v71: Medical bars warm gold, not olive (gold over teal looked green) */
+:root:not([data-theme="light"])[data-sec="medical"] header.top{background:linear-gradient(180deg,color-mix(in srgb,var(--sec) 30%,#2b2213),color-mix(in srgb,var(--sec) 12%,#1e180e))!important}
+:root:not([data-theme="light"])[data-sec="medical"] .subtabs{background:color-mix(in srgb,#2b2213 88%,var(--sec) 12%)!important}
