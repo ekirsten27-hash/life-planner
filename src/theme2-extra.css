@@ -360,3 +360,6 @@ header.top #title{color:color-mix(in srgb,var(--sec) 55%,var(--fg))}
 .svc-next h3{margin:2px 0}
 .svc-est .t{opacity:.75;font-style:italic}
 .svc-est .datebox{opacity:.6}
+.sync-status{padding:12px 14px;border-radius:14px;background:rgba(95,227,166,.10);border:1px solid rgba(95,227,166,.35);display:flex;flex-direction:column;gap:4px}
+.sync-status.off{background:rgba(255,180,120,.10);border-color:rgba(255,180,120,.4)}
+.sync-status .t{font-weight:600}

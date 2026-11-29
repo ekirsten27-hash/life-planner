@@ -533,6 +533,9 @@ header.top #title{color:color-mix(in srgb,var(--sec) 55%,var(--fg))}
 .svc-next h3{margin:2px 0}
 .svc-est .t{opacity:.75;font-style:italic}
 .svc-est .datebox{opacity:.6}
+.sync-status{padding:12px 14px;border-radius:14px;background:rgba(95,227,166,.10);border:1px solid rgba(95,227,166,.35);display:flex;flex-direction:column;gap:4px}
+.sync-status.off{background:rgba(255,180,120,.10);border-color:rgba(255,180,120,.4)}
+.sync-status .t{font-weight:600}
 </style>
 
 </head>
@@ -2999,6 +3002,8 @@ async function driveRestore(){
   const obj = await (await gFetch("https://www.googleapis.com/drive/v3/files/"+f.id+"?alt=media")).json();
   toastBtn("Replace everything on this phone with the Drive backup from "+niceY(f.modifiedTime.slice(0,10))+"?", "Restore", async () => { try { await LP_IMPORT(obj); toast("Restored from Google Drive"); } catch(e){ toast("Couldn't restore that backup."); } });
 }
+function whenLocal(iso){ const d = new Date(iso); if (isNaN(d)) return ""; const t = d.toLocaleTimeString("en-ZA",{hour:"2-digit",minute:"2-digit"});
+  const day = ymd(d); return day === todayStr() ? "today at "+t : niceY(day)+" at "+t; }
 const lastDrive = () => { try { return localStorage.getItem("lp-gdrive"); } catch(e){ return null; } };
 const gErr = e => gHelp(e);
 function gHelp(e){
@@ -3077,11 +3082,17 @@ function googleCard(){
         gToken().then(() => { toast("Connected to Google"); render(); }).catch(gErr); }}, on ? "Reconnect" : "Connect"),
       on ? h("button",{class:"btn ghost",type:"button",onclick:()=>{ try { localStorage.removeItem("lp-gon"); } catch(e){} G.token = null; toast("Disconnected. Reminders open Google Calendar again."); render(); }},"Disconnect") : null),
     on ? [
-      h("div",{class:"row"},
-        h("button",{class:"btn",type:"button",onclick:()=>driveBackup().catch(gErr)},"Back up to Drive now"),
-        h("button",{class:"btn ghost",type:"button",onclick:()=>driveRestore().catch(gErr)},"Restore from Drive")),
-      h("div",{class:"muted small"}, ld ? "Last Drive backup: "+niceY(ld.slice(0,10))+" at "+ld.slice(11,16)+" UTC. The app also backs up by itself once a day while you use it." : "No Drive backup yet.")
-    ] : null);
+      h("div",{class:"sync-status"},
+        h("div",{class:"t"}, "✓ This device is connected"),
+        h("div",{class:"small"}, ld ? "Last synced "+whenLocal(ld)+"." : "Not synced yet. Tap Sync now."),
+        h("div",{class:"small muted"},"Sync brings in what you added on your other device and sends up what you added here. Do it on both devices: on the one where you added things first, then on the other."),
+        h("button",{class:"btn primary",type:"button",style:"margin-top:8px",onclick:()=>gSync(true).then(() => render())},"⟳ Sync now")),
+      h("details",{class:"small"}, h("summary",null,"More options"),
+        h("div",{class:"row",style:"margin-top:8px"},
+          h("button",{class:"btn ghost",type:"button",onclick:()=>driveRestore().catch(gErr)},"Replace this device with the Drive copy")),
+        h("div",{class:"muted small"},"Only use this if something went wrong. Sync now is the normal way."))
+    ] : h("div",{class:"sync-status off"}, h("div",{class:"t"},"✗ This device isn't connected yet"),
+        h("div",{class:"small"}, id ? "Tap Connect above and sign in with the same Gmail you use on your other device." : "Paste the same Client ID you used on your other device, then tap Connect.")));
 }
 const _viewBackup = viewBackup;
 viewBackup = function(){ const out = _viewBackup(); return [googleCard()].concat(out); };
@@ -4206,6 +4217,12 @@ addEventListener("lp-change", () => {
   setSync("pending"); clearTimeout(SY.timer); SY.timer = setTimeout(() => gSync(false), 6000);
 });
 document.addEventListener("visibilitychange", () => { if (syncReady() && hasToken()) gSync(false); });
+// On opening the app, offer a one-tap sync (Google needs a tap to sign in again).
+let syncAsked = false;
+function offerSync(){ if (syncAsked || !syncReady() || hasToken() || SY.busy) return; syncAsked = true;
+  toastBtn("Get the latest from your other device?", "Sync", () => gSync(true)); }
+setTimeout(offerSync, 2500);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !hasToken()){ syncAsked = false; setTimeout(offerSync, 1200); } });
 const SYNC_ICON = {
   ok:'<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5H7z"/><path d="M9.5 13.5l2 2 3.5-4"/>',
   pending:'<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5H7z"/><path d="M12 16v-5M9.8 13l2.2-2.2 2.2 2.2"/>',
@@ -5001,7 +5018,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129095601";
+const APP_VERSION = "20261129100135";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
