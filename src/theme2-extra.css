@@ -342,3 +342,12 @@ header.top #title{color:color-mix(in srgb,var(--sec) 55%,var(--fg))}
 .arr-btn:disabled{opacity:.25}
 .sub-arrange{flex:none;min-width:40px;border:0;background:none;color:var(--sec);font-size:1.1rem;cursor:pointer;padding:6px 10px}
 .subtabs .sub-arrange{position:sticky;right:0;background:linear-gradient(90deg,transparent,rgba(8,26,36,.95) 35%);border-radius:0 999px 999px 0;padding-left:18px}
+/* own fields */
+.xf-box{display:flex;flex-direction:column;gap:8px;border-top:1px dashed rgba(255,255,255,.15);padding-top:10px}
+.xf-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 40px;gap:6px;align-items:center}
+.xf-row input{min-width:0}
+.xf-add{align-self:flex-start}
+.extra-dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 0;font-size:.85rem}
+.extra-dl dt{color:var(--muted,#9fb8b3)}
+.extra-dl dd{margin:0;overflow-wrap:anywhere}
+.xf-row input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.35);color:var(--fg);font:inherit;outline:none}.xf-row input:focus{border-color:var(--sec)}

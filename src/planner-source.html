@@ -545,6 +545,7 @@ function viewMedical(){
         h("div",{class:"grow"}, h("div",{class:"t"}, r.title),
           h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip"},r.type), r.date ? niceY(r.date) : null, r.expires ? h("span",{class: r.expires < todayStr() ? "chip bad" : "chip warn"},"Expires "+niceY(r.expires)) : null),
           r.text ? h("div",{class:"small",style:"margin-top:4px;white-space:pre-wrap"}, r.text) : null,
+          extraView(r),
           r.assetId ? h("a",{class:"file small",href:"/_blob/"+r.assetId,target:"_blank",rel:"noopener"},"Open "+(r.assetName||"file")) : null),
         h("button",{class:"btn ghost small",type:"button",onclick:()=>editRecord(r)},"Edit"))))
       : h("div",{class:"empty"},"Scripts, doctor's notes, test results and doctors' details go here. You can attach a photo.")),
@@ -692,6 +693,7 @@ function viewDaughter(){
         h("div",{class:"grow"}, h("div",{class:"t"},s.title),
           h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip"},s.type), s.date ? niceY(s.date) : null, s.amount ? "R "+s.amount : null, s.type==="Invoice" ? h("span",{class: s.paid ? "chip ok" : "chip warn"}, s.paid ? "Paid" : "Not paid") : null),
           s.text ? h("div",{class:"small",style:"margin-top:4px;white-space:pre-wrap"},s.text) : null,
+          extraView(s),
           s.assetId ? h("a",{class:"file small",href:"/_blob/"+s.assetId,target:"_blank",rel:"noopener"},"Open "+(s.assetName||"file")) : null),
         h("button",{class:"btn ghost small",type:"button",onclick:()=>editSchool(s)},"Edit"))))
       : h("div",{class:"empty"},"Invoices, newsletters and important notices. Snap a photo of the paper ones.")),
@@ -1228,6 +1230,7 @@ function viewDocuments(){
           h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip"},d.cat), d.number ? h("span",{style:"user-select:all"},d.number) : null,
             d.expires ? h("span",{class: n < 0 ? "chip bad" : n <= 60 ? "chip warn" : "chip ok"}, n < 0 ? "Expired "+niceY(d.expires) : "Expires "+niceY(d.expires)) : null),
           d.notes ? h("div",{class:"small",style:"margin-top:4px;white-space:pre-wrap"},d.notes) : null,
+          extraView(d),
           d.assetId ? h("a",{class:"file small",href:"/_blob/"+d.assetId,target:"_blank",rel:"noopener"},"Open "+(d.assetName||"file")) : null),
         h("button",{class:"btn ghost small",type:"button",onclick:()=>editDoc(d)},"Edit")); }))
       : h("div",{class:"empty"},"Start with your ID, medical aid card, Lienke's birth certificate and the car's registration papers."))
@@ -1352,14 +1355,14 @@ function viewZubi(){
     h("div",{class:"card"},
       sectionHead(name, h("button",{class:"btn ghost",type:"button",onclick:editPet},"Edit")),
       h("div",{class:"row small muted",style:"gap:12px"}, z.breed||null, z.dob ? "Born "+niceY(z.dob) : null, z.weight ? z.weight+" kg" : null),
-      z.vet || z.vetPhone ? h("div",{class:"small"}, "Vet: "+[z.vet, z.vetPhone].filter(Boolean).join(" · ")) : h("div",{class:"empty"},"Add his vet's name and number.")),
+      z.vet || z.vetPhone ? h("div",{class:"small"}, "Vet: "+[z.vet, z.vetPhone].filter(Boolean).join(" · ")) : h("div",{class:"empty"},"Add his vet's name and number."), extraView(z)),
     meds.length ? h("div",{class:"grid2"}, meds.map(medCard)) : null,
     h("div",{class:"grid2"}, dueBox("Vaccination","Vaccinations (yearly)"), dueBox("Deworming","Deworming (every 3 months)"), dueBox("Tick and flea","Tick and flea (monthly)")),
     h("div",{class:"card"},
       sectionHead("Log", h("span",{class:"muted small"}, R(cost)+" spent in "+yr)),
       logs.length ? h("div",{class:"list"}, logs.slice(0,40).map(l => h("div",{class:"item"},
         h("div",{class:"datebox"}, h("b",null,parse(l.date).getDate()), h("span",null,MON[parse(l.date).getMonth()])),
-        h("div",{class:"grow"}, h("div",{class:"t"}, l.type), l.notes ? h("div",{class:"small muted"}, l.notes) : null),
+        h("div",{class:"grow"}, h("div",{class:"t"}, l.type), l.notes ? h("div",{class:"small muted"}, l.notes) : null, extraView(l)),
         l.cost ? h("b",{style:"font-variant-numeric:tabular-nums"},R(l.cost)) : null,
         l.assetId ? h("a",{class:"file small",href:"/_blob/"+l.assetId,target:"_blank",rel:"noopener"},"Open "+(l.assetName||"file")) : null,
         h("button",{class:"btn ghost small",type:"button",onclick:()=>editPetLog(l)},"Edit"))))

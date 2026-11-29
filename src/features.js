@@ -1590,7 +1590,7 @@ function viewSell(){
       h("div",{class:"stat"}, h("b",null, R(sum(open.map(x => x.price)))), h("span",{class:"muted small"},"asking")),
       h("div",{class:"stat"}, h("b",null, R(sum(sold.map(x => x.soldFor)))), h("span",{class:"muted small"},"made so far"))),
     open.length ? h("div",{class:"list"}, open.map(x => h("div",{class:"item sell-row"}, sellThumb(x),
-      h("div",{class:"grow"}, h("div",{class:"t"}, x.title), h("div",{class:"small muted"}, [x.price ? R(x.price) : null, x.where].filter(Boolean).join(" · ")),
+      h("div",{class:"grow"}, h("div",{class:"t"}, x.title), h("div",{class:"small muted"}, [x.price ? R(x.price) : null, x.where].filter(Boolean).join(" · ")), extraView(x),
         h("span",{class:"chip"+(x.status === "Listed" ? " ok" : "")}, x.status || "Still to list")),
       h("div",{class:"sell-act"},
         x.status !== "Listed" ? h("button",{type:"button",class:"btn small",onclick:()=>put(x.id, {...x, status:"Listed", listed:todayStr(), kind:"sale"})},"Listed") : null,
@@ -1604,7 +1604,7 @@ function viewSell(){
       h("input",{type:"checkbox",class:"check","aria-label":"Got it: "+w.title,onchange:async()=>{ await put(w.id, {...w, bought:todayStr(), kind:"wish"}); celebrate("Enjoy your "+w.title+"!"); }}),
       h("div",{class:"grow"}, h("div",{class:"t"}, w.title), h("div",{class:"small muted"}, [w.price ? R(w.price) : null, w.for && w.for !== "Me" ? "for "+w.for : null, w.want].filter(Boolean).join(" · ")),
         w.link && /^https:\/\//.test(w.link) ? h("a",{class:"file small",href:w.link,target:"_blank",rel:"noopener"},"Open link") : null,
-        w.notes ? h("div",{class:"small"}, w.notes) : null),
+        w.notes ? h("div",{class:"small"}, w.notes) : null, extraView(w)),
       h("div",{class:"sell-act"},
         w.price ? h("button",{type:"button",class:"btn small",onclick:async()=>{ const id = "goal-"+uid(); await put(id, {kind:"goal", name:w.title, target:Number(w.price), saved:0}); toast("Savings goal added under Money"); }},"Save for it") : null,
         h("button",{type:"button",class:"btn ghost small",onclick:()=>editWish(w)},"Edit")))))
@@ -2106,6 +2106,7 @@ editCar = function(id, isNew){
     {k:"licence",l:"Licence disc expiry",t:"date"},
     {k:"svcMonths",l:"Service every … months",t:"number",min:1,def:12},
     {k:"svcKm",l:"Service every … km",t:"number",min:1000,def:15000,help:"Check the service book. 15 000 km or 12 months is common."},
+    {k:"colour",l:"Colour",ph:"e.g. White"}, {k:"vin",l:"VIN number"}, {k:"engine",l:"Engine number"},
     {k:"insurer",l:"Insurer and policy number"}, {k:"roadside",l:"Roadside assistance number"}
   ], c, async o => { const nid = isNew ? (items.get("car") ? "car-"+uid() : "car") : id; await put(nid, {...c, ...o, kind:"car", added:c.added || new Date().toISOString()}); if (isNew){ lsSet("lp-car", nid); toast("Car added"); } },
   !isNew && carIds().length > 1 ? h("button",{type:"button",class:"btn danger",onclick:async()=>{ $("#dlg").close(); const logs = all("carlog").filter(l => (l.carId||"car") === id); await del(id); for (const l of logs) await del(l.id); lsSet("lp-car", carIds().find(x => x !== id) || "car"); toast("Removed "+carLabel(id)); }},"Remove this car") : null);
@@ -2149,8 +2150,9 @@ function carBase(){
       sectionHead(carLabel(id), h("button",{class:"btn ghost",type:"button",onclick:()=>editCar(id)},"Edit")),
       c.assetId ? h("button",{type:"button",class:"car-photo",onclick:()=>openAttachment(c.assetId, c.assetName || carLabel(id))}, carPic(c, ""))
         : h("label",{class:"btn small car-photo-add"}, h("input",{type:"file",accept:"image/*",hidden:true,onchange:async ev=>{ const f = ev.target.files && ev.target.files[0]; if (!f) return; const aid = "f"+uid(); await LP_FILES.put(aid, f); await put(id, {...(items.get(id)||{}), assetId:aid, assetName:f.name, kind:"car"}); toast("Photo added"); }}), "📷 Add a photo of this car"),
-      c.make || c.reg ? h("div",{class:"row small muted",style:"gap:12px"}, [c.nick && c.make ? c.make+(c.model?" "+c.model:"") : null, c.reg ? "Reg "+c.reg : null, c.km ? fmt(c.km)+" km" : null, c.insurer ? "Insured with "+c.insurer : null].filter(Boolean).map(x => h("span",null,x)))
-        : h("div",{class:"empty"},"Add the car's details: make, registration, licence disc date and service interval.")),
+      c.make || c.reg ? h("div",{class:"row small muted",style:"gap:12px"}, [c.nick && c.make ? c.make+(c.model?" "+c.model:"") : null, c.colour || null, c.reg ? "Reg "+c.reg : null, c.km ? fmt(c.km)+" km" : null].filter(Boolean).map(x => h("span",null,x)))
+        : h("div",{class:"empty"},"Add the car's details: make, registration, licence disc date and service interval."),
+      extraView({extra:[c.vin ? {l:"VIN", v:c.vin} : null, c.engine ? {l:"Engine number", v:c.engine} : null, c.insurer ? {l:"Insurance", v:c.insurer} : null, c.roadside ? {l:"Roadside assistance", v:c.roadside} : null].filter(Boolean).concat(c.extra || [])})),
     h("div",{class:"grid2"},
       h("div",{class:"card"}, h("div",{class:"eyebrow"},"Next service"),
         h("h3",null, svcDate ? nice(svcDate) : "Log the last service"),
@@ -2165,7 +2167,7 @@ function carBase(){
       sectionHead("Log", h("span",{class:"muted small"}, R(spentYr)+" spent in "+yr)),
       logs.length ? h("div",{class:"list"}, logs.slice(0,40).map(l => h("div",{class:"item"},
         h("div",{class:"datebox"}, h("b",null,parse(l.date).getDate()), h("span",null,MON[parse(l.date).getMonth()])),
-        h("div",{class:"grow"}, h("div",{class:"t"}, l.type+(l.where?" · "+l.where:"")), h("div",{class:"small muted"}, [l.km ? l.km+" km" : null, l.notes].filter(Boolean).join(" · "))),
+        h("div",{class:"grow"}, h("div",{class:"t"}, l.type+(l.where?" · "+l.where:"")), h("div",{class:"small muted"}, [l.km ? l.km+" km" : null, l.notes].filter(Boolean).join(" · ")), extraView(l)),
         l.assetId ? attThumb(l.assetId, l.assetName || "photo") : null,
         l.cost ? h("b",{style:"font-variant-numeric:tabular-nums"},R(l.cost)) : null,
         h("button",{class:"btn ghost small",type:"button",onclick:()=>editCarLog(l)},"Edit"))))
@@ -2292,3 +2294,27 @@ viewSettings = function(){
   return out;
 };
 VIEWS.settings = viewSettings;
+
+
+/* ===== Your own extra fields on any form (e.g. VIN, engine number) ===== */
+function extraView(x){
+  const ex = ((x && x.extra) || []).filter(e => e && (e.l || e.v)); if (!ex.length) return null;
+  return h("dl",{class:"extra-dl"}, ex.map(e => [h("dt",null, e.l || "Note"), h("dd",{style:"user-select:all"}, e.v || "")]));
+}
+const NO_EXTRA = /PIN|times$|^Which item|^Price of|After the visit|Sold:|odometer|Odometer|Daily dose|Emergency card|^Add to |Add money|Budget|Gentle|Your daughter/i;
+const _openForm9 = openForm;
+openForm = function(title, fields, init, onSave, extra){
+  const keys = (fields || []).map(f => f.k);
+  const use = (fields || []).length >= 3 && keys.some(k => ["title","make","name","nick","idea","type","aidName","cat"].includes(k)) && !NO_EXTRA.test(title || "") && !(fields || []).some(f => f.t === "scale");
+  if (!use) return _openForm9(title, fields, init, onSave, extra);
+  let box;
+  const collect = () => box ? [...box.querySelectorAll(".xf-row")].map(r => ({l:r.querySelector(".xf-l").value.trim(), v:r.querySelector(".xf-v").value.trim()})).filter(e => e.l || e.v) : [];
+  _openForm9(title, fields, init, o => onSave({...o, extra:collect()}), extra);
+  const f = $("#dlg-form"), rowFor = (e) => { const r = h("div",{class:"xf-row"},
+      h("input",{class:"xf-l",type:"text",placeholder:"Name, e.g. VIN",value:e.l || "","aria-label":"Field name"}),
+      h("input",{class:"xf-v",type:"text",placeholder:"Value",value:e.v || "","aria-label":"Field value"}),
+      h("button",{type:"button",class:"arr-btn","aria-label":"Remove this field",onclick:()=>r.remove()},"✕")); return r; };
+  box = h("div",{class:"xf-box"}, h("div",{class:"eyebrow"},"Your own fields"), ((init && init.extra) || []).map(rowFor),
+    h("button",{type:"button",class:"btn ghost small xf-add",onclick:ev=>{ const r = rowFor({}); ev.target.before(r); r.querySelector(".xf-l").focus(); }},"+ Add a field"));
+  const btns = [...f.children].reverse().find(n => n.classList && n.classList.contains("row")); if (btns) btns.before(box); else f.append(box);
+};
