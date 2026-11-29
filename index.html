@@ -5118,7 +5118,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261129125533";
+const APP_VERSION = "20261129125638";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -5166,27 +5166,70 @@ function arrangeList(title, note, list, opts, onSave, onReset){
   };
   draw(); f.onsubmit = e => e.preventDefault(); $("#dlg").showModal();
 }
-// Tabs inside each page
-const tabPref = page => { try { return JSON.parse(lsGet("lp-taborder-"+page, "null")); } catch(e){ return null; } };
+// Tabs inside each page: rename, hide, reorder and add your own (synced)
+const tabPref = page => { const d = items.get("tabs-"+page); if (d) return d; try { return JSON.parse(lsGet("lp-taborder-"+page, "null")); } catch(e){ return null; } };
+const saveTabPref = (page, p) => put("tabs-"+page, {...p, kind:"tabprefs"});
 const _subTabs2 = subTabs;
 subTabs = function(out, page, tabs, classify){
-  const pref = tabPref(page); let use = tabs;
-  if (pref && Array.isArray(pref.order)){
-    const byK = Object.fromEntries(tabs.map(t => [t[0], t]));
-    use = pref.order.filter(k => byK[k]).map(k => byK[k]).concat(tabs.filter(t => !pref.order.includes(t[0])));
-    const hidden = pref.hidden || []; const vis = use.filter(t => !hidden.includes(t[0])); if (vis.length) use = vis;
-  }
-  const kept = _subTabs2(out, page, use, classify);
+  const pref = tabPref(page) || {}, labels = pref.labels || {}, custom = (pref.custom || []).map(c => [c.k, c.label]);
+  const base = tabs.concat(custom);
+  let use = base;
+  if (Array.isArray(pref.order)){ const byK = Object.fromEntries(base.map(t => [t[0], t])); use = pref.order.filter(k => byK[k]).map(k => byK[k]).concat(base.filter(t => !pref.order.includes(t[0]))); }
+  const hidden = pref.hidden || []; const vis = use.filter(t => !hidden.includes(t[0])); if (vis.length) use = vis;
+  use = use.map(([k, l]) => [k, labels[k] || l]);
+  const extra = custom.map(([k, l]) => customTabCard(page, k, labels[k] || l));
+  const cls = (el, i) => (el instanceof Element && el.dataset.ctab) ? el.dataset.ctab : classify(el, i);
+  const kept = _subTabs2([].concat(out, extra), page, use, cls);
   const bar = kept.find(n => n instanceof Element && n.classList.contains("subtabs"));
-  if (bar) bar.append(h("button",{type:"button",class:"sub-arrange","aria-label":"Arrange these tabs",title:"Arrange tabs",onclick:()=>{
-    const p2 = tabPref(page) || {}, hidden = p2.hidden || [];
-    const all2 = (p2.order ? p2.order.filter(k => tabs.some(t => t[0] === k)).map(k => tabs.find(t => t[0] === k)).concat(tabs.filter(t => !p2.order.includes(t[0]))) : tabs);
-    arrangeList("Arrange tabs", "Move tabs up or down. Untick any you don't use to hide them.", all2.map(([k, l]) => ({k, label:l, on:!hidden.includes(k)})), {hide:true},
-      rows => lsSet("lp-taborder-"+page, JSON.stringify({order:rows.map(r => r.k), hidden:rows.filter(r => r.on === false).map(r => r.k)})),
-      () => { try { localStorage.removeItem("lp-taborder-"+page); } catch(e){} });
-  }}, "⇅"));
+  if (bar) bar.append(h("button",{type:"button",class:"sub-arrange","aria-label":"Edit these tabs",title:"Rename, add, hide or move tabs",onclick:()=>editTabs(page, tabs)}, "✎"));
   return kept;
 };
+function editTabs(page, tabs){
+  const pref = tabPref(page) || {}, labels = pref.labels || {}, hidden = pref.hidden || [];
+  let custom = (pref.custom || []).map(c => ({...c}));
+  const base = () => tabs.map(([k, l]) => ({k, orig:l, custom:false})).concat(custom.map(c => ({k:c.k, orig:c.label, custom:true})));
+  let rows = (() => { const b = base(), byK = Object.fromEntries(b.map(r => [r.k, r]));
+    const ord = Array.isArray(pref.order) ? pref.order.filter(k => byK[k]).map(k => byK[k]).concat(b.filter(r => !pref.order.includes(r.k))) : b;
+    return ord.map(r => ({...r, name:labels[r.k] || r.orig, on:!hidden.includes(r.k)})); })();
+  const f = $("#dlg-form"); f.onsubmit = e => e.preventDefault();
+  const draw = () => f.replaceChildren(h("h2",null,"Edit tabs"),
+    h("p",{class:"muted small"},"Tap a name to rename it. Untick to hide a tab (nothing is deleted, tick it again to bring it back). Use the arrows to move tabs, or add your own tab for notes and files."),
+    h("div",{class:"fe-list"}, rows.map((r, i) => h("div",{class:"fe-row"+(r.on ? "" : " off")},
+      h("input",{type:"checkbox",class:"check",checked:r.on,"aria-label":"Show "+r.name,onchange:e=>{ if (!e.target.checked && rows.filter(x => x.on).length <= 1){ e.target.checked = true; toast("Keep at least one tab."); return; } r.on = e.target.checked; draw(); }}),
+      h("input",{type:"text",class:"fe-name",value:r.name,"aria-label":"Name for "+r.orig,oninput:e=>{ r.name = e.target.value; }}),
+      h("button",{type:"button",class:"arr-btn","aria-label":"Move up",disabled:i===0,onclick:()=>{ [rows[i-1], rows[i]] = [rows[i], rows[i-1]]; draw(); }},"↑"),
+      h("button",{type:"button",class:"arr-btn","aria-label":"Move down",disabled:i===rows.length-1,onclick:()=>{ [rows[i+1], rows[i]] = [rows[i], rows[i+1]]; draw(); }},"↓")))),
+    h("button",{type:"button",class:"btn ghost small",style:"margin-top:6px",onclick:()=>{ const k = "c-"+uid(); custom.push({k, label:"New tab"}); rows.push({k, orig:"New tab", custom:true, name:"", on:true}); draw(); const ins = f.querySelectorAll(".fe-name"); ins[ins.length-1].focus(); }},"+ Add a tab"),
+    h("div",{class:"row",style:"justify-content:space-between;margin-top:10px;flex-wrap:wrap;gap:6px"},
+      h("button",{type:"button",class:"btn ghost small",onclick:async()=>{ $("#dlg").close(); await saveTabPref(page, {custom, hidden:custom.map(c => c.k)}); try { localStorage.removeItem("lp-taborder-"+page); } catch(e){} toast("Tabs are back to the original. Your own tabs are hidden, not deleted."); }},"Reset to original"),
+      h("div",{class:"row",style:"gap:6px"},
+        h("button",{type:"button",class:"btn",onclick:()=>$("#dlg").close()},"Cancel"),
+        h("button",{type:"button",class:"btn primary",onclick:async()=>{
+          const lab = {}; rows.forEach(r => { const n = (r.name || "").trim(); if (r.custom){ const c = custom.find(c => c.k === r.k); if (c) c.label = n || "My tab"; } else if (n && n !== r.orig) lab[r.k] = n; });
+          $("#dlg").close();
+          await saveTabPref(page, {order:rows.map(r => r.k), hidden:rows.filter(r => !r.on).map(r => r.k), labels:lab, custom});
+          try { localStorage.removeItem("lp-taborder-"+page); } catch(e){} toast("Tabs saved"); }},"Save"))));
+  draw(); $("#dlg").showModal();
+}
+function editTabNote(page, tab, n){
+  openForm(n ? "Edit" : "Add", [
+    {k:"title",l:"Title",req:true}, {k:"date",l:"Date",t:"date",def:todayStr()},
+    {k:"text",l:"Notes",t:"textarea"}, {k:"file",l:n && n.assetId ? "Replace photo or PDF" : "Photo or PDF (optional)",t:"file"}
+  ], n, async o => { await put(n ? n.id : "tabnote-"+uid(), {...(n||{}), ...o, page, tab, kind:"tabnote"}); },
+  n ? h("button",{type:"button",class:"btn danger",onclick:()=>{ $("#dlg").close(); del(n.id); }},"Delete") : null);
+}
+function customTabCard(page, tab, label){
+  const notes = all("tabnote").filter(n => n.page === page && n.tab === tab).sort((a,b) => (b.date||"").localeCompare(a.date||""));
+  const card = h("div",{class:"card"},
+    sectionHead(label, h("button",{class:"btn ghost small",type:"button",onclick:()=>editTabNote(page, tab, null)},"+ Add")),
+    notes.length ? h("div",{class:"list"}, notes.map(n => h("div",{class:"item"},
+      n.assetId ? attThumb(n.assetId, n.assetName || n.title || "file") : null,
+      h("div",{class:"grow"}, h("div",{class:"t"}, n.title), n.date ? h("div",{class:"small muted"}, niceY(n.date)) : null, n.text ? h("div",{class:"small",style:"white-space:pre-wrap"}, n.text) : null, extraView(n)),
+      h("button",{class:"btn ghost small",type:"button",onclick:()=>editTabNote(page, tab, n)},"Edit"))))
+      : h("div",{class:"empty"},"Your own tab. Add notes, photos or files here."));
+  card.dataset.ctab = tab; card.dataset.tab = tab;
+  return card;
+}
 // Bottom bar: pick 3 and their order (Today stays in the middle)
 function arrangeBar(){
   const cur = getTabs(), pool = TAB_CHOICES.filter(v => v !== "today" && VIEWS[v]);
@@ -5500,6 +5543,7 @@ function severalTarget(){
   if (pg === "daughter" && sub === "school") return {what:"school items", make:f => ({id:"school-"+uid(), kind:"school", type:"Other", title:fileTitle(f), date:t, paid:false})};
   if (pg === "zubi" && (sub === "log" || sub === "docs")) return {what:"entries", make:f => ({id:"petlog-"+uid(), kind:"petlog", type:"Other", date:t, notes:fileTitle(f)})};
   if (pg === "sell" && (sub === "sell" || !sub)) return {what:"items", make:f => ({id:"sale-"+uid(), kind:"sale", title:fileTitle(f), status:"Still to list"})};
+  if (sub && sub.startsWith("c-")) return {what:"files", make:f => ({id:"tabnote-"+uid(), kind:"tabnote", page:pg, tab:sub, title:fileTitle(f), date:t})};
   if (pg === "car" && sub === "log") return {what:"slips or receipts", make:f => ({id:"carlog-"+uid(), kind:"carlog", carId:activeCar(), type:"Other", date:t, notes:fileTitle(f)})};
   return null;
 }
