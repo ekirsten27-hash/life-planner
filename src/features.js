@@ -3541,3 +3541,21 @@ viewSettings = function(){
   return out;
 };
 VIEWS.settings = viewSettings;
+
+/* ===== v86: empty spots show one short line and one button ===== */
+const _enhanceEmpty = enhanceView;
+enhanceView = function(root){
+  _enhanceEmpty(root);
+  if (!simpleOn()) return;
+  const add = [...document.querySelectorAll("#hdr-action button, section.view .card > .row button, section.view > .row button")].find(b => /^\s*\+?\s*Add\b/i.test(b.textContent) || /^\+ /.test(b.textContent.trim()));
+  root.querySelectorAll(".empty").forEach(e => {
+    if (e.dataset.simple) return; e.dataset.simple = "1";
+    const txt = e.textContent.trim(); if (!txt) return;
+    const first = (txt.match(/^.*?[.!?](\s|$)/) || [txt])[0].trim();
+    const cardAdd = e.closest(".card") && [...e.closest(".card").querySelectorAll("button")].find(b => b !== e && /^\s*\+/.test(b.textContent));
+    const target = cardAdd || add;
+    e.classList.add("empty-simple"); e.title = txt;
+    e.replaceChildren(h("span",null, first.length > 90 ? first.slice(0, 88) + "…" : first),
+      target && !e.querySelector("button") ? h("button",{type:"button",class:"btn primary small",onclick:()=>target.click()}, "＋ Add") : null);
+  });
+};

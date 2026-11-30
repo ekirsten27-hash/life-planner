@@ -631,3 +631,6 @@ html.lp-calm[data-sec="today"] section.view > .row{display:none}
 html.lp-calm section.view{gap:22px}
 html.lp-calm .card{padding:20px!important}
 html.lp-calm .list > .item{border-color:color-mix(in srgb,var(--line) 50%,transparent)!important}
+/* v86: colour dots on Today so you see what each thing is */
+:root[data-sec="today"] .list > .item[class*=" c-"] > .grow > .t::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:8px;box-shadow:0 0 8px var(--c);vertical-align:middle;position:relative;top:-1px}
+.empty-simple{display:flex;flex-direction:column;align-items:flex-start;gap:10px}

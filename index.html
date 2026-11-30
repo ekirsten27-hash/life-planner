@@ -804,6 +804,9 @@ html.lp-calm[data-sec="today"] section.view > .row{display:none}
 html.lp-calm section.view{gap:22px}
 html.lp-calm .card{padding:20px!important}
 html.lp-calm .list > .item{border-color:color-mix(in srgb,var(--line) 50%,transparent)!important}
+/* v86: colour dots on Today so you see what each thing is */
+:root[data-sec="today"] .list > .item[class*=" c-"] > .grow > .t::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:8px;box-shadow:0 0 8px var(--c);vertical-align:middle;position:relative;top:-1px}
+.empty-simple{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 </style>
 
 </head>
@@ -5341,7 +5344,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261130205108";
+const APP_VERSION = "20261130205720";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -6522,6 +6525,24 @@ viewSettings = function(){
   return out;
 };
 VIEWS.settings = viewSettings;
+
+/* ===== v86: empty spots show one short line and one button ===== */
+const _enhanceEmpty = enhanceView;
+enhanceView = function(root){
+  _enhanceEmpty(root);
+  if (!simpleOn()) return;
+  const add = [...document.querySelectorAll("#hdr-action button, section.view .card > .row button, section.view > .row button")].find(b => /^\s*\+?\s*Add\b/i.test(b.textContent) || /^\+ /.test(b.textContent.trim()));
+  root.querySelectorAll(".empty").forEach(e => {
+    if (e.dataset.simple) return; e.dataset.simple = "1";
+    const txt = e.textContent.trim(); if (!txt) return;
+    const first = (txt.match(/^.*?[.!?](\s|$)/) || [txt])[0].trim();
+    const cardAdd = e.closest(".card") && [...e.closest(".card").querySelectorAll("button")].find(b => b !== e && /^\s*\+/.test(b.textContent));
+    const target = cardAdd || add;
+    e.classList.add("empty-simple"); e.title = txt;
+    e.replaceChildren(h("span",null, first.length > 90 ? first.slice(0, 88) + "…" : first),
+      target && !e.querySelector("button") ? h("button",{type:"button",class:"btn primary small",onclick:()=>target.click()}, "＋ Add") : null);
+  });
+};
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }
