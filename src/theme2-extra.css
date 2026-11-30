@@ -682,3 +682,15 @@ html.lp-simple[data-page="car"] .flip-row{display:none}
 .wo-bar i{display:block;height:100%;background:var(--sec);transition:width .4s}
 .wo-step{font-family:var(--display);font-size:1.8rem;text-align:center}
 .wo-clock{font-size:3.4rem;font-weight:700;text-align:center;color:var(--sec);margin:8px 0}
+/* v93 Mind */
+.brain-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;cursor:pointer;padding:12px 0;border-bottom:1px solid var(--line)}
+.brain-row:last-child{border-bottom:0}
+.g-text{font-family:var(--display);font-size:1.5rem;text-align:center;min-height:5.5em;display:flex;align-items:center;justify-content:center;padding:0 8px;line-height:1.35}
+.g-orb{width:70px;height:70px;margin:8px auto;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--sec) 55%,transparent),transparent 70%);animation:breathe 6s ease-in-out infinite}
+.b-wrap{position:relative;height:240px;display:flex;align-items:center;justify-content:center}
+.b-orb{position:absolute;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--sec) 70%,#fff 10%),color-mix(in srgb,var(--sec) 25%,transparent) 70%);box-shadow:0 0 40px -6px var(--sec);transition:transform 4s ease-in-out}
+.b-orb.in{transform:scale(1.9)}
+.b-orb.hold{transform:scale(1.9);transition:transform .2s}
+.b-orb.out{transform:scale(1);transition:transform 6s ease-in-out}
+.b-word{position:relative;font-family:var(--display);font-size:1.6rem;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.c-mind .move-quick{grid-template-columns:repeat(3,1fr)}

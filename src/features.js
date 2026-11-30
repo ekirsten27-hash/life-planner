@@ -1952,7 +1952,7 @@ viewMore = function(){
     ["Money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"]]],
     ["Home", [["car","car","Services, licence, km"],["documents","documents","IDs, cards, papers"]]],
     ["Food", [["pantry","cooking","What I have, and what I can make"],["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]]],
-    ["Me", [["glance","calendar","The next 7 days"],["week","week","How last week went"],["move","move","Walks, workouts, weekly goal"],["review","week","How the month went"],["passwords","passwords","Locked password vault"]]],
+    ["Me", [["glance","calendar","The next 7 days"],["week","week","How last week went"],["move","move","Walks, workouts, weekly goal"],["mind","mind","Breathe, meditate, rewire your brain"],["review","week","How the month went"],["passwords","passwords","Locked password vault"]]],
     ["App", [["settings","today","Look, bottom bar, money lock"],["backup","documents","Sync and backup"]].concat(INBOX.items.length ? [["inbox","today", INBOX.items.length+" shared to sort"]] : [])]
   ];
   return groups.map(([g, rows]) => h("div",{class:"card more-group"}, h("div",{class:"eyebrow"}, g),
@@ -3866,3 +3866,71 @@ function viewMove(){
 }
 VIEWS.move = viewMove; TITLES.move = "Move"; UNDER_MORE.push("move"); SEC.move = "move";
 Object.assign(KIND_PAGE, {move:"move"}); Object.assign(KIND_LABEL, {move:"Activity"});
+
+/* ===== v93: Mind: breathing, short meditations, brain-rewiring practices ===== */
+const MEDITATIONS = [
+  {name:"Calm in 3", mins:3, steps:[["Sit comfortably. Let your shoulders drop.",20],["Breathe in gently through your nose…",20],["…and out slowly. No need to force it.",20],["Notice where your body touches the chair.",30],["If your mind wanders, that's fine. Come back to the breath.",40],["Notice three sounds around you.",30],["One more slow breath. Open your eyes when ready.",20]]},
+  {name:"Body scan", mins:6, steps:[["Lie or sit comfortably and close your eyes.",30],["Notice your feet. Let them soften.",40],["Your legs and hips. Let them be heavy.",40],["Your tummy. Let it rise and fall on its own.",40],["Your chest and shoulders. Let them drop.",40],["Your arms and hands. Loosen your fingers.",40],["Your jaw, cheeks and forehead. Unclench.",40],["Feel your whole body at once, resting.",50],["Take a gentle breath and slowly come back.",20]]},
+  {name:"Sleep wind-down", mins:8, steps:[["Lie down. Phone on silent and face down.",30],["Breathe slowly. Let the out-breath be a little longer.",60],["Think of one good moment from today.",60],["Let it go. Tomorrow can wait.",40],["Relax your face, then your shoulders.",60],["Picture a calm place: a forest, the sea, a garden.",90],["Notice the colours, the sounds, the air.",90],["Stay here as long as you like.",50]]}
+];
+const BRAIN = [
+  {k:"grat", emo:"🙏", name:"Three good things", sub:"Trains your brain to notice the good", fields:[{k:"a",l:"Good thing 1",req:true},{k:"b",l:"Good thing 2"},{k:"c",l:"Good thing 3"}]},
+  {k:"reframe", emo:"🔄", name:"Reframe a thought", sub:"Swap a harsh thought for a fairer one", fields:[{k:"a",l:"The thought that's bothering me",t:"textarea",req:true},{k:"b",l:"What would I say to a friend who thought this?",t:"textarea"},{k:"c",l:"A kinder, fairer way to see it",t:"textarea"}]},
+  {k:"win", emo:"🏆", name:"Today's small win", sub:"Small wins build confidence", fields:[{k:"a",l:"Something I did today, however small",req:true}]},
+  {k:"kind", emo:"💗", name:"Be kind to yourself", sub:"Self-compassion lowers stress", fields:[{k:"a",l:"What's hard right now?",t:"textarea",req:true},{k:"b",l:"A kind thing I can tell myself",t:"textarea"}]},
+  {k:"ground", emo:"🌿", name:"5-4-3-2-1 grounding", sub:"For anxious moments", fields:[{k:"a",l:"5 things I can see"},{k:"b",l:"4 things I can feel"},{k:"c",l:"3 things I can hear"},{k:"d",l:"2 things I can smell"},{k:"e",l:"1 thing I can taste"}]}
+];
+function runGuided(title, steps, onDone){
+  let i = 0, left = steps[0][1], tm = null, paused = false;
+  const f = $("#dlg-form"); f.onsubmit = e => e.preventDefault();
+  const txt = h("div",{class:"g-text"}), bar = h("div",{class:"wo-bar"}, h("i")), clock = h("div",{class:"small muted",style:"text-align:center"});
+  const pauseBtn = h("button",{type:"button",class:"btn",onclick:()=>{ paused = !paused; pauseBtn.textContent = paused ? "▶ Go" : "⏸ Pause"; }},"⏸ Pause");
+  const stop = () => clearInterval(tm);
+  const draw = () => { txt.textContent = steps[i][0]; bar.firstChild.style.width = (i/steps.length*100)+"%"; clock.textContent = (i+1)+" of "+steps.length; };
+  f.replaceChildren(h("h2",null,title), bar, h("div",{class:"g-orb"}), txt, clock,
+    h("div",{class:"row",style:"justify-content:space-between;margin-top:10px"}, h("button",{type:"button",class:"btn ghost",onclick:()=>{ stop(); $("#dlg").close(); }},"Stop"),
+      h("div",{class:"row",style:"gap:6px"}, pauseBtn, h("button",{type:"button",class:"btn",onclick:()=>{ left = 0; }},"Next ›"))));
+  draw(); $("#dlg").showModal(); $("#dlg").addEventListener("close", stop, {once:true});
+  tm = setInterval(() => { if (paused) return; left--; if (left <= 0){ i++; if (i >= steps.length){ stop(); $("#dlg").close(); onDone && onDone(); return; } left = steps[i][1]; try { chime(); } catch(e){} } draw(); }, 1000);
+}
+function runBreath(mins){
+  const f = $("#dlg-form"); f.onsubmit = e => e.preventDefault();
+  const orb = h("div",{class:"b-orb"}), word = h("div",{class:"b-word"},"Ready"); let tm = null, t0 = Date.now(), total = mins*60;
+  const phases = [["Breathe in",4],["Hold",2],["Breathe out",6]], cycle = 12;
+  const left = h("div",{class:"small muted",style:"text-align:center"});
+  const tick = () => { const s = (Date.now() - t0)/1000; if (s >= total){ clearInterval(tm); $("#dlg").close(); put("mind-"+uid(), {kind:"mind", type:"breath", mins, date:todayStr()}); celebrate("Lovely. "+mins+" calm minutes."); return; }
+    let c = s % cycle, k = 0; while (c >= phases[k][1]){ c -= phases[k][1]; k++; }
+    word.textContent = phases[k][0]; orb.className = "b-orb " + (k === 0 ? "in" : k === 1 ? "hold" : "out");
+    const r = Math.ceil(total - s); left.textContent = Math.floor(r/60)+":"+String(r%60).padStart(2,"0")+" left"; };
+  f.replaceChildren(h("h2",null,"Breathe"), h("div",{class:"b-wrap"}, orb, word), left,
+    h("p",{class:"small muted"},"Breathe gently and slowly. Don't force big breaths: with epilepsy, fast or very deep breathing can make some people feel unwell."),
+    h("div",{class:"row",style:"justify-content:flex-end"}, h("button",{type:"button",class:"btn",onclick:()=>{ clearInterval(tm); $("#dlg").close(); }},"Stop")));
+  $("#dlg").showModal(); $("#dlg").addEventListener("close", () => clearInterval(tm), {once:true});
+  tick(); tm = setInterval(tick, 250);
+}
+function doBrain(b, x){
+  openForm(b.emo+" "+b.name, b.fields, x, async o => { await put(x ? x.id : "mind-"+uid(), {...(x||{}), ...o, kind:"mind", type:b.k, date:(x && x.date) || todayStr()}); if (!x) celebrate("Done. Your brain thanks you."); },
+    x ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(x.id);}},"Delete") : null);
+}
+function mindStreak(){ let n = 0, d = todayStr(); const has = s => all("mind").some(x => x.date === s); if (!has(d)) d = addDays(d, -1); while (n < 365 && has(d)){ n++; d = addDays(d, -1); } return n; }
+function viewMind(){
+  const t = todayStr(), today = all("mind").filter(x => x.date === t), streak = mindStreak();
+  const recent = all("mind").filter(x => x.type !== "breath" && x.type !== "med").sort((a,b) => (b.date||"").localeCompare(a.date||"")).slice(0, 6);
+  const bOf = k => BRAIN.find(b => b.k === k);
+  return [
+    h("div",{class:"card c-mind"}, h("div",{class:"eyebrow"},"Today"),
+      h("div",{class:"move-big"}, today.length ? today.length+" done" : "A quiet minute?"),
+      h("div",{class:"small muted"}, streak ? "🔥 "+streak+" day"+(streak>1?"s":"")+" in a row" : "One small practice a day builds the habit.")),
+    h("div",{class:"card c-mind"}, sectionHead("Breathe"),
+      h("div",{class:"move-quick"}, [1,3,5].map(m => h("button",{type:"button",class:"btn ghost",onclick:()=>runBreath(m)}, "🌬️ "+m+" min")))),
+    h("div",{class:"card c-mind"}, sectionHead("Meditate"),
+      h("div",{class:"list"}, MEDITATIONS.map(m => h("div",{class:"item"}, h("div",{class:"grow"}, h("div",{class:"t"}, m.name), h("div",{class:"small muted"}, m.mins+" minutes · guided")),
+        h("button",{type:"button",class:"btn primary small",onclick:()=>runGuided(m.name, m.steps, () => { put("mind-"+uid(), {kind:"mind", type:"med", name:m.name, mins:m.mins, date:todayStr()}); celebrate("Well done. "+m.mins+" minutes for you."); })},"▶ Start"))))),
+    h("div",{class:"card c-mind"}, sectionHead("Rewire your brain"),
+      h("div",{class:"list"}, BRAIN.map(b => h("button",{type:"button",class:"item brain-row",onclick:()=>doBrain(b)}, h("span",{class:"rev-emo"}, b.emo), h("div",{class:"grow"}, h("div",{class:"t"}, b.name), h("div",{class:"small muted"}, b.sub)), today.some(x => x.type === b.k) ? h("span",{class:"chip ok"},"✓ today") : h("span",{class:"attn-go"},"›"))))),
+    recent.length ? h("div",{class:"card c-mind"}, sectionHead("Your notes"),
+      h("div",{class:"list"}, recent.map(x => { const b = bOf(x.type) || {emo:"✨", name:"Note", fields:[]}; return h("div",{class:"item"}, h("span",{class:"rev-emo"}, b.emo), h("div",{class:"grow"}, h("div",{class:"t"}, x.a || b.name), h("div",{class:"small muted"}, b.name+" · "+nice(x.date))), h("button",{type:"button",class:"btn ghost small",onclick:()=>doBrain(b, x)},"Open")); }))) : null
+  ];
+}
+VIEWS.mind = viewMind; TITLES.mind = "Mind"; UNDER_MORE.push("mind"); SEC.mind = "mind";
+Object.assign(KIND_PAGE, {mind:"mind"}); Object.assign(KIND_LABEL, {mind:"Mind"});

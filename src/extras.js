@@ -3,6 +3,7 @@ const SEC = {today:"today", more:"today", medical:"medical", emergency:"emergenc
   daughter:"lienke", money:"money", car:"car", cooking:"cooking", meals:"cooking", zubi:"zubi", documents:"documents", backup:"documents", week:"week", passwords:"passwords"};
 const CAT_SEC = {Meds:"medical", Vaccination:"lienke", Birthday:"week", Appointment:"calendar", Important:"documents", Car:"car", Money:"money", Zubi:"zubi", Task:"tasks", Other:"calendar"};
 const ICON = {
+  mind:'<path d="M12 21c-1.5-2-6-4-6-9a6 6 0 0 1 12 0c0 5-4.5 7-6 9z"/><path d="M12 8v5M9.5 10.5h5"/>',
   move:'<circle cx="13.5" cy="4.5" r="1.8"/><path d="M9 21l2.5-6 3 2.5V21M7 12l3-3.5h4l2 3.5 3 1M11.5 8.5L10 14"/>',
   today:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>',
   medical:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M8 11h2l1-2 2 4 1-2h2"/>',
