@@ -1952,7 +1952,7 @@ viewMore = function(){
     ["Money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"]]],
     ["Home", [["car","car","Services, licence, km"],["documents","documents","IDs, cards, papers"]]],
     ["Food", [["pantry","cooking","What I have, and what I can make"],["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]]],
-    ["Me", [["glance","calendar","The next 7 days"],["week","week","How last week went"],["passwords","passwords","Locked password vault"]]],
+    ["Me", [["glance","calendar","The next 7 days"],["week","week","How last week went"],["review","week","How the month went"],["passwords","passwords","Locked password vault"]]],
     ["App", [["settings","today","Look, bottom bar, money lock"],["backup","documents","Sync and backup"]].concat(INBOX.items.length ? [["inbox","today", INBOX.items.length+" shared to sort"]] : [])]
   ];
   return groups.map(([g, rows]) => h("div",{class:"card more-group"}, h("div",{class:"eyebrow"}, g),
@@ -3707,3 +3707,91 @@ viewShop = function(){
   return out;
 };
 VIEWS.shop = viewShop;
+
+/* ===== v91: Car fuel log ===== */
+const fuelFor = id => all("fuel").filter(f => (f.carId || "car") === id).sort((a,b) => (b.date||"").localeCompare(a.date||"") || (Number(b.km)||0) - (Number(a.km)||0));
+const rands = n => "R" + (Math.round((Number(n)||0)*100)/100).toLocaleString("en-ZA",{minimumFractionDigits:0,maximumFractionDigits:2});
+function editFuel(f){
+  openForm(f ? "Edit fill-up" : "Fill-up", [
+    {k:"date",l:"Date",t:"date",req:true,def:todayStr()},
+    {k:"litres",l:"Litres",t:"number",req:true,min:0,step:"0.01",ph:"e.g. 40"},
+    {k:"cost",l:"Cost (R)",t:"number",req:true,min:0,step:"0.01",ph:"e.g. 900"},
+    {k:"km",l:"Odometer (km), optional",t:"number",min:0,help:"Add it each time and I'll work out how far you go per litre."},
+    {k:"money",l:"Also add to Money spending (Transport and petrol)",t:"check",def:!f}
+  ], f, async o => {
+    const want = o.money; delete o.money; const carId = f ? f.carId : activeCar();
+    await put(f ? f.id : "fuel-"+uid(), {...(f||{}), ...o, carId, kind:"fuel"});
+    if (want) await put("txn-"+uid(), {kind:"txn", type:"out", cat:"Transport and petrol", amount:o.cost, date:o.date, note:"Fuel, "+o.litres+" L"});
+    toast("Fill-up saved");
+  }, f ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(f.id);}},"Delete") : null);
+}
+function fuelCard(){
+  const list = fuelFor(activeCar()), mk = todayStr().slice(0,7);
+  const month = list.filter(f => (f.date||"").slice(0,7) === mk), spent = month.reduce((s,f) => s + (Number(f.cost)||0), 0);
+  const withKm = list.filter(f => Number(f.km) > 0).sort((a,b) => Number(a.km) - Number(b.km));
+  let kpl = null; if (withKm.length >= 2){ const a = withKm[withKm.length-2], b = withKm[withKm.length-1]; const d = Number(b.km) - Number(a.km); if (d > 0 && Number(b.litres) > 0) kpl = d / Number(b.litres); }
+  const last = list[0], ppl = last && Number(last.litres) > 0 ? Number(last.cost) / Number(last.litres) : null;
+  const card = h("div",{class:"card c-car"},
+    sectionHead("Fuel", h("button",{type:"button",class:"btn primary small",onclick:()=>editFuel(null)},"+ Fill-up")),
+    list.length ? h("div",{class:"fuel-stats"},
+      h("div",null, h("b",null, rands(spent)), h("span",null,"this month")),
+      h("div",null, h("b",null, ppl ? rands(ppl) : "–"), h("span",null,"per litre")),
+      h("div",null, h("b",null, kpl ? kpl.toFixed(1) : "–"), h("span",null,"km per litre"))) : null,
+    list.length ? h("div",{class:"list"}, list.slice(0,5).map(f => h("div",{class:"item"},
+      h("div",{class:"datebox"}, h("b",null, parse(f.date).getDate()), h("span",null, MON[parse(f.date).getMonth()])),
+      h("div",{class:"grow"}, h("div",{class:"t"}, rands(f.cost)+" · "+f.litres+" L"), f.km ? h("div",{class:"small muted"}, Number(f.km).toLocaleString("en-ZA")+" km") : null),
+      h("button",{type:"button",class:"btn ghost small",onclick:()=>editFuel(f)},"Edit"))))
+      : h("div",{class:"empty"},"Log each fill-up to see what fuel costs you."));
+  card.dataset.tab = "overview";
+  return card;
+}
+const _viewCarFuel = viewCar;
+viewCar = function(){
+  const out = _viewCarFuel(); if (!Array.isArray(out)) return out;
+  if ((lsGet("lp-sub-car","overview") || "overview") !== "overview") return out;
+  const i = out.findIndex(n => n instanceof Element && /Next service|NEXT SERVICE/i.test(headOf(n)));
+  out.splice(i >= 0 ? i + 1 : out.length, 0, fuelCard()); return out;
+};
+VIEWS.car = viewCar;
+Object.assign(KIND_PAGE, {fuel:"car"}); Object.assign(KIND_LABEL, {fuel:"Fuel"});
+
+/* ===== v91: Monthly review ===== */
+function monthReview(mk){
+  const [y, m] = mk.split("-").map(Number), days = new Date(y, m, 0).getDate(), t = todayStr();
+  const meds = doseMeds(), per = meds.reduce((s, md) => s + medTimes(md).length, 0);
+  let dDays = 0, dFull = 0;
+  for (let d = 1; d <= days; d++){ const ds = mk+"-"+String(d).padStart(2,"0"); if (ds > t) break; dDays++; if (per && Object.keys(dosesFor(ds)).length >= per) dFull++; }
+  const mm = moneyMonth(mk), topCats = Object.entries(mm.spent).sort((a,b) => b[1]-a[1]).slice(0,3);
+  const seiz = all("seizure").filter(s => (s.date||"").startsWith(mk)).length;
+  const miles = all("mile").filter(x => (x.date||"").startsWith(mk));
+  const fuel = all("fuel").filter(f => (f.date||"").startsWith(mk)).reduce((s,f) => s + (Number(f.cost)||0), 0);
+  const checks = all("health").filter(x => (x.date||"").startsWith(mk)).length;
+  return {dDays, dFull, per, mm, topCats, seiz, miles, fuel, checks};
+}
+function viewReview(){
+  const cur = todayStr().slice(0,7), mk = ui.revMonth || cur, r = monthReview(mk);
+  const [y, m] = mk.split("-").map(Number), label = new Date(y, m-1, 1).toLocaleDateString("en-ZA",{month:"long",year:"numeric"});
+  const shift = n => { const d = new Date(y, m-1+n, 1); const k = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); if (k > cur) return; ui.revMonth = k; saveUi(); render(); };
+  const nm = profile().childName || "Lienke";
+  const row = (emo, big, small, sec) => h("div",{class:"item rev-row c-"+sec}, h("span",{class:"rev-emo"}, emo), h("div",{class:"grow"}, h("div",{class:"t"}, big), small ? h("div",{class:"small muted"}, small) : null));
+  return [
+    h("div",{class:"row between"}, h("button",{class:"btn",type:"button","aria-label":"Previous month",onclick:()=>shift(-1)},"‹"), h("h2",null,label), h("button",{class:"btn",type:"button","aria-label":"Next month",disabled:mk >= cur,onclick:()=>shift(1)},"›")),
+    h("div",{class:"card c-week"}, h("div",{class:"list"},
+      r.per ? row("💊", r.dFull+" of "+r.dDays+" days", "all meds ticked", "medical") : null,
+      row("🌿", r.seiz ? r.seiz+" seizure"+(r.seiz>1?"s":"") : "No seizures logged", null, "medical"),
+      row("💛", r.checks+" check-in"+(r.checks===1?"":"s"), "how you felt", "medical"),
+      row("💰", rands(r.mm.out)+" spent", r.topCats.length ? "Most on "+r.topCats.map(([c, v]) => c+" "+rands(v)).join(", ") : "No spending logged", "money"),
+      r.fuel ? row("⛽", rands(r.fuel)+" on fuel", null, "car") : null,
+      row("🧸", r.miles.length ? r.miles.length+" new milestone"+(r.miles.length>1?"s":"")+" for "+nm : "No new milestones ticked", null, "lienke")))
+  ];
+}
+VIEWS.review = viewReview; TITLES.review = "Monthly review"; UNDER_MORE.push("review"); SEC.review = "week";
+const _viewTodayReview = viewToday;
+viewToday = function(){
+  const out = _viewTodayReview(); if (!Array.isArray(out)) return out;
+  const d = Number(todayStr().slice(8,10));
+  if (d <= 3){ const t = new Date(); t.setDate(0); const nmMonth = t.toLocaleDateString("en-ZA",{month:"long"});
+    out.splice(1, 0, h("a",{href:"#review",class:"card shop-link c-week",onclick:()=>{ ui.revMonth = t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0"); saveUi(); }}, h("span",{class:"rev-emo"},"🌙"), h("div",{class:"grow"}, h("div",{class:"t"},"Your "+nmMonth+" review is ready"), h("div",{class:"small muted"},"Meds, money and "+(profile().childName||"Lienke")+" at a glance")), h("span",{class:"attn-go"},"›"))); }
+  return out;
+};
+VIEWS.today = viewToday;

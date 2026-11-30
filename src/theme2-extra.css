@@ -659,3 +659,11 @@ section.view .list > .item{-webkit-touch-callout:none}
 .saved-chip.on{opacity:1;transform:none}
 .saved-chip{transform:translateY(8px)}
 .wa-btn{margin-top:10px}
+/* v91 fuel + review */
+.fuel-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}
+.fuel-stats > div{display:flex;flex-direction:column;align-items:flex-start}
+.fuel-stats b{font-family:var(--display);font-size:1.35rem;color:var(--c)}
+.fuel-stats span{font-size:.8rem;opacity:.7}
+.rev-emo{font-size:1.5rem;width:36px;text-align:center;flex:none}
+.rev-row .t{font-size:1.05rem}
+html.lp-simple[data-page="car"] .flip-row{display:none}
