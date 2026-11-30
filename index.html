@@ -5341,7 +5341,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261130204614";
+const APP_VERSION = "20261130205108";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -6510,7 +6510,7 @@ render = function(){
 
 /* ===== v84: Calm look (try it): fewer icons, no tips, more breathing room ===== */
 if (/[?&]calm=1/.test(location.search)) lsSet("lp-calm","1");
-const calmOn = () => lsGet("lp-calm","0") === "1";
+const calmOn = () => lsGet("lp-calm","1") === "1";
 const applyCalm = () => document.documentElement.classList.toggle("lp-calm", calmOn());
 applyCalm();
 const _viewSettingsCalm = viewSettings;

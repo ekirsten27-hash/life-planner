@@ -3529,7 +3529,7 @@ render = function(){
 
 /* ===== v84: Calm look (try it): fewer icons, no tips, more breathing room ===== */
 if (/[?&]calm=1/.test(location.search)) lsSet("lp-calm","1");
-const calmOn = () => lsGet("lp-calm","0") === "1";
+const calmOn = () => lsGet("lp-calm","1") === "1";
 const applyCalm = () => document.documentElement.classList.toggle("lp-calm", calmOn());
 applyCalm();
 const _viewSettingsCalm = viewSettings;
