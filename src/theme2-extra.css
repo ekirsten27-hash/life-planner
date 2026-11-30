@@ -632,5 +632,14 @@ html.lp-calm section.view{gap:22px}
 html.lp-calm .card{padding:20px!important}
 html.lp-calm .list > .item{border-color:color-mix(in srgb,var(--line) 50%,transparent)!important}
 /* v86: colour dots on Today so you see what each thing is */
-:root[data-sec="today"] .list > .item[class*=" c-"] > .grow > .t::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:8px;box-shadow:0 0 8px var(--c);vertical-align:middle;position:relative;top:-1px}
+:root[data-page="today"] .list > .item[class*=" c-"] > .grow > .t::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:8px;box-shadow:0 0 8px var(--c);vertical-align:middle;position:relative;top:-1px}
 .empty-simple{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+/* v87 Food page tiles */
+.food-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.food-tile{display:flex;flex-direction:column;gap:6px;padding:20px 16px;border-radius:var(--r,20px);text-decoration:none;color:inherit;background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--c) 22%,transparent),transparent 60%),var(--surface);box-shadow:var(--card-shadow);border:1px solid color-mix(in srgb,var(--c) 25%,var(--line));min-height:120px}
+.food-tile:last-child:nth-child(odd){grid-column:1 / -1}
+.food-emo{font-size:2rem;line-height:1}
+.food-t{font-family:var(--display);font-size:1.35rem;font-weight:600;color:var(--c)}
+.food-s{font-size:.85rem;opacity:.75}
+.shop-link{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;text-align:left!important;align-items:center!important;gap:12px;text-decoration:none;color:inherit;padding:18px 20px!important}
+.shop-link .t{font-weight:600}

@@ -3549,7 +3549,7 @@ enhanceView = function(root){
   if (!simpleOn()) return;
   const add = [...document.querySelectorAll("#hdr-action button, section.view .card > .row button, section.view > .row button")].find(b => /^\s*\+?\s*Add\b/i.test(b.textContent) || /^\+ /.test(b.textContent.trim()));
   root.querySelectorAll(".empty").forEach(e => {
-    if (e.dataset.simple) return; e.dataset.simple = "1";
+    if (e.dataset.simple || e.closest(".item")) return; e.dataset.simple = "1";
     const txt = e.textContent.trim(); if (!txt) return;
     const first = (txt.match(/^.*?[.!?](\s|$)/) || [txt])[0].trim();
     const cardAdd = e.closest(".card") && [...e.closest(".card").querySelectorAll("button")].find(b => b !== e && /^\s*\+/.test(b.textContent));
@@ -3559,3 +3559,62 @@ enhanceView = function(root){
       target && !e.querySelector("button") ? h("button",{type:"button",class:"btn primary small",onclick:()=>target.click()}, "＋ Add") : null);
   });
 };
+
+/* ===== v87: Food made simpler (preview: ?foodhub=1 or Settings) =====
+   One Food page with big tiles, and Shopping & prices on its own page. */
+if (/[?&]foodhub=1/.test(location.search)) lsSet("lp-foodhub","1");
+const foodHubOn = () => lsGet("lp-foodhub","0") === "1";
+const isShopCard = n => n instanceof Element && /Shopping list|Prices/.test(headOf(n));
+function viewShop(){
+  const prev = foodHubOn(); lsSet("lp-foodhub","0");
+  let out; try { out = viewMeals(); } finally { lsSet("lp-foodhub", prev ? "1" : "0"); }
+  $("#hdr-action") && $("#hdr-action").replaceChildren();
+  const keep = (Array.isArray(out) ? out.flat(Infinity) : []).filter(isShopCard);
+  return keep.length ? keep : [h("div",{class:"card"}, h("div",{class:"empty"},"Your shopping list will show here."))];
+}
+VIEWS.shop = viewShop; TITLES.shop = "Shopping"; UNDER_MORE.push("shop"); SEC.shop = "cooking";
+const _viewMealsHub = viewMeals;
+viewMeals = function(){
+  const out = _viewMealsHub(); if (!foodHubOn() || !Array.isArray(out)) return out;
+  const n = ((items.get("shopping") || {}).list || []).filter(x => !x.done).length;
+  return out.flat(Infinity).filter(x => !isShopCard(x)).concat([h("a",{href:"#shop",class:"card shop-link c-cooking"}, h("div",{class:"grow"}, h("div",{class:"t"},"🛒 Shopping list"), h("div",{class:"small muted"}, n ? n+" to buy" : "Empty")), h("span",{class:"attn-go"},"›"))]);
+};
+VIEWS.meals = viewMeals;
+function viewFood(){
+  const t = todayStr(), ws = weekStart(t), plan = (items.get("meals-"+ws) || {days:{}}).days || {}, tonight = (plan[t] || {}).dinner;
+  const n = ((items.get("shopping") || {}).list || []).filter(x => !x.done).length;
+  const kid = profile().childName || "Lienke";
+  const tile = (href, emoji, title, sub, sec) => h("a",{href,class:"food-tile c-"+(sec||"cooking"),onclick: href === "#daughter" ? () => lsSet("lp-sub-daughter","food") : null},
+    h("span",{class:"food-emo"}, emoji), h("span",{class:"food-t"}, title), h("span",{class:"food-s"}, sub));
+  return [
+    h("div",{class:"food-grid"},
+      tile("#meals","🗓️","This week", tonight ? "Tonight: "+tonight : "Plan your meals"),
+      tile("#shop","🛒","Shopping", n ? n+" to buy · compare prices" : "List and prices"),
+      tile("#pantry","🥫","Pantry","What I have"),
+      tile("#cooking","🍳","Recipes","Cook and learn"),
+      tile("#daughter","🧸",kid+"'s food","Toddler meals","lienke"))
+  ];
+}
+VIEWS.food = viewFood; TITLES.food = "Food"; UNDER_MORE.push("food"); SEC.food = "cooking";
+const _viewMoreHub = viewMore;
+viewMore = function(){
+  const out = _viewMoreHub(); if (!foodHubOn() || !Array.isArray(out)) return out;
+  const g = out.find(c => c instanceof Element && /Food/.test((c.querySelector(".eyebrow")||{}).textContent || ""));
+  if (g){ const list = g.querySelector(".list");
+    list.replaceChildren(h("a",{href:"#food",class:"item more-row c-cooking"}, icon("cooking","orb small"), h("div",{class:"grow"}, h("div",{class:"t"},"Food"), h("div",{class:"small muted"},"Meals, shopping, pantry, recipes")), h("span",{class:"attn-go","aria-hidden":"true"},"›"))); }
+  return out;
+};
+VIEWS.more = viewMore;
+const _viewSettingsHub = viewSettings;
+viewSettings = function(){
+  const out = _viewSettingsHub(), on = foodHubOn();
+  out.splice(0, 0, h("div",{class:"card"}, h("h2",null,"Food in one place"),
+    h("div",{class:"small muted"},"One Food page with big buttons, and Shopping on its own page."),
+    h("div",{class:"filters"}, [["1","On"],["0","Off"]].map(([k, l]) => h("button",{type:"button","aria-pressed":String((on ? "1" : "0") === k),onclick:()=>{ lsSet("lp-foodhub", k); render(); }}, l)))));
+  return out;
+};
+VIEWS.settings = viewSettings;
+
+/* v87: remember which page is open, for page-only styles */
+const _renderPg = render;
+render = function(){ _renderPg(); document.documentElement.dataset.page = current(); };
