@@ -3515,3 +3515,14 @@ enhanceView = function(root){
     h("button",{type:"button",class:"btn primary small",onclick:()=>{ list.hidden = false; line.remove(); }},"Plan"));
   list.before(line);
 };
+
+/* ===== v83: Back button on every page except Today ===== */
+const _renderBackAll = render;
+render = function(){
+  _renderBackAll();
+  const v = current(), hdr = $("header.top"); if (!hdr) return;
+  let back = $("#back-btn");
+  if (v === "today"){ if (back) back.hidden = true; return; }
+  if (!back){ back = h("button",{id:"back-btn",type:"button",class:"btn ghost icon-btn back-btn","aria-label":"Back",html:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'}); hdr.prepend(back); }
+  back.onclick = () => goBack(); back.hidden = false;
+};
