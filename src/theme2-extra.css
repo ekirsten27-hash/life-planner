@@ -667,3 +667,18 @@ section.view .list > .item{-webkit-touch-callout:none}
 .rev-emo{font-size:1.5rem;width:36px;text-align:center;flex:none}
 .rev-row .t{font-size:1.05rem}
 html.lp-simple[data-page="car"] .flip-row{display:none}
+/* v92 Move */
+.move-big{font-family:var(--display);font-size:2.4rem;color:var(--c);line-height:1.1}
+.move-bar{height:10px;border-radius:99px;background:color-mix(in srgb,var(--c) 15%,transparent);overflow:hidden;margin:12px 0}
+.move-bar i{display:block;height:100%;background:var(--c);border-radius:99px;box-shadow:0 0 12px var(--c)}
+.move-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.move-days .md{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-radius:12px;font-size:.75rem;opacity:.6}
+.move-days .md b{font-size:.9rem}
+.move-days .md.on{opacity:1;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.move-days .md.today{box-shadow:inset 0 0 0 1px var(--c)}
+.move-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.move-quick .btn{justify-content:flex-start}
+.wo-bar{height:6px;border-radius:99px;background:color-mix(in srgb,var(--sec) 15%,transparent);overflow:hidden;margin:6px 0 16px}
+.wo-bar i{display:block;height:100%;background:var(--sec);transition:width .4s}
+.wo-step{font-family:var(--display);font-size:1.8rem;text-align:center}
+.wo-clock{font-size:3.4rem;font-weight:700;text-align:center;color:var(--sec);margin:8px 0}
