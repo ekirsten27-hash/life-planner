@@ -620,3 +620,14 @@ html.lp-simple .subtabs{gap:2px}
 html.lp-simple .subtabs button{padding:8px 11px;font-size:.86rem;flex:1 0 auto}
 html.lp-simple .subtabs .sub-arrange{position:static;background:none!important;padding:6px 8px;min-width:0;font-size:.95rem}
 .meal-empty{padding:4px 2px;align-items:center}
+/* v84: Calm look (preview, switch in Settings) */
+html.lp-calm:not([data-sec="today"]) #hdr-action [aria-label="Pin this page to Today"],
+html.lp-calm:not([data-sec="today"]) #hdr-action [aria-label="Search"]{display:none!important}
+html.lp-calm:not([data-sec="today"]) #today-date{display:none}
+html.lp-calm header.top{padding:10px 14px!important}
+html.lp-calm h1{font-size:1.9rem!important}
+html.lp-calm .tip-pill,html.lp-calm .tip{display:none!important}
+html.lp-calm[data-sec="today"] section.view > .row{display:none}
+html.lp-calm section.view{gap:22px}
+html.lp-calm .card{padding:20px!important}
+html.lp-calm .list > .item{border-color:color-mix(in srgb,var(--line) 50%,transparent)!important}

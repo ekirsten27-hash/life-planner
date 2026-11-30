@@ -3526,3 +3526,18 @@ render = function(){
   if (!back){ back = h("button",{id:"back-btn",type:"button",class:"btn ghost icon-btn back-btn","aria-label":"Back",html:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'}); hdr.prepend(back); }
   back.onclick = () => goBack(); back.hidden = false;
 };
+
+/* ===== v84: Calm look (try it): fewer icons, no tips, more breathing room ===== */
+if (/[?&]calm=1/.test(location.search)) lsSet("lp-calm","1");
+const calmOn = () => lsGet("lp-calm","0") === "1";
+const applyCalm = () => document.documentElement.classList.toggle("lp-calm", calmOn());
+applyCalm();
+const _viewSettingsCalm = viewSettings;
+viewSettings = function(){
+  const out = _viewSettingsCalm(), on = calmOn();
+  out.splice(0, 0, h("div",{class:"card"}, h("h2",null,"Calm look"),
+    h("div",{class:"small muted"},"Fewer icons, no tips, more space. Try it and switch back any time."),
+    h("div",{class:"filters"}, [["1","On"],["0","Off"]].map(([k, l]) => h("button",{type:"button","aria-pressed":String((on ? "1" : "0") === k),onclick:()=>{ lsSet("lp-calm", k); applyCalm(); render(); }}, l)))));
+  return out;
+};
+VIEWS.settings = viewSettings;
