@@ -3618,3 +3618,72 @@ VIEWS.settings = viewSettings;
 /* v87: remember which page is open, for page-only styles */
 const _renderPg = render;
 render = function(){ _renderPg(); document.documentElement.dataset.page = current(); };
+
+/* ===== v89: Press and hold an item for Edit / Delete ===== */
+(() => {
+  let tm = null, sx = 0, sy = 0, fired = false;
+  const editOf = it => [...it.querySelectorAll(":scope > button, :scope > .row > button, :scope button")].find(b => /^\s*Edit\s*$/.test(b.textContent));
+  function sheet(it){
+    const ed = editOf(it), chk = it.querySelector(':scope > input.check'), title = (it.querySelector(".t") || it).textContent.trim().slice(0, 60);
+    const f = $("#dlg-form"); f.onsubmit = e => e.preventDefault();
+    const go = fn => { $("#dlg").close(); setTimeout(fn, 60); };
+    f.replaceChildren(h("h2",null,title),
+      h("div",{class:"hold-list"},
+        chk ? h("button",{type:"button",class:"btn",onclick:()=>go(()=>chk.click())}, chk.checked ? "↺ Not done" : "✓ Done") : null,
+        h("button",{type:"button",class:"btn",onclick:()=>go(()=>ed.click())},"✎ Edit"),
+        h("button",{type:"button",class:"btn danger",onclick:()=>go(()=>{ ed.click(); setTimeout(() => { const d = [...document.querySelectorAll("#dlg .btn.danger")].find(b => /Delete|Remove/i.test(b.textContent)); if (d) d.click(); else { $("#dlg").close(); toast("Open Edit to remove this one."); } }, 120); })},"🗑 Delete"),
+        h("button",{type:"button",class:"btn ghost",onclick:()=>$("#dlg").close()},"Cancel")));
+    $("#dlg").showModal(); buzz && buzz(12);
+  }
+  addEventListener("pointerdown", e => {
+    const it = e.target.closest && e.target.closest("section.view .list > .item");
+    if (!it || e.target.closest("button,input,a,select,textarea,label") || !editOf(it)) return;
+    sx = e.clientX; sy = e.clientY; fired = false; clearTimeout(tm);
+    tm = setTimeout(() => { fired = true; sheet(it); }, 550);
+  });
+  addEventListener("pointermove", e => { if (tm && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) { clearTimeout(tm); tm = null; } });
+  ["pointerup","pointercancel"].forEach(ev => addEventListener(ev, () => { clearTimeout(tm); tm = null; }));
+  addEventListener("click", e => { if (fired){ fired = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("section.view .list > .item")) e.preventDefault(); });
+})();
+
+/* ===== v89: Tap a photo to see it full screen (pinch or double-tap to zoom) ===== */
+function photoFull(src){
+  const img = h("img",{src,alt:""}); let z = false;
+  const ov = h("div",{class:"photo-full",role:"dialog","aria-label":"Photo"}, img, h("button",{type:"button",class:"pf-close","aria-label":"Close"},"✕"));
+  img.addEventListener("dblclick", e => { e.stopPropagation(); z = !z; img.classList.toggle("zoom", z); });
+  ov.addEventListener("click", e => { if (e.target === img) return; ov.remove(); });
+  document.body.append(ov);
+}
+addEventListener("click", e => {
+  const img = e.target.closest && e.target.closest(".att-view img, .mem-pic img, .food-pic.big img, .car-photo img");
+  if (!img) return; e.preventDefault(); e.stopPropagation(); photoFull(img.src);
+}, true);
+
+/* ===== v89: Pull down at the top to refresh and sync ===== */
+(() => {
+  let y0 = null, pulled = 0; const tip = h("div",{class:"ptr"},"↓ Pull to refresh"); document.body.append(tip);
+  addEventListener("touchstart", e => { y0 = (window.scrollY <= 0 && !document.querySelector("dialog[open]") && !document.querySelector(".photo-full")) ? e.touches[0].clientY : null; pulled = 0; }, {passive:true});
+  addEventListener("touchmove", e => { if (y0 === null) return; pulled = e.touches[0].clientY - y0; if (pulled > 20){ tip.classList.add("on"); tip.style.transform = "translate(-50%,"+Math.min(pulled/2, 60)+"px)"; tip.textContent = pulled > 110 ? "↻ Let go to refresh" : "↓ Pull to refresh"; } }, {passive:true});
+  addEventListener("touchend", () => { if (y0 === null) return; y0 = null; tip.classList.remove("on"); tip.style.transform = "";
+    if (pulled > 110){ render(); try { if (typeof gSync === "function" && syncReady() && hasToken()) gSync(true); else toast("Refreshed"); } catch(e){ toast("Refreshed"); } } });
+})();
+
+/* ===== v89 previews: overdue at the top (lp-overdue), Saved sign (lp-saved) ===== */
+if (/[?&]overdue=1/.test(location.search)) lsSet("lp-overdue","1");
+if (/[?&]saved=1/.test(location.search)) lsSet("lp-saved","1");
+const _renderOverdue = render;
+render = function(){
+  _renderOverdue();
+  if (lsGet("lp-overdue","0") !== "1") return;
+  const run = () => { const root = $("#main"); if (!root) return; root.querySelectorAll(".list").forEach(l => {
+    const late = [...l.children].filter(it => it.classList.contains("item") && !it.classList.contains("is-late") && !it.classList.contains("done") && /Overdue|days? ago|\bLate\b|Missed/i.test(it.textContent));
+    late.reverse().forEach(it => { it.classList.add("is-late"); l.prepend(it); });
+  }); };
+  run(); setTimeout(run, 60); setTimeout(run, 400);
+};
+{ const chip = h("div",{class:"saved-chip"},"Saved ✓"); document.body.append(chip); let t = null;
+  const _putSaved = put;
+  put = async function(id, data){ const r = await _putSaved(id, data);
+    if (lsGet("lp-saved","0") === "1" && r !== false){ chip.textContent = (typeof gOn === "function" && gOn()) ? "Saved ✓ · backing up" : "Saved ✓"; chip.classList.add("on"); clearTimeout(t); t = setTimeout(() => chip.classList.remove("on"), 1800); }
+    return r; }; }
