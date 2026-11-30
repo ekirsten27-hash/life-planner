@@ -3563,7 +3563,7 @@ enhanceView = function(root){
 /* ===== v87: Food made simpler (preview: ?foodhub=1 or Settings) =====
    One Food page with big tiles, and Shopping & prices on its own page. */
 if (/[?&]foodhub=1/.test(location.search)) lsSet("lp-foodhub","1");
-const foodHubOn = () => lsGet("lp-foodhub","0") === "1";
+const foodHubOn = () => lsGet("lp-foodhub","1") === "1";
 const isShopCard = n => n instanceof Element && /Shopping list|Prices/.test(headOf(n));
 function viewShop(){
   const prev = foodHubOn(); lsSet("lp-foodhub","0");
