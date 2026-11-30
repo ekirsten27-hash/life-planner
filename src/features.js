@@ -3630,6 +3630,7 @@ render = function(){ _renderPg(); document.documentElement.dataset.page = curren
     f.replaceChildren(h("h2",null,title),
       h("div",{class:"hold-list"},
         chk ? h("button",{type:"button",class:"btn",onclick:()=>go(()=>chk.click())}, chk.checked ? "↺ Not done" : "✓ Done") : null,
+        it.dataset.swipe === "task" ? h("button",{type:"button",class:"btn",onclick:()=>go(()=>snoozeTask(it.dataset.title))},"💤 Tomorrow") : null,
         h("button",{type:"button",class:"btn",onclick:()=>go(()=>ed.click())},"✎ Edit"),
         h("button",{type:"button",class:"btn danger",onclick:()=>go(()=>{ ed.click(); setTimeout(() => { const d = [...document.querySelectorAll("#dlg .btn.danger")].find(b => /Delete|Remove/i.test(b.textContent)); if (d) d.click(); else { $("#dlg").close(); toast("Open Edit to remove this one."); } }, 120); })},"🗑 Delete"),
         h("button",{type:"button",class:"btn ghost",onclick:()=>$("#dlg").close()},"Cancel")));
@@ -3675,7 +3676,7 @@ if (/[?&]saved=1/.test(location.search)) lsSet("lp-saved","1");
 const _renderOverdue = render;
 render = function(){
   _renderOverdue();
-  if (lsGet("lp-overdue","0") !== "1") return;
+  if (lsGet("lp-overdue","1") !== "1") return;
   const run = () => { const root = $("#main"); if (!root) return; root.querySelectorAll(".list").forEach(l => {
     const late = [...l.children].filter(it => it.classList.contains("item") && !it.classList.contains("is-late") && !it.classList.contains("done") && /Overdue|days? ago|\bLate\b|Missed/i.test(it.textContent));
     late.reverse().forEach(it => { it.classList.add("is-late"); l.prepend(it); });
@@ -3685,5 +3686,24 @@ render = function(){
 { const chip = h("div",{class:"saved-chip"},"Saved ✓"); document.body.append(chip); let t = null;
   const _putSaved = put;
   put = async function(id, data){ const r = await _putSaved(id, data);
-    if (lsGet("lp-saved","0") === "1" && r !== false){ chip.textContent = (typeof gOn === "function" && gOn()) ? "Saved ✓ · backing up" : "Saved ✓"; chip.classList.add("on"); clearTimeout(t); t = setTimeout(() => chip.classList.remove("on"), 1800); }
+    if (lsGet("lp-saved","1") === "1" && r !== false){ chip.textContent = (typeof gOn === "function" && gOn()) ? "Saved ✓ · backing up" : "Saved ✓"; chip.classList.add("on"); clearTimeout(t); t = setTimeout(() => chip.classList.remove("on"), 1800); }
     return r; }; }
+
+/* ===== v90: snooze a task to tomorrow, share the shopping list on WhatsApp ===== */
+async function snoozeTask(title){
+  const t = all("task").find(x => x.title === title && !x.done); if (!t) { toast("Couldn't find that task."); return; }
+  const {id, ...rest} = t; await put(id, {...rest, due:addDays(todayStr(), 1)}); toast("Moved to tomorrow");
+}
+function shareShopWA(){
+  const list = ((items.get("shopping") || {}).list || []).filter(x => !x.done).map(x => "• " + x.t);
+  if (!list.length){ toast("The list is empty."); return; }
+  window.open("https://wa.me/?text=" + encodeURIComponent("Shopping list\n" + list.join("\n")), "_blank");
+}
+const _viewShopWA = viewShop;
+viewShop = function(){
+  const out = _viewShopWA();
+  const card = out.find(n => n instanceof Element && /Shopping list/.test(headOf(n)));
+  if (card && ((items.get("shopping") || {}).list || []).some(x => !x.done)) card.append(h("button",{type:"button",class:"btn ghost wa-btn",onclick:shareShopWA},"💬 Share on WhatsApp"));
+  return out;
+};
+VIEWS.shop = viewShop;
