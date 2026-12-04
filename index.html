@@ -5544,7 +5544,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261204213233";
+const APP_VERSION = "20261204213340";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -7232,7 +7232,8 @@ function sceneSVG(kind, W, H, look){
   if (kind === "move") s += `<path class="v-run" d="M0 ${H*.98} C${W*.25} ${H*.8} ${W*.45} ${H*.95} ${W*.62} ${H*.86}" stroke="#ff9f43" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   if (kind === "car") s += `<path d="M0 ${H*.95} H${W}" stroke="#fff" stroke-width="2" stroke-dasharray="10 10" opacity=".45"/>`;
   const sc = (H / 120) * (W < 200 ? 1.2 : 1), px = W >= 380 && H > 150 ? W*.74 : W*.62;
-  if (kind !== "today") s += `<g transform="translate(${px} ${H*.94}) scale(${sc.toFixed(3)})"><ellipse cx="0" cy="0" rx="46" ry="6" fill="#000" opacity=".18"/>${sub}</g>`;
+  if (kind === "car") s += `<g class="v-drive"><g transform="translate(0 ${H*.95}) scale(${(sc*.45).toFixed(3)})">${sub}</g></g>`;
+  if (kind !== "today" && kind !== "car") s += `<g transform="translate(${px} ${H*.94}) scale(${sc.toFixed(3)})"><ellipse cx="0" cy="0" rx="46" ry="6" fill="#000" opacity=".18"/>${sub}</g>`;
   if (kind === "lienke" || kind === "zubi") s += butterfly(W*.3, H*.45);
   if (kind === "mind" || kind === "money") s += [0,1,2,3].map(i=>`<path class="v-tw" style="animation-delay:-${i*.6}s" d="M${W*.12+i*W*.12} ${H*.2+(i*29)%(H*.3)} l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2z" fill="#fff4c2"/>`).join("");
   if (kind === "calendar" || kind === "news") s += `<path class="v-shoot" d="M${W*.1} ${H*.1} l40 14" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
