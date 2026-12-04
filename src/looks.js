@@ -77,11 +77,12 @@ function sceneSVG(kind, W, H, look){
   if (kind === "move") s += `<path class="v-run" d="M0 ${H*.98} C${W*.25} ${H*.8} ${W*.45} ${H*.95} ${W*.62} ${H*.86}" stroke="#ff9f43" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   if (kind === "car") s += `<path d="M0 ${H*.95} H${W}" stroke="#fff" stroke-width="2" stroke-dasharray="10 10" opacity=".45"/>`;
   const sc = (H / 120) * (W < 200 ? 1.2 : 1), px = W >= 380 && H > 150 ? W*.74 : W*.62;
-  s += `<g transform="translate(${px} ${H*.94}) scale(${sc.toFixed(3)})"><ellipse cx="0" cy="0" rx="46" ry="6" fill="#000" opacity=".18"/>${sub}</g>`;
+  if (kind !== "today") s += `<g transform="translate(${px} ${H*.94}) scale(${sc.toFixed(3)})"><ellipse cx="0" cy="0" rx="46" ry="6" fill="#000" opacity=".18"/>${sub}</g>`;
   if (kind === "lienke" || kind === "zubi") s += butterfly(W*.3, H*.45);
   if (kind === "mind" || kind === "money") s += [0,1,2,3].map(i=>`<path class="v-tw" style="animation-delay:-${i*.6}s" d="M${W*.12+i*W*.12} ${H*.2+(i*29)%(H*.3)} l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2z" fill="#fff4c2"/>`).join("");
   if (kind === "calendar" || kind === "news") s += `<path class="v-shoot" d="M${W*.1} ${H*.1} l40 14" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
-  if (kind === "today") s += `<g class="v-float"><g class="v-bob"><path d="M${W*.3} ${H*.42} q-${H*.12} -2 -${H*.12} -${H*.14} a${H*.12} ${H*.12} 0 0 1 ${H*.24} 0 q0 ${H*.12} -${H*.12} ${H*.14}z" fill="#ff8fa3"/><rect x="${W*.3-4}" y="${H*.45}" width="8" height="6" rx="1.5" fill="#a0603c"/></g></g>`;
+  if (kind === "today" && painted) s += butterfly(W*.62, H*.5);
+  if (kind === "today" && painted) s += `<g class="v-float"><g class="v-bob"><path d="M${W*.3} ${H*.42} q-${H*.12} -2 -${H*.12} -${H*.14} a${H*.12} ${H*.12} 0 0 1 ${H*.24} 0 q0 ${H*.12} -${H*.12} ${H*.14}z" fill="#ff8fa3"/><rect x="${W*.3-4}" y="${H*.45}" width="8" height="6" rx="1.5" fill="#a0603c"/></g></g>`;
   for (let i = 0; i < 7; i++) s += `<circle class="v-ff" style="--fx:${(i%3-1)*12}px;--fy:${-6-(i%4)*5}px;animation-delay:-${(i*.6).toFixed(1)}s" cx="${W*.07+i*W*.14}" cy="${H*.6+(i*17)%(H*.25)}" r="${painted?2.2:2.6}" fill="${painted?"#fff":"#fff6a8"}"/>`;
   if (painted) for (let i = 0; i < 5; i++) s += `<path class="v-petal" style="--dx:${-30-(i*11)%40}px;--dy:${H+20}px;animation-duration:${7+(i*1.7)%5}s;animation-delay:-${(i*2.1)%8}s" d="M${W*.12+i*W*.2} -8 q4 -4 8 0 q-4 4 -8 0z" fill="#ffe3ee"/>`;
   s += `<rect width="${W}" height="${H}" fill="url(#${id}d)"/><linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="${painted?"#1b1640":"#000"}" stop-opacity="0"/><stop offset="1" stop-color="${painted?"#1b1640":"#000"}" stop-opacity="${painted?.35:.55}"/></linearGradient></svg>`;
