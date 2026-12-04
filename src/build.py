@@ -1,7 +1,7 @@
 import re, json
 src = open('planner-source.html').read()
 import sections
-theme = open('theme2.css').read() + sections.css(); extra = open('theme2-extra.css').read(); shim = open('shim.js').read(); scene_js = open('scene.js').read(); art = open('art.js').read(); extras = open('extras.js').read(); features = open('features.js').read()
+theme = open('theme2.css').read() + sections.css(); extra = open('theme2-extra.css').read(); shim = open('shim.js').read(); scene_js = open('scene.js').read(); art = open('art.js').read(); extras = open('extras.js').read(); features = open('features.js').read() + '\n' + open('looks.js').read()
 s = src
 def rep(a, b, count=1):
     global s

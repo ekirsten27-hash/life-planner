@@ -699,3 +699,98 @@ html.lp-simple[data-page="car"] .flip-row{display:none}
 .news-item{text-decoration:none;color:inherit;display:block!important}
 .news-item .t{font-weight:700}
 .news-s{margin:4px 0;opacity:.85;line-height:1.45}
+/* ===== v96 looks ===== */
+/* easier reading */
+html.lp-clear{font-size:17px}
+html.lp-clear .card,html.lp-clear .tile{background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,var(--c,var(--sec)) 12%,transparent),transparent 55%),color-mix(in srgb,var(--surface-solid) 93%,transparent)!important}
+html.lp-clear .muted{color:color-mix(in srgb,var(--fg) 72%,var(--muted))!important}
+html.lp-clear .small{font-size:.92rem}
+html.lp-clear .card h2,html.lp-clear .sec-head h2{font-family:var(--body)!important;font-weight:800;font-size:1.18rem;letter-spacing:0}
+html.lp-clear .list > .item .t,html.lp-clear .item .t{font-weight:700}
+html.lp-clear .eyebrow{font-size:.8rem;letter-spacing:.12em;font-weight:800}
+html.lp-clear #scene{filter:brightness(.8)}
+/* picture scenes */
+.v-scene{position:relative;border-radius:var(--r);overflow:hidden;box-shadow:var(--card-shadow);flex:none}
+.v-scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.v-hero{height:180px}
+.v-strip{height:92px;margin-bottom:-6px}
+.v-hero .v-txt{position:absolute;left:18px;right:18px;bottom:14px;color:#fff;z-index:1;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.v-hero .v-txt b{display:block;font-family:var(--display);font-size:1.75rem;font-weight:700;line-height:1.1}
+.v-hero .v-txt span{font-size:.95rem;opacity:.95}
+.more-row .ico{position:relative;overflow:hidden}
+.v-mini{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.v-mini svg{width:100%;height:100%;display:block}
+.more-row .ico > svg,.more-row .ico > :not(.v-mini){position:relative;z-index:1;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+@keyframes v-par{50%{transform:translateX(7px)}}
+@keyframes v-spin{to{transform:rotate(360deg)}}
+@keyframes v-drift{from{transform:translateX(-90px)}to{transform:translateX(480px)}}
+@keyframes v-sway{50%{transform:skewX(3deg)}}
+@keyframes v-grass{50%{transform:rotate(8deg)}}
+@keyframes v-bob{50%{transform:translateY(-4px)}}
+@keyframes v-glow{50%{opacity:.5}}
+@keyframes v-tw{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes v-ff{0%,100%{opacity:0;transform:translate(0,0)}50%{opacity:1;transform:translate(var(--fx),var(--fy))}}
+@keyframes v-fly{0%{transform:translate(0,0)}100%{transform:translate(90px,-10px)}}
+@keyframes v-float{0%{transform:translate(-40px,10px)}100%{transform:translate(120px,-14px)}}
+@keyframes v-flutter{0%,100%{transform:translate(0,0)}25%{transform:translate(26px,-16px)}50%{transform:translate(50px,4px)}75%{transform:translate(18px,14px)}}
+@keyframes v-flap{50%{transform:scaleX(.3)}}
+@keyframes v-shim{0%,100%{opacity:.1}50%{opacity:.9}}
+@keyframes v-run{to{stroke-dashoffset:-40}}
+@keyframes v-steam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-18px)}}
+@keyframes v-drive{from{transform:translateX(-50px)}to{transform:translateX(450px)}}
+@keyframes v-shoot{0%,70%{opacity:0;transform:translate(0,0)}75%{opacity:1}100%{opacity:0;transform:translate(220px,80px)}}
+@keyframes v-petal{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),var(--dy)) rotate(400deg)}}
+.v-par{animation:v-par 10s ease-in-out infinite}.v-p2{animation-duration:13s;animation-direction:reverse}.v-p3{animation-duration:16s}
+.v-spin{animation:v-spin 50s linear infinite}
+.v-drift{animation:v-drift 50s linear infinite}
+.v-sway,.v-grass{transform-box:fill-box;transform-origin:bottom;animation:v-sway 6s ease-in-out infinite}
+.v-grass{animation:v-grass 3s ease-in-out infinite}
+.v-bob{animation:v-bob 4s ease-in-out infinite}
+.v-glow{animation:v-glow 5s ease-in-out infinite}
+.v-tw{animation:v-tw 2.6s ease-in-out infinite}
+.v-ff{animation:v-ff 4.5s ease-in-out infinite}
+.v-fly{animation:v-fly 16s ease-in-out infinite alternate}
+.v-float{animation:v-float 22s ease-in-out infinite alternate}
+.v-flutter{animation:v-flutter 9s ease-in-out infinite}
+.v-wing{transform-box:fill-box;transform-origin:right;animation:v-flap .3s ease-in-out infinite}.v-wing2{transform-origin:left}
+.v-shim{animation:v-shim 3.4s ease-in-out infinite}
+.v-run{stroke-dasharray:4 14;animation:v-run 1.6s linear infinite}
+.v-steam{animation:v-steam 3s ease-out infinite}
+.v-drive{animation:v-drive 12s linear infinite}
+.v-shoot{animation:v-shoot 7s ease-in infinite}
+.v-petal{animation:v-petal 9s linear infinite}
+@media (prefers-reduced-motion: reduce){.v-scene *,.v-mini *{animation:none!important}}
+/* move things around */
+#arr-btn[aria-pressed="true"]{background:var(--sec);color:var(--accent-fg)}
+html.arranging .arr-on{outline:2px dashed color-mix(in srgb,var(--sec) 70%,transparent);outline-offset:3px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;animation:arr-wig .5s ease-in-out infinite alternate}
+html.arranging .arr-on .arr-on{animation:none}
+html.arranging .arr-drag{opacity:.85;transform:scale(1.03);box-shadow:0 16px 40px -10px rgba(0,0,0,.6);z-index:5;position:relative;animation:none!important}
+@keyframes arr-wig{from{transform:rotate(-.4deg)}to{transform:rotate(.4deg)}}
+#arr-bar{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-radius:18px;background:var(--surface-solid);color:var(--fg);box-shadow:0 14px 40px -12px rgba(0,0,0,.6);border:1px solid var(--line);font-weight:700}
+#arr-bar span{flex:1}
+html.arranging .fab,html.arranging .voice-fab{display:none!important}
+/* settings look picker */
+.look-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.look-pick{display:flex;flex-direction:column;gap:2px;text-align:left;border:2px solid var(--line);border-radius:16px;padding:6px 6px 10px;background:none;color:var(--fg);cursor:pointer;font:inherit}
+.look-pick.on{border-color:var(--sec)}
+.look-art{position:relative;display:block;height:80px;border-radius:11px;overflow:hidden;margin-bottom:6px}
+.look-art svg{width:100%;height:100%;display:block}
+.look-pick b,.look-pick .small{padding:0 4px}
+/* ===== painted look ===== */
+html.lp-painted{--bg:#f3f0ff;--surface:#ffffff;--surface-solid:#ffffff;--surface-2:#f1eefe;--line:rgba(80,70,160,.12);--fg:#2b2a4c;--muted:#6f6e8f;--accent:#6c5ce7;--accent-fg:#fff;--accent-soft:#ece9ff;--eyebrow:#8a6cff;--r:24px;--card-shadow:0 10px 24px -16px rgba(70,60,150,.45);--display:var(--body)}
+html.lp-painted body{background:linear-gradient(160deg,#eef0ff 0%,#f8f1ff 50%,#fff1f6 100%) fixed!important}
+html.lp-painted #scene{display:none}
+html.lp-painted .card,html.lp-painted .tile{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important}
+html.lp-painted header.top{background:rgba(255,255,255,.78)!important;box-shadow:0 6px 20px -16px rgba(70,60,150,.5)!important;border-bottom:0!important}
+html.lp-painted h1{font-family:var(--body)!important;font-weight:800!important;letter-spacing:-.02em;color:var(--fg)}
+html.lp-painted .card h2,html.lp-painted h2{font-family:var(--body)!important;font-weight:800;letter-spacing:-.01em}
+html.lp-painted nav.tabs{background:#fff!important;border-top:0!important;box-shadow:0 -6px 24px -14px rgba(70,60,150,.45)!important}
+html.lp-painted .subtabs{background:#fff!important}
+html.lp-painted .subtabs [aria-selected="true"]{background:var(--sec)!important;color:#fff!important}
+html.lp-painted .btn.primary,html.lp-painted .fab{background:var(--sec)!important;color:#fff!important}
+html.lp-painted .v-hero .v-txt b{font-family:var(--body);font-weight:800}
+html.lp-painted section.view > .card,html.lp-painted section.view > a.card{animation:p-rise .6s cubic-bezier(.2,.8,.2,1) both}
+html.lp-painted section.view > :nth-child(2){animation-delay:.06s}html.lp-painted section.view > :nth-child(3){animation-delay:.12s}html.lp-painted section.view > :nth-child(4){animation-delay:.18s}html.lp-painted section.view > :nth-child(n+5){animation-delay:.24s}
+@keyframes p-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+html.lp-painted *{text-shadow:none!important}
+html.lp-painted .v-hero .v-txt{text-shadow:0 2px 10px rgba(30,20,80,.45)!important}
