@@ -1004,6 +1004,10 @@ html.lp-painted .v-hero .v-txt{text-shadow:0 2px 10px rgba(30,20,80,.45)!importa
 html.lp-painted .more-row .ico.has-pic{background:radial-gradient(circle at 50% 35%,#fff,color-mix(in srgb,var(--c-n,var(--c)) 40%,#fff))!important}
 @keyframes v-spinSk{to{transform:rotate(360deg)}}
 .v-spinS{transform-box:fill-box;transform-origin:center;animation:v-spinSk 14s linear infinite}
+@keyframes v-jogk{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes v-limbk{0%,100%{transform:rotate(-34deg)}50%{transform:rotate(34deg)}}
+.v-jog{animation:v-jogk .35s ease-in-out infinite}
+.v-limb{animation:v-limbk .7s ease-in-out infinite}.v-l2{animation-delay:-.35s}
 </style>
 
 </head>
@@ -5544,7 +5548,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261204213340";
+const APP_VERSION = "20261204213454";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -7190,7 +7194,7 @@ const SUBJ = {
   passwords: `<path d="M-16 -42 v-12 a16 16 0 0 1 32 0 v12" stroke="#cfd6e6" stroke-width="7" fill="none"/><rect x="-26" y="-44" width="52" height="42" rx="8" style="fill:${ACC}"/><circle class="v-glow" cx="0" cy="-27" r="6" fill="#fff6c2"/><rect x="-2.5" y="-25" width="5" height="12" rx="2" fill="#fff6c2"/><g class="v-wag" transform="translate(40 -20)"><circle cx="0" cy="0" r="8" fill="none" stroke="#ffd65c" stroke-width="4"/><path d="M8 0 h18 v6 M20 0 v5" stroke="#ffd65c" stroke-width="4" fill="none"/></g>`,
   week: `<path d="M0 -10 q-26 -10 -50 -2 v-56 q24 -8 50 2z" fill="#fff"/><path d="M0 -10 q26 -10 50 -2 v-56 q-24 -8 -50 2z" fill="#f4efff"/><path d="M0 -66 v56" stroke="#d8d0f0" stroke-width="2"/>${[0,1,2,3].map(i=>`<path d="M-42 ${-54+i*10} q18 -5 34 0 M8 ${-54+i*10} q18 -5 34 0" stroke="#c9c2e8" stroke-width="2.5" fill="none"/>`).join("")}<path class="v-page" d="M0 -10 q20 -12 44 -6 v-54 q-24 -6 -44 4z" style="fill:${ACC}" opacity=".85"/>`,
   sell: `<path d="M-30 -52 h60 l6 52 h-72z" style="fill:${ACC}"/><path d="M-14 -52 v-8 a14 14 0 0 1 28 0 v8" stroke="#fff" stroke-width="4" fill="none"/><g class="v-wag" transform="translate(30 -40)"><path d="M0 0 l14 4 l12 18 l-12 10 l-14 -14z" fill="#fff6e8"/><circle cx="6" cy="6" r="2.5" style="fill:${ACC}"/><text x="14" y="24" font-size="9" font-weight="800" fill="${INK}" font-family="sans-serif" transform="rotate(40 14 24)">R</text></g>`,
-  move: `<g class="v-hop"><path d="M-40 -6 q0 -16 14 -20 l14 -16 q6 -4 10 2 l6 10 q24 4 36 14 q6 6 0 10z" style="fill:${ACC}"/><path d="M-42 -2 h82 q4 0 4 -4 h-86z" fill="#fff"/><path d="M-8 -36 l10 6 M-2 -42 l10 6" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g>`,
+  move: `<g class="v-jog"><circle cx="2" cy="-74" r="9" fill="${CREAM}"/><path d="M-6 -80 q8 -8 16 0" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/><g class="v-limb v-l1" style="transform-origin:0px -40px"><path d="M0 -40 l-6 18 l-10 14" stroke="${CREAM}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><g class="v-limb v-l2" style="transform-origin:0px -40px"><path d="M0 -40 l-6 18 l-10 14" stroke="${CREAM}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-5 -42 l5 -24 h6 l4 24z" style="fill:${ACC}"/><g class="v-limb v-l2" style="transform-origin:2px -62px"><path d="M2 -62 l-8 12 l8 8" stroke="${CREAM}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><g class="v-limb v-l1" style="transform-origin:2px -62px"><path d="M2 -62 l-8 12 l8 8" stroke="${CREAM}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(40 -8)"><rect x="-6" y="-22" width="12" height="22" rx="4" fill="#bfe8ff"/><rect x="-4" y="-27" width="8" height="6" rx="2" style="fill:${ACC}"/></g>`,
   mind: `<circle class="v-glow" cx="0" cy="-50" r="44" fill="#fff6c2" opacity=".25"/><g class="v-breathe"><circle cx="0" cy="-70" r="11" fill="${CREAM}"/><path d="M-14 -56 q14 -6 28 0 l4 34 h-36z" style="fill:${ACC}"/><path d="M-14 -50 q-14 12 -6 24 M14 -50 q14 12 6 24" stroke="${CREAM}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-38 -10 q38 -24 76 0 q-38 14 -76 0z" style="fill:${ACC}"/></g><path d="M-52 -2 q-6 -16 6 -22 q8 12 -6 22z M52 -2 q6 -16 -6 -22 q-8 12 6 22z" fill="#9ee6b8" opacity=".8"/>`,
   news: `<g class="v-bob"><rect x="-40" y="-58" width="64" height="54" rx="4" fill="#fff"/><rect x="-34" y="-52" width="52" height="8" rx="2" fill="${INK}" opacity=".8"/>${[0,1,2].map(i=>`<rect x="-34" y="${-38+i*9}" width="${22}" height="4" rx="2" fill="#c9c2e8"/><rect x="-6" y="${-38+i*9}" width="24" height="4" rx="2" fill="#c9c2e8"/>`).join("")}</g><g transform="translate(36 0)"><rect x="-14" y="-38" width="28" height="24" rx="7" style="fill:${ACC}"/><circle class="v-blink" cx="-6" cy="-27" r="3.5" fill="#fff"/><circle class="v-blink" cx="6" cy="-27" r="3.5" fill="#fff"/><path d="M0 -38 v-8" stroke="${INK}" stroke-width="2.5"/><circle class="v-glow" cx="0" cy="-48" r="3.5" fill="#ff7a6b"/><rect x="-10" y="-14" width="20" height="14" rx="4" style="fill:${ACC}" opacity=".8"/></g>`,
   emergency: ``,
