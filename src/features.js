@@ -1952,7 +1952,7 @@ viewMore = function(){
     ["Money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"]]],
     ["Home", [["car","car","Services, licence, km"],["documents","documents","IDs, cards, papers"]]],
     ["Food", [["pantry","cooking","What I have, and what I can make"],["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]]],
-    ["Me", [["glance","calendar","The next 7 days"],["week","week","How last week went"],["move","move","Walks, workouts, weekly goal"],["mind","mind","Breathe, meditate, rewire your brain"],["review","week","How the month went"],["passwords","passwords","Locked password vault"]]],
+    ["Me", [["news","news","Today's news, with AI first"],["glance","calendar","The next 7 days"],["week","week","How last week went"],["move","move","Walks, workouts, weekly goal"],["mind","mind","Breathe, meditate, rewire your brain"],["review","week","How the month went"],["passwords","passwords","Locked password vault"]]],
     ["App", [["settings","today","Look, bottom bar, money lock"],["backup","documents","Sync and backup"]].concat(INBOX.items.length ? [["inbox","today", INBOX.items.length+" shared to sort"]] : [])]
   ];
   return groups.map(([g, rows]) => h("div",{class:"card more-group"}, h("div",{class:"eyebrow"}, g),
@@ -3934,3 +3934,37 @@ function viewMind(){
 }
 VIEWS.mind = viewMind; TITLES.mind = "Mind"; UNDER_MORE.push("mind"); SEC.mind = "mind";
 Object.assign(KIND_PAGE, {mind:"mind"}); Object.assign(KIND_LABEL, {mind:"Mind"});
+
+/* ===== v95: Daily news (written each morning into news.json) ===== */
+const NEWS = { data:null, loading:false, err:false };
+async function loadNews(force){
+  if (NEWS.loading || (NEWS.data && !force)) return; NEWS.loading = true;
+  try { const r = await fetch("news.json?d="+todayStr(), {cache:"no-cache"}); NEWS.data = await r.json(); NEWS.err = false; lsSet("lp-news-cache", JSON.stringify(NEWS.data)); }
+  catch(e){ NEWS.err = true; try { NEWS.data = JSON.parse(lsGet("lp-news-cache","null")); } catch(x){} }
+  NEWS.loading = false; if (["news","today"].includes(current())) render();
+}
+const newsSeen = () => lsGet("lp-news-seen","");
+function viewNews(){
+  loadNews();
+  const d = NEWS.data;
+  if (!d) return [h("div",{class:"card c-news"}, h("div",{class:"empty"}, NEWS.err ? "Couldn't load the news. Check your internet and pull down to try again." : "Loading today's news…"))];
+  lsSet("lp-news-seen", d.date);
+  const old = d.date < todayStr();
+  return [
+    h("div",{class:"card c-news"}, h("div",{class:"eyebrow"}, nice(d.date)+(old ? " · today's update comes soon" : "")), h("div",{class:"news-intro"}, d.intro)),
+    ...(d.sections || []).map(sec => h("div",{class:"card c-news"}, sectionHead(sec.emoji+" "+sec.title),
+      h("div",{class:"list"}, (sec.items || []).map(it => h("a",{class:"item news-item",href:it.url,target:"_blank",rel:"noopener"},
+        h("div",{class:"grow"}, h("div",{class:"t"}, it.h), h("div",{class:"small news-s"}, it.s), h("div",{class:"small muted"}, it.src+" ↗"))))))),
+    h("div",{class:"small muted",style:"text-align:center;padding:4px 10px"},"A fresh update arrives every morning by 6:30. Tap a story to read the full article.")
+  ];
+}
+VIEWS.news = viewNews; TITLES.news = "News"; UNDER_MORE.push("news"); SEC.news = "news";
+const _viewTodayNews = viewToday;
+viewToday = function(){
+  const out = _viewTodayNews(); if (!Array.isArray(out)) return out; loadNews();
+  const d = NEWS.data; if (!d || newsSeen() === d.date) return out;
+  const ai = ((d.sections || []).find(s => /AI/.test(s.title)) || {items:[]}).items[0];
+  out.splice(1, 0, h("a",{href:"#news",class:"card shop-link c-news"}, h("span",{class:"rev-emo"},"📰"), h("div",{class:"grow"}, h("div",{class:"t"},"Today's news"), h("div",{class:"small muted"}, ai ? "AI: "+ai.h : d.intro)), h("span",{class:"attn-go"},"›")));
+  return out;
+};
+VIEWS.today = viewToday;

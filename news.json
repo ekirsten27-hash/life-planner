@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-04",
+  "intro": "Friday 4 December: AI security scare at DoorDash, petrol is cheaper, and the coalition question is still open.",
+  "sections": [
+    {"title": "AI", "emoji": "🤖", "items": [
+      {"h": "DoorDash says hackers used AI in a data breach", "s": "Customer addresses and contact details were exposed in the US, Canada, Australia and New Zealand. A good reminder: be wary of unexpected messages asking for logins or payment details.", "src": "Bloomberg", "url": "https://www.bloomberg.com/news/articles/2026-12-04/doordash-says-ai-used-to-hack-customers-in-us-canada-australia"},
+      {"h": "Google's newest Gemini comes to Search", "s": "Gemini 4 Neon is rolling out in Google Search's AI Mode to handle harder, multi-step questions. The top version is for paying Google AI Pro and Ultra subscribers.", "src": "explainx.ai", "url": "https://explainx.ai/blog/google-gemini-4-neon-search-ai-mode-global-december-2026"},
+      {"h": "Google releases MedGemma 2, a free health AI model", "s": "It's built for healthcare developers and can even run offline. It could help clinics with poor internet one day, but it still needs testing before it's used with patients.", "src": "Google", "url": "https://blog.google/innovation-and-ai/technology/health/medgemma-2/"},
+      {"h": "US moves closer to tougher AI chip limits on China", "s": "Lawmakers advanced rules on Nvidia chips and chipmaking machines. These rules affect which AI products exist and what they cost worldwide. They aren't law yet.", "src": "Bloomberg", "url": "https://www.bloomberg.com/news/articles/2026-12-04/congress-moves-closer-to-adopting-tougher-china-ai-chip-curbs"},
+      {"h": "OpenAI reportedly behind on its revenue goals", "s": "The Wall Street Journal says ChatGPT's maker earned about the same as two months ago, below its own target. OpenAI hasn't confirmed this.", "src": "Wall Street Journal", "url": "https://www.wsj.com/tech/ai/anthropic-ipo-openai-funding-a98add56"}
+    ]},
+    {"title": "South Africa", "emoji": "🇿🇦", "items": [
+      {"h": "Petrol is R3.52 a litre cheaper", "s": "The cut came in on 2 December, ahead of holiday travel. Diesel is down by up to 94c a litre.", "src": "Headtopics", "url": "https://za.headtopics.com/news/south-africa-road-deaths-and-fuel-savings-news-december-2026-90359478"},
+      {"h": "Businesses shrinking and cutting jobs", "s": "November's business survey shows activity falling for another month, with job cuts and rising costs. Expect prices to stay high for now.", "src": "BusinessTech Africa", "url": "https://www.businesstechafrica.co.za/article/breaking-news-today-friday-4-december-2026"},
+      {"h": "Ramaphosa: the DA must decide on the coalition", "s": "The DA hasn't said whether it will stay in the government of national unity. Nothing changes day to day yet.", "src": "Rio Times", "url": "https://www.riotimesonline.com/ramaphosa-tells-da-next-move-is-theirs/"},
+      {"h": "Clicks launches medicine delivery later this month", "s": "Clicks+ in the Clicks app will deliver medicine from 52 pharmacies, including same-day and Sunday delivery. Could be handy for your monthly meds.", "src": "BusinessTech Africa", "url": "https://www.businesstechafrica.co.za/article/breaking-news-today-friday-4-december-2026"}
+    ]}
+  ]
+}

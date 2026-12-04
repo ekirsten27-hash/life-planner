@@ -58,6 +58,7 @@
 :root[data-sec="sell"]{--sec:#9c4f55;--sec-n:#e8ae9f} .c-sell{--c:#9c4f55;--c-n:#e8ae9f}
 :root[data-sec="move"]{--sec:#5f6e0c;--sec-n:#d4e86a} .c-move{--c:#5f6e0c;--c-n:#d4e86a}
 :root[data-sec="mind"]{--sec:#4a3aa8;--sec-n:#9d8cff} .c-mind{--c:#4a3aa8;--c-n:#9d8cff}
+:root[data-sec="news"]{--sec:#1f5f99;--sec-n:#7cc4ff} .c-news{--c:#1f5f99;--c-n:#7cc4ff}
 @media (prefers-color-scheme: dark){
 :root:not([data-theme="light"])[data-sec="today"]{--sec:#5fe0d6} :root:not([data-theme="light"]) .c-today{--c:#5fe0d6}
 :root:not([data-theme="light"])[data-sec="medical"]{--sec:#5fe3a6} :root:not([data-theme="light"]) .c-medical{--c:#5fe3a6}
@@ -75,6 +76,7 @@
 :root:not([data-theme="light"])[data-sec="sell"]{--sec:#e8ae9f} :root:not([data-theme="light"]) .c-sell{--c:#e8ae9f}
 :root:not([data-theme="light"])[data-sec="move"]{--sec:#d4e86a} :root:not([data-theme="light"]) .c-move{--c:#d4e86a}
 :root:not([data-theme="light"])[data-sec="mind"]{--sec:#9d8cff} :root:not([data-theme="light"]) .c-mind{--c:#9d8cff}
+:root:not([data-theme="light"])[data-sec="news"]{--sec:#7cc4ff} :root:not([data-theme="light"]) .c-news{--c:#7cc4ff}
 }
 :root[data-theme="dark"][data-sec="today"]{--sec:#5fe0d6} :root[data-theme="dark"] .c-today{--c:#5fe0d6}
 :root[data-theme="dark"][data-sec="medical"]{--sec:#5fe3a6} :root[data-theme="dark"] .c-medical{--c:#5fe3a6}
@@ -92,6 +94,7 @@
 :root[data-theme="dark"][data-sec="sell"]{--sec:#e8ae9f} :root[data-theme="dark"] .c-sell{--c:#e8ae9f}
 :root[data-theme="dark"][data-sec="move"]{--sec:#d4e86a} :root[data-theme="dark"] .c-move{--c:#d4e86a}
 :root[data-theme="dark"][data-sec="mind"]{--sec:#9d8cff} :root[data-theme="dark"] .c-mind{--c:#9d8cff}
+:root[data-theme="dark"][data-sec="news"]{--sec:#7cc4ff} :root[data-theme="dark"] .c-news{--c:#7cc4ff}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;margin:0}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
@@ -873,6 +876,11 @@ html.lp-simple[data-page="car"] .flip-row{display:none}
 .b-orb.out{transform:scale(1);transition:transform 6s ease-in-out}
 .b-word{position:relative;font-family:var(--display);font-size:1.6rem;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .c-mind .move-quick{grid-template-columns:repeat(3,1fr)}
+/* v95 News */
+.news-intro{font-family:var(--display);font-size:1.3rem;line-height:1.35;margin-top:4px}
+.news-item{text-decoration:none;color:inherit;display:block!important}
+.news-item .t{font-weight:700}
+.news-s{margin:4px 0;opacity:.85;line-height:1.45}
 </style>
 
 </head>
@@ -2644,6 +2652,7 @@ const SEC = {today:"today", more:"today", medical:"medical", emergency:"emergenc
   daughter:"lienke", money:"money", car:"car", cooking:"cooking", meals:"cooking", zubi:"zubi", documents:"documents", backup:"documents", week:"week", passwords:"passwords"};
 const CAT_SEC = {Meds:"medical", Vaccination:"lienke", Birthday:"week", Appointment:"calendar", Important:"documents", Car:"car", Money:"money", Zubi:"zubi", Task:"tasks", Other:"calendar"};
 const ICON = {
+  news:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7 9h10M7 12.5h10M7 16h6"/>',
   mind:'<path d="M12 21c-1.5-2-6-4-6-9a6 6 0 0 1 12 0c0 5-4.5 7-6 9z"/><path d="M12 8v5M9.5 10.5h5"/>',
   move:'<circle cx="13.5" cy="4.5" r="1.8"/><path d="M9 21l2.5-6 3 2.5V21M7 12l3-3.5h4l2 3.5 3 1M11.5 8.5L10 14"/>',
   today:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>',
@@ -5004,7 +5013,7 @@ viewMore = function(){
     ["Money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"]]],
     ["Home", [["car","car","Services, licence, km"],["documents","documents","IDs, cards, papers"]]],
     ["Food", [["pantry","cooking","What I have, and what I can make"],["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]]],
-    ["Me", [["glance","calendar","The next 7 days"],["week","week","How last week went"],["move","move","Walks, workouts, weekly goal"],["mind","mind","Breathe, meditate, rewire your brain"],["review","week","How the month went"],["passwords","passwords","Locked password vault"]]],
+    ["Me", [["news","news","Today's news, with AI first"],["glance","calendar","The next 7 days"],["week","week","How last week went"],["move","move","Walks, workouts, weekly goal"],["mind","mind","Breathe, meditate, rewire your brain"],["review","week","How the month went"],["passwords","passwords","Locked password vault"]]],
     ["App", [["settings","today","Look, bottom bar, money lock"],["backup","documents","Sync and backup"]].concat(INBOX.items.length ? [["inbox","today", INBOX.items.length+" shared to sort"]] : [])]
   ];
   return groups.map(([g, rows]) => h("div",{class:"card more-group"}, h("div",{class:"eyebrow"}, g),
@@ -5412,7 +5421,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261202103041";
+const APP_VERSION = "20261204210646";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -6986,6 +6995,40 @@ function viewMind(){
 }
 VIEWS.mind = viewMind; TITLES.mind = "Mind"; UNDER_MORE.push("mind"); SEC.mind = "mind";
 Object.assign(KIND_PAGE, {mind:"mind"}); Object.assign(KIND_LABEL, {mind:"Mind"});
+
+/* ===== v95: Daily news (written each morning into news.json) ===== */
+const NEWS = { data:null, loading:false, err:false };
+async function loadNews(force){
+  if (NEWS.loading || (NEWS.data && !force)) return; NEWS.loading = true;
+  try { const r = await fetch("news.json?d="+todayStr(), {cache:"no-cache"}); NEWS.data = await r.json(); NEWS.err = false; lsSet("lp-news-cache", JSON.stringify(NEWS.data)); }
+  catch(e){ NEWS.err = true; try { NEWS.data = JSON.parse(lsGet("lp-news-cache","null")); } catch(x){} }
+  NEWS.loading = false; if (["news","today"].includes(current())) render();
+}
+const newsSeen = () => lsGet("lp-news-seen","");
+function viewNews(){
+  loadNews();
+  const d = NEWS.data;
+  if (!d) return [h("div",{class:"card c-news"}, h("div",{class:"empty"}, NEWS.err ? "Couldn't load the news. Check your internet and pull down to try again." : "Loading today's news…"))];
+  lsSet("lp-news-seen", d.date);
+  const old = d.date < todayStr();
+  return [
+    h("div",{class:"card c-news"}, h("div",{class:"eyebrow"}, nice(d.date)+(old ? " · today's update comes soon" : "")), h("div",{class:"news-intro"}, d.intro)),
+    ...(d.sections || []).map(sec => h("div",{class:"card c-news"}, sectionHead(sec.emoji+" "+sec.title),
+      h("div",{class:"list"}, (sec.items || []).map(it => h("a",{class:"item news-item",href:it.url,target:"_blank",rel:"noopener"},
+        h("div",{class:"grow"}, h("div",{class:"t"}, it.h), h("div",{class:"small news-s"}, it.s), h("div",{class:"small muted"}, it.src+" ↗"))))))),
+    h("div",{class:"small muted",style:"text-align:center;padding:4px 10px"},"A fresh update arrives every morning by 6:30. Tap a story to read the full article.")
+  ];
+}
+VIEWS.news = viewNews; TITLES.news = "News"; UNDER_MORE.push("news"); SEC.news = "news";
+const _viewTodayNews = viewToday;
+viewToday = function(){
+  const out = _viewTodayNews(); if (!Array.isArray(out)) return out; loadNews();
+  const d = NEWS.data; if (!d || newsSeen() === d.date) return out;
+  const ai = ((d.sections || []).find(s => /AI/.test(s.title)) || {items:[]}).items[0];
+  out.splice(1, 0, h("a",{href:"#news",class:"card shop-link c-news"}, h("span",{class:"rev-emo"},"📰"), h("div",{class:"grow"}, h("div",{class:"t"},"Today's news"), h("div",{class:"small muted"}, ai ? "AI: "+ai.h : d.intro)), h("span",{class:"attn-go"},"›")));
+  return out;
+};
+VIEWS.today = viewToday;
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }

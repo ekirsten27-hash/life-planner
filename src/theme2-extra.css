@@ -694,3 +694,8 @@ html.lp-simple[data-page="car"] .flip-row{display:none}
 .b-orb.out{transform:scale(1);transition:transform 6s ease-in-out}
 .b-word{position:relative;font-family:var(--display);font-size:1.6rem;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .c-mind .move-quick{grid-template-columns:repeat(3,1fr)}
+/* v95 News */
+.news-intro{font-family:var(--display);font-size:1.3rem;line-height:1.35;margin-top:4px}
+.news-item{text-decoration:none;color:inherit;display:block!important}
+.news-item .t{font-weight:700}
+.news-s{margin:4px 0;opacity:.85;line-height:1.45}
