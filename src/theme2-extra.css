@@ -794,3 +794,31 @@ html.lp-painted section.view > :nth-child(2){animation-delay:.06s}html.lp-painte
 @keyframes p-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 html.lp-painted *{text-shadow:none!important}
 html.lp-painted .v-hero .v-txt{text-shadow:0 2px 10px rgba(30,20,80,.45)!important}
+.v-strip{height:118px}
+@keyframes v-beat{0%,100%{transform:scale(1)}12%{transform:scale(1.08)}24%{transform:scale(1)}36%{transform:scale(1.06)}}
+@keyframes v-wag{50%{transform:rotate(-14deg)}}
+@keyframes v-dropk{0%{transform:translateY(-14px);opacity:0}25%{opacity:1}70%{transform:translateY(12px);opacity:1}80%,100%{transform:translateY(14px);opacity:0}}
+@keyframes v-tickk{0%,10%{stroke-dashoffset:24}35%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:24}}
+@keyframes v-breathek{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes v-blinkk{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes v-lidk{0%,80%,100%{transform:translateY(0)}85%{transform:translateY(-4px) rotate(-3deg)}90%{transform:translateY(0)}95%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes v-hopk{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px) rotate(-4deg)}}
+@keyframes v-carhop{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes v-pagek{0%,60%{transform:scaleX(1)}80%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+.v-beat,.v-breathe,.v-wag,.v-hop,.v-blink,.v-lid,.v-page{transform-box:fill-box}
+.v-beat{transform-origin:center;animation:v-beat 2.4s ease-in-out infinite}
+.v-wag{transform-origin:left bottom;animation:v-wag 1.2s ease-in-out infinite}
+.v-drop{animation:v-dropk 2.6s ease-in infinite}
+.v-tick{stroke-dasharray:24;animation:v-tickk 4s ease-in-out infinite}
+.v-breathe{transform-origin:bottom;animation:v-breathek 6s ease-in-out infinite}
+.v-blink{transform-origin:center;animation:v-blinkk 4s infinite}
+.v-lid{transform-origin:center;animation:v-lidk 3s ease-in-out infinite}
+.v-hop{transform-origin:bottom;animation:v-hopk 1.4s ease-in-out infinite}
+.v-hopcar{animation:v-carhop .5s ease-in-out infinite}
+.v-page{transform-origin:left;animation:v-pagek 5s ease-in-out infinite}
+.more-row .ico.has-pic{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c-n,var(--c)) 30%,#fff),color-mix(in srgb,var(--c-n,var(--c)) 55%,#1a2a3a))!important;width:52px!important;height:52px!important;border-radius:16px!important;display:grid;place-items:center;overflow:hidden}
+.more-row .ico.has-pic > :not(.v-pic){display:none!important}
+.v-pic svg{width:46px;height:40px;display:block}
+html.lp-painted .more-row .ico.has-pic{background:radial-gradient(circle at 50% 35%,#fff,color-mix(in srgb,var(--c-n,var(--c)) 40%,#fff))!important}
+@keyframes v-spinSk{to{transform:rotate(360deg)}}
+.v-spinS{transform-box:fill-box;transform-origin:center;animation:v-spinSk 14s linear infinite}
