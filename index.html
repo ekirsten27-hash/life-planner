@@ -2328,6 +2328,8 @@ const COOK = [
     steps:["Start the rice (1 cup rice, 2 cups water, lid on, low heat 15 minutes).","Fry the onion 5 minutes, then add the mince and brown it.","Add the carrot, tomatoes, soup powder and 1 cup water. Simmer 15 minutes.","Stir in the peas for the last 3 minutes. Serve on rice. Freezes well."]},
   {k:"banbread", name:"One-bowl banana bread", time:"15 min + 50 min oven", serves:"1 loaf", ing:["3 very ripe bananas","⅓ cup melted butter or oil","¾ cup sugar","1 egg","1 tsp vanilla","1 tsp bicarbonate of soda","Pinch of salt","1½ cups cake flour"],
     steps:["Heat the oven to 180°C and grease a loaf tin.","Mash the bananas in a big bowl with a fork, then mix in the butter, sugar, egg and vanilla.","Stir in the bicarb, salt and flour until just mixed. Don't over-stir.","Pour into the tin and bake 50 to 60 minutes, until a knife comes out clean. Lienke loves a soft slice."]},
+  {k:"alaking", name:"Chicken à la king", time:"30 min", serves:"4", ing:["500 g chicken breast fillets, cubed","1 onion, chopped","1 green pepper, chopped","250 g mushrooms, sliced","2 tbsp butter","2 tbsp cake flour","1 chicken stock cube","1 cup milk","125 ml fresh cream","Rice or pasta to serve"],
+    steps:["Start the rice (1 cup rice, 2 cups water, lid on, low heat 15 minutes).","Melt the butter in a pan. Fry the onion, pepper and mushrooms for 5 minutes.","Add the chicken and fry 6 to 8 minutes until white all the way through.","Sprinkle over the flour and stir 1 minute. Crumble in the stock cube, then slowly pour in the milk while stirring.","Simmer 3 minutes until thick, stir in the cream and heat through. Serve on rice. Mild and creamy, so good for Lienke too."]},
   {k:"soup", name:"Vegetable soup", time:"35 min", serves:"4–6", ing:["1 onion","2 carrots","2 potatoes","Half a butternut","2 stock cubes","1.5 litres water"],
     steps:["Chop everything roughly.","Fry the onion in oil for 5 minutes, then add the rest of the veg, stock cubes and water.","Simmer 25 minutes until everything is soft.","Blend or mash. Freezes well in portions."]}
 ];
@@ -2790,7 +2792,7 @@ const FOODART = (() => {
     "Creamy chicken pasta":["pasta","#f3e3b8","#f7f0dc"], "Chicken noodle stir-fry":["bowl","#e9c27a","#7bbf55","#f08a3a","#e8c48a","#d2502e"], "Boerewors and potato tray bake":["tray","#8a4b2c","#e8c48a","#d2502e","#e8c48a","#f29a4a","#8a4b2c","#e8c48a"],
     "Mild butter chicken":["pot","#e98a3a","#f6e3b0","#fbf6ea"], "Homemade beef burgers":["rounds","#d99a45","#7a3d2c"], "Cheesy tuna pasta bake":["pie","#f5d35c","#f3d27a"],
     "Creamy mushroom chicken":["bowl","#efe1c6","#b08a62","#e8c48a","#b08a62"], "Loaded baked potatoes":["rounds","#c9a06a","#f5d35c"], "Chicken wraps":["fingers","#efd08f","#7bbf55"],
-    "Sticky honey soy drumsticks":["tray","#a8552a","#a8552a","#a8552a","#a8552a","#7bbf55","#a8552a"], "Savoury mince and rice":["bowl","#fbf6ea","#8a4b2c","#7bbf55","#f08a3a","#8a4b2c"], "One-bowl banana bread":["pie","#b9773e","#d99a45"]
+    "Sticky honey soy drumsticks":["tray","#a8552a","#a8552a","#a8552a","#a8552a","#7bbf55","#a8552a"], "Savoury mince and rice":["bowl","#fbf6ea","#8a4b2c","#7bbf55","#f08a3a","#8a4b2c"], "One-bowl banana bread":["pie","#b9773e","#d99a45"], "Chicken à la king":["bowl","#fbf6ea","#f3e3b8","#7bbf55","#b08a62","#f3e3b8"]
   };
   const BG = ["#ffe8c7","#e3f4d9","#fde2ec","#e4ecff","#fff3c4"];
   return (name, sz) => {
@@ -5573,7 +5575,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261209060301";
+const APP_VERSION = "20261209060717";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;

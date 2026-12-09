@@ -32,7 +32,7 @@ const FOODART = (() => {
     "Creamy chicken pasta":["pasta","#f3e3b8","#f7f0dc"], "Chicken noodle stir-fry":["bowl","#e9c27a","#7bbf55","#f08a3a","#e8c48a","#d2502e"], "Boerewors and potato tray bake":["tray","#8a4b2c","#e8c48a","#d2502e","#e8c48a","#f29a4a","#8a4b2c","#e8c48a"],
     "Mild butter chicken":["pot","#e98a3a","#f6e3b0","#fbf6ea"], "Homemade beef burgers":["rounds","#d99a45","#7a3d2c"], "Cheesy tuna pasta bake":["pie","#f5d35c","#f3d27a"],
     "Creamy mushroom chicken":["bowl","#efe1c6","#b08a62","#e8c48a","#b08a62"], "Loaded baked potatoes":["rounds","#c9a06a","#f5d35c"], "Chicken wraps":["fingers","#efd08f","#7bbf55"],
-    "Sticky honey soy drumsticks":["tray","#a8552a","#a8552a","#a8552a","#a8552a","#7bbf55","#a8552a"], "Savoury mince and rice":["bowl","#fbf6ea","#8a4b2c","#7bbf55","#f08a3a","#8a4b2c"], "One-bowl banana bread":["pie","#b9773e","#d99a45"]
+    "Sticky honey soy drumsticks":["tray","#a8552a","#a8552a","#a8552a","#a8552a","#7bbf55","#a8552a"], "Savoury mince and rice":["bowl","#fbf6ea","#8a4b2c","#7bbf55","#f08a3a","#8a4b2c"], "One-bowl banana bread":["pie","#b9773e","#d99a45"], "Chicken à la king":["bowl","#fbf6ea","#f3e3b8","#7bbf55","#b08a62","#f3e3b8"]
   };
   const BG = ["#ffe8c7","#e3f4d9","#fde2ec","#e4ecff","#fff3c4"];
   return (name, sz) => {
