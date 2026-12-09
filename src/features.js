@@ -870,8 +870,9 @@ viewMoney = function(){
 Object.assign(VIEWS, { daughter:viewDaughter, money:viewMoney });
 
 /* ===== Swipe between pages (7) ===== */
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
 { let sx = 0, sy = 0, st = 0, ok = false;
-  addEventListener("touchstart", e => { const t = e.touches[0]; ok = e.touches.length === 1 && !$("#dlg").open && !e.target.closest("input,textarea,select,.pins,.filters,.subtabs,.gchart,.hbars,.vbars,.tabs,.item[data-swipe],.cd-row") && !(t.clientX < 26 && !barOrder().includes(current()) && current() !== "today"); sx = t.clientX; sy = t.clientY; st = Date.now(); }, {passive:true});
+  addEventListener("touchstart", e => { const t = e.touches[0]; ok = e.touches.length === 1 && !(IS_ANDROID && (t.clientX < 32 || t.clientX > innerWidth - 32)) && !$("#dlg").open && !e.target.closest("input,textarea,select,.pins,.filters,.subtabs,.gchart,.hbars,.vbars,.tabs,.item[data-swipe],.cd-row") && !(t.clientX < 26 && !barOrder().includes(current()) && current() !== "today"); sx = t.clientX; sy = t.clientY; st = Date.now(); }, {passive:true});
   addEventListener("touchend", e => {
     if (!ok || lsGet("lp-swipe","1") !== "1") return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) * .5 || Date.now() - st > 600) return;
@@ -2052,7 +2053,12 @@ const NAV = { depth:0, ignorePop:false };
   const start = location.hash.slice(1) || "today";
   try {
     history.replaceState({lp:0}, "", "#today");
-    if (start !== "today"){ history.pushState({lp:1}, "", "#"+start); NAV.depth = 1; }
+    if (start !== "today"){
+      const bar = (() => { try { return barOrder(); } catch(e){ return []; } })();
+      const parent = bar.includes(start) ? null : PARENT(start);
+      if (parent && parent !== start){ history.pushState({lp:1}, "", "#"+parent); NAV.depth = 1; }
+      NAV.depth++; history.pushState({lp:NAV.depth}, "", "#"+start);
+    }
   } catch(e){}
 })();
 addEventListener("hashchange", () => {
@@ -2064,6 +2070,8 @@ addEventListener("popstate", e => {
   if (NAV.ignorePop){ NAV.ignorePop = false; return; }
   const dlg = $("#dlg"); if (dlg && dlg.open){ NAV.closingByBack = true; dlg.close(); }
   const st = e.state; if (st && typeof st.lp === "number") NAV.depth = st.lp;
+  // Landed on a left-over form step (the form is gone): skip it so one back = one screen
+  if (st && st.dlg && !(dlg && dlg.open)){ NAV.ignorePop = true; history.back(); }
 });
 function goBack(){
   const v = current();
@@ -2075,7 +2083,9 @@ function goBack(){
   if (dlg){
     const _show = dlg.showModal.bind(dlg);
     dlg.showModal = function(){ if (!dlg.open){ try { history.pushState({lp:NAV.depth, dlg:1}, ""); } catch(e){} } return _show(); };
-    dlg.addEventListener("close", () => { if (NAV.closingByBack){ NAV.closingByBack = false; return; } if (history.state && history.state.dlg){ NAV.ignorePop = true; history.back(); } });
+    // Wait a moment before stepping back: if the form closed because we are going to another page,
+    // that page is already on top and we must not step back off it.
+    dlg.addEventListener("close", () => { if (NAV.closingByBack){ NAV.closingByBack = false; return; } setTimeout(() => { if (!dlg.open && history.state && history.state.dlg){ NAV.ignorePop = true; history.back(); } }, 0); });
   } }
 
 /* ===== Attachments as thumbnails, long entries folded ===== */
@@ -3059,7 +3069,7 @@ addEventListener("change", e => { if (e.target.matches && e.target.matches("inpu
 { let on = false, sx = 0, sy = 0, dx = 0, bub = null;
   const isSub = () => !barOrder().includes(current()) && current() !== "today";
   addEventListener("touchstart", e => { const t = e.touches[0]; on = false;
-    if (e.touches.length !== 1 || t.clientX > 26 || $("#dlg").open || !isSub()) return;
+    if (IS_ANDROID || e.touches.length !== 1 || t.clientX > 26 || $("#dlg").open || !isSub()) return;
     on = true; sx = t.clientX; sy = t.clientY; dx = 0;
     bub = bub || document.body.appendChild(h("div",{class:"edge-back","aria-hidden":"true"},"‹"));
     bub.style.top = (t.clientY - 22) + "px"; bub.style.transition = "none"; }, {passive:true, capture:true});

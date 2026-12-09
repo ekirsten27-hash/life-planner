@@ -835,3 +835,39 @@ html.lp-painted .more-row .ico.has-pic{background:radial-gradient(circle at 50% 
 @keyframes v-limbk{0%,100%{transform:rotate(-34deg)}50%{transform:rotate(34deg)}}
 .v-jog{animation:v-jogk .35s ease-in-out infinite}
 .v-limb{animation:v-limbk .7s ease-in-out infinite}.v-l2{animation-delay:-.35s}
+/* v109 cook mode */
+#dlg.cook-dlg{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;inset:0}
+#dlg.cook-dlg #dlg-form{height:100%;display:flex;flex-direction:column;gap:12px;padding:16px 18px calc(16px + env(safe-area-inset-bottom));max-height:none;border-radius:0}
+.cm-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cm-title{font-family:var(--display);font-size:1.5rem;font-weight:600;line-height:1.15}
+.cm-close{font-size:1.3rem;min-width:44px}
+.cm-dots{display:flex;gap:5px;flex-wrap:wrap}
+.cm-dots i{flex:1;min-width:10px;height:5px;border-radius:3px;background:color-mix(in srgb,currentColor 18%,transparent)}
+.cm-dots i.past{background:color-mix(in srgb,var(--sec,#ffd27a) 60%,transparent)}
+.cm-dots i.on{background:var(--sec,#ffd27a)}
+.cm-body{flex:1;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:6px 2px}
+.cm-step-n{font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.cm-step{font-size:clamp(1.5rem,6vw,2.1rem);line-height:1.4;font-weight:600}
+.cm-ing{display:flex;flex-direction:column;gap:8px}
+.cm-ing-row{display:flex;gap:12px;align-items:center;font-size:1.2rem;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,currentColor 6%,transparent)}
+.cm-ing-row input{width:26px;height:26px;flex:none}
+.cm-ing-row.got span{text-decoration:line-through;opacity:.55}
+.cm-tbtns{display:flex;flex-direction:column;gap:8px}
+.cm-tbtn{font-size:1.15rem;padding:14px 16px}
+.cm-timers{display:flex;flex-direction:column;gap:6px}
+.cm-timer{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--sec,#ffd27a) 18%,transparent)}
+.cm-timer .cm-tl{flex:1;font-size:.9rem;opacity:.85}
+.cm-timer b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.cm-timer.done{animation:cmPulse 1s ease-in-out infinite}
+@keyframes cmPulse{50%{background:color-mix(in srgb,#ff7a7a 40%,transparent)}}
+.cm-foot{display:flex;gap:10px}
+.cm-nav{flex:1;font-size:1.2rem;padding:16px}
+.cm-add-timer{text-align:center}
+.cm-awake{text-align:center;opacity:.7}
+.cm-tonight{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;cursor:pointer}
+.pw-sel{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit}
+.tip-one{margin-top:10px;font-size:.9rem;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--sec,#ffd27a) 12%,transparent)}
+.vet-spark{color:var(--sec,#ffd27a);margin-top:4px;max-width:240px}
+.pw-h{font-size:1.1rem;margin:0}
+.cm-tonight{flex-direction:row;flex-wrap:nowrap;gap:10px;font:inherit;color:inherit}
+a.wk-row{text-decoration:none;color:inherit}
