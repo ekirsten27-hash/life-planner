@@ -234,7 +234,6 @@ const PHOTOS = {
 "Mini corn fritters": "1791409484337-f1b9fc5d5f83",
 "One-pot spaghetti bolognese": "1622973536968-3ead9e780960",
 "Chicken and veg tray bake": "1523813301608-f54a198f6b5f",
-"Egg fried rice": "1512058564366-18510be2db19",
 "Easy chicken curry": "1708782344490-9026aaa5eec7",
 "Vegetable soup": "1603105037880-880cd4edfb0d",
 "Mini egg muffins": "1518310532637-f5225f94f3c3",
