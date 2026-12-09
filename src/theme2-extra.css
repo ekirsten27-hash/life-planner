@@ -835,3 +835,18 @@ html.lp-painted .more-row .ico.has-pic{background:radial-gradient(circle at 50% 
 @keyframes v-limbk{0%,100%{transform:rotate(-34deg)}50%{transform:rotate(34deg)}}
 .v-jog{animation:v-jogk .35s ease-in-out infinite}
 .v-limb{animation:v-limbk .7s ease-in-out infinite}.v-l2{animation-delay:-.35s}
+/* v107 Ask Claude */
+.ask-box{width:100%;font:inherit;font-size:1.05rem;padding:12px 14px;border-radius:16px;resize:vertical;min-height:84px}
+.ask-hello{font-family:var(--display);font-size:1.35rem;margin-bottom:8px}
+.ask-chat{display:flex;flex-direction:column;gap:10px}
+.ask-q{align-self:flex-end;max-width:85%;background:color-mix(in srgb,var(--c) 26%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);padding:9px 13px;border-radius:16px 16px 4px 16px;white-space:pre-wrap}
+.ask-a{align-self:flex-start;max-width:92%;padding:2px 2px}
+.ask-p{margin:0 0 8px;white-space:pre-wrap;line-height:1.5}
+.ask-wait{opacity:.8;animation:askPulse 1.4s ease-in-out infinite}
+@keyframes askPulse{50%{opacity:.4}}
+.ask-steps{padding-left:20px;margin:8px 0}
+.ask-steps li{margin:4px 0}
+.c-ask .filters button{text-align:left}
+.ask-box,.c-ask input[type=password]{width:100%;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));background:rgba(8,20,24,.45);color:inherit;outline:none}
+.c-ask input[type=password]{padding:11px 13px;border-radius:12px;margin:6px 0}
+.ask-box:focus,.c-ask input[type=password]:focus{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
