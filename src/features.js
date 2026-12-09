@@ -3976,3 +3976,25 @@ viewToday = function(){
   return out;
 };
 VIEWS.today = viewToday;
+
+/* ---------- Delete any built-in recipe (hidden list syncs as doc "hiddenrec") ---------- */
+const COOK_ALL = COOK.slice(), RECIPES_ALL = RECIPES.slice();
+function recHidden(){ return new Set(((items.get("hiddenrec")||{}).list)||[]); }
+function applyHiddenRecipes(){ const hid = recHidden(); COOK.splice(0, COOK.length, ...COOK_ALL.filter(r => !hid.has(r.name))); RECIPES.splice(0, RECIPES.length, ...RECIPES_ALL.filter(r => !hid.has(r.name))); }
+const _renderHid = render;
+render = function(){ try { applyHiddenRecipes(); } catch(e){} return _renderHid.apply(this, arguments); };
+async function setHiddenRecipes(list){ await put("hiddenrec", {kind:"hiddenrec", list}); }
+async function hideRecipe(name){
+  const hid = recHidden(); hid.add(name); await setHiddenRecipes([...hid]);
+  toast("Recipe deleted. Bring it back at the bottom of Cooking.");
+}
+async function unhideRecipe(name){ const hid = recHidden(); hid.delete(name); await setHiddenRecipes([...hid]); toast("Recipe is back"); }
+function deletedRecipesCard(){
+  const hid = recHidden();
+  const gone = COOK_ALL.concat(RECIPES_ALL).filter(r => hid.has(r.name));
+  if (!gone.length) return null;
+  return h("details",{class:"card","data-tab":"recipes"},
+    h("summary",{class:"rsum",style:"justify-content:space-between"}, h("h2",null,"Deleted recipes"), h("span",{class:"chip"}, String(gone.length))),
+    h("div",{class:"list"}, gone.map(r => h("div",{class:"item"}, h("div",{class:"grow"}, h("div",{class:"t"}, r.name)),
+      h("button",{class:"btn small",type:"button",onclick:()=>unhideRecipe(r.name)},"Bring back")))));
+}
