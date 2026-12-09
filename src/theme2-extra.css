@@ -699,6 +699,15 @@ html.lp-simple[data-page="car"] .flip-row{display:none}
 .news-item{text-decoration:none;color:inherit;display:block!important}
 .news-item .t{font-weight:700}
 .news-s{margin:4px 0;opacity:.85;line-height:1.45}
+.news-pic{position:relative;flex:none;overflow:hidden;border-radius:14px;width:84px;height:84px;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c,var(--sec)) 45%,transparent),color-mix(in srgb,var(--c,var(--sec)) 12%,transparent) 75%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,var(--sec)) 30%,transparent)}
+.news-pic .news-emo{font-size:2rem;opacity:.9}
+.news-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.news-pic img.ok{opacity:1}
+.news-pic.big{width:100%;height:auto;aspect-ratio:16/9;margin-bottom:10px}
+.news-pic.big .news-emo{font-size:3.4rem}
+.news-pic.today{width:56px;height:56px;border-radius:12px}
+.news-pic.today .news-emo{font-size:1.6rem}
+.news-item.news-row{display:flex!important;gap:12px;align-items:flex-start}
 /* ===== v96 looks ===== */
 /* easier reading */
 html.lp-clear{font-size:17px}
