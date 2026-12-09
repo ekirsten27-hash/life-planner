@@ -278,7 +278,17 @@ const PHOTOS = {
 "Easy lasagne": "1762631883229-95cfb6a063ad",
 "Steak and oven chips": "1723180907020-16eaa8763ca7",
 "Crispy hake and oven chips": "1764397557799-258db31fe6a4",
-"Cinnamon sugar pancakes": "1771250248306-3da13dac0a50"
+"Cinnamon sugar pancakes": "1771250248306-3da13dac0a50",
+"Sticky oven pork ribs": "1761712826171-609bcf1d02af",
+"Sausages and mash with onion gravy": "1778689949417-17815771b32a",
+"Lamb chops with roast veg": "1766589152485-9aafd9812a19",
+"Mild lamb curry": "1708782344137-21c48d98dfcc",
+"Pilchard fishcakes": "1760047550367-3d72fa3053c5",
+"Lemon butter baked salmon": "1771384552858-feb0574f958d",
+"Chickpea and spinach curry": "1788602564560-9bcbf0f9acb6",
+"Creamy tomato pasta": "1516100882582-96c3a05fe590",
+"Stovetop mac and cheese": "1779915008727-23722d1927a5",
+"Creamy butternut soup": "1764015939059-2c5dee249315"
 };
 function stockPic(box, name, big){
   const id = PHOTOS[name];
@@ -325,7 +335,11 @@ function viewCooking(){
       h("button",{class:"btn ghost small danger",type:"button",onclick:()=>hideRecipe(r.name)},"Delete"))); };
   return [
     h("h2",null,"Easy recipes for you"),
-    h("div",{class:"grid2"}, COOK.map(recCard)),
+    ...(() => { const groups = []; COOK.forEach(r => { const g = r.group || "More"; let x = groups.find(y => y.g === g); if (!x) groups.push(x = {g, list:[]}); x.list.push(r); });
+      const ORDER = ["Chicken","Mince","Beef","Pork and sausage","Lamb","Fish and tuna","Meat-free","Sweet treats"]; groups.sort((a,b) => (ORDER.indexOf(a.g)+99)%108 - (ORDER.indexOf(b.g)+99)%108);
+      const gid = g => "cookgrp-" + slug(g);
+      return [h("div",{class:"filters","data-tab":"recipes"}, groups.map(x => h("button",{type:"button",onclick:()=>{ const el = document.getElementById(gid(x.g)); if (el) el.scrollIntoView({behavior:"smooth", block:"start"}); }}, x.g+" ("+x.list.length+")"))),
+        ...groups.map(x => h("div",{"data-tab":"recipes",id:gid(x.g),style:"scroll-margin-top:12px"}, h("h3",{style:"margin:14px 0 8px"}, x.g), h("div",{class:"grid2"}, x.list.map(recCard))))]; })(),
     h("details",{class:"card"},
       h("summary",{class:"rsum",style:"justify-content:space-between"}, h("h2",null,"Kitchen basics"), h("span",{class:"chip acc"}, skillsDone+" of "+SKILLS.length+" learned")),
       h("div",{class:"muted small"},"Learn these eight and you can cook most everyday meals."),
