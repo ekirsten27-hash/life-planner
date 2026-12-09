@@ -59,6 +59,7 @@
 :root[data-sec="move"]{--sec:#5f6e0c;--sec-n:#d4e86a} .c-move{--c:#5f6e0c;--c-n:#d4e86a}
 :root[data-sec="mind"]{--sec:#4a3aa8;--sec-n:#9d8cff} .c-mind{--c:#4a3aa8;--c-n:#9d8cff}
 :root[data-sec="news"]{--sec:#1f5f99;--sec-n:#7cc4ff} .c-news{--c:#1f5f99;--c-n:#7cc4ff}
+:root[data-sec="ask"]{--sec:#8a2fa0;--sec-n:#f0a6ff} .c-ask{--c:#8a2fa0;--c-n:#f0a6ff}
 @media (prefers-color-scheme: dark){
 :root:not([data-theme="light"])[data-sec="today"]{--sec:#5fe0d6} :root:not([data-theme="light"]) .c-today{--c:#5fe0d6}
 :root:not([data-theme="light"])[data-sec="medical"]{--sec:#5fe3a6} :root:not([data-theme="light"]) .c-medical{--c:#5fe3a6}
@@ -77,6 +78,7 @@
 :root:not([data-theme="light"])[data-sec="move"]{--sec:#d4e86a} :root:not([data-theme="light"]) .c-move{--c:#d4e86a}
 :root:not([data-theme="light"])[data-sec="mind"]{--sec:#9d8cff} :root:not([data-theme="light"]) .c-mind{--c:#9d8cff}
 :root:not([data-theme="light"])[data-sec="news"]{--sec:#7cc4ff} :root:not([data-theme="light"]) .c-news{--c:#7cc4ff}
+:root:not([data-theme="light"])[data-sec="ask"]{--sec:#f0a6ff} :root:not([data-theme="light"]) .c-ask{--c:#f0a6ff}
 }
 :root[data-theme="dark"][data-sec="today"]{--sec:#5fe0d6} :root[data-theme="dark"] .c-today{--c:#5fe0d6}
 :root[data-theme="dark"][data-sec="medical"]{--sec:#5fe3a6} :root[data-theme="dark"] .c-medical{--c:#5fe3a6}
@@ -95,6 +97,7 @@
 :root[data-theme="dark"][data-sec="move"]{--sec:#d4e86a} :root[data-theme="dark"] .c-move{--c:#d4e86a}
 :root[data-theme="dark"][data-sec="mind"]{--sec:#9d8cff} :root[data-theme="dark"] .c-mind{--c:#9d8cff}
 :root[data-theme="dark"][data-sec="news"]{--sec:#7cc4ff} :root[data-theme="dark"] .c-news{--c:#7cc4ff}
+:root[data-theme="dark"][data-sec="ask"]{--sec:#f0a6ff} :root[data-theme="dark"] .c-ask{--c:#f0a6ff}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;margin:0}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
@@ -1017,6 +1020,21 @@ html.lp-painted .more-row .ico.has-pic{background:radial-gradient(circle at 50% 
 @keyframes v-limbk{0%,100%{transform:rotate(-34deg)}50%{transform:rotate(34deg)}}
 .v-jog{animation:v-jogk .35s ease-in-out infinite}
 .v-limb{animation:v-limbk .7s ease-in-out infinite}.v-l2{animation-delay:-.35s}
+/* v107 Ask Claude */
+.ask-box{width:100%;font:inherit;font-size:1.05rem;padding:12px 14px;border-radius:16px;resize:vertical;min-height:84px}
+.ask-hello{font-family:var(--display);font-size:1.35rem;margin-bottom:8px}
+.ask-chat{display:flex;flex-direction:column;gap:10px}
+.ask-q{align-self:flex-end;max-width:85%;background:color-mix(in srgb,var(--c) 26%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);padding:9px 13px;border-radius:16px 16px 4px 16px;white-space:pre-wrap}
+.ask-a{align-self:flex-start;max-width:92%;padding:2px 2px}
+.ask-p{margin:0 0 8px;white-space:pre-wrap;line-height:1.5}
+.ask-wait{opacity:.8;animation:askPulse 1.4s ease-in-out infinite}
+@keyframes askPulse{50%{opacity:.4}}
+.ask-steps{padding-left:20px;margin:8px 0}
+.ask-steps li{margin:4px 0}
+.c-ask .filters button{text-align:left}
+.ask-box,.c-ask input[type=password]{width:100%;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));background:rgba(8,20,24,.45);color:inherit;outline:none}
+.c-ask input[type=password]{padding:11px 13px;border-radius:12px;margin:6px 0}
+.ask-box:focus,.c-ask input[type=password]:focus{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
 </style>
 
 </head>
@@ -5258,7 +5276,7 @@ viewMore = function(){
     ["Money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"]]],
     ["Home", [["car","car","Services, licence, km"],["documents","documents","IDs, cards, papers"]]],
     ["Food", [["pantry","cooking","What I have, and what I can make"],["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]]],
-    ["Me", [["news","news","Today's news, with AI first"],["glance","calendar","The next 7 days"],["week","week","How last week went"],["move","move","Walks, workouts, weekly goal"],["mind","mind","Breathe, meditate, rewire your brain"],["review","week","How the month went"],["passwords","passwords","Locked password vault"]]],
+    ["Me", [["ask","ask","Ask me anything"],["news","news","Today's news, with AI first"],["glance","calendar","The next 7 days"],["week","week","How last week went"],["move","move","Walks, workouts, weekly goal"],["mind","mind","Breathe, meditate, rewire your brain"],["review","week","How the month went"],["passwords","passwords","Locked password vault"]]],
     ["App", [["settings","today","Look, bottom bar, money lock"],["backup","documents","Sync and backup"]].concat(INBOX.items.length ? [["inbox","today", INBOX.items.length+" shared to sort"]] : [])]
   ];
   return groups.map(([g, rows]) => h("div",{class:"card more-group"}, h("div",{class:"eyebrow"}, g),
@@ -5666,7 +5684,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261209105410";
+const APP_VERSION = "20261209114040";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -7304,6 +7322,117 @@ function deletedRecipesCard(){
     h("div",{class:"list"}, gone.map(r => h("div",{class:"item"}, h("div",{class:"grow"}, h("div",{class:"t"}, r.name)),
       h("button",{class:"btn small",type:"button",onclick:()=>unhideRecipe(r.name)},"Bring back")))));
 }
+
+/* ===== v107: Ask Claude ===== */
+// Free way: opens Claude (app or claude.ai) with the question filled in.
+// Optional: answers right inside the app with El's own Anthropic key (pay per use, key stays on this device).
+const ASK = { draft:"", busy:false, err:"", chat:null };
+const ASK_IDEAS = ["What can I cook tonight with chicken and rice?", "How do I get my toddler to sleep through the night?", "Help me write a polite message to the school", "Give me 3 ways to save money this month"];
+const askKey = () => lsGet("lp-claude-key", "");
+function askChat(){ if (!ASK.chat){ try { ASK.chat = JSON.parse(lsGet("lp-ask-chat","[]")); } catch(e){ ASK.chat = []; } } return ASK.chat; }
+function askSaveChat(){ lsSet("lp-ask-chat", JSON.stringify(askChat().slice(-30))); }
+function askRecent(){ try { return JSON.parse(lsGet("lp-ask-recent","[]")); } catch(e){ return []; } }
+function askRemember(q){ const r = askRecent().filter(x => x !== q); r.unshift(q); lsSet("lp-ask-recent", JSON.stringify(r.slice(0, 6))); }
+function askOpenClaude(q){
+  q = (q || "").trim(); if (!q){ toast("Type your question first."); return; }
+  askRemember(q); ASK.draft = "";
+  window.open("https://claude.ai/new?q=" + encodeURIComponent(q), "_blank", "noopener");
+  render();
+}
+async function askCopy(q){ try { await navigator.clipboard.writeText(q); toast("Copied. Paste it into Claude."); } catch(e){ toast("Couldn't copy on this device."); } }
+const ASK_SYSTEM = "You are Claude, answering inside El's Life Planner app on their phone. El lives in South Africa: use Rand, local shops and South African context where it helps. El is a parent of a toddler (Lienke) and has a dog (Zubi). Keep answers short, warm and in plain everyday English: a few short paragraphs or a short list. No headings or tables. For health or medicine questions, give helpful general information and say when to check with a doctor or pharmacist.";
+async function askInApp(q){
+  q = (q || "").trim(); if (!q || ASK.busy) return;
+  const chat = askChat();
+  chat.push({role:"user", text:q, at:Date.now()}); askSaveChat();
+  ASK.draft = ""; ASK.busy = true; ASK.err = ""; render();
+  let mod;
+  try {
+    mod = await import("https://esm.sh/@anthropic-ai/sdk@1.18.0");
+    const Anthropic = mod.default;
+    const client = new Anthropic({ apiKey: askKey(), dangerouslyAllowBrowser: true });
+    const messages = chat.slice(-12).map(m => ({ role: m.role, content: m.text }));
+    while (messages.length && messages[0].role !== "user") messages.shift();
+    const r = await client.beta.messages.create({
+      model: "claude-opus-5-5", max_tokens: 16000,
+      betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+      output_config: { effort: "low" },
+      system: ASK_SYSTEM, messages
+    });
+    if (r.stop_reason === "refusal") throw { kind: "refusal" };
+    const text = r.content.filter(b => b.type === "text").map(b => b.text).join("\n").trim();
+    chat.push({role:"assistant", text: text || "(No answer came back. Try asking another way.)", at:Date.now()}); askSaveChat();
+  } catch(e){
+    const A = mod && mod.default;
+    chat.pop(); askSaveChat(); ASK.draft = q;
+    if (e && e.kind === "refusal") ASK.err = "Claude couldn't answer that one here. Try the free way below.";
+    else if (A && e instanceof A.AuthenticationError) ASK.err = "That key didn't work. Check it in 'Answers right here' below.";
+    else if (A && e instanceof A.PermissionDeniedError) ASK.err = "Your key isn't allowed to do this. Make a new key and paste it below.";
+    else if (A && e instanceof A.RateLimitError) ASK.err = "Too many questions at once. Wait a minute and try again.";
+    else if (A && e instanceof A.BadRequestError && /credit|balance|billing/i.test(e.message || "")) ASK.err = "Your Claude credit has run out. Top up on the Claude Console (Billing).";
+    else if (A && e instanceof A.APIConnectionError) ASK.err = "No internet right now. Try again when you're connected.";
+    else if (!A) ASK.err = "No internet right now. Try again when you're connected.";
+    else ASK.err = "Something went wrong (" + ((e && e.message) || "unknown") + "). Try again, or use the free way below.";
+  }
+  ASK.busy = false;
+  if (current() === "ask") render();
+}
+function askAnswerView(text){
+  return text.split(/\n{2,}/).map(p => h("p",{class:"ask-p"}, p.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#+\s*/gm, "").replace(/^\s*[-*]\s+/gm, "• ")));
+}
+function askKeyCard(){
+  const has = !!askKey();
+  const inp = h("input",{type:"password",placeholder:"Paste your key (starts with sk-ant-)",autocomplete:"off",spellcheck:"false"});
+  return h("details",{class:"card c-ask"},
+    h("summary",{class:"rsum",style:"justify-content:space-between"}, h("h2",null,"Answers right here"), h("span",{class:"chip"+(has?" ok":"")}, has ? "✓ On" : "Optional")),
+    h("div",{class:"small muted"}, "Want Claude to answer inside this page instead of opening the Claude app? That needs a Claude key. It costs money per question: usually well under R1 each, paid from credit you buy first (from about $5, roughly R90). It is separate from any Claude subscription. Skip this if the free way works for you."),
+    has ? h("div",{class:"row"},
+        h("span",{class:"small"},"✓ Your key is saved on this device only."),
+        h("button",{type:"button",class:"btn ghost small",onclick:()=>{ try { localStorage.removeItem("lp-claude-key"); } catch(e){} toast("Key removed. Questions open Claude again."); render(); }},"Remove key"))
+      : [h("ol",{class:"small ask-steps"},
+          h("li",null,"Tap ", h("a",{href:"https://platform.claude.com/settings/billing",target:"_blank",rel:"noopener"},"Claude Console billing"), " and sign in (or sign up with your email)."),
+          h("li",null,"Tap Buy credits and add $5."),
+          h("li",null,"Tap ", h("a",{href:"https://platform.claude.com/settings/keys",target:"_blank",rel:"noopener"},"API keys"), ", then Create key. Name it Life Planner."),
+          h("li",null,"Tap Copy, come back here and paste it below.")),
+        inp,
+        h("div",{class:"row"}, h("button",{type:"button",class:"btn primary small",onclick:()=>{ const v = inp.value.trim(); if (!/^sk-ant-/.test(v)){ toast("That doesn't look like a Claude key. It starts with sk-ant-"); return; } lsSet("lp-claude-key", v); toast("Saved. Claude will now answer right here."); render(); }},"Save key")),
+        h("div",{class:"small muted"},"The key stays on this phone or computer only. It is not synced or backed up, so add it on each device you use.")]);
+}
+function viewAsk(){
+  const inApp = !!askKey(), chat = inApp ? askChat() : [], recent = askRecent();
+  const ta = h("textarea",{rows:"3",class:"ask-box",placeholder:"Ask me anything…","aria-label":"Your question",oninput:e=>{ ASK.draft = e.target.value; }});
+  ta.value = ASK.draft;
+  const go = () => inApp ? askInApp(ta.value) : askOpenClaude(ta.value);
+  ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !matchMedia("(pointer:coarse)").matches){ e.preventDefault(); go(); } });
+  const out = [];
+  if (inApp && chat.length) out.push(h("div",{class:"card c-ask ask-chat"},
+    chat.map(m => m.role === "user" ? h("div",{class:"ask-q"}, m.text) : h("div",{class:"ask-a"}, askAnswerView(m.text))),
+    ASK.busy ? h("div",{class:"ask-a ask-wait"},"✨ Thinking…") : null,
+    h("div",{class:"row",style:"justify-content:flex-end"}, h("button",{type:"button",class:"btn ghost small",onclick:()=>{ ASK.chat = []; askSaveChat(); render(); }},"Start fresh"))));
+  out.push(h("div",{class:"card c-ask"},
+    !chat.length ? h("div",{class:"ask-hello"},"Hi El. What would you like to ask?") : null,
+    ta,
+    ASK.err ? h("div",{class:"banner small"}, ASK.err) : null,
+    h("div",{class:"row"},
+      h("button",{type:"button",class:"btn primary",disabled:ASK.busy||null,onclick:go}, inApp ? (ASK.busy ? "Asking…" : "✨ Ask") : "✨ Ask Claude"),
+      !inApp ? h("button",{type:"button",class:"btn ghost small",onclick:()=>askCopy(ta.value)},"Copy") : null),
+    h("div",{class:"small muted"}, inApp ? "Claude answers right here." : "Opens Claude with your question filled in. Tap send there. Free with your Claude account."),
+    !chat.length ? h("div",{class:"filters"}, ASK_IDEAS.map(q => h("button",{type:"button",onclick:()=>{ ASK.draft = q; render(); }}, q))) : null));
+  if (!inApp && recent.length) out.push(h("div",{class:"card c-ask"}, sectionHead("Asked before"),
+    h("div",{class:"list"}, recent.map(q => h("div",{class:"item"}, h("div",{class:"grow t"}, q), h("button",{type:"button",class:"btn ghost small",onclick:()=>askOpenClaude(q)},"Ask again"))))));
+  out.push(askKeyCard());
+  return out;
+}
+ICON.ask = '<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M12 8.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>';
+VIEWS.ask = viewAsk; TITLES.ask = "Ask Claude"; UNDER_MORE.push("ask"); SEC.ask = "ask";
+GO_DEFAULT.unshift("ask"); GO_POOL.unshift("ask");
+const _viewTodayAsk = viewToday;
+viewToday = function(){
+  const out = _viewTodayAsk(); if (!Array.isArray(out) || lsGet("lp-ask-today","1") === "0") return out;
+  out.splice(Math.min(1, out.length), 0, h("a",{href:"#ask",class:"card shop-link c-ask"}, icon("ask","orb small"), h("div",{class:"grow"}, h("div",{class:"t"},"Ask Claude"), h("div",{class:"small muted"},"Ask me anything")), h("span",{class:"attn-go"},"›")));
+  return out;
+};
+VIEWS.today = viewToday;
 
 
 /* ===== v96: clearer text, moving pictures, drag to rearrange, painted look ===== */
