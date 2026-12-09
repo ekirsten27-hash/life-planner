@@ -2999,10 +2999,10 @@ render = function(){ _renderMic();
 };
 
 /* ===== Build your own Today: choose which cards show and their order ===== */
-const TODAY_LABELS = {hero:"Greeting and weather", rings:"Progress rings", countdowns:"Countdowns", care:"Water and walk", attn:"Needs attention", install:"Install the app", tiles:"Tiles", hub:"Weekly check-in", checkin:"How are you today", go:"Quick buttons", idea:"Lienke idea of the week", lesson:"2-minute lesson", tip:"Tip of the day"};
+const TODAY_LABELS = {hero:"Greeting and weather", rings:"Progress rings", countdowns:"Countdowns", care:"Water and walk", attn:"Needs attention", install:"Install the app", tiles:"Tiles", hub:"Weekly check-in", checkin:"How are you today", go:"Quick buttons", idea:"Lienke idea of the week", pins:"Pinned shortcuts", lesson:"2-minute lesson", tip:"Tip of the day"};
 function todayKey(el){
   if (!(el instanceof Element)) return null; const c = el.classList;
-  const map = [["hero","hero"],["rings-card","rings"],["countdowns","countdowns"],["care-strip","care"],["attn","attn"],["install","install"],["tiles","tiles"],["tiles-edit","tiles"],["hub","hub"],["checkin-row","checkin"],["go-row","go"],["idea-card","idea"],["lesson-card","lesson"],["tip","tip"]];
+  const map = [["hero","hero"],["rings-card","rings"],["countdowns","countdowns"],["care-strip","care"],["attn","attn"],["install","install"],["tiles","tiles"],["tiles-edit","tiles"],["hub","hub"],["checkin-row","checkin"],["go-row","go"],["idea-card","idea"],["lesson-card","lesson"],["tip","tip"],["pins","pins"]];
   for (const [cl, k] of map) if (c.contains(cl)) return k;
   const hd = el.querySelector("h2,h3"); return hd && hd.textContent.trim() ? "h:"+hd.textContent.trim().slice(0,40) : null;
 }
@@ -3022,7 +3022,8 @@ viewToday = function(){
 };
 VIEWS.today = viewToday;
 // Tidier Today: only Today, Tomorrow and doses until you choose more
-const TIDY_KEEP = ["h:Today", "h:Tomorrow", "h:Today's doses"];
+// v110: El found tidy Today too empty, so it now keeps the useful everyday cards too
+const TIDY_KEEP = ["hero", "care", "attn", "h:Today's doses", "h:Today", "h:Tomorrow", "checkin", "go", "pins", "hub", "idea"];
 function tidyHidden(pref, keyed){ return pref.tidy ? keyed.filter(x => x.k && !TIDY_KEEP.includes(x.k)).map(x => x.k) : (pref.hidden || []); }
 setTimeout(() => { if (lsGet("lp-tidy-init","0") === "1") return; lsSet("lp-tidy-init","1");
   ["simple","full"].forEach(m => { const id = "todaylayout-" + m, d = items.get(id) || {}; put(id, {kind:"todaylayout", order:d.order || [], hidden:d.hidden || [], tidy:true}); }); }, 1500);

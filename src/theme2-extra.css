@@ -871,3 +871,6 @@ html.lp-painted .more-row .ico.has-pic{background:radial-gradient(circle at 50% 
 .pw-h{font-size:1.1rem;margin:0}
 .cm-tonight{flex-direction:row;flex-wrap:nowrap;gap:10px;font:inherit;color:inherit}
 a.wk-row{text-decoration:none;color:inherit}
+/* v110: the moving scene already greets; don't say it twice */
+.v-hero ~ .hero.card .greet, .v-hero ~ .hero.card .hero-date{display:none}
+.v-hero ~ .hero.card > .row.between:empty{display:none}
