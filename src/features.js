@@ -3944,6 +3944,13 @@ async function loadNews(force){
   NEWS.loading = false; if (["news","today"].includes(current())) render();
 }
 const newsSeen = () => lsGet("lp-news-seen","");
+/* v102: a picture on every story. If the picture can't load, a soft tile with the section's emoji shows instead. */
+function newsPic(src, emoji, extra){
+  const box = h("div",{class:"news-pic"+(extra||"")}, h("span",{class:"news-emo"}, emoji || "📰"));
+  if (src) box.append(h("img",{src, alt:"", loading:"lazy", decoding:"async", referrerpolicy:"no-referrer",
+    onload:e => e.target.classList.add("ok"), onerror:e => e.target.remove()}));
+  return box;
+}
 function viewNews(){
   loadNews();
   const d = NEWS.data;
@@ -3953,7 +3960,8 @@ function viewNews(){
   return [
     h("div",{class:"card c-news"}, h("div",{class:"eyebrow"}, nice(d.date)+(old ? " · today's update comes soon" : "")), h("div",{class:"news-intro"}, d.intro)),
     ...(d.sections || []).map(sec => h("div",{class:"card c-news"}, sectionHead(sec.emoji+" "+sec.title),
-      h("div",{class:"list"}, (sec.items || []).map(it => h("a",{class:"item news-item",href:it.url,target:"_blank",rel:"noopener"},
+      h("div",{class:"list"}, (sec.items || []).map((it, i) => h("a",{class:"item news-item"+(i ? " news-row" : " news-lead"),href:it.url,target:"_blank",rel:"noopener"},
+        newsPic(it.img, sec.emoji, i ? "" : " big"),
         h("div",{class:"grow"}, h("div",{class:"t"}, it.h), h("div",{class:"small news-s"}, it.s), h("div",{class:"small muted"}, it.src+" ↗"))))))),
     h("div",{class:"small muted",style:"text-align:center;padding:4px 10px"},"A fresh update arrives every morning by 6:30. Tap a story to read the full article.")
   ];
@@ -3964,7 +3972,7 @@ viewToday = function(){
   const out = _viewTodayNews(); if (!Array.isArray(out)) return out; loadNews();
   const d = NEWS.data; if (!d || newsSeen() === d.date) return out;
   const ai = ((d.sections || []).find(s => /AI/.test(s.title)) || {items:[]}).items[0];
-  out.splice(1, 0, h("a",{href:"#news",class:"card shop-link c-news"}, h("span",{class:"rev-emo"},"📰"), h("div",{class:"grow"}, h("div",{class:"t"},"Today's news"), h("div",{class:"small muted"}, ai ? "AI: "+ai.h : d.intro)), h("span",{class:"attn-go"},"›")));
+  out.splice(1, 0, h("a",{href:"#news",class:"card shop-link c-news"}, newsPic(ai && ai.img, "📰", " today"), h("div",{class:"grow"}, h("div",{class:"t"},"Today's news"), h("div",{class:"small muted"}, ai ? "AI: "+ai.h : d.intro)), h("span",{class:"attn-go"},"›")));
   return out;
 };
 VIEWS.today = viewToday;
