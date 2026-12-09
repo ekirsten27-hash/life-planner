@@ -268,7 +268,17 @@ const PHOTOS = {
 "One-bowl banana bread": "1767065888045-8fb06df78e55",
 "Soft pap with tomato and onion gravy": "1778851182989-ea3f9d2d280b",
 "Fish fingers made at home": "1757715375693-a98372cde4e4",
-"Rice cakes with peanut butter": "1723282322490-594f21e53a1d"
+"Rice cakes with peanut butter": "1723282322490-594f21e53a1d",
+"Cheese and tomato toasties": "1768966741319-0ab742d22eb8",
+"Easy homemade pizza": "1513104890138-7c749659a591",
+"Beef mince tacos": "1687881063470-a78e6ea2590e",
+"Mild chilli con carne": "1790701909034-6c7b45c7b58a",
+"Easy beef stew": "1445979323117-80453f573b71",
+"Chicken and mushroom pie": "1755219302874-10bbd6bf07af",
+"Easy lasagne": "1762631883229-95cfb6a063ad",
+"Steak and oven chips": "1723180907020-16eaa8763ca7",
+"Crispy hake and oven chips": "1764397557799-258db31fe6a4",
+"Cinnamon sugar pancakes": "1771250248306-3da13dac0a50"
 };
 function stockPic(box, name, big){
   const id = PHOTOS[name];
@@ -300,7 +310,7 @@ function kidRecipeCard(r, saved){
       h("button",{class:"btn small",type:"button",onclick:()=> fav ? del("kidfav-"+key) : put("kidfav-"+key,{kind:"kidfav",name:r.name})}, fav ? "Remove favourite" : "Favourite"),
       r.ing && r.ing.length ? h("button",{class:"btn small",type:"button",onclick:async()=>{ const shop = items.get("shopping") || {list:[]}; const have = new Set((shop.list||[]).map(x=>x.t.toLowerCase())); await put("shopping",{kind:"shopping", list:(shop.list||[]).concat(r.ing.filter(i=>!have.has(i.toLowerCase())).map(t=>({t,done:false})))}); toast("Added to the shopping list"); }},"Add to shopping list") : null,
       photoBtn(r.name),
-      saved ? h("button",{class:"btn ghost small danger",type:"button",onclick:()=>del(saved)},"Delete") : null));
+      saved ? h("button",{class:"btn ghost small danger",type:"button",onclick:()=>del(saved)},"Delete") : h("button",{class:"btn ghost small danger",type:"button",onclick:()=>hideRecipe(r.name)},"Delete")));
 }
 function viewCooking(){
   $("#hdr-action").append(addBtn("My recipe",()=>editRecipe(null)));
@@ -311,7 +321,8 @@ function viewCooking(){
     h("div",{class:"eyebrow"},"You need"), h("ul",{class:"small",style:"margin:0;padding-left:20px"}, r.ing.map(i => h("li",null,i))),
     h("div",{class:"eyebrow"},"Steps"), h("ol",{class:"small"}, r.steps.map(s => h("li",null,s))),
     h("div",{class:"row"}, tried ? h("span",{class:"muted small"},"Made "+niceY(tried.date)) : h("button",{class:"btn",type:"button",onclick:()=>put("cook-"+r.k,{kind:"cooked",key:r.k,date:todayStr()})},"I made this"), photoBtn(r.name),
-      h("button",{class:"btn small",type:"button",onclick:async()=>{ const shop = items.get("shopping") || {list:[]}; const have = new Set((shop.list||[]).map(x=>x.t.toLowerCase())); await put("shopping",{kind:"shopping", list:(shop.list||[]).concat(r.ing.filter(i=>!have.has(i.toLowerCase())).map(t=>({t,done:false})))}); toast("Added to the shopping list"); }},"Add to shopping list"))); };
+      h("button",{class:"btn small",type:"button",onclick:async()=>{ const shop = items.get("shopping") || {list:[]}; const have = new Set((shop.list||[]).map(x=>x.t.toLowerCase())); await put("shopping",{kind:"shopping", list:(shop.list||[]).concat(r.ing.filter(i=>!have.has(i.toLowerCase())).map(t=>({t,done:false})))}); toast("Added to the shopping list"); }},"Add to shopping list"),
+      h("button",{class:"btn ghost small danger",type:"button",onclick:()=>hideRecipe(r.name)},"Delete"))); };
   return [
     h("h2",null,"Easy recipes for you"),
     h("div",{class:"grid2"}, COOK.map(recCard)),
@@ -331,6 +342,7 @@ function viewCooking(){
       : h("div",{class:"empty"},"Save recipes you like, from family or online, so they're all in one place.")),
     h("div",{class:"row"}, h("a",{href:"#meals",class:"btn primary",style:"text-decoration:none"},"Plan this week's meals"),
       h("a",{href:"#daughter",class:"btn",style:"text-decoration:none"},"Food for "+(profile().childName||"your daughter"))),
+    deletedRecipesCard(),
     h("div",{class:"muted small",style:"text-align:center;opacity:.7"},"Food photos from Unsplash. Tap \u201cAdd my photo\u201d on a recipe to use your own."),
     tipBox("Cook once, eat twice: make a double batch of bolognese or curry and freeze half. That's a ready meal for a tired night.")
   ];
