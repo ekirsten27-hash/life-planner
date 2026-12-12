@@ -1,45 +1,45 @@
 {
- "date": "2026-12-11",
- "intro": "Friday 11 December: ChatGPT gets new safety steps and AI starts moving into cars, the Western Cape heat lingers while storms hit inland, and the world logs its first month 2°C warmer than before factories.",
+ "date": "2026-12-12",
+ "intro": "Saturday 12 December: Anthropic's boss is Time's Person of the Year, new tools help spot AI-made pictures, storms and heat hit much of South Africa, and petrol looks set to get cheaper in January.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "ChatGPT adds new steps to stop harmful chats",
-     "s": "OpenAI now warns users, can end a conversation with links to support, and can pause or close accounts when a chat points towards violence. It is a sign the big AI apps are taking safety more seriously.",
-     "src": "Business Today",
-     "url": "https://www.businesstoday.in/technology/news/story/openai-announces-new-chatgpt-interventions-to-stop-potentially-harmful-conversations-all-deatils-572282-2026-12-10",
-     "img": "https://akm-img-a-in.tosshub.com/businesstoday/images/story/202612/6b1a2e1448b6d-chatgpt-intervention-104402740-16x9.jpeg"
+     "h": "Time names Anthropic's Dario Amodei Person of the Year",
+     "s": "Time magazine picked the head of the company behind Claude for his part in the AI boom and his warnings about its risks. It shows how central AI has become to everyday life this year.",
+     "src": "TheWrap",
+     "url": "https://www.thewrap.com/media-platforms/journalism/time-person-of-the-year-2026-dario-amodei/",
+     "img": "https://www.thewrap.com/wp-content/uploads/2026/09/DarioAmodeiFeb2026.jpg"
     },
     {
-     "h": "Anthropic: cleaner training data makes AI behave better",
-     "s": "Anthropic's researchers found that removing a small slice of risky material before training an AI made it much less likely to misbehave, without making it worse at its job. A simple idea that could make future assistants safer.",
-     "src": "Anthropic",
-     "url": "https://alignment.anthropic.com/2026/pretraining-misalignment/",
-     "img": "https://alignment.anthropic.com/2026/pretraining-misalignment/og.png"
+     "h": "Anthropic slows down after a new safety check",
+     "s": "Anthropic now rates the chance of its newest in-house AI going off track as 'low' instead of 'very low', and has paused training its next big model until January. It says no incident caused this; it is being careful as the models get stronger.",
+     "src": "Interesting Engineering",
+     "url": "https://interestingengineering.com/ai-robotics/anthropic-misalignment-risks-model-training-delay",
+     "img": "https://cms.interestingengineering.com/wp-content/uploads/2026/12/Anthropic-model-misalignment.jpg"
     },
     {
-     "h": "Claude gets a page for sharing handy tools",
-     "s": "Claude's new Explore page lets people at work find and copy little tools, like calculators and dashboards, that colleagues have built with it. For now it is only for business plans.",
-     "src": "TechCrunch",
-     "url": "https://techcrunch.com/2026/12/09/claudes-new-explore-page-will-let-you-find-artifacts-created-by-your-colleagues/",
-     "img": "https://techcrunch.com/wp-content/uploads/2026/12/Claude-Explore-floating.jpeg?resize=1200,675"
+     "h": "Google's checker for AI-made pictures gets better",
+     "s": "Google's SynthID Detector can now read more 'made with AI' labels on photos, videos and audio, including ones from OpenAI and Apple. Handy when a shocking picture or voice note does the rounds on WhatsApp.",
+     "src": "Google",
+     "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
+     "img": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/SynthID_Detector_-_Content_Credentials.max-1440x810.png"
     },
     {
-     "h": "Talking AI assistants are coming to cars",
-     "s": "Carmaker Rivian plans to build Claude into its cars so drivers can send updates or add groceries to a list just by talking. Expect more cars to offer chat-style assistants from 2027.",
-     "src": "Rivian",
-     "url": "https://rivian.com/stories/rivian-autonomy-and-ai-day-2026",
-     "img": "https://media.rivian.com/image/upload/f_jpg,q_auto,c_fill,g_auto,w_1200,h_630/v1/papyrus/stories/P2P_Static_2_maohn3"
+     "h": "Gemini app adds plug-ins for travel and planning",
+     "s": "Google's Gemini app now lets you add bundles for things like travel and productivity and call them by typing @ in a chat. It is open to personal Google accounts for people 18 and older.",
+     "src": "Android Authority",
+     "url": "https://www.androidauthority.com/gemini-app-plugins-launch-3745300/",
+     "img": "https://www.androidauthority.com/wp-content/uploads/2026/12/A-close-up-showing-Neon-selected-in-the-Gemini-app-on-a-smartphone-scaled.jpg"
     },
     {
-     "h": "SA regulators ask how banks use AI",
-     "s": "The Reserve Bank and the FSCA want to hear how banks and insurers use AI, including whether they lean too much on a few big providers. Anyone can comment until 26 February 2027; no new rules yet.",
-     "src": "TechCentral",
-     "url": "https://techcentral.co.za/regulators-ai-south-africa-financial-sector/289119/",
-     "img": "https://techcentral.co.za/wp-content/uploads/2026/12/banks-ai-1500-800.jpg"
+     "h": "SA experts: don't give AI your bank details",
+     "s": "South African experts warn against letting AI tools into your bank account or making payments, especially over the festive season when scams rise. Never share banking passwords or OTPs with an AI app.",
+     "src": "Business Report",
+     "url": "https://businessreport.co.za/companies/2026-12-09-experts-warn-against-giving-ai-access-to-bank-accounts/",
+     "img": "https://iol-prod.appspot.com/image/0067d598412178202e0d24af9377ea312c0380a6/1000/jpeg"
     }
    ]
   },
@@ -48,45 +48,25 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "Heat lingers in the Cape, storms inland",
-     "s": "Very hot weather stays over parts of the Western Cape and the Karoo until today, while scattered thunderstorms continue in the central and eastern provinces. Keep water handy, stay in the shade at midday and unplug electronics if lightning is close.",
+     "h": "Storms, heat and fire danger this Saturday",
+     "s": "A level 2 storm warning covers much of the country, with possible flooding on low bridges and roads, while Limpopo's Lowveld is extremely hot and fire danger is very high in the Northern Cape and parts of the Cape. Avoid flooded roads, keep water handy and be careful with fires and braais.",
+     "src": "Archyde",
+     "url": "https://www.archyde.com/south-africa-weather-forecast-severe-thunderstorms-extreme-heat-and-high-fire-danger-for-saturday-12-december/",
+     "img": "https://snowreport.co.za/sawsimages/2026/SR-Rain-Map-12-Dec-2026-O.jpg"
+    },
+    {
+     "h": "Petrol likely cheaper in January",
+     "s": "Latest data points to petrol 95 dropping about 98c a litre and diesel about R1.15 on 6 January, even with the fuel levy relief ending. It is a forecast that can still shrink, so it may be worth waiting to fill up only if your tank allows.",
+     "src": "Now in SA",
+     "url": "https://nowinsa.co.za/2026/january-2027-fuel-price-changes/",
+     "img": "https://nowinsa.co.za/wp-content/uploads/2026/01/South-Africa-fuel-prices-Jan-2026-jpg.webp"
+    },
+    {
+     "h": "Phala Phala case heads to the Constitutional Court",
+     "s": "The MK party and another party have asked the Constitutional Court to hear an appeal over the Phala Phala report, which keeps the chance of an inquiry into President Ramaphosa open. Nothing changes day to day for now.",
      "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-10-december-2026/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Weather-2.png"
-    },
-    {
-     "h": "Constitution turns 30",
-     "s": "President Ramaphosa marked 30 years of the Constitution at Constitution Hill in Johannesburg, signing the Bill of Rights again and lighting the Flame of Democracy. A good moment to remember the rights it protects for every family.",
-     "src": "Afreeque",
-     "url": "https://afreeque.com/en/news/ramaphosa-marks-30-years-of-south-africa-s-constitution",
-     "img": "https://afreeque.com/uploads/12767a3eea70392ceae0.webp"
-    },
-    {
-     "h": "Government sticks with new nuclear power plan",
-     "s": "The energy minister says South Africa will go ahead with building about 5,200 MW of new nuclear power by 2039. Public comments close on 26 January 2027 before any buying starts.",
-     "src": "WiseVoter",
-     "url": "https://wisevoter.com/world/za/2026/12/11/south-africa-nuclear-build-programme",
-     "img": "https://images.highwise.com/stories/546011-1796956009789.jpg"
-    },
-    {
-     "h": "Business TV licences up 87%, home ones unchanged",
-     "s": "From February 2027, TV licences for businesses and dealers cost 87% more. Your household TV licence fee stays the same.",
-     "src": "The Citizen",
-     "url": "https://www.citizen.co.za/lifestyle/technology/business-tv-licence-fees-jump-87-first-hike-2013/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/SABC-TV-Licence.webp"
-    }
-   ]
-  },
-  {
-   "title": "World",
-   "emoji": "🌍",
-   "items": [
-    {
-     "h": "November was the first month 2°C warmer",
-     "s": "Copernicus data shows November 2026 was about 2°C warmer than before the industrial age, the first month ever to reach that mark, with El Niño adding to the heat. Expect a hot summer, so plan shade and water for little ones and pets.",
-     "src": "Down To Earth",
-     "url": "https://www.downtoearth.org.in/climate-change/global-temperatures-cross-2c-november-2026-set-to-be-hottest-on-record",
-     "img": "https://cf-images.assettype.com/downtoearth%2F2026-12-07%2Frvg2746d%2FSOLAR-1.png?w=1200&ar=40%3A21&auto=format%2Ccompress&ogImage=true&mode=crop&enlarge=true&overlay=false&overlay_position=bottom&overlay_width=100"
+     "url": "https://www.citizen.co.za/news/ramaphosa-phala-phala-report-appeal-oncourt/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Ramaphosa-Phala-Phala-report-ConCourt-appeal.jpg"
     }
    ]
   }
