@@ -470,3 +470,45 @@ visitSummary = function(){
   }
   return r;
 };
+
+/* ===== Dose nudges come from the app, not Google Calendar (v114) ===== */
+// Old calendar-based nudges were removed from Google Calendar; forget their ids so nothing tries to use them.
+setTimeout(() => { try { const n = nagDoc(); if (n && n.ids) put("nag", {...n, ids:null, mode:"app"}); } catch(e){} }, 3000);
+setupNag = function(){
+  const n = nagDoc() || {}, slots = mySlots(); if (!slots.length){ toast("Add your medicine under Medical first, with morning and night doses."); return; }
+  const fields = slots.map(s => ({k:s, l:s + " dose time", t:"time", def:(n.times || {})[s] || (s === "Morning" ? "07:00" : "19:00")}));
+  openForm("Keep reminding me", fields, null, async o => {
+    const times = {}; slots.forEach(s => times[s] = o[s] || (s === "Morning" ? "07:00" : "19:00"));
+    try { if (window.Notification && Notification.permission === "default") await Notification.requestPermission(); } catch(e){}
+    await put("nag", {kind:"nag", on:true, mode:"app", times, ids:null});
+    toast(window.Notification && Notification.permission === "granted" ? "Done. The app will nudge you every 10 minutes until you tick the dose." : "Saved. Allow notifications for Life Planner in your phone settings so the nudges can show.");
+  });
+  const hd = $("#dlg-form h2"); if (hd) hd.after(h("div",{class:"small muted"}, "From the dose time, Life Planner sends a notification every 10 minutes (for up to 3 hours) until you tick the dose. This works while the app is open or recently used. When it's closed, your phone alarm is your reminder. Nothing is added to your calendar."));
+};
+stopNag = async function(){ await put("nag", {kind:"nag", on:false, mode:"app", ids:null}); closeDoseNotes(); toast("Dose nudges switched off"); };
+function closeDoseNotes(slot){
+  try { if (navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.getNotifications()).then(ns => ns.forEach(x => { if (x.tag && x.tag.startsWith("dose-") && (!slot || x.tag === "dose-" + slot)) x.close(); })); } catch(e){}
+}
+const _toggleDoseApp = toggleDose;
+toggleDose = async function(date, key, on){
+  await _toggleDoseApp(date, key, on);
+  if (on && date === todayStr()){ const slot = key.split("_").pop(); if (slotTicked(date, slot)) closeDoseNotes(slot); }
+};
+let doseNoteAt = {};
+setInterval(() => {
+  try {
+    const n = nagDoc(); if (!n || !n.on) return;
+    if (!(window.Notification && Notification.permission === "granted" && navigator.serviceWorker)) return;
+    const d = todayStr(), now = new Date(), hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    const times = n.times || {Morning:"07:00", Night:"19:00"};
+    mySlots().forEach(s => {
+      if (!times[s] || hm < times[s] || hm > addMin(times[s], 180)) return;
+      if (slotTicked(d, s)){ closeDoseNotes(s); return; }
+      if (Date.now() - (doseNoteAt[s] || 0) < 10 * 60000) return;
+      doseNoteAt[s] = Date.now();
+      const first = hm < addMin(times[s], 10);
+      navigator.serviceWorker.ready.then(r => r.showNotification(first ? "💊 Time for your " + s.toLowerCase() + " " + myNames() : "💊 Still not ticked: " + myNames() + " (" + s.toLowerCase() + ")",
+        {body:"Tap to open Life Planner and tick it off.", tag:"dose-" + s, renotify:true, requireInteraction:true, icon:"icons/flower-192.png", badge:"icons/flower-192.png", data:{url:"./#today"}, vibrate:[200,100,200]}));
+    });
+  } catch(e){}
+}, 30000);

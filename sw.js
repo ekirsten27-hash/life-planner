@@ -1,4 +1,4 @@
-const CACHE = "life-planner-v113";
+const CACHE = "life-planner-v114";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/flower-192.png", "./icons/flower-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
@@ -28,4 +28,10 @@ self.addEventListener("fetch", e => {
   } else if (url.hostname.endsWith("fonts.googleapis.com") || url.hostname.endsWith("fonts.gstatic.com") || url.hostname === "images.unsplash.com" || url.hostname === "cdnjs.cloudflare.com"){
     e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })));
   }
+});
+// Tapping a dose notification opens the app on Today
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./#today", self.registration.scope).href;
+  e.waitUntil(clients.matchAll({type:"window", includeUncontrolled:true}).then(cs => { for (const c of cs){ if ("focus" in c){ c.navigate(url).catch(()=>{}); return c.focus(); } } return clients.openWindow(url); }));
 });
