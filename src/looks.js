@@ -171,11 +171,11 @@ function setArrange(on){
 }
 (function dragging(){
   let drag = null;
-  const block = e => { if (!ARRMODE || !e.target.closest || e.target.closest("#arr-bar,#arr-btn")) return; e.preventDefault(); e.stopPropagation(); };
+  const block = e => { if (!ARRMODE || !e.target.closest || e.target.closest("#arr-bar,#arr-btn,.arr-x,#dlg")) return; e.preventDefault(); e.stopPropagation(); };
   addEventListener("click", block, true);
   addEventListener("contextmenu", block, true);
   addEventListener("pointerdown", e => {
-    if (!ARRMODE || e.target.closest("#arr-bar,#arr-btn")) return;
+    if (!ARRMODE || e.target.closest("#arr-bar,#arr-btn,.arr-x,#dlg")) return;
     const el = e.target.closest(".arr-on"); if (!el) return;
     e.preventDefault(); e.stopPropagation();
     // innermost sortable wins

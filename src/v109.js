@@ -557,3 +557,92 @@ setInterval(() => {
   lsSet("lp-sub-medical", "health");
   setTimeout(() => { if (current() !== "medical") location.hash = "#medical"; setTimeout(() => logEpisode(null, pre), 400); }, 600);
 })();
+
+/* ===== Remove and add tiles on Today, right from Move mode (v117) =====
+   In Move mode every card and button on Today gets a small ✕ to take it off,
+   and the bar gets "+ Add" to bring things back. Saved on this device. */
+const TODAY_LABELS2 = {news:"Today's news", review:"Monthly review", "h:Power and water":"Power and water", "h:Today's doses":"Today's doses", "h:Today":"Today's list", "h:Tomorrow":"Tomorrow"};
+function todayKey2(el){
+  if (!(el instanceof Element) || el.classList.contains("v-scene")) return null;
+  const k = todayKey(el); if (k) return k;
+  if (el.classList.contains("c-news")) return "news";
+  if (el.classList.contains("shop-link") && el.getAttribute("href") === "#review") return "review";
+  return null;
+}
+const todayLabel = k => TODAY_LABELS2[k] || TODAY_LABELS[k] || k.replace(/^h:/, "");
+function todayPref(){
+  const pref = items.get(todayLayoutId()) || {};
+  if (!pref.tidy) return {order:pref.order || [], hidden:pref.hidden || []};
+  // turn the old "tidy" setting into a plain list of hidden cards, so nothing jumps back
+  const keyed = _viewTodayLayout().flat(Infinity).filter(Boolean).map((el, i) => ({el, i, k:todayKey(el)}));
+  return {order:pref.order || [], hidden:tidyHidden(pref, keyed)};
+}
+async function setTodayHidden(hidden){
+  const p = todayPref();
+  await put(todayLayoutId(), {kind:"todaylayout", order:p.order, hidden:[...new Set(hidden)], tidy:false});
+}
+// Cards added late (news, power and water, review) also follow the hidden list
+const _viewTodayHide = viewToday;
+viewToday = function(){
+  const out = _viewTodayHide(); if (!Array.isArray(out)) return out;
+  const pref = items.get(todayLayoutId()) || {}; if (pref.tidy) return out;
+  const hid = pref.hidden || [];
+  return out.flat(Infinity).filter(Boolean).filter(el => { const k = todayKey2(el); return !k || !hid.includes(k); });
+};
+VIEWS.today = viewToday;
+
+async function removeTodayThing(kind, k){
+  if (kind === "go"){
+    lsSet("lp-go", JSON.stringify(goList().filter(v => v !== k)));
+    render(); toast(goLabel(k) + " taken off Today", () => { const l = goList(); l.push(k); lsSet("lp-go", JSON.stringify(l)); render(); });
+  } else {
+    const p = todayPref(); await setTodayHidden(p.hidden.concat([k]));
+    toast(todayLabel(k) + " taken off Today", async () => { await setTodayHidden(todayPref().hidden.filter(x => x !== k)); });
+  }
+  if (typeof buzz === "function") try { buzz(10); } catch(e){}
+}
+function addToToday(){
+  const f = $("#dlg-form"), body = h("div");
+  const draw = () => {
+    const hid = todayPref().hidden, cur = goList();
+    const cards = hid.map(k => ({k, label:todayLabel(k)}));
+    const gos = GO_POOL.filter(v => VIEWS[v] && !cur.includes(v));
+    const row = (ico, label, onAdd) => h("div",{class:"item add-row"}, ico, h("div",{class:"grow t"}, label),
+      h("button",{type:"button",class:"btn primary small",onclick:async e => { e.currentTarget.disabled = true; await onAdd(); render(); draw(); toast(label + " added to Today"); }},"+ Add"));
+    body.replaceChildren(
+      h("div",{class:"eyebrow",style:"margin-top:6px"},"Cards"),
+      cards.length ? h("div",{class:"list"}, cards.map(c => row(h("span",{class:"add-ico","aria-hidden":"true"},"▢"), c.label, () => setTodayHidden(todayPref().hidden.filter(x => x !== c.k)))))
+        : h("div",{class:"muted small"},"All your cards are already on Today."),
+      h("div",{class:"eyebrow",style:"margin-top:14px"},"Buttons"),
+      gos.length ? h("div",{class:"list"}, gos.map(v => row(icon(SEC[v] || "today","orb small"), goLabel(v), () => { const l = goList(); l.push(v); lsSet("lp-go", JSON.stringify(l)); })))
+        : h("div",{class:"muted small"},"Every page already has a button on Today."));
+  };
+  draw();
+  f.replaceChildren(h("h2",null,"Add to Today"), h("div",{class:"muted small"},"Bring back a card you took off, or add a button for any page. Then drag it where you like."), body,
+    h("div",{class:"row",style:"justify-content:flex-end;margin-top:10px"}, h("button",{class:"btn primary",type:"button",onclick:()=>$("#dlg").close()},"Done")));
+  f.onsubmit = e => { e.preventDefault(); $("#dlg").close(); };
+  $("#dlg").showModal();
+}
+const _markArrangeX = markArrange;
+markArrange = function(){
+  _markArrangeX();
+  document.querySelectorAll(".arr-x").forEach(x => x.remove());
+  const bar = $("#arr-bar"), onToday = ARRMODE && current() === "today";
+  if (bar){
+    const add = $("#arr-add"), msg = bar.querySelector("span");
+    if (onToday && !add) bar.insertBefore(h("button",{id:"arr-add",type:"button",class:"btn small",onclick:addToToday},"+ Add"), msg.nextSibling);
+    if (!onToday && add) add.remove();
+    if (msg) msg.textContent = onToday ? "Drag to move" : "Drag anything to move it";
+  }
+  if (!onToday) return;
+  const view = $("section.view"); if (!view) return;
+  const x = (label, fn) => h("button",{type:"button",class:"arr-x","aria-label":"Remove "+label+" from Today",title:"Remove from Today",onclick:e => { e.preventDefault(); e.stopPropagation(); fn(); }},"✕");
+  [...view.children].forEach(el => {
+    const k = todayKey2(el); if (!k || k === "hero" || k === "go") return;
+    el.classList.add("arr-xhost"); el.append(x(todayLabel(k), () => removeTodayThing("card", k)));
+  });
+  view.querySelectorAll(".go-row > a.go").forEach(a => {
+    const v = (a.getAttribute("href") || "").slice(1); if (!v) return;
+    a.classList.add("arr-xhost"); a.append(x(goLabel(v), () => removeTodayThing("go", v)));
+  });
+};

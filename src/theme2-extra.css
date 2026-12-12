@@ -874,3 +874,11 @@ a.wk-row{text-decoration:none;color:inherit}
 /* v110: the moving scene already greets; don't say it twice */
 .v-hero ~ .hero.card .greet, .v-hero ~ .hero.card .hero-date{display:none}
 .v-hero ~ .hero.card > .row.between:empty{display:none}
+/* v117: remove (✕) and add tiles on Today in Move mode */
+.arr-x{display:none}
+html.arranging .arr-xhost{position:relative}
+html.arranging .arr-xhost > .arr-x{display:grid;place-items:center;position:absolute;top:6px;right:6px;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:#b4534f;color:#fff;font-size:.8rem;font-weight:800;line-height:1;cursor:pointer;z-index:6;box-shadow:0 4px 12px -4px rgba(0,0,0,.6);animation:none;touch-action:manipulation}
+html.arranging .arr-xhost > .arr-x:active{transform:scale(.92)}
+#arr-add{white-space:nowrap}
+.add-row{gap:10px;align-items:center}
+.add-ico{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.08);color:var(--muted);font-size:.9rem}
