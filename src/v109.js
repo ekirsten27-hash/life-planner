@@ -402,7 +402,7 @@ const EP_SEV = ["Very light", "Mild", "Moderate", "Bad", "Severe"];
 const EP_LEN = ["Still happening", "Under 5 minutes", "5 to 30 minutes", "30 minutes to 2 hours", "Longer than 2 hours", "Not sure"];
 const epList = () => all("episode").sort((a,b)=>((b.date||"")+(b.time||"")).localeCompare((a.date||"")+(a.time||"")));
 const epSyms = e => EP_SYMPTOMS.filter(([k]) => e["s_"+k]).map(([,l]) => l.split(" / ")[0]);
-function logEpisode(e){
+function logEpisode(e, pre){
   const now = new Date();
   openForm(e ? "Edit episode" : "Log an episode", [
     {k:"date",l:"Date",t:"date",req:true,def:todayStr()},
@@ -413,7 +413,7 @@ function logEpisode(e){
     {k:"length",l:"How long did it last?",t:"select",opts:EP_LEN},
     {k:"before",l:"What was happening before?",t:"textarea",ph:"Optional: standing up, poor sleep, stress, missed or late dose, not eaten…"},
     {k:"now",l:"How do I feel now?",t:"textarea",ph:"Optional: tired, headache, back to normal…"}
-  ], e, async o => { await put(e ? e.id : "episode-"+uid(), {...(e||{}), ...o, kind:"episode"}); toast(e ? "Saved" : "Logged. Sit or lie down until it passes."); },
+  ], e || pre || null, async o => { await put(e ? e.id : "episode-"+uid(), {...(e||{}), ...o, kind:"episode"}); toast(e ? "Saved" : "Logged. Sit or lie down until it passes."); },
   e ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(e.id);}},"Delete") : null);
   const hd = $("#dlg-form h2"); if (hd && !e) hd.after(h("div",{class:"small muted"},"Log it now while it's happening, or later. Tick what you felt — even one tick is enough."));
 }
@@ -547,3 +547,13 @@ setInterval(() => {
     navigator.serviceWorker.ready.then(r => r.showNotification("💧 Time for a glass of water", {body:"Tap + on your water glasses in Life Planner when you've had it. ("+count+" of 6 today)", tag:"water", renotify:true, icon:"icons/flower-192.png", badge:"icons/flower-192.png", data:{url:"./#today"}}));
   } catch(e){}
 }, 30000);
+
+/* Open a pre-filled episode from a link: ?ep=<url-encoded JSON> (v116) */
+(function(){
+  const m = location.search.match(/[?&]ep=([^&]+)/); if (!m) return;
+  let pre = null; try { pre = JSON.parse(decodeURIComponent(m[1])); } catch(e){}
+  try { history.replaceState(history.state, "", location.pathname + "#medical"); } catch(e){}
+  if (!pre) return;
+  lsSet("lp-sub-medical", "health");
+  setTimeout(() => { if (current() !== "medical") location.hash = "#medical"; setTimeout(() => logEpisode(null, pre), 400); }, 600);
+})();
