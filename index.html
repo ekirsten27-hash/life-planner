@@ -5715,7 +5715,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261211135827";
+const APP_VERSION = "20261212100314";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -7978,6 +7978,89 @@ viewBackup = function(){
   return out;
 };
 VIEWS.backup = viewBackup;
+
+/* ===== Episode log: how I felt during a dizzy / vision / legs episode (v113) ===== */
+const EP_SYMPTOMS = [
+  ["light", "Lightheaded"],
+  ["eyes", "Eyes not working properly / blurry when I look side to side"],
+  ["nausea", "Nauseous"],
+  ["speech", "Speech slower"],
+  ["legs", "Legs feel like they don't work / pulling up too fast"],
+  ["fall", "Feel like I'm going to fall over"],
+  ["walk", "Can barely walk"]
+];
+const EP_SEV = ["Very light", "Mild", "Moderate", "Bad", "Severe"];
+const EP_LEN = ["Still happening", "Under 5 minutes", "5 to 30 minutes", "30 minutes to 2 hours", "Longer than 2 hours", "Not sure"];
+const epList = () => all("episode").sort((a,b)=>((b.date||"")+(b.time||"")).localeCompare((a.date||"")+(a.time||"")));
+const epSyms = e => EP_SYMPTOMS.filter(([k]) => e["s_"+k]).map(([,l]) => l.split(" / ")[0]);
+function logEpisode(e){
+  const now = new Date();
+  openForm(e ? "Edit episode" : "Log an episode", [
+    {k:"date",l:"Date",t:"date",req:true,def:todayStr()},
+    {k:"time",l:"When did it start? (roughly)",t:"time",def:pad(now.getHours())+":"+pad(now.getMinutes())},
+    {k:"sev",l:"How bad?",t:"scale",opts:EP_SEV},
+    ...EP_SYMPTOMS.map(([k, l]) => ({k:"s_"+k, l, t:"check"})),
+    {k:"other",l:"Anything else you felt",t:"textarea",ph:"Other symptoms, in your own words"},
+    {k:"length",l:"How long did it last?",t:"select",opts:EP_LEN},
+    {k:"before",l:"What was happening before?",t:"textarea",ph:"Optional: standing up, poor sleep, stress, missed or late dose, not eaten…"},
+    {k:"now",l:"How do I feel now?",t:"textarea",ph:"Optional: tired, headache, back to normal…"}
+  ], e, async o => { await put(e ? e.id : "episode-"+uid(), {...(e||{}), ...o, kind:"episode"}); toast(e ? "Saved" : "Logged. Sit or lie down until it passes."); },
+  e ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(e.id);}},"Delete") : null);
+  const hd = $("#dlg-form h2"); if (hd && !e) hd.after(h("div",{class:"small muted"},"Log it now while it's happening, or later. Tick what you felt — even one tick is enough."));
+}
+function epUpdate(e){
+  openForm("How do I feel now?", [{k:"text",l:"Right now I feel…",t:"textarea",req:true}], null, async o => {
+    const now = new Date(), at = todayStr()+" "+pad(now.getHours())+":"+pad(now.getMinutes());
+    await put(e.id, {...e, updates:(e.updates||[]).concat([{at, text:o.text}])}); toast("Update added");
+  });
+}
+function episodeCard(){
+  const list = epList(), t = todayStr();
+  const n30 = list.filter(e => e.date >= addDays(t, -30)).length;
+  return h("div",{class:"card c-medical"},
+    sectionHead("Episodes", h("button",{class:"btn primary",type:"button",onclick:()=>logEpisode(null)},"Log an episode")),
+    h("div",{class:"muted small"}, list.length ? n30+" in the last 30 days · "+list.length+" logged" : "Dizzy, blurry or wobbly-legs spells. Log how you felt, while it happens or afterwards."),
+    list.length ? h("div",{class:"list"}, list.slice(0, 15).map(e => h("div",{class:"item"},
+      h("div",{class:"datebox"}, h("b",null,parse(e.date).getDate()), h("span",null,MON[parse(e.date).getMonth()])),
+      h("div",{class:"grow"},
+        h("div",{class:"t"}, [e.time, e.length && e.length !== "Not sure" ? e.length : null].filter(Boolean).join(" · ") || "Episode"),
+        h("div",{class:"chips-wrap",style:"margin-top:4px"},
+          e.sev ? h("span",{class:"chip "+(e.sev >= 4 ? "bad" : e.sev === 3 ? "warn" : "")}, EP_SEV[e.sev-1]) : null,
+          epSyms(e).map(s => h("span",{class:"chip"}, s))),
+        e.other ? h("div",{class:"small",style:"margin-top:4px"}, e.other) : null,
+        e.before ? h("div",{class:"small muted",style:"margin-top:2px"}, "Before: "+e.before) : null,
+        e.now ? h("div",{class:"small",style:"margin-top:2px"}, "After: "+e.now) : null,
+        (e.updates||[]).map(u => h("div",{class:"small",style:"margin-top:2px"}, h("span",{class:"muted"}, u.at.slice(11)+" "), u.text)),
+        h("div",{class:"row",style:"gap:6px;margin-top:4px"},
+          h("button",{class:"btn ghost small",type:"button",onclick:()=>epUpdate(e)},"+ How I feel now"),
+          h("button",{class:"btn ghost small",type:"button",onclick:()=>logEpisode(e)},"Edit"))))))
+    : null,
+    list.length > 15 ? h("div",{class:"muted small"}, "Showing the latest 15 of "+list.length+".") : null,
+    h("div",{class:"small muted",style:"margin-top:6px"},"If an episode is new, much worse than usual, or you can't walk or speak properly, get help: call your doctor, or 112 / 10177 in an emergency."));
+}
+const _viewMedicalEp = viewMedical;
+viewMedical = function(){
+  const out = _viewMedicalEp(); if (!Array.isArray(out)) return out;
+  if (lsGet("lp-sub-medical", "meds") !== "health") return out;
+  const flat = out.flat(Infinity).filter(Boolean), i = flat.findIndex(el => el instanceof Element && el.classList.contains("subtabs"));
+  flat.splice(i + 1, 0, episodeCard());
+  return flat;
+};
+VIEWS.medical = viewMedical;
+KIND_LABEL.episode = "Episode";
+// Doctor visit summary: include episodes
+const _visitSummaryEp = visitSummary;
+visitSummary = function(){
+  const r = _visitSummaryEp(), eps = epList().filter(e => e.date > r.since);
+  if (eps.length){
+    const counts = {}; eps.forEach(e => epSyms(e).forEach(s => counts[s] = (counts[s]||0) + 1));
+    const add = ["• Episodes (dizzy / vision / legs): "+eps.length+", most recent "+niceY(eps[0].date)];
+    if (Object.keys(counts).length) add.push("  Symptoms: "+Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([s,n]) => s.toLowerCase()+" ("+n+"×)").join(", "));
+    const worst = Math.max(...eps.map(e => e.sev || 0)); if (worst) add.push("  Worst: "+EP_SEV[worst-1].toLowerCase());
+    const mi = r.lines.findIndex(l => l.startsWith("• Medicine")); r.lines.splice(mi < 0 ? r.lines.length : mi, 0, ...add);
+  }
+  return r;
+};
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }
