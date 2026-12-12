@@ -5715,7 +5715,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261212100519";
+const APP_VERSION = "20261212100811";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -8101,6 +8101,41 @@ setInterval(() => {
       navigator.serviceWorker.ready.then(r => r.showNotification(first ? "💊 Time for your " + s.toLowerCase() + " " + myNames() : "💊 Still not ticked: " + myNames() + " (" + s.toLowerCase() + ")",
         {body:"Tap to open Life Planner and tick it off.", tag:"dose-" + s, renotify:true, requireInteraction:true, icon:"icons/flower-192.png", badge:"icons/flower-192.png", data:{url:"./#today"}, vibrate:[200,100,200]}));
     });
+  } catch(e){}
+}, 30000);
+
+/* ===== Water reminders come from the app, not Google Calendar (v115) ===== */
+// Water is no longer added to Google Calendar (walk and bed still are, if switched on).
+careReminders = async function(){
+  try { if (window.Notification && Notification.permission === "default") await Notification.requestPermission(); } catch(e){}
+  const c = careCfg(), done = [], failed = [];
+  for (const n of CARE){ if (n.k === "water") continue; const cf = c[n.k] || {}; if (cf.on === false) continue;
+    for (const t of (cf.times || n.times)){ const r = await addToGoogle({title:n.ico+" "+n.name, date:todayStr(), time:t, notes:n.note, reminders:[0], rrule:"RRULE:FREQ=DAILY"}); (r.ok ? done : failed).push(n.name+" "+t); if (!r.ok) break; } }
+  await put("selfcare", {...careCfg(), gcal:todayStr(), kind:"selfcare"});
+  toast(failed.length ? "Some reminders didn't save: "+failed.join(", ") : "Done. Water reminders now come from the app.");
+};
+const _careCardW = careCard;
+careCard = function(){
+  const c = _careCardW(), note = c.querySelector(":scope > .muted.small:last-child");
+  if (note) note.textContent = "💧 Water reminders come from Life Planner itself: a notification at each water time, repeated every 30 minutes until you tap + on your water glasses. They work while the app is open or recently used. Walk and bed reminders go into Google Calendar.";
+  return c;
+};
+function closeWaterNotes(){ try { if (navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.getNotifications({tag:"water"})).then(ns => ns.forEach(x => x.close())); } catch(e){} }
+let waterNoteAt = 0;
+setInterval(() => {
+  try {
+    const cf = careCfg().water || {}; if (cf.on === false) return;
+    if (!(window.Notification && Notification.permission === "granted" && navigator.serviceWorker)) return;
+    const now = new Date(), hm = pad(now.getHours()) + ":" + pad(now.getMinutes()), d = todayStr();
+    const times = (cf.times || CARE.find(n => n.k === "water").times).slice().sort();
+    const slot = times.filter(t => t <= hm).pop(); if (!slot) return;
+    const next = times.find(t => t > slot) || "22:00"; if (hm >= next || hm > addMin(slot, 180)) return;
+    const key = "lp-water-" + d + "-" + slot, count = careDay().water || 0;
+    let base = lsGet(key, null); if (base == null){ base = String(count); lsSet(key, base); }
+    if (count > Number(base)){ closeWaterNotes(); return; }   // a glass was added since this reminder: done
+    if (Date.now() - waterNoteAt < 30 * 60000) return;
+    waterNoteAt = Date.now();
+    navigator.serviceWorker.ready.then(r => r.showNotification("💧 Time for a glass of water", {body:"Tap + on your water glasses in Life Planner when you've had it. ("+count+" of 6 today)", tag:"water", renotify:true, icon:"icons/flower-192.png", badge:"icons/flower-192.png", data:{url:"./#today"}}));
   } catch(e){}
 }, 30000);
 
