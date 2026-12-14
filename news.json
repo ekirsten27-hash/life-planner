@@ -1,45 +1,45 @@
 {
- "date": "2026-12-13",
- "intro": "Sunday 13 December: OpenAI brings out a stronger ChatGPT model, WhatsApp's AI may soon send messages for you, storms are expected over Gauteng and the north today, and braai meat is cheaper this festive season.",
+ "date": "2026-12-14",
+ "intro": "Monday 14 December: Google's voice search can now show you steps on screen, researchers tricked AI hackers with old video games, OR Tambo queues are easing for festive travel, and G20 leaders meet in Florida without South Africa.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "OpenAI releases GPT-6.3 Astra",
-     "s": "OpenAI's newest model can now understand audio and video and work on one long job for hours. It is rolling out to paying ChatGPT users first, so free users may not see it yet.",
-     "src": "OpenAI",
-     "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
-     "img": "https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/d04bac52-f7d9-4cdb-8046-d4de651ee1ea.318c52cd.jpg"
-    },
-    {
-     "h": "WhatsApp's AI may soon send messages for you",
-     "s": "Hidden code shows Meta testing its Muse AI helper to send WhatsApp messages, make polls, set up groups and plan events, only with your permission. Nothing is out yet, and it starts in the US first.",
-     "src": "TechJuice",
-     "url": "https://www.techjuice.pk/meta-muse-ai-whatsapp-messages/",
-     "img": "https://www.techjuice.pk/wp-content/uploads/2026/12/meta-muse-ai-will-send-whatsapp-messages-polls-and-groups-techjuice-266848.jpg"
-    },
-    {
-     "h": "SA data breaches nearly double in one month",
-     "s": "South Africa's Information Regulator got 472 breach reports in November, about twice the usual, with AI making attacks faster. A good moment to update your phone apps and change any reused passwords.",
-     "src": "MyBroadband",
-     "url": "https://mybroadband.co.za/news/security/683131-south-africa-hit-by-472-data-breaches-in-one-month.html",
-     "img": "https://mybroadband.co.za/news/wp-content/uploads/2026/09/Transnet-1-1200x675.jpg"
-    },
-    {
-     "h": "Apple's home screen opens up to ChatGPT, Claude and Gemini",
-     "s": "An update to Apple's HomeView smart display lets voice AI apps like ChatGPT, Claude and Gemini run on it. It shows AI helpers moving from phones into everyday home gadgets.",
-     "src": "The Next Web",
-     "url": "https://thenextweb.com/news/apple-homeview-27-3-chatgpt-claude-gemini-apps",
-     "img": "https://media.thenextweb.com/2026/11/apple-homeview-smart-home-hub-on-sideboard.jpg"
-    },
-    {
-     "h": "OpenAI's first gadget pushed to 2027",
-     "s": "OpenAI won't show its first AI device this year as planned, and it now looks likely for 2027. No reason was given.",
+     "h": "Google voice search now shows answers on screen",
+     "s": "When you talk to Search Live in the Google app, it can now show steps, comparisons and links on your screen while it speaks. Handy for recipes or fixing things, as you no longer have to remember every spoken step.",
      "src": "Digital Trends",
-     "url": "https://www.digitaltrends.com/computing/openais-first-gadget-skips-its-big-reveal-this-year-with-no-explanation-offered/",
-     "img": "https://i0.wp.com/cdn.dtmg.xyz/uploads/2026/12/DT-2026-12-06T124219.891.jpg?resize=1200%2C630&ssl=1"
+     "url": "https://www.digitaltrends.com/computing/google-search-live-stops-making-you-memorize-every-spoken-step-with-new-visual-responses/",
+     "img": "https://i0.wp.com/cdn.dtmg.xyz/uploads/2026/12/Google-Search-Live.jpg?resize=1200%2C630&ssl=1"
+    },
+    {
+     "h": "Gemini in Chrome learns saved 'skills'",
+     "s": "On computers, Chrome's Gemini helper can now save little routines you describe in plain words and reuse them automatically. Only add skills you trust, as they can act on the pages you visit.",
+     "src": "TechJuice",
+     "url": "https://www.techjuice.pk/gemini-in-chrome-gets-three-major-updates-for-ai-skills/",
+     "img": "https://www.techjuice.pk/wp-content/uploads/2026/12/gemini-in-chrome-gets-three-major-updates-for-ai-skills-techjuice-267049.jpeg"
+    },
+    {
+     "h": "AI hackers distracted by Tetris and Pong",
+     "s": "Security researchers hid old games next to fake passwords, and AI hacking bots stopped to play them, slowing attacks down a lot. A nice reminder that defenders are finding clever ways to keep up.",
+     "src": "Tom's Hardware",
+     "url": "https://www.tomshardware.com/tech-industry/cyber-security/ai-hacking-agents-burn-hours-playing-tetris-pong-and-frogger-traps-during-aws-cyberattacks-giving-defenders-time-to-respond-fake-admin-keys-slow-attacks-2-5x-and-cut-success-by-21-percent",
+     "img": "https://cdn.mos.cms.futurecdn.net/xEwmcU9kNrBqfmwgVYpbMW-1920-80.png"
+    },
+    {
+     "h": "Australia presses AI bosses on cyberattacks",
+     "s": "Australia's prime minister is meeting the heads of OpenAI, Google and Anthropic, saying AI must help stop hacks, not speed them up. Tip: turn on two-step login for your email and banking apps.",
+     "src": "The Guardian",
+     "url": "https://www.theguardian.com/world/2026/dec/13/anthony-albanese-tells-ai-business-leaders-they-must-be-a-solution-to-cyber-attacks-not-an-accelerant",
+     "img": "https://www.devdiscourse.com/img?imageUrl=https://devdiscourse.blob.core.windows.net/imagegallery/25_06_2019_19_11_59_5183121.jpg&width=920&format=jpeg"
+    },
+    {
+     "h": "'Phantom' AI data centres could push up power bills",
+     "s": "In Texas, two out of three planned AI data centres don't have a customer yet, and building power for them anyway could raise household electricity prices. It shows how AI's hunger for power can reach ordinary bills.",
+     "src": "Tom's Hardware",
+     "url": "https://www.tomshardware.com/tech-industry/data-centers/two-thirds-of-planned-texas-data-centers-dont-have-customers-yet-as-phantom-ai-projects-increase-power-requests-risk-driving-homeowners-utility-prices-much-higher",
+     "img": "https://cdn.mos.cms.futurecdn.net/rqn39aj9hMqYUZdPPwgxYd-2000-80.jpg"
     }
    ]
   },
@@ -48,32 +48,25 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "Storm warning for Gauteng and the north today",
-     "s": "A level 2 severe thunderstorm warning covers Limpopo, Gauteng, North West, parts of Mpumalanga, KZN and the eastern Free State, with possible hail, strong wind and flooded roads. Plan errands for the morning and keep Zubi indoors if it gets loud.",
+     "h": "OR Tambo queues easing for the holidays",
+     "s": "Border staff say processing at OR Tambo calmed down on Sunday after Friday's long delays, and extra officers have been added for the festive rush. If you're flying, arrive early with your documents ready.",
      "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-13-december-2026/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Weather-forecast-13-December-2026.jpg"
+     "url": "https://www.citizen.co.za/news/or-tambo-delays-ease-as-bma-adds-staff-for-festive-season-travel/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/11/500-000-border-entries-stopped-as-BMA-intercepts-illegal-crossings.jpg"
     },
     {
-     "h": "Braai meat cheaper, vegetables pricier",
-     "s": "Beef and pork cost less than a year ago, but onions are up about 57% and potatoes about 17%. Buying veg on special and in season helps the festive budget stretch.",
-     "src": "IOL",
-     "url": "https://iol.co.za/business/2026-12-10-planning-a-festive-braai-these-food-prices-could-catch-south-africans-off-guard/",
-     "img": "https://iol-prod.appspot.com/image/69ef62ee39b94cdcf4851f56ce90877c642efbe5/1000/jpeg"
+     "h": "Fixed electricity fees eat into solar savings",
+     "s": "NERSA found that rising fixed monthly charges mean homes with rooftop solar, and people who use little power, save less than expected. Check the fixed fee on your bill before deciding on solar.",
+     "src": "MyBroadband",
+     "url": "https://mybroadband.co.za/news/energy/683386-homeowners-with-rooftop-solar-in-south-africa-are-unfairly-hit-by-electricity-price-increases.html",
+     "img": "https://mybroadband.co.za/news/wp-content/uploads/2026/05/Nersa-building-1600-1200x675.jpg"
     },
     {
-     "h": "Arrest over Joburg substation fire",
-     "s": "A man has been arrested over the cable theft believed to have caused November's Mayfair substation fire, which cut power to two hospitals. He is due in court on 14 December.",
-     "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/man-arrested-over-alleged-cable-theft-behind-mayfair-substation-fire/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/09/substation-fire.jpeg"
-    },
-    {
-     "h": "Parliament wants answers on letter to the White House",
-     "s": "MPs want Minister Lamola to explain a letter from ambassador Roelf Meyer that reportedly offered the US special access to SA minerals. Lamola says Meyer had no permission to send it.",
-     "src": "The Citizen",
-     "url": "https://www.citizen.co.za/business/parliament-demands-answers-from-lamola-over-roelf-meyers-letter-to-white-house/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Roelf-Meyer.jpg"
+     "h": "Proposed SARS changes could make tax debt costlier",
+     "s": "Draft tax laws would add more interest and penalties on late SARS payments and could slow some refunds. They aren't law yet, but it's a good reason to stay up to date with any tax you owe.",
+     "src": "Daily Investor",
+     "url": "https://dailyinvestor.com/finance/168499/sars-tax-law-changes-could-increase-debt-penalties-and-refund-delays-for-south-africans/",
+     "img": "https://dailyinvestor.com/wp-content/uploads/2026/12/Untitled-design-2026-12-04T124501.906.png"
     }
    ]
   },
@@ -82,11 +75,11 @@
    "emoji": "🌍",
    "items": [
     {
-     "h": "Israel has a new prime minister",
-     "s": "Gadi Eisenkot was sworn in after parliament voted 58 to 50, ending Benjamin Netanyahu's time in charge. He has promised to bring the country together.",
-     "src": "The Times of Israel",
-     "url": "https://www.timesofisrael.com/gadi-eisenkot-sworn-in-as-israels-15th-prime-minister-ending-netanyahu-era/",
-     "img": "https://static-cdn.toi-media.com/www/uploads/2026/12/AP26344789774110.jpg"
+     "h": "G20 leaders meet in Florida, without South Africa",
+     "s": "World leaders gather in the US for the G20 summit, with trade, energy and the wars in Iran and Ukraine on the table. South Africa was shut out this year and is looking ahead to the UK-hosted summit in 2027.",
+     "src": "The Citizen",
+     "url": "https://www.citizen.co.za/business/south-africa-looks-forward-to-uk-g20-summit-in-2027-after-us-exclusion/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Ronald-Lamola.jpg"
     }
    ]
   }
