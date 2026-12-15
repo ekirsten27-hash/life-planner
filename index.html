@@ -1093,18 +1093,19 @@ html.story .v-scene.story-pic svg{opacity:0}
 .story-thumb.tall{width:44px;height:72px}
 .look-row.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .look-art.story-art{border-radius:11px;background:linear-gradient(160deg,#5d7a3a,#2a3a1c) center/cover}
-/* Woodland art headers */
-.v-scene.art-head{height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:var(--art-bg)!important;margin-bottom:0;box-shadow:var(--card-shadow)!important}
+/* Woodland art headers: full-bleed picture, heading over it */
+.v-scene.art-head{display:block;position:relative;height:auto;aspect-ratio:4/3;background:var(--art-bg)!important;margin-bottom:0;box-shadow:var(--card-shadow)!important}
 .v-scene.art-head > svg{display:none}
-.v-scene.art-head .v-txt{position:static;padding:18px 4px 18px 20px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}
-.v-scene.art-head .v-txt b{display:block;font-family:var(--display);font-size:1.75rem;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
-.v-scene.art-head .v-txt span{display:block;font-size:.95rem;opacity:.92;margin-top:4px}
-.v-scene.art-head .art-img{display:block;width:230px;height:230px;object-fit:cover}
-@media (min-width:900px){.v-scene.art-head .art-img{width:270px;height:270px}.v-scene.art-head .v-txt b{font-size:2.1rem}}
-@media (max-width:560px){
-  .v-scene.art-head{grid-template-columns:minmax(0,1fr)}
-  .v-scene.art-head .v-txt{padding:16px 18px 4px}
-  .v-scene.art-head .art-img{width:100%;height:auto;aspect-ratio:4/3;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%);mask-image:linear-gradient(180deg,transparent 0,#000 22%)}
+.v-scene.art-head .art-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.v-scene.art-head::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,14,12,.72) 0,rgba(8,14,12,.25) 34%,transparent 52%)}
+.v-scene.art-head .v-txt{position:absolute;left:18px;right:18px;top:16px;bottom:auto;z-index:2;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.v-scene.art-head .v-txt b{display:block;font-family:var(--display);font-size:1.75rem;font-weight:700;line-height:1.1}
+.v-scene.art-head .v-txt span{display:block;font-size:.95rem;opacity:.95;margin-top:4px}
+@media (min-width:561px){
+  .v-scene.art-head{aspect-ratio:auto;height:290px}
+  .v-scene.art-head::after{background:linear-gradient(90deg,rgba(8,14,12,.75) 0,rgba(8,14,12,.35) 30%,transparent 55%)}
+  .v-scene.art-head .v-txt{top:auto;bottom:22px;left:24px;right:auto;max-width:55%}
+  .v-scene.art-head .v-txt b{font-size:2.1rem}
 }
 
 /* ===== 15 Dec: easier to use (ux.js) ===== */
@@ -6003,7 +6004,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261215185529";
+const APP_VERSION = "20261215185651";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -8908,12 +8909,12 @@ VIEWS.settings = viewSettings;
    Wide: the square picture sits on the right, its dark left edge fading into
    a matching colour behind the heading. Narrow: heading on top, picture below. */
 const WOOD_ART = {
-  today:   {bg:"#0f1c1e", pos:"50% 70%"},
-  calendar:{bg:"#1b291e", pos:"50% 42%", sub:"Appointments, birthdays and important days"},
-  tasks:   {bg:"#242012", pos:"50% 78%", sub:"One small thing at a time"},
-  daughter:{bg:"#1c2a21", pos:"50% 62%", sub:"School, health, milestones and family"},
-  money:   {bg:"#191e17", pos:"50% 40%", sub:"Budget, bills and savings goals"},
-  mind:    {bg:"#151d20", pos:"50% 78%", sub:"Breathe, meditate and reflect"}
+  today:   {bg:"#0f1c1e", pos:"55% 40%"},
+  calendar:{bg:"#1b291e", pos:"60% 40%", sub:"Appointments, birthdays and important days"},
+  tasks:   {bg:"#242012", pos:"50% 72%", sub:"One small thing at a time"},
+  daughter:{bg:"#1c2a21", pos:"55% 55%", sub:"School, health, milestones and family"},
+  money:   {bg:"#191e17", pos:"70% 38%", sub:"Budget, bills and savings goals"},
+  mind:    {bg:"#151d20", pos:"55% 72%", sub:"Breathe, meditate and reflect"}
 };
 function applyWoodArt(){
   const v = current(), a = WOOD_ART[v], view = $("section.view");
