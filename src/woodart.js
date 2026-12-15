@@ -15,7 +15,7 @@ const WOOD_ART = {
   sell:     {bg:"#1a211c", pos:"62% 32%", sub:"To sell and wishlist"},
   car:      {bg:"#18231d", pos:"68% 28%", sub:"Services, licence, km"},
   documents:{bg:"#18211c", pos:"64% 36%", sub:"IDs, cards, papers"},
-  passwords:{bg:"#18221d", pos:"58% 28%", sub:"Locked password vault"},
+  passwords:{bg:"#18221d", pos:"58% 28%", sub:"Locked password\nvault"},
   food:     {bg:"#18231d", pos:"62% 32%", sub:"Meals, shopping,\npantry, recipes"},
   move:     {bg:"#18231d", pos:"70% 32%", sub:"Walks, workouts,\nweekly goal"},
   week:     {bg:"#17211c", pos:"60% 30%", sub:"How last week went"},
