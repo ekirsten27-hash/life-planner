@@ -66,3 +66,10 @@ html.ux22 label:has(> input[type=checkbox]){min-height:44px}
 .ux-empty{display:flex;flex-direction:column;gap:10px}
 .ux-seeall{margin-top:6px}
 .ux-cal .icon-btn{font-size:1.5rem;line-height:1}
+/* rash log */
+.rash-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rash-chips label.field.inline{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.15));font-size:.9rem;cursor:pointer}
+.rash-chips label.field.inline:has(input:checked){background:color-mix(in srgb,var(--sec,#5fe3a6) 24%,transparent);border-color:var(--sec,#5fe3a6)}
+.rash-chips input.check{min-width:20px!important;min-height:20px!important;width:20px;height:20px}
+.rash-pic{margin-top:6px}
+.rash-pic img{max-width:140px;max-height:140px;border-radius:12px;object-fit:cover}
