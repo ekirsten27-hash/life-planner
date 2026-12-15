@@ -41,7 +41,7 @@ function setStory(on){
   }
   applyLooks(); render();
 }
-storyLoad().then(() => { applyStory(); setTimeout(storyBg, 400); });
+storyLoad().then(() => { if (storyOn() && !STORY_SLOTS.some(([k]) => storyUrls[k])) { setStory(false); return; } applyStory(); setTimeout(storyBg, 400); });
 
 const _renderStory = render;
 render = function(){ _renderStory(); applyStory(); };
@@ -55,7 +55,7 @@ async function storyPutMany(list){
   for (const f of files){ const m = /^(\d)/.exec(f.name || ""); const k = m && STORY_KEYS[Number(m[1]) - 1]; if (k && !used.has(k)){ out[k] = f; used.add(k); } }
   for (const f of files){ if (Object.values(out).includes(f)) continue; const k = STORY_KEYS.find(x => !used.has(x)); if (!k) break; out[k] = f; used.add(k); }
   for (const [k, f] of Object.entries(out)) await LP_FILES.put("story-"+k, f);
-  await storyLoad(); storyBg(); toast(Object.keys(out).length+" storybook pictures saved"); render();
+  await storyLoad(); if (!storyOn()) setStory(true); storyBg(); toast(Object.keys(out).length+" storybook pictures saved"); render();
 }
 function storyMultiInput(){
   const file = h("input",{type:"file",accept:"image/*",multiple:true,hidden:true});
@@ -78,8 +78,7 @@ viewSettings = function(){
     });
     const multi = storyMultiInput();
     const pick = h("button",{type:"button",class:"look-pick"+(on ? " on" : ""),"aria-pressed":String(on),onclick:()=>{
-        if (!STORY_KEYS.some(k => storyUrls[k])) multi.click();
-        setStory(true); }},
+        if (STORY_KEYS.some(k => storyUrls[k])) setStory(true); else multi.click(); }},
       h("span",{class:"look-art story-art"}), h("b",null,"Storybook"), h("span",{class:"small"},"Your 3D forest pictures"));
     const u = storyUrls.today || storyUrls.bg;
     if (u) pick.querySelector(".look-art").style.backgroundImage = 'url("'+u+'")';
