@@ -211,6 +211,14 @@ addEventListener("hashchange", () => { if (location.hash === "#today-doses"){ hi
 /* ---------- Recipe pictures ---------- */
 /* Real food photos: free-to-use photos from Unsplash (unsplash.com/license). Your own photo wins; the drawing shows if a photo can't load. */
 const PHOTOS = {
+"Butternut oat pancakes": "1634272115879-1071200aaa1d",
+"Butternut and carrot soup": "1679949479680-c65ef800b48b",
+"Mashed butternut with cheese": "1728069932353-f78795a973e2",
+"Roasted butternut fingers": "1728069930280-8023a4226706",
+"Butternut and apple muffins": "1475855841503-917d97ca77b4",
+"Butternut mac and cheese": "1701484185547-a71576b65e1a",
+"Creamy butternut pasta": "1612152328178-4a6c83d96429",
+"Butternut and lentil dhal": "1755090154817-58d9d36ec988",
 "Banana oat pancakes": "1528207776546-365bb710ee93",
 "Creamy oats with fruit": "1779805903328-d64e57f3f8b4",
 "Maltabella with banana": "1598259298632-e785684cfa90",
