@@ -3,12 +3,12 @@
    Wide: the square picture sits on the right, its dark left edge fading into
    a matching colour behind the heading. Narrow: heading on top, picture below. */
 const WOOD_ART = {
-  today:   {bg:"#0f1c1e", pos:"50% 70%"},
-  calendar:{bg:"#1b291e", pos:"50% 42%", sub:"Appointments, birthdays and important days"},
-  tasks:   {bg:"#242012", pos:"50% 78%", sub:"One small thing at a time"},
-  daughter:{bg:"#1c2a21", pos:"50% 62%", sub:"School, health, milestones and family"},
-  money:   {bg:"#191e17", pos:"50% 40%", sub:"Budget, bills and savings goals"},
-  mind:    {bg:"#151d20", pos:"50% 78%", sub:"Breathe, meditate and reflect"}
+  today:   {bg:"#0f1c1e", pos:"55% 40%"},
+  calendar:{bg:"#1b291e", pos:"60% 40%", sub:"Appointments, birthdays and important days"},
+  tasks:   {bg:"#242012", pos:"50% 72%", sub:"One small thing at a time"},
+  daughter:{bg:"#1c2a21", pos:"55% 55%", sub:"School, health, milestones and family"},
+  money:   {bg:"#191e17", pos:"70% 38%", sub:"Budget, bills and savings goals"},
+  mind:    {bg:"#151d20", pos:"55% 72%", sub:"Breathe, meditate and reflect"}
 };
 function applyWoodArt(){
   const v = current(), a = WOOD_ART[v], view = $("section.view");
