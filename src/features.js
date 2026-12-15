@@ -1132,7 +1132,8 @@ viewCooking = function(){
   const out = _viewCooking(); if (!Array.isArray(out)) return out;
   const cl = cookLessonsCard(); cl.dataset.tab = "basics";
   const pc = pantryCards(); pc.forEach(c => c.dataset.tab = "pantry");
-  return subTabs(out.concat([cl], pc), "cooking", [["recipes","Recipes"],["pantry","Pantry"],["basics","Basics"],["mine","My recipes"]], el => {
+  const sw = typeof swapCards === "function" ? swapCards() : [];
+  return subTabs(out.concat([cl], pc, sw), "cooking", [["recipes","Recipes"],["pantry","Pantry"],["swaps","Swaps"],["basics","Basics"],["mine","My recipes"]], el => {
     if (!(el instanceof Element)) return "recipes";
     if (el.dataset.tab) return el.dataset.tab;
     if (el.tagName === "DETAILS") return "basics";
