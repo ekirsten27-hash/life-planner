@@ -1093,6 +1093,19 @@ html.story .v-scene.story-pic svg{opacity:0}
 .story-thumb.tall{width:44px;height:72px}
 .look-row.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .look-art.story-art{border-radius:11px;background:linear-gradient(160deg,#5d7a3a,#2a3a1c) center/cover}
+/* Woodland art headers */
+.v-scene.art-head{height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:var(--art-bg)!important;margin-bottom:0;box-shadow:var(--card-shadow)!important}
+.v-scene.art-head > svg{display:none}
+.v-scene.art-head .v-txt{position:static;padding:18px 4px 18px 20px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.v-scene.art-head .v-txt b{display:block;font-family:var(--display);font-size:1.75rem;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.v-scene.art-head .v-txt span{display:block;font-size:.95rem;opacity:.92;margin-top:4px}
+.v-scene.art-head .art-img{display:block;width:230px;height:230px;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%);mask-image:linear-gradient(90deg,transparent 0,#000 38%)}
+@media (min-width:900px){.v-scene.art-head .art-img{width:270px;height:270px}.v-scene.art-head .v-txt b{font-size:2.1rem}}
+@media (max-width:560px){
+  .v-scene.art-head{grid-template-columns:minmax(0,1fr)}
+  .v-scene.art-head .v-txt{padding:16px 18px 4px}
+  .v-scene.art-head .art-img{width:100%;height:auto;aspect-ratio:4/3;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%);mask-image:linear-gradient(180deg,transparent 0,#000 22%)}
+}
 
 /* ===== 15 Dec: easier to use (ux.js) ===== */
 .ux-hide{display:none!important}
@@ -5990,7 +6003,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261215182726";
+const APP_VERSION = "20261215184820";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -8889,6 +8902,38 @@ viewSettings = function(){
   return out;
 };
 VIEWS.settings = viewSettings;
+
+/* ===== Woodland art headers (15 Dec 2026) =====
+   El's six woodland illustrations at the top of their matching sections.
+   Wide: the square picture sits on the right, its dark left edge fading into
+   a matching colour behind the heading. Narrow: heading on top, picture below. */
+const WOOD_ART = {
+  today:   {bg:"#0f1c1e", pos:"50% 70%"},
+  calendar:{bg:"#1b291e", pos:"50% 42%", sub:"Appointments, birthdays and important days"},
+  tasks:   {bg:"#242012", pos:"50% 78%", sub:"One small thing at a time"},
+  daughter:{bg:"#1c2a21", pos:"50% 62%", sub:"School, health, milestones and family"},
+  money:   {bg:"#191e17", pos:"50% 40%", sub:"Budget, bills and savings goals"},
+  mind:    {bg:"#151d20", pos:"50% 78%", sub:"Breathe, meditate and reflect"}
+};
+function applyWoodArt(){
+  const v = current(), a = WOOD_ART[v], view = $("section.view");
+  if (!a || !view) return;
+  const sc = view.querySelector(".v-scene");
+  if (!sc || sc.dataset.art === v) return;
+  sc.dataset.art = v;
+  sc.classList.add("art-head");
+  sc.style.setProperty("--art-bg", a.bg);
+  if (!sc.querySelector(".v-txt")){
+    const nav = document.querySelector('nav.tabs a[href="#'+v+'"]');
+    const ttl = (nav && nav.textContent) || ($("header.top h1") || {}).textContent || TITLES[v] || "";
+    sc.append(h("div",{class:"v-txt"}, h("b",null, ttl.trim()), h("span",null, a.sub)));
+  }
+  sc.append(h("img",{class:"art-img",src:"icons/art/"+v+".jpg",alt:"",loading:"eager",style:"object-position:"+a.pos}));
+}
+const _renderWood = render;
+render = function(){ _renderWood(); applyWoodArt(); };
+const _enhanceWood = enhanceView;
+enhanceView = function(root){ _enhanceWood(root); applyWoodArt(); };
 
 /* ===== 15 Dec: easier to use (24 changes) =====
    El asked to try all 24 ideas and then remove the ones they don't want.
