@@ -6,10 +6,31 @@ const WOOD_ART = {
   today:   {bg:"#0f1c1e", pos:"55% 40%"},
   calendar:{bg:"#1b291e", pos:"60% 40%", sub:"Appointments, birthdays and important days"},
   tasks:   {bg:"#242012", pos:"50% 72%", sub:"One small thing at a time"},
-  daughter:{bg:"#1c2a21", pos:"55% 55%", sub:"School, health, milestones and family"},
-  money:   {bg:"#191e17", pos:"70% 38%", sub:"Budget, bills and savings goals"},
-  mind:    {bg:"#151d20", pos:"55% 72%", sub:"Breathe, meditate and reflect"}
+  daughter: {bg:"#1b2a22", pos:"68% 30%", sub:"School, health, milestones and family"},
+  money:    {bg:"#18231d", pos:"62% 32%", sub:"Budget, bills, savings"},
+  mind:     {bg:"#172126", pos:"62% 38%", sub:"Breathe, meditate, rewire your brain"},
+  medical:  {bg:"#17231f", pos:"58% 32%", sub:"Medicines, health and appointments"},
+  zubi:     {bg:"#18231d", pos:"58% 32%", sub:"Vet, medicine, tips"},
+  share:    {bg:"#17231f", pos:"50% 45%", sub:"Send info to family"},
+  sell:     {bg:"#1a211c", pos:"62% 32%", sub:"To sell and wishlist"},
+  car:      {bg:"#18231d", pos:"68% 28%", sub:"Services, licence, km"},
+  documents:{bg:"#18211c", pos:"64% 36%", sub:"IDs, cards, papers"},
+  passwords:{bg:"#18221d", pos:"58% 28%", sub:"Locked password vault"},
+  food:     {bg:"#18231d", pos:"62% 32%", sub:"Meals, shopping, pantry, recipes"},
+  move:     {bg:"#18231d", pos:"70% 32%", sub:"Walks, workouts, weekly goal"},
+  week:     {bg:"#17211c", pos:"60% 30%", sub:"How last week went"},
+  review:   {bg:"#141f22", pos:"60% 34%", sub:"How the month went"}
 };
+/* Round face icons for the More menu rows (pre-cropped to each animal's face) */
+const WOOD_ICON = ["calendar","daughter","zubi","share","money","sell","car","documents","passwords","food","move","mind","week","review"];
+function applyWoodIcons(){
+  document.querySelectorAll("a.more-row").forEach(a => {
+    const k = (a.getAttribute("href") || "").slice(1), ico = a.querySelector(".ico");
+    if (!WOOD_ICON.includes(k) || !ico || ico.dataset.art === k) return;
+    ico.dataset.art = k; ico.classList.add("art-ico");
+    ico.replaceChildren(h("img",{src:"icons/art/icon-"+k+".jpg",alt:"",width:"96",height:"96",decoding:"async"}));
+  });
+}
 function applyWoodArt(){
   const v = current(), a = WOOD_ART[v], view = $("section.view");
   if (!a || !view) return;
@@ -26,6 +47,6 @@ function applyWoodArt(){
   sc.append(h("img",{class:"art-img",src:"icons/art/"+v+".jpg",alt:"",loading:"eager",style:"object-position:"+a.pos}));
 }
 const _renderWood = render;
-render = function(){ _renderWood(); applyWoodArt(); };
+render = function(){ _renderWood(); applyWoodArt(); applyWoodIcons(); };
 const _enhanceWood = enhanceView;
-enhanceView = function(root){ _enhanceWood(root); applyWoodArt(); };
+enhanceView = function(root){ _enhanceWood(root); applyWoodArt(); applyWoodIcons(); };
