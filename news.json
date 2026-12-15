@@ -1,45 +1,38 @@
 {
- "date": "2026-12-14",
- "intro": "Monday 14 December: Google's voice search can now show you steps on screen, researchers tricked AI hackers with old video games, OR Tambo queues are easing for festive travel, and G20 leaders meet in Florida without South Africa.",
+ "date": "2026-12-15",
+ "intro": "Tuesday 15 December: Google's Gemini app gets a helper that can do chores for you, ChatGPT has a new model, AI scam adverts are rising this festive season, and petrol may get cheaper again in January.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "Google voice search now shows answers on screen",
-     "s": "When you talk to Search Live in the Google app, it can now show steps, comparisons and links on your screen while it speaks. Handy for recipes or fixing things, as you no longer have to remember every spoken step.",
+     "h": "Gemini gets an 'Agent' that does tasks for you",
+     "s": "Google's Gemini app now has an Agent tab that can work on jobs like finding tickets in the background and asks before paying for anything. It starts in a few countries first, but the upgraded Gemini Live voice chat is rolling out worldwide in over 70 languages.",
      "src": "Digital Trends",
-     "url": "https://www.digitaltrends.com/computing/google-search-live-stops-making-you-memorize-every-spoken-step-with-new-visual-responses/",
-     "img": "https://i0.wp.com/cdn.dtmg.xyz/uploads/2026/12/Google-Search-Live.jpg?resize=1200%2C630&ssl=1"
+     "url": "https://www.digitaltrends.com/computing/google-gemini-ai-agent-launch/",
+     "img": "https://i0.wp.com/cdn.dtmg.xyz/uploads/2026/12/Gemini-AI-agent.jpg?resize=1200,630&ssl=1"
     },
     {
-     "h": "Gemini in Chrome learns saved 'skills'",
-     "s": "On computers, Chrome's Gemini helper can now save little routines you describe in plain words and reuse them automatically. Only add skills you trust, as they can act on the pages you visit.",
-     "src": "TechJuice",
-     "url": "https://www.techjuice.pk/gemini-in-chrome-gets-three-major-updates-for-ai-skills/",
-     "img": "https://www.techjuice.pk/wp-content/uploads/2026/12/gemini-in-chrome-gets-three-major-updates-for-ai-skills-techjuice-267049.jpeg"
+     "h": "ChatGPT gets a new model, GPT-6.3 Astra",
+     "s": "OpenAI's newest model is rolling out to paid ChatGPT plans and can now understand motion and sound, with about three times more use allowed than before. If you're on the free plan, nothing changes for now.",
+     "src": "9to5Mac",
+     "url": "https://9to5mac.com/2026/12/11/openai-gpt-6-3-astra-announcement/",
+     "img": "https://9to5mac.com/wp-content/uploads/sites/6/2026/09/chatgpt-codex-gpt-6-astra-1.webp?resize=1200,628"
     },
     {
-     "h": "AI hackers distracted by Tetris and Pong",
-     "s": "Security researchers hid old games next to fake passwords, and AI hacking bots stopped to play them, slowing attacks down a lot. A nice reminder that defenders are finding clever ways to keep up.",
-     "src": "Tom's Hardware",
-     "url": "https://www.tomshardware.com/tech-industry/cyber-security/ai-hacking-agents-burn-hours-playing-tetris-pong-and-frogger-traps-during-aws-cyberattacks-giving-defenders-time-to-respond-fake-admin-keys-slow-attacks-2-5x-and-cut-success-by-21-percent",
-     "img": "https://cdn.mos.cms.futurecdn.net/xEwmcU9kNrBqfmwgVYpbMW-1920-80.png"
+     "h": "AI scam adverts rise over the festive season",
+     "s": "Scammers are using AI to make fake product ads, demo videos and celebrity endorsements that look real. Tip: be wary of prices far below normal, and buy through the brand's own website or app rather than a link in an ad.",
+     "src": "The Star",
+     "url": "https://thestar.com.my/tech/tech-news/2026/12/14/you-better-watch-out-ai-generated-scam-ads-on-the-rise-especially-during-festive-seasons",
+     "img": "https://apicms.thestar.com.my/uploads/images/2026/12/14/4260372.jpg"
     },
     {
-     "h": "Australia presses AI bosses on cyberattacks",
-     "s": "Australia's prime minister is meeting the heads of OpenAI, Google and Anthropic, saying AI must help stop hacks, not speed them up. Tip: turn on two-step login for your email and banking apps.",
-     "src": "The Guardian",
-     "url": "https://www.theguardian.com/world/2026/dec/13/anthony-albanese-tells-ai-business-leaders-they-must-be-a-solution-to-cyber-attacks-not-an-accelerant",
-     "img": "https://www.devdiscourse.com/img?imageUrl=https://devdiscourse.blob.core.windows.net/imagegallery/25_06_2019_19_11_59_5183121.jpg&width=920&format=jpeg"
-    },
-    {
-     "h": "'Phantom' AI data centres could push up power bills",
-     "s": "In Texas, two out of three planned AI data centres don't have a customer yet, and building power for them anyway could raise household electricity prices. It shows how AI's hunger for power can reach ordinary bills.",
-     "src": "Tom's Hardware",
-     "url": "https://www.tomshardware.com/tech-industry/data-centers/two-thirds-of-planned-texas-data-centers-dont-have-customers-yet-as-phantom-ai-projects-increase-power-requests-risk-driving-homeowners-utility-prices-much-higher",
-     "img": "https://cdn.mos.cms.futurecdn.net/rqn39aj9hMqYUZdPPwgxYd-2000-80.jpg"
+     "h": "A family code word beats deepfake calls",
+     "s": "An expert warns that anyone with videos online can now be copied in a fake video call or voice message. Agree on a private code word with family so you can check it's really them before sending money.",
+     "src": "Axios",
+     "url": "https://www.axios.com/local/portland/2026/12/14/ai-deepfake-scams-cybersecurity",
+     "img": "https://images.axios.com/MfL_kontyVcjiRZbpJ6WTqIouqE=/0x0:1920x1080/1366x768/2026/07/21/1784655974152.jpeg"
     }
    ]
   },
@@ -48,38 +41,25 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "OR Tambo queues easing for the holidays",
-     "s": "Border staff say processing at OR Tambo calmed down on Sunday after Friday's long delays, and extra officers have been added for the festive rush. If you're flying, arrive early with your documents ready.",
-     "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/or-tambo-delays-ease-as-bma-adds-staff-for-festive-season-travel/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/11/500-000-border-entries-stopped-as-BMA-intercepts-illegal-crossings.jpg"
+     "h": "Petrol could drop again in January",
+     "s": "Early data points to petrol about 70c to 80c a litre cheaper and diesel over R1 cheaper in January, even after the temporary fuel levy relief ends. These are early estimates, so the final price can still change before 6 January.",
+     "src": "BusinessTech",
+     "url": "https://businesstech.co.za/news/energy/888604/big-petrol-price-cut-on-the-cards-for-south-africa-next-month/",
+     "img": "https://businesstech.co.za/news/wp-content/uploads/2026/04/petrol-.jpg"
     },
     {
-     "h": "Fixed electricity fees eat into solar savings",
-     "s": "NERSA found that rising fixed monthly charges mean homes with rooftop solar, and people who use little power, save less than expected. Check the fixed fee on your bill before deciding on solar.",
-     "src": "MyBroadband",
-     "url": "https://mybroadband.co.za/news/energy/683386-homeowners-with-rooftop-solar-in-south-africa-are-unfairly-hit-by-electricity-price-increases.html",
-     "img": "https://mybroadband.co.za/news/wp-content/uploads/2026/05/Nersa-building-1600-1200x675.jpg"
+     "h": "SASSA dates for January, offices close 28 Dec",
+     "s": "January grants pay on 5 January (older persons), 6 January (disability) and 7 January (children's grants). SASSA offices close from 28 December to 4 January, so sort out anything urgent before then.",
+     "src": "EWN",
+     "url": "https://www.ewn.co.za/2026/12/11/mark-your-calendar-here-are-your-january-2027-sassa-grant-payment-dates",
+     "img": "https://media-cache.primedia-service.com/media/wrtle4xf/sassa.jpeg?width=1200&height=630"
     },
     {
-     "h": "Proposed SARS changes could make tax debt costlier",
-     "s": "Draft tax laws would add more interest and penalties on late SARS payments and could slow some refunds. They aren't law yet, but it's a good reason to stay up to date with any tax you owe.",
-     "src": "Daily Investor",
-     "url": "https://dailyinvestor.com/finance/168499/sars-tax-law-changes-could-increase-debt-penalties-and-refund-delays-for-south-africans/",
-     "img": "https://dailyinvestor.com/wp-content/uploads/2026/12/Untitled-design-2026-12-04T124501.906.png"
-    }
-   ]
-  },
-  {
-   "title": "World",
-   "emoji": "🌍",
-   "items": [
-    {
-     "h": "G20 leaders meet in Florida, without South Africa",
-     "s": "World leaders gather in the US for the G20 summit, with trade, energy and the wars in Iran and Ukraine on the table. South Africa was shut out this year and is looking ahead to the UK-hosted summit in 2027.",
-     "src": "The Citizen",
-     "url": "https://www.citizen.co.za/business/south-africa-looks-forward-to-uk-g20-summit-in-2027-after-us-exclusion/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Ronald-Lamola.jpg"
+     "h": "OR Tambo security under review after teen's flight",
+     "s": "The aviation authority is investigating how a 16-year-old got onto a flight to Hong Kong without the right checks, and a screener has been suspended. If you are flying over the holidays, allow extra time for checks.",
+     "src": "EWN",
+     "url": "https://www.ewn.co.za/2026/12/11/sa-aviation-authority-launches-formal-probe-into-major-or-tambo-security-lapse",
+     "img": "https://media-cache.primedia-service.com/media/kcjf1wiv/pexels-ahmedmuntasir-912050-1.jpg?width=1200&height=630"
     }
    ]
   }
