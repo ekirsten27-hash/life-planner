@@ -48,9 +48,43 @@ render = function(){ _renderStory(); applyStory(); };
 const _enhanceStory = enhanceView;
 enhanceView = function(root){ _enhanceStory(root); applyStory(); };
 
+const STORY_KEYS = STORY_SLOTS.map(x => x[0]);
+async function storyPutMany(list){
+  const files = [...list].sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric:true}));
+  const used = new Set(), out = {};
+  for (const f of files){ const m = /^(\d)/.exec(f.name || ""); const k = m && STORY_KEYS[Number(m[1]) - 1]; if (k && !used.has(k)){ out[k] = f; used.add(k); } }
+  for (const f of files){ if (Object.values(out).includes(f)) continue; const k = STORY_KEYS.find(x => !used.has(x)); if (!k) break; out[k] = f; used.add(k); }
+  for (const [k, f] of Object.entries(out)) await LP_FILES.put("story-"+k, f);
+  await storyLoad(); storyBg(); toast(Object.keys(out).length+" storybook pictures saved"); render();
+}
+function storyMultiInput(){
+  const file = h("input",{type:"file",accept:"image/*",multiple:true,hidden:true});
+  file.onchange = () => { if (file.files && file.files.length) storyPutMany(file.files); };
+  return file;
+}
+
 const _viewSettingsStory = viewSettings;
 viewSettings = function(){
   const out = _viewSettingsStory(), on = storyOn();
+  // Storybook as a third choice in the Look card
+  const row = out.map(n => n instanceof Element && n.querySelector(".look-row")).find(Boolean);
+  if (row){
+    row.classList.add("three");
+    row.querySelectorAll(".look-pick").forEach(b => {
+      if (on){ b.classList.remove("on"); b.setAttribute("aria-pressed","false"); }
+      b.addEventListener("click", () => { if (!storyOn()) return;
+        let prev = {}; try { prev = JSON.parse(lsGet("lp-story-prev","{}")) || {}; } catch(e){}
+        lsSet("lp-story","0"); if (window.LP_SCENE) LP_SCENE.setBg(prev.bg || "sunbeam"); applyLooks(); render(); });
+    });
+    const multi = storyMultiInput();
+    const pick = h("button",{type:"button",class:"look-pick"+(on ? " on" : ""),"aria-pressed":String(on),onclick:()=>{
+        if (!STORY_KEYS.some(k => storyUrls[k])) multi.click();
+        setStory(true); }},
+      h("span",{class:"look-art story-art"}), h("b",null,"Storybook"), h("span",{class:"small"},"Your 3D forest pictures"));
+    const u = storyUrls.today || storyUrls.bg;
+    if (u) pick.querySelector(".look-art").style.backgroundImage = 'url("'+u+'")';
+    row.append(pick, multi);
+  }
   const slot = ([k, label, sub]) => {
     const file = h("input",{type:"file",accept:"image/*",hidden:true});
     file.onchange = async () => {
@@ -68,11 +102,11 @@ viewSettings = function(){
       u ? h("button",{class:"btn ghost small",type:"button","aria-label":"Remove "+label,onclick:async()=>{ await LP_FILES.put("story-"+k, null); await storyLoad(); render(); }},"✕") : null);
   };
   const card = h("div",{class:"card story-card"},
-    h("h2",null,"Storybook look"),
-    h("div",{class:"small muted"},"Your own 3D storybook pictures behind the app and at the top of each page. Your colours and icons stay the same. Tap Original to go straight back to the look you had before."),
-    h("div",{class:"filters"}, [[false,"Original"],[true,"Storybook"]].map(([v, l]) => h("button",{type:"button","aria-pressed":String(on === v),onclick:()=>setStory(v)}, l))),
+    h("h2",null,"Storybook pictures"),
+    h("div",{class:"small muted"},"The pictures for the Storybook look. They stay on this phone. To go back, pick Forest or Painted in Look above."),
+    (() => { const m = storyMultiInput(); return h("div",null, m, h("button",{class:"btn primary small",type:"button",onclick:()=>m.click()},"Choose all pictures at once")); })(),
     h("div",{class:"list"}, STORY_SLOTS.map(slot)));
-  out.splice(1, 0, card);
+  if (on) out.splice(1, 0, card);
   return out;
 };
 VIEWS.settings = viewSettings;
