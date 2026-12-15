@@ -925,3 +925,6 @@ html.story .v-scene.story-pic svg{opacity:0}
   .v-scene.art-head .v-txt{top:auto;bottom:22px;left:24px;right:auto;max-width:55%}
   .v-scene.art-head .v-txt b{font-size:2.1rem}
 }
+/* More menu: round woodland face icons */
+.more-row .ico.art-ico{width:50px;height:50px;flex:none;background:none!important;padding:0!important;overflow:hidden;border-radius:50%;box-shadow:0 0 0 2px var(--c,var(--sec)),0 4px 12px rgba(0,0,0,.35)!important}
+.more-row .ico.art-ico img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
