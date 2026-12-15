@@ -287,6 +287,14 @@ const PHOTOS = {
 "Lemon butter baked salmon": "1771384552858-feb0574f958d",
 "Chickpea and spinach curry": "1788602564560-9bcbf0f9acb6",
 "Creamy tomato pasta": "1516100882582-96c3a05fe590",
+"Garlic butter spaghetti": "1726617956130-20bc88890acb",
+"Pesto pasta with tomatoes": "1473093295043-cdd812d0e601",
+"Creamy bacon and spinach pasta": "1779915148092-776a6b5e37df",
+"Cheesy mince and penne": "1621996346565-e3dbc646d9a9",
+"Broccoli and cheese pasta": "1707448460889-e268eb742820",
+"Tortellini pasta salad": "1757625620914-1f686e8d15b5",
+"Spaghetti and meatballs": "1632808664408-f8ab196b0523",
+"Creamy mushroom pasta": "1689793601562-0c4ef1c3083f",
 "Stovetop mac and cheese": "1779915008727-23722d1927a5",
 "Creamy butternut soup": "1764015939059-2c5dee249315",
 "Banana bread fingers": "1767065887793-f68f736ea9d6",
@@ -379,7 +387,7 @@ function viewCooking(){
   return [
     h("h2",null,"Easy recipes for you"),
     ...(() => { const groups = []; COOK.forEach(r => { const g = r.group || "More"; let x = groups.find(y => y.g === g); if (!x) groups.push(x = {g, list:[]}); x.list.push(r); });
-      const ORDER = ["Chicken","Mince","Beef","Pork and sausage","Lamb","Fish and tuna","Meat-free","Sweet treats"]; groups.sort((a,b) => (ORDER.indexOf(a.g)+99)%108 - (ORDER.indexOf(b.g)+99)%108);
+      const ORDER = ["Pasta","Chicken","Mince","Beef","Pork and sausage","Lamb","Fish and tuna","Meat-free","Sweet treats"]; groups.sort((a,b) => (ORDER.indexOf(a.g)+99)%108 - (ORDER.indexOf(b.g)+99)%108);
       const gid = g => "cookgrp-" + slug(g);
       return [h("div",{class:"filters","data-tab":"recipes"}, groups.map(x => h("button",{type:"button",onclick:()=>{ const el = document.getElementById(gid(x.g)); if (el) el.scrollIntoView({behavior:"smooth", block:"start"}); }}, x.g+" ("+x.list.length+")"))),
         ...groups.map(x => h("div",{"data-tab":"recipes",id:gid(x.g),style:"scroll-margin-top:12px"}, h("h3",{style:"margin:14px 0 8px"}, x.g), h("div",{class:"grid2"}, x.list.map(recCard))))]; })(),
