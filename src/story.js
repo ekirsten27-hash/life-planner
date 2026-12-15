@@ -3,21 +3,23 @@
    The pictures stay on this device (LP_FILES keys story-*). "Original" puts the
    app back exactly as it was: look, mood and background are remembered. */
 const STORY_SLOTS = [["bg","Forest background","Behind every page"],["today","Today banner","Top of Today"],["medical","Medical banner","Top of Medical"],["cooking","Cooking banner","Top of Cooking"],["other","Other pages","Banner on every other page"]];
+const STORY_BUILTIN = k => "icons/story/"+k+".jpg";
 const storyOn = () => lsGet("lp-story","0") === "1";
 const storyUrls = {};
 let storyReady = false;
 async function storyLoad(){
   for (const [k] of STORY_SLOTS){
     let b = null; try { b = await LP_FILES.get("story-"+k); } catch(e){}
-    if (storyUrls[k]) URL.revokeObjectURL(storyUrls[k]);
-    storyUrls[k] = b ? URL.createObjectURL(b) : null;
+    if (storyUrls[k] && storyUrls[k].startsWith("blob:")) URL.revokeObjectURL(storyUrls[k]);
+    storyUrls[k] = b ? URL.createObjectURL(b) : STORY_BUILTIN(k);
   }
   storyReady = true;
 }
 async function storyBg(){
   if (!storyOn() || !window.LP_SCENE) return;
   let b = null; try { b = await LP_FILES.get("story-bg"); } catch(e){}
-  if (b) LP_SCENE.setPhoto(b);
+  if (!b) try { b = await (await fetch(STORY_BUILTIN("bg"))).blob(); } catch(e){}
+  if (b && storyOn()) LP_SCENE.setPhoto(b);
 }
 function applyStory(){
   const on = storyOn();
@@ -41,7 +43,7 @@ function setStory(on){
   }
   applyLooks(); render();
 }
-storyLoad().then(() => { if (storyOn() && !STORY_SLOTS.some(([k]) => storyUrls[k])) { setStory(false); return; } applyStory(); setTimeout(storyBg, 400); });
+storyLoad().then(() => { applyStory(); setTimeout(storyBg, 400); });
 
 const _renderStory = render;
 render = function(){ _renderStory(); applyStory(); };
@@ -78,7 +80,7 @@ viewSettings = function(){
     });
     const multi = storyMultiInput();
     const pick = h("button",{type:"button",class:"look-pick"+(on ? " on" : ""),"aria-pressed":String(on),onclick:()=>{
-        if (STORY_KEYS.some(k => storyUrls[k])) setStory(true); else multi.click(); }},
+        setStory(true); }},
       h("span",{class:"look-art story-art"}), h("b",null,"Storybook"), h("span",{class:"small"},"Your 3D forest pictures"));
     const u = storyUrls.today || storyUrls.bg;
     if (u) pick.querySelector(".look-art").style.backgroundImage = 'url("'+u+'")';
@@ -97,13 +99,13 @@ viewSettings = function(){
       h("div",{class:"story-thumb"+(k === "bg" ? " tall" : ""), style: u ? 'background-image:url("'+u+'")' : ""}, u ? null : "No picture"),
       h("div",{class:"grow"}, h("div",{class:"t"}, label), h("div",{class:"small muted"}, sub)),
       file,
-      h("button",{class:"btn small",type:"button",onclick:()=>file.click()}, u ? "Change" : "Choose"),
-      u ? h("button",{class:"btn ghost small",type:"button","aria-label":"Remove "+label,onclick:async()=>{ await LP_FILES.put("story-"+k, null); await storyLoad(); render(); }},"✕") : null);
+      h("button",{class:"btn small",type:"button",onclick:()=>file.click()}, "Change"),
+      u && u.startsWith("blob:") ? h("button",{class:"btn ghost small",type:"button","aria-label":"Use the built-in picture for "+label,onclick:async()=>{ await LP_FILES.put("story-"+k, null); await storyLoad(); render(); }},"✕") : null);
   };
   const card = h("div",{class:"card story-card"},
     h("h2",null,"Storybook pictures"),
-    h("div",{class:"small muted"},"The pictures for the Storybook look. They stay on this phone. To go back, pick Forest or Painted in Look above."),
-    (() => { const m = storyMultiInput(); return h("div",null, m, h("button",{class:"btn primary small",type:"button",onclick:()=>m.click()},"Choose all pictures at once")); })(),
+    h("div",{class:"small muted"},"Storybook comes with its own pictures. You can swap any of them for your own; yours stay on this phone. To go back, pick Forest or Painted in Look above."),
+    (() => { const m = storyMultiInput(); return h("div",null, m, h("button",{class:"btn primary small",type:"button",onclick:()=>m.click()},"Use my own pictures")); })(),
     h("div",{class:"list"}, STORY_SLOTS.map(slot)));
   if (on) out.splice(1, 0, card);
   return out;
