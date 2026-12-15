@@ -1714,6 +1714,15 @@ const RECIPES = [
   {meal:"Drinks", name:"Fruity water", tags:[], time:"2 min", ing:["Water","A few slices of cucumber, orange or strawberry"], steps:["Put the fruit slices in a jug of water for an hour.","Pour into her cup. Water and milk are the best drinks for toddlers; keep juice for now and then."]},
   {meal:"Drinks", name:"Green smoothie", tags:["Hidden veg"], time:"3 min", ing:["1 banana","Small handful of baby spinach","Half a cup of milk"], steps:["Blend until completely smooth.","The banana hides the spinach taste."]},
   // More ideas (Dec 2026)
+  // Butternut (15 Dec)
+  {meal:"Breakfast", name:"Butternut oat pancakes", tags:["Finger food", "Freezes well", "Hidden veg"], time:"15 min", ing:["Half a cup of cooked mashed butternut", "1 egg", "4 tbsp oats", "Pinch of cinnamon", "A little butter"], steps:["Mash the butternut and mix in the egg, oats and cinnamon.", "Leave 5 minutes so the oats soften.", "Fry small spoonfuls in a little butter on medium, 2 minutes a side, until cooked through.", "Cool before serving. Freeze extras between baking paper."]},
+  {meal:"Lunch", name:"Butternut and carrot soup", tags:["Whole family", "Freezes well"], time:"30 min", ing:["2 cups cubed butternut", "1 carrot", "Quarter of an onion", "2 cups water", "1 tbsp cream or plain yoghurt"], steps:["Soften the chopped onion in a little butter.", "Add the butternut, sliced carrot and water. Simmer 20 minutes until very soft.", "Blend smooth and stir in the cream or yoghurt.", "No stock cube for her. Serve with toast fingers for dipping."]},
+  {meal:"Lunch", name:"Mashed butternut with cheese", tags:[], time:"20 min", ing:["A small piece of butternut", "1 tsp butter", "1 tbsp grated cheese"], steps:["Peel and cube the butternut and steam or boil 15 minutes until very soft.", "Mash with the butter and cheese.", "Serve warm on its own or next to chicken or fish."]},
+  {meal:"Snack", name:"Roasted butternut fingers", tags:["Finger food", "Whole family"], time:"30 min", ing:["A piece of butternut", "1 tbsp oil", "Pinch of cinnamon or mild paprika"], steps:["Heat the oven to 200°C.", "Peel and cut the butternut into fingers about the size of yours.", "Toss with oil and spice and roast 20 to 25 minutes, turning once, until soft enough to squash.", "Cool before giving."]},
+  {meal:"Snack", name:"Butternut and apple muffins", tags:["Finger food", "Freezes well", "Hidden veg"], time:"30 min", ing:["1 cup cooked mashed butternut", "1 grated apple", "1 egg", "3 tbsp oil", "1 cup flour", "1 tsp baking powder", "Pinch of cinnamon"], steps:["Heat the oven to 180°C and grease a muffin tray.", "Mix the butternut, apple, egg and oil.", "Stir in the flour, baking powder and cinnamon.", "Bake 18 to 20 minutes. They freeze well."]},
+  {meal:"Dinner", name:"Butternut mac and cheese", tags:["Whole family", "Freezes well", "Hidden veg"], time:"25 min", ing:["1 cup macaroni", "1 cup cooked mashed butternut", "Half a cup of milk", "Half a cup of grated cheese"], steps:["Cook the macaroni until soft and drain.", "Warm the butternut with the milk and stir in the cheese until it melts into a sauce.", "Mix with the pasta. The butternut makes it creamy and sweet."]},
+  {meal:"Dinner", name:"Creamy butternut pasta", tags:["Whole family", "Hidden veg"], time:"25 min", ing:["Small pasta", "2 cups cubed butternut", "Quarter of an onion", "2 tbsp cream cheese", "Handful of baby spinach"], steps:["Boil the butternut and onion 15 minutes until soft, then blend with the cream cheese and a little cooking water.", "Cook the pasta, adding the spinach for the last minute.", "Mix with the sauce. Add pepper or chilli to the grown-up plates only."]},
+  {meal:"Dinner", name:"Butternut and lentil dhal", tags:["Whole family", "Freezes well", "Iron-rich"], time:"30 min", ing:["Half a cup of red lentils", "1 cup cubed butternut", "Quarter of an onion", "1 tsp mild curry powder", "2 cups water"], steps:["Soften the onion with the curry powder.", "Add the lentils, butternut and water and simmer 20 to 25 minutes until thick and soft.", "Mash a little for her. Serve with rice or roti. Good for iron."]},
   {meal:"Breakfast", name:"Banana bread fingers", tags:["Finger food", "Freezes well"], time:"50 min", ing:["2 ripe bananas", "1 egg", "1 cup flour", "1 tsp baking powder", "2 tbsp melted butter", "Pinch of cinnamon"], steps:["Heat the oven to 180°C and line a small loaf tin.", "Mash the bananas, then mix in the egg, butter and cinnamon.", "Stir in the flour and baking powder.", "Bake 35 to 40 minutes until a skewer comes out clean.", "Cool, cut into fingers. Freeze slices and toast from frozen."]},
   {meal:"Breakfast", name:"Overnight oats with mango", tags:[], time:"5 min + overnight", ing:["3 tbsp oats", "3 tbsp plain yoghurt", "3 tbsp milk", "A few pieces of soft mango"], steps:["Mix the oats, yoghurt and milk in a small jar.", "Leave in the fridge overnight so the oats go soft.", "In the morning stir in mashed or chopped mango."]},
   {meal:"Breakfast", name:"Omelette strips", tags:["Finger food", "Hidden veg"], time:"8 min", ing:["1 egg", "1 tbsp milk", "1 tbsp grated cheese", "A little chopped spinach or tomato"], steps:["Whisk the egg and milk, stir in the cheese and veg.", "Pour into a small pan with a little butter on low.", "Cook until fully set, flip, cook 1 more minute.", "Cool and cut into strips she can hold."]},
@@ -3218,6 +3227,14 @@ addEventListener("hashchange", () => { if (location.hash === "#today-doses"){ hi
 /* ---------- Recipe pictures ---------- */
 /* Real food photos: free-to-use photos from Unsplash (unsplash.com/license). Your own photo wins; the drawing shows if a photo can't load. */
 const PHOTOS = {
+"Butternut oat pancakes": "1634272115879-1071200aaa1d",
+"Butternut and carrot soup": "1679949479680-c65ef800b48b",
+"Mashed butternut with cheese": "1728069932353-f78795a973e2",
+"Roasted butternut fingers": "1728069930280-8023a4226706",
+"Butternut and apple muffins": "1475855841503-917d97ca77b4",
+"Butternut mac and cheese": "1701484185547-a71576b65e1a",
+"Creamy butternut pasta": "1612152328178-4a6c83d96429",
+"Butternut and lentil dhal": "1755090154817-58d9d36ec988",
 "Banana oat pancakes": "1528207776546-365bb710ee93",
 "Creamy oats with fruit": "1779805903328-d64e57f3f8b4",
 "Maltabella with banana": "1598259298632-e785684cfa90",
@@ -5890,7 +5907,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261215114033";
+const APP_VERSION = "20261215114437";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
