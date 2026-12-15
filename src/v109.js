@@ -67,9 +67,10 @@ function cookMode(r){
       next.textContent = steps.length ? "Start cooking ›" : "Done";
     } else {
       const s = steps[i], times = cmTimesIn(s);
-      body.replaceChildren(h("div",{class:"cm-step-n"},"Step " + (i + 1) + " of " + steps.length),
+      body.replaceChildren(...[h("div",{class:"cm-step-n"},"Step " + (i + 1) + " of " + steps.length),
+        typeof stepPic === "function" ? stepPic(s, name, true) : null,
         h("div",{class:"cm-step"}, s),
-        times.length ? h("div",{class:"cm-tbtns"}, times.map(t => h("button",{type:"button",class:"btn cm-tbtn",onclick:()=>{ cmAddTimer(t.s, name.split(" ").slice(0,3).join(" ") + ": step " + (i + 1)); buzz && buzz(10); }}, "⏱ Start " + t.label + " timer"))) : null);
+        times.length ? h("div",{class:"cm-tbtns"}, times.map(t => h("button",{type:"button",class:"btn cm-tbtn",onclick:()=>{ cmAddTimer(t.s, name.split(" ").slice(0,3).join(" ") + ": step " + (i + 1)); buzz && buzz(10); }}, "⏱ Start " + t.label + " timer"))) : null].filter(Boolean));
       next.textContent = i === steps.length - 1 ? "All done ✓" : "Next ›";
     }
     body.scrollTop = 0;

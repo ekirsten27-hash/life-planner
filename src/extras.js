@@ -358,7 +358,7 @@ function kidRecipeCard(r, saved){
   return h("details",{class:"item recipe c-lienke",style:"display:block"},
     h("summary",{class:"rsum"}, foodPic(r.name), h("span",{class:"rsum-t"}, h("b",null,r.name), h("span",{class:"muted small"}, [r.meal, r.time].filter(Boolean).join(" · ")), typeof kidTags === "function" && kidTags(r).length ? h("span",{class:"muted small",style:"opacity:.85"}, kidTags(r).map(t => KID_TAG_ICON[t]+" "+t).join(" · ")) : null, fav ? h("span",{class:"chip cat",style:"align-self:flex-start"},"Favourite") : null)),
     r.ing && r.ing.length ? [h("div",{class:"eyebrow",style:"margin-top:8px"},"You need"), h("ul",{class:"small",style:"margin:0;padding-left:20px"}, r.ing.map(i => h("li",null,i)))] : null,
-    h("div",{class:"eyebrow",style:"margin-top:6px"},"Steps"), h("ol",{class:"small"}, (r.steps||[]).map(x => h("li",null,x))),
+    h("div",{class:"eyebrow",style:"margin-top:6px"},"Steps"), typeof stepList === "function" ? stepList(r) : h("ol",{class:"small"}, (r.steps||[]).map(x => h("li",null,x))),
     h("div",{class:"row"},
       h("button",{class:"btn small",type:"button",onclick:()=> fav ? del("kidfav-"+key) : put("kidfav-"+key,{kind:"kidfav",name:r.name})}, fav ? "Remove favourite" : "Favourite"),
       r.ing && r.ing.length ? h("button",{class:"btn small",type:"button",onclick:async()=>{ const shop = items.get("shopping") || {list:[]}; const have = new Set((shop.list||[]).map(x=>x.t.toLowerCase())); await put("shopping",{kind:"shopping", list:(shop.list||[]).concat(r.ing.filter(i=>!have.has(i.toLowerCase())).map(t=>({t,done:false})))}); toast("Added to the shopping list"); }},"Add to shopping list") : null,
@@ -372,7 +372,7 @@ function viewCooking(){
   const recCard = r => { const tried = items.get("cook-"+r.k); return h("details",{class:"card recipe c-cooking"},
     h("summary",{class:"rsum"}, foodPic(r.name, true), h("span",{class:"rsum-t"}, h("b",{style:"font-family:var(--display);font-size:1.3rem;font-weight:600"}, r.name), h("span",{class:"muted small"}, r.time+" · serves "+r.serves), tried ? h("span",{class:"chip ok",style:"align-self:flex-start"},"Made it") : null)),
     h("div",{class:"eyebrow"},"You need"), h("ul",{class:"small",style:"margin:0;padding-left:20px"}, r.ing.map(i => h("li",null,i))),
-    h("div",{class:"eyebrow"},"Steps"), h("ol",{class:"small"}, r.steps.map(s => h("li",null,s))),
+    h("div",{class:"eyebrow"},"Steps"), typeof stepList === "function" ? stepList(r) : h("ol",{class:"small"}, r.steps.map(s => h("li",null,s))),
     h("div",{class:"row"}, tried ? h("span",{class:"muted small"},"Made "+niceY(tried.date)) : h("button",{class:"btn",type:"button",onclick:()=>put("cook-"+r.k,{kind:"cooked",key:r.k,date:todayStr()})},"I made this"), photoBtn(r.name),
       h("button",{class:"btn small",type:"button",onclick:async()=>{ const shop = items.get("shopping") || {list:[]}; const have = new Set((shop.list||[]).map(x=>x.t.toLowerCase())); await put("shopping",{kind:"shopping", list:(shop.list||[]).concat(r.ing.filter(i=>!have.has(i.toLowerCase())).map(t=>({t,done:false})))}); toast("Added to the shopping list"); }},"Add to shopping list"),
       h("button",{class:"btn ghost small danger",type:"button",onclick:()=>hideRecipe(r.name)},"Delete"))); };

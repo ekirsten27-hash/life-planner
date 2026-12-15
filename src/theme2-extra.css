@@ -882,3 +882,15 @@ html.arranging .arr-xhost > .arr-x:active{transform:scale(.92)}
 #arr-add{white-space:nowrap}
 .add-row{gap:10px;align-items:center}
 .add-ico{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.08);color:var(--muted);font-size:.9rem}
+/* step photos */
+.step-list{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:10px}
+.step-row{display:flex;gap:12px;align-items:flex-start}
+.step-pic{position:relative;flex:0 0 112px;width:112px;height:84px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.08)}
+.step-pic img,.step-pic .food-pic{width:100%;height:100%;object-fit:cover;display:block;margin:0;border-radius:0}
+.step-pic .food-pic img{width:100%;height:100%;object-fit:cover}
+.step-cap{position:absolute;left:0;right:0;bottom:0;padding:10px 6px 3px;font-size:.68rem;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));line-height:1.15}
+.step-txt{flex:1;min-width:0;font-size:.95rem;line-height:1.45}
+.step-n{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:2px}
+.step-pic.big{flex:none;width:100%;height:auto;aspect-ratio:4/3;max-height:42vh;border-radius:16px;margin:6px 0 10px}
+.step-pic.big .step-cap{font-size:.85rem;padding:18px 10px 6px}
+.step-pic .food-pic svg{width:100%;height:100%;display:block}
