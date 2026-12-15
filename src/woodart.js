@@ -6,18 +6,18 @@ const WOOD_ART = {
   today:   {bg:"#0f1c1e", pos:"55% 40%"},
   calendar:{bg:"#1b291e", pos:"60% 40%", sub:"Appointments, birthdays and important days"},
   tasks:   {bg:"#242012", pos:"50% 72%", sub:"One small thing at a time"},
-  daughter: {bg:"#1b2a22", pos:"68% 30%", sub:"School, health, milestones and family"},
+  daughter: {bg:"#1b2a22", pos:"68% 30%", sub:"School, health,\nmilestones and family"},
   money:    {bg:"#18231d", pos:"62% 32%", sub:"Budget, bills, savings"},
-  mind:     {bg:"#172126", pos:"62% 38%", sub:"Breathe, meditate, rewire your brain"},
-  medical:  {bg:"#17231f", pos:"58% 32%", sub:"Medicines, health and appointments"},
+  mind:     {bg:"#172126", pos:"62% 38%", sub:"Breathe, meditate,\nrewire your brain"},
+  medical:  {bg:"#17231f", pos:"58% 32%", sub:"Medicines, health\nand appointments"},
   zubi:     {bg:"#18231d", pos:"58% 32%", sub:"Vet, medicine, tips"},
   share:    {bg:"#17231f", pos:"50% 45%", sub:"Send info to family"},
   sell:     {bg:"#1a211c", pos:"62% 32%", sub:"To sell and wishlist"},
   car:      {bg:"#18231d", pos:"68% 28%", sub:"Services, licence, km"},
   documents:{bg:"#18211c", pos:"64% 36%", sub:"IDs, cards, papers"},
   passwords:{bg:"#18221d", pos:"58% 28%", sub:"Locked password vault"},
-  food:     {bg:"#18231d", pos:"62% 32%", sub:"Meals, shopping, pantry, recipes"},
-  move:     {bg:"#18231d", pos:"70% 32%", sub:"Walks, workouts, weekly goal"},
+  food:     {bg:"#18231d", pos:"62% 32%", sub:"Meals, shopping,\npantry, recipes"},
+  move:     {bg:"#18231d", pos:"70% 32%", sub:"Walks, workouts,\nweekly goal"},
   week:     {bg:"#17211c", pos:"60% 30%", sub:"How last week went"},
   review:   {bg:"#141f22", pos:"60% 34%", sub:"How the month went"}
 };
@@ -42,7 +42,7 @@ function applyWoodArt(){
   if (!sc.querySelector(".v-txt")){
     const nav = document.querySelector('nav.tabs a[href="#'+v+'"]');
     const ttl = (nav && nav.textContent) || ($("header.top h1") || {}).textContent || TITLES[v] || "";
-    sc.append(h("div",{class:"v-txt"}, h("b",null, ttl.trim()), h("span",null, a.sub)));
+    sc.append(h("div",{class:"v-txt"}, h("b",null, ttl.trim().replace(/-/g,"\u2011")), h("span",{style:"white-space:pre-line"}, a.sub)));
   }
   sc.append(h("img",{class:"art-img",src:"icons/art/"+v+".jpg",alt:"",loading:"eager",style:"object-position:"+a.pos}));
 }
