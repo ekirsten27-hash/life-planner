@@ -894,3 +894,12 @@ html.arranging .arr-xhost > .arr-x:active{transform:scale(.92)}
 .step-pic.big{flex:none;width:100%;height:auto;aspect-ratio:4/3;max-height:42vh;border-radius:16px;margin:6px 0 10px}
 .step-pic.big .step-cap{font-size:.85rem;padding:18px 10px 6px}
 .step-pic .food-pic svg{width:100%;height:100%;display:block}
+/* ingredient swaps */
+.swap-btn{margin-left:6px;padding:1px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--sec,#ffb35c) 55%,transparent);background:color-mix(in srgb,var(--sec,#ffb35c) 14%,transparent);color:inherit;font:inherit;font-size:.75rem;font-weight:700;cursor:pointer;vertical-align:1px}
+.swap-box{margin:6px 0 8px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);border-left:3px solid var(--sec,#ffb35c);font-size:.9rem}
+.swap-box ul{margin:4px 0 0;padding-left:18px}.swap-box li{margin:3px 0}
+.swap-h{font-weight:700}
+.swap-item summary{cursor:pointer;padding:4px 0}
+.swap-list{margin-top:10px}
+.swap-add{display:flex;flex-direction:column;gap:8px}
+.cm-ing-row .swap-btn{margin-left:auto}

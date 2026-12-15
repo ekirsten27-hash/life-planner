@@ -63,7 +63,8 @@ function cookMode(r){
     if (i < 0){
       body.replaceChildren(h("div",{class:"cm-step-n"},"First, get these out"),
         h("div",{class:"cm-ing"}, ing.map(x => h("label",{class:"cm-ing-row"+(got.has(x)?" got":"")},
-          h("input",{type:"checkbox",checked:got.has(x),onchange:e=>{ e.target.checked ? got.add(x) : got.delete(x); e.target.parentElement.classList.toggle("got", e.target.checked); }}), h("span",null,x)))));
+          h("input",{type:"checkbox",checked:got.has(x),onchange:e=>{ e.target.checked ? got.add(x) : got.delete(x); e.target.parentElement.classList.toggle("got", e.target.checked); }}), h("span",null,x),
+          typeof swapFor === "function" && swapFor(x) ? h("button",{type:"button",class:"swap-btn",onclick:ev=>{ ev.preventDefault(); ev.stopPropagation(); const row = ev.target.closest(".cm-ing-row"); const nx = row.nextElementSibling; if (nx && nx.classList.contains("swap-box")){ nx.remove(); return; } row.after(swapBox(swapFor(x))); }},"↔ Swap") : null))));
       next.textContent = steps.length ? "Start cooking ›" : "Done";
     } else {
       const s = steps[i], times = cmTimesIn(s);
