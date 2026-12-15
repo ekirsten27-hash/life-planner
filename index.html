@@ -1064,6 +1064,18 @@ html.arranging .arr-xhost > .arr-x:active{transform:scale(.92)}
 #arr-add{white-space:nowrap}
 .add-row{gap:10px;align-items:center}
 .add-ico{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.08);color:var(--muted);font-size:.9rem}
+/* step photos */
+.step-list{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:10px}
+.step-row{display:flex;gap:12px;align-items:flex-start}
+.step-pic{position:relative;flex:0 0 112px;width:112px;height:84px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.08)}
+.step-pic img,.step-pic .food-pic{width:100%;height:100%;object-fit:cover;display:block;margin:0;border-radius:0}
+.step-pic .food-pic img{width:100%;height:100%;object-fit:cover}
+.step-cap{position:absolute;left:0;right:0;bottom:0;padding:10px 6px 3px;font-size:.68rem;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));line-height:1.15}
+.step-txt{flex:1;min-width:0;font-size:.95rem;line-height:1.45}
+.step-n{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:2px}
+.step-pic.big{flex:none;width:100%;height:auto;aspect-ratio:4/3;max-height:42vh;border-radius:16px;margin:6px 0 10px}
+.step-pic.big .step-cap{font-size:.85rem;padding:18px 10px 6px}
+.step-pic .food-pic svg{width:100%;height:100%;display:block}
 </style>
 
 </head>
@@ -2453,7 +2465,7 @@ const COOK = [
   {k:"pie", group:"Chicken", name:"Chicken and mushroom pie", time:"20 min + 30 min oven", serves:"4", ing:["1 roll ready-made puff pastry (thawed)","3 cups cooked chicken, shredded (a roast chicken from the shop is perfect)","250 g mushrooms, sliced","1 onion, chopped","1 packet white onion soup or cheese sauce powder","1 cup milk","1 egg, beaten (to brush)"],
     steps:["Heat the oven to 200°C. Fry the onion and mushrooms in a little oil for 5 minutes.","Mix the sauce powder with the milk, add it to the pan and stir until thick. Add the chicken.","Spoon into an oven dish, lay the pastry on top and trim. Cut 2 small slits and brush with egg.","Bake 25 to 30 minutes until the pastry is puffed and golden."]},
   {k:"lasagne", group:"Mince", name:"Easy lasagne", time:"30 min + 40 min oven", serves:"6", ing:["500 g beef mince","1 onion, chopped","1 jar or tin tomato pasta sauce (about 400 g)","1 packet instant lasagne sheets","1 packet cheese sauce powder made with 2 cups milk","2 cups grated cheddar"],
-    steps:["Heat the oven to 180°C. Fry the onion, add the mince and brown it, then stir in the tomato sauce and simmer 10 minutes.","Make the cheese sauce as the packet says.","In an oven dish, layer: mince, lasagne sheets, cheese sauce. Repeat 2 or 3 times, ending with cheese sauce.","Sprinkle the cheese on top and bake 35 to 40 minutes until golden. Rest 10 minutes before cutting."]},
+    steps:["Heat the oven to 180°C.","Fry the onion in a little oil for 5 minutes until soft.","Add the mince and brown it, breaking it up with a spoon.","Stir in the tomato sauce and simmer 10 minutes. This is your meat sauce.","Make the cheese sauce as the packet says.","Bottom layer: spread a thin layer of meat sauce over the bottom of the oven dish. The sauce goes first, not the sheets, so the pasta cooks soft and doesn't stick.","Lay lasagne sheets over the sauce in one layer. Break pieces to fill the gaps.","Spread meat sauce over the sheets, then pour a thin layer of cheese sauce over that.","Repeat: sheets, meat sauce, cheese sauce. Do this 2 or 3 times until the meat sauce is used up.","Top layer: finish with sheets, then pour the rest of the cheese sauce over so no pasta shows.","Sprinkle the grated cheese on top.","Bake 35 to 40 minutes until golden and bubbling.","Rest 10 minutes before cutting, so the layers hold together."]},
   {k:"steak", group:"Beef", name:"Steak and oven chips", time:"40 min", serves:"2", ing:["2 steaks (rump or sirloin), about 2 cm thick","1 bag frozen oven chips","1 tbsp oil","1 tbsp butter","Salt, pepper or steak spice","Salad or peas to serve"],
     steps:["Bake the chips as the bag says (usually 220°C for 20 to 25 minutes).","Take the steaks out of the fridge 20 minutes before. Pat dry and season well.","Heat a pan until very hot, add oil. Cook the steaks 3 minutes a side for medium, without moving them.","Add the butter for the last minute and spoon it over. Rest the steaks 5 minutes, then serve with the chips."]},
   {k:"fishchips", group:"Fish and tuna", name:"Crispy hake and oven chips", time:"30 min", serves:"4", ing:["4 hake fillets (frozen is fine, thawed)","1 cup breadcrumbs or crushed cornflakes","2 tbsp mayonnaise","1 lemon","1 bag frozen oven chips","Salt and pepper","Peas to serve"],
@@ -3312,7 +3324,7 @@ function kidRecipeCard(r, saved){
   return h("details",{class:"item recipe c-lienke",style:"display:block"},
     h("summary",{class:"rsum"}, foodPic(r.name), h("span",{class:"rsum-t"}, h("b",null,r.name), h("span",{class:"muted small"}, [r.meal, r.time].filter(Boolean).join(" · ")), typeof kidTags === "function" && kidTags(r).length ? h("span",{class:"muted small",style:"opacity:.85"}, kidTags(r).map(t => KID_TAG_ICON[t]+" "+t).join(" · ")) : null, fav ? h("span",{class:"chip cat",style:"align-self:flex-start"},"Favourite") : null)),
     r.ing && r.ing.length ? [h("div",{class:"eyebrow",style:"margin-top:8px"},"You need"), h("ul",{class:"small",style:"margin:0;padding-left:20px"}, r.ing.map(i => h("li",null,i)))] : null,
-    h("div",{class:"eyebrow",style:"margin-top:6px"},"Steps"), h("ol",{class:"small"}, (r.steps||[]).map(x => h("li",null,x))),
+    h("div",{class:"eyebrow",style:"margin-top:6px"},"Steps"), typeof stepList === "function" ? stepList(r) : h("ol",{class:"small"}, (r.steps||[]).map(x => h("li",null,x))),
     h("div",{class:"row"},
       h("button",{class:"btn small",type:"button",onclick:()=> fav ? del("kidfav-"+key) : put("kidfav-"+key,{kind:"kidfav",name:r.name})}, fav ? "Remove favourite" : "Favourite"),
       r.ing && r.ing.length ? h("button",{class:"btn small",type:"button",onclick:async()=>{ const shop = items.get("shopping") || {list:[]}; const have = new Set((shop.list||[]).map(x=>x.t.toLowerCase())); await put("shopping",{kind:"shopping", list:(shop.list||[]).concat(r.ing.filter(i=>!have.has(i.toLowerCase())).map(t=>({t,done:false})))}); toast("Added to the shopping list"); }},"Add to shopping list") : null,
@@ -3326,7 +3338,7 @@ function viewCooking(){
   const recCard = r => { const tried = items.get("cook-"+r.k); return h("details",{class:"card recipe c-cooking"},
     h("summary",{class:"rsum"}, foodPic(r.name, true), h("span",{class:"rsum-t"}, h("b",{style:"font-family:var(--display);font-size:1.3rem;font-weight:600"}, r.name), h("span",{class:"muted small"}, r.time+" · serves "+r.serves), tried ? h("span",{class:"chip ok",style:"align-self:flex-start"},"Made it") : null)),
     h("div",{class:"eyebrow"},"You need"), h("ul",{class:"small",style:"margin:0;padding-left:20px"}, r.ing.map(i => h("li",null,i))),
-    h("div",{class:"eyebrow"},"Steps"), h("ol",{class:"small"}, r.steps.map(s => h("li",null,s))),
+    h("div",{class:"eyebrow"},"Steps"), typeof stepList === "function" ? stepList(r) : h("ol",{class:"small"}, r.steps.map(s => h("li",null,s))),
     h("div",{class:"row"}, tried ? h("span",{class:"muted small"},"Made "+niceY(tried.date)) : h("button",{class:"btn",type:"button",onclick:()=>put("cook-"+r.k,{kind:"cooked",key:r.k,date:todayStr()})},"I made this"), photoBtn(r.name),
       h("button",{class:"btn small",type:"button",onclick:async()=>{ const shop = items.get("shopping") || {list:[]}; const have = new Set((shop.list||[]).map(x=>x.t.toLowerCase())); await put("shopping",{kind:"shopping", list:(shop.list||[]).concat(r.ing.filter(i=>!have.has(i.toLowerCase())).map(t=>({t,done:false})))}); toast("Added to the shopping list"); }},"Add to shopping list"),
       h("button",{class:"btn ghost small danger",type:"button",onclick:()=>hideRecipe(r.name)},"Delete"))); };
@@ -5820,7 +5832,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261212191144";
+const APP_VERSION = "20261215080534";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -7763,9 +7775,10 @@ function cookMode(r){
       next.textContent = steps.length ? "Start cooking ›" : "Done";
     } else {
       const s = steps[i], times = cmTimesIn(s);
-      body.replaceChildren(h("div",{class:"cm-step-n"},"Step " + (i + 1) + " of " + steps.length),
+      body.replaceChildren(...[h("div",{class:"cm-step-n"},"Step " + (i + 1) + " of " + steps.length),
+        typeof stepPic === "function" ? stepPic(s, name, true) : null,
         h("div",{class:"cm-step"}, s),
-        times.length ? h("div",{class:"cm-tbtns"}, times.map(t => h("button",{type:"button",class:"btn cm-tbtn",onclick:()=>{ cmAddTimer(t.s, name.split(" ").slice(0,3).join(" ") + ": step " + (i + 1)); buzz && buzz(10); }}, "⏱ Start " + t.label + " timer"))) : null);
+        times.length ? h("div",{class:"cm-tbtns"}, times.map(t => h("button",{type:"button",class:"btn cm-tbtn",onclick:()=>{ cmAddTimer(t.s, name.split(" ").slice(0,3).join(" ") + ": step " + (i + 1)); buzz && buzz(10); }}, "⏱ Start " + t.label + " timer"))) : null].filter(Boolean));
       next.textContent = i === steps.length - 1 ? "All done ✓" : "Next ›";
     }
     body.scrollTop = 0;
@@ -8342,6 +8355,150 @@ markArrange = function(){
     a.classList.add("arr-xhost"); a.append(x(goLabel(v), () => removeTodayThing("go", v)));
   });
 };
+
+/* ---------- A real photo for every cooking step ----------
+   Each step is matched to a kind of cooking action (frying onion, browning mince, layering
+   lasagne sheets…) and shows a real photo of that action. Steps about serving, resting or
+   cooling show the finished dish. Unsplash photo ids, picked by their descriptions. */
+const STEP_PHOTO = {
+  oven:      ["1623114112815-74a4b9fe505d", "Heat the oven"],
+  intoOven:  ["1575219799974-8c4264b905f8", "Into the oven"],
+  casserole: ["1634870487473-15874d3a0f35", "Baking in the oven"],
+  lasBake:   ["1792354382800-ddef537c5da7", "Lasagne baking"],
+  lasSheets: ["1792354266105-0741a7095826", "Lasagne sheets"],
+  sauceOnTop:["1792354318843-20bb6a6a665f", "White sauce on top"],
+  whiteSauce:["1771905782192-bf8358926386", "Whisk the sauce"],
+  chopOnion: ["1760445529170-73a54a6961d5", "Chop the onion"],
+  chop:      ["1514986888952-8cd320577b68", "Chop"],
+  fryOnion:  ["1710235951341-97d07721170b", "Fry the onion"],
+  meatPan:   ["1717322738687-237189b80ac9", "Brown the meat"],
+  tomato:    ["1752627559682-9b7f0f0ded4e", "Tomato sauce"],
+  sauceDish: ["1715733593146-93c3461765b8", "Meat sauce"],
+  potStove:  ["1722380195960-c87161dc74da", "Simmer in the pot"],
+  curry:     ["1786114621205-f749474d9f2c", "Curry"],
+  pasta:     ["1576698961197-48ba14d8265c", "Cook the pasta"],
+  pastaPot:  ["1602738111450-ca565706aab5", "Cooked pasta"],
+  rice:      ["1577110058859-74547db40bc0", "Rice"],
+  potBoil:   ["1651959642943-22431d6f7267", "Boil the potatoes"],
+  mash:      ["1707616954324-99c89a78a20d", "Mash"],
+  peel:      ["1767121947913-a310610e8f2c", "Peel"],
+  whiskEgg:  ["1771795533816-d2da398b1e9f", "Whisk the eggs"],
+  mixBowl:   ["1675179181660-b60e72317c9a", "Mix in a bowl"],
+  flour:     ["1760445528355-19c965df8d4d", "Flour"],
+  grate:     ["1760445528698-a507aa8219cc", "Cheese on top"],
+  pizzaSauce:["1776136737895-ba24b7554cb4", "Spread the sauce"],
+  pizzaCheese:["1785063501133-2d044e5831b8", "Add the cheese"],
+  chickenPan:["1764212942831-a0119af98d0c", "Fry the chicken"],
+  steak:     ["1708414768203-b8745ab86d86", "Steak in the pan"],
+  vegPan:    ["1751151497813-1280d81b5312", "Veg in the pan"],
+  wok:       ["1464500650248-1a4b45debb9f", "Stir-fry"],
+  blender:   ["1622818426197-d54f85b88690", "Blend"],
+  pour:      ["1775326726034-dd3d4cb0898a", "Pour"],
+  pancake:   ["1723691802547-b79f65c16b5f", "In the pan"],
+  toast:     ["1584776296944-ab6fb57b0bdd", "Toast"],
+  bread:     ["1608266400306-3e699423dc53", "Bread"],
+  fruit:     ["1652800592472-9b5598b3d3c3", "Cut the fruit"],
+  banana:    ["1526364163643-89e30b8fcb70", "Banana"],
+  muffinTin: ["1678283006889-ba46c514f39e", "Muffin tray"],
+  tray:      ["1499889808931-317a0255c0e9", "Baking tray"],
+  boiledEgg: ["1577111064880-4601019411fe", "Boiled egg"],
+  microwave: ["1596552183299-000ef779e88d", "Microwave"],
+  rawMeat:   ["1612078894671-f11ba41d713e", "Shape the meat"],
+  fishOven:  ["1717465962264-517140fe69b1", "Fish in the oven"]
+};
+// First match wins. Each rule: [test on the step, photo key]. Recipe-specific rules come first.
+const STEP_RULES = [
+  [(s, n) => /lasagn/i.test(n) && /bake/i.test(s), "lasBake"],
+  [(s, n) => /lasagn/i.test(n) && /^bottom|bottom of the/i.test(s), "sauceDish"],
+  [(s, n) => /lasagn/i.test(n) && /^top|top layer|rest of the cheese sauce/i.test(s), "sauceOnTop"],
+  [(s, n) => /lasagn/i.test(n) && /sheets/i.test(s), "lasSheets"],
+  [(s, n) => /lasagn/i.test(n) && /grated cheese/i.test(s), "grate"],
+  [(s, n) => /pizza/i.test(n) && /spread the sauce/i.test(s), "pizzaSauce"],
+  [(s, n) => /pizza/i.test(n) && /cheese/i.test(s) && !/bake/i.test(s), "pizzaCheese"],
+  [s => /^(heat|preheat) the oven[^.]*\.?$/i.test(s.trim()) || /^heat the oven[^.]*(and|\.)\s*(grease|line)/i.test(s), "oven"],
+  [s => /\b(blend|blender)\b/i.test(s), "blender"],
+  [s => /\bwok\b|stir-fry/i.test(s), "wok"],
+  [s => /\bsteaks?\b/i.test(s) && /\b(pan|cook)/i.test(s), "steak"],
+  [s => /\bfish\b|\bhake\b|fillet/i.test(s) && /\bbake\b/i.test(s), "fishOven"],
+  [s => /muffin|mini muffin/i.test(s), "muffinTin"],
+  [s => /lasagne sheets/i.test(s), "lasSheets"],
+  [s => /\b(cheese sauce|white sauce)\b/i.test(s) && /\b(make|whisk|melt)/i.test(s), "whiteSauce"],
+  [s => /melt the butter|melt butter/i.test(s) && /flour/i.test(s), "whiteSauce"],
+  [s => /\bwhisk/i.test(s) && /\begg/i.test(s), "whiskEgg"],
+  [s => /\bwhisk/i.test(s), "whiteSauce"],
+  [s => /\bboil the egg|boil the eggs/i.test(s), "boiledEgg"],
+  [s => /\bpancake|batter\b.*\b(pan|swirl|flip)|\bflip\b/i.test(s), "pancake"],
+  [s => /microwave/i.test(s), "microwave"],
+  [s => /^peel\b/i.test(s.trim()), "peel"],
+  [s => /\b(mash|mashed)\b/i.test(s) && /banana/i.test(s), "banana"],
+  [s => /\b(mash|mashed)\b/i.test(s) && /potato|mash the potatoes|and mash/i.test(s), "mash"],
+  [s => /^mash\b|\bmash (it|or blend|a little)\b/i.test(s), "mash"],
+  [s => /\b(boil|simmer)\b[^.]*\bpotato/i.test(s) && !/mince|lentil|chicken|tomato/i.test(s), "potBoil"],
+  [s => /\b(cook|boil)\b[^.]*\b(pasta|spaghetti|macaroni|noodles)\b/i.test(s), "pasta"],
+  [s => /\b(pasta|spaghetti|macaroni|noodles)\b/i.test(s), "pastaPot"],
+  [s => /\b(start|cook) the rice|\bthe rice\b.*\b(water|milk|stir)/i.test(s), "rice"],
+  [s => { const c = s.split(/[.,;]/)[0]; return /onion/i.test(c) && /\b(fry|soften|melt)/i.test(c); }, "fryOnion"],
+  [s => /\bsteaks?\b/i.test(s), "steak"],
+  [s => /maize meal|maltabella/i.test(s), "potStove"],
+  [s => /^season the (chops|ribs|lamb|beef)/i.test(s.trim()), "rawMeat"],
+  [s => /sauce powder|soup powder/i.test(s) && /\bmilk\b/i.test(s), "whiteSauce"],
+  [s => /grill until golden/i.test(s), "casserole"],
+  [s => /beaten egg/i.test(s), "whiskEgg"],
+  [s => /\bmince\b/i.test(s) && /\b(brown|fry|add)\b/i.test(s), "meatPan"],
+  [s => /^brown\b|\bbrown (them|it)\b/i.test(s), "meatPan"],
+  [s => /\btray\b|spread out in one layer|baking paper/i.test(s) && !/\b(fry|pan)\b/i.test(s), "tray"],
+  [s => /\bshape\b|\broll into\b/i.test(s) || (/\b(mince|meatballs?|patties)\b/i.test(s) && /\bmix\b/i.test(s)), "rawMeat"],
+  [s => /\bchicken\b/i.test(s) && /\b(fry|pan|season|brown|cook until)\b/i.test(s), "chickenPan"],
+  [s => /\b(beef|lamb|sausages?|chops|wors|meat)\b/i.test(s) && /\b(brown|fry|pan)\b/i.test(s), "meatPan"],
+  [s => /curry/i.test(s), "curry"],
+  [s => /\b(tomato|tomatoes|tomato paste|tomato sauce)\b/i.test(s) && /simmer|stir in|add/i.test(s), "tomato"],
+  [s => /\bsauce\b/i.test(s) && /\bspread\b/i.test(s), "pizzaSauce"],
+  [s => /\b(fish|fillet|hake|salmon)\b/i.test(s.split(/[.;]/)[0]) && !/grill until/i.test(s), "fishOven"],
+  [s => /\b(grate|grated cheese|sprinkle[^.]*cheese|top with[^.]*cheese|cheese on top)\b/i.test(s), "grate"],
+  [s => /\b(cut|slice)\b[^.]*\b(fruit|apple|pear|banana|strawberr|mango)/i.test(s), "fruit"],
+  [s => /^(chop|cut|slice|core|peel and cube)\b/i.test(s.trim()), "chop"],
+  [s => /fruit slices/i.test(s), "fruit"],
+  [s => /\btoast|\bbread\b|sandwich|butter (one|each) side|\bslices\b|spatula/i.test(s.split(/[.;]/)[0]), "toast"],
+  
+  [s => /\b(flour|baking powder|bicarb)\b/i.test(s), "flour"],
+  [s => /\b(simmer|boil)\b/i.test(s), "potStove"],
+  [s => /\blid on|low heat|\bon low\b|warm the milk|heat the rest of the milk|keep adding water|cook another|while stirring/i.test(s), "potStove"],
+  [s => /\bfry\b|\bpan\b/i.test(s), "vegPan"],
+  [s => /\bpour\b/i.test(s) && /\b(cup|mould|glass|milk)\b/i.test(s), "pour"],
+  [s => /\b(bake|roast|grill)\b/i.test(s) && /\b(tray|tin)\b/i.test(s), "tray"],
+  [s => /\b(bake|roast|oven)\b/i.test(s), "casserole"],
+  [s => /^(stir in|add the spice)\b/i.test(s.trim()), "potStove"],
+  [s => /\b(mix|stir|toss|whisk|combine|bowl)\b/i.test(s), "mixBowl"]
+];
+const STEP_DISH = /^(serve|eat|cool|rest|cut (it|them|into|hers)|halve|keep|freeze|chill|leftovers|no sugar|only give|the banana|pour into her|take hers)\b/i;
+function stepPhotoKey(step, name){
+  const s = String(step || "");
+  if (STEP_DISH.test(s.trim())) return "dish";
+  for (const [t, k] of STEP_RULES){ try { if (t(s, name || "")) return k; } catch(e){} }
+  return "dish";
+}
+function stepPic(step, name, big){
+  const k = stepPhotoKey(step, name);
+  const box = h("div",{class:"step-pic" + (big ? " big" : "")});
+  if (k === "dish"){
+    const dp = foodPic(name, big); dp.classList.add("step-dish");
+    box.append(dp, h("span",{class:"step-cap"}, "How it looks"));
+    return box;
+  }
+  const [id, label] = STEP_PHOTO[k];
+  const img = h("img",{alt:label, loading:"lazy", decoding:"async"});
+  img.onerror = () => { const dp = foodPic(name, big); box.replaceChildren(dp, h("span",{class:"step-cap"}, "How it looks")); };
+  img.src = "https://images.unsplash.com/photo-" + id + "?w=" + (big ? 720 : 360) + "&q=70&auto=format&fit=crop";
+  box.append(img, h("span",{class:"step-cap"}, label));
+  return box;
+}
+// Numbered steps, each with its picture
+function stepList(r){
+  const name = r.name || r.title || "";
+  const steps = (Array.isArray(r.steps) ? r.steps : String(r.steps || "").split(/\n+/)).map(x => String(x).replace(/^\s*\d+[.)]\s*/, "").trim()).filter(Boolean);
+  return h("ol",{class:"step-list"}, steps.map((s, i) => h("li",{class:"step-row"},
+    stepPic(s, name), h("div",{class:"step-txt"}, h("b",{class:"step-n"}, "Step " + (i + 1)), h("span",null, s)))));
+}
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }
