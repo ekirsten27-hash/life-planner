@@ -132,11 +132,11 @@ const SET_GROUPS = [
     try { tip(MONEY_TIPS, "money", "Money tip"); } catch(e){}
     try { tip(ZUBI_TIPS, "zubi", "Tip for Zubi"); } catch(e){}
     try { for (const [k, arr] of Object.entries(TIPS)) tip(arr, VIEWS[k] ? k : "today", "Tip"); } catch(e){}
-    SET_GROUPS.forEach(([g, names]) => names.forEach(n => out.push({kind:"setting", title:n, sub:"Settings · "+g, txt:(n+" setting "+g).toLowerCase(), page:"settings", setting:n})));
+    SET_GROUPS.forEach(([g, names]) => names.forEach(n => out.push({kind:"setting", title:n, sub:g, txt:(n+" setting "+g).toLowerCase(), page:"settings", setting:n})));
     for (const [v, n] of Object.entries(TITLES)) if (VIEWS[v] && !out.some(r => r.kind === "page" && r.page === v)) out.push({kind:"page", title:n, sub:"Open page", txt:n.toLowerCase(), page:v});
     return out;
   };
-  KIND_LABEL.tip = "Tip"; KIND_LABEL.setting = "Setting";
+  KIND_LABEL.tip = ""; KIND_LABEL.setting = "Setting";
   const _openSearchUx = openSearch;
   openSearch = function(){
     if (!UX(11)) return _openSearchUx();
@@ -162,9 +162,9 @@ const SET_GROUPS = [
       if (!hits.length){ res.replaceChildren(h("div",{class:"empty"},"Nothing found for “"+inp.value.trim()+"”.")); return; }
       const pages = hits.filter(r => r.kind === "page"), groups = new Map();
       hits.filter(r => r.kind !== "page").forEach(r => { const k = r.kind === "setting" ? "Settings" : pageName(r.page); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
-      res.replaceChildren(
+      res.replaceChildren(...[
         pages.length ? h("div",{class:"ux-sgrp"}, h("div",{class:"eyebrow"},"Pages"), h("div",{class:"list"}, pages.map(hit))) : null,
-        ...[...groups].map(([k, rs]) => h("div",{class:"ux-sgrp"}, h("div",{class:"eyebrow"}, k + (rs.length > 1 ? " · " + rs.length : "")), h("div",{class:"list"}, rs.slice(0, 12).map(hit)))));
+        ...[...groups].map(([k, rs]) => h("div",{class:"ux-sgrp"}, h("div",{class:"eyebrow"}, k + (rs.length > 1 ? " · " + rs.length : "")), h("div",{class:"list"}, rs.slice(0, 12).map(hit))))].filter(Boolean));
     };
     inp.addEventListener("input", draw);
     const f = $("#dlg-form"); f.replaceChildren(h("h2",null,"Search"), inp, res, h("div",{class:"row",style:"justify-content:flex-end"}, h("button",{class:"btn",type:"button",onclick:()=>$("#dlg").close()},"Close")));
@@ -194,7 +194,7 @@ function showTip(t){
     const urgent = i.state === "bad" || i.state === "warn";
     const tog = h("button",{type:"button",class:"btn ghost small ux-med-tog","aria-expanded":"false",onclick:()=>{ more.hidden = !more.hidden; tog.setAttribute("aria-expanded", String(!more.hidden)); tog.textContent = more.hidden ? "Details ▾" : "Less ▴"; }},"Details ▾");
     c.replaceChildren(head, h("div",{class:"row between ux-med-line"}, h("span",{class:"small"}, bits.join(" · ")), tog),
-      urgent ? h("div",{class:"row"}, h("button",{class:"btn primary small",type:"button",onclick:()=>markOrdered(m, todayStr())},"I ordered today")) : null, more);
+      ...[urgent ? h("div",{class:"row"}, h("button",{class:"btn primary small",type:"button",onclick:()=>markOrdered(m, todayStr())},"I ordered today")) : null, more].filter(Boolean));
     c.classList.add("ux-med");
     return c;
   };
@@ -256,8 +256,6 @@ function groupSettings(view){
   const heads = {};
   order.forEach(g => { heads[g] = h("div",{class:"eyebrow ux-sethead","data-g":g}, g); });
   cards.forEach(c => c.dataset.g = grpOf(c));
-  const frag = document.createDocumentFragment();
-  order.forEach(g => { const cs = cards.filter(c => c.dataset.g === g); if (!cs.length) return; frag.append(heads[g], ...cs); });
   const q = h("input",{type:"search",class:"search-in",placeholder:"Find a setting…","aria-label":"Find a setting"});
   const chips = h("div",{class:"filters"}, ["All"].concat(order.filter(g => cards.some(c => c.dataset.g === g))).map(g =>
     h("button",{type:"button","aria-pressed":String(g === sel),onclick:()=>{ lsSet("lp-setgrp", g); q.value = ""; filter(); chips.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.textContent === g))); }}, g)));
@@ -271,7 +269,10 @@ function groupSettings(view){
   q.addEventListener("input", () => { if (q.value) chips.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", "false")); filter(); });
   const bar = h("div",{class:"card ux-setbar","data-fixed":"1"}, q, chips, none);
   const firstCard = cards[0]; if (!firstCard) return;
-  firstCard.before(bar); bar.after(frag);
+  firstCard.before(bar);
+  const frag = document.createDocumentFragment();
+  order.forEach(g => { const cs = cards.filter(c => c.dataset.g === g); if (!cs.length) return; frag.append(heads[g], ...cs); });
+  bar.after(frag);
   filter();
 }
 
@@ -321,12 +322,12 @@ function tweakToday(view){
     const td = cards.find(c => ((c.querySelector("h2") || {}).textContent || "").trim() === "Today");
     if (td){
       const open = td.querySelectorAll(".item:not(.done)").length, any = td.querySelectorAll(".item").length;
-      if (!open) td.replaceWith(h("div",{class:"card ux-alldone"}, h("span",{"aria-hidden":"true"},"✨"), h("div",null, h("b",null, any ? "All done for today" : "Nothing to do today"), h("div",{class:"small muted"}, any ? "Well done. Time to rest." : "Enjoy the calm."))));
+      if (!open) td.replaceWith(h("div",{class:"card ux-alldone"}, h("span",{"aria-hidden":"true"},"✨"), h("div",null, h("b",null, "All done for today"), h("div",{class:"small muted"}, any ? "Well done. Time to rest." : "Nothing else due. Enjoy the calm."))));
     }
     const tm = cards.find(c => ((c.querySelector("h2") || {}).textContent || "").trim() === "Tomorrow");
     if (tm && !tm.querySelector(".item")){
       const link = tm.querySelector("a"); tm.classList.add("ux-slim");
-      tm.replaceChildren(h("div",{class:"row between"}, h("span",null, h("b",null,"Tomorrow"), h("span",{class:"muted"}," · nothing planned")), link || null));
+      tm.replaceChildren(h("div",{class:"row between"}, h("span",null, h("b",null,"Tomorrow"), h("span",{class:"muted"}," · nothing planned")), link || ""));
     }
   }
 }
