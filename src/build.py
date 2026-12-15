@@ -1,7 +1,7 @@
 import re, json
 src = open('planner-source.html').read()
 import sections
-theme = open('theme2.css').read() + sections.css(); extra = open('theme2-extra.css').read(); shim = open('shim.js').read(); scene_js = open('scene.js').read(); art = open('art.js').read(); extras = open('extras.js').read(); features = open('features.js').read() + '\n' + open('looks.js').read() + '\n' + open('v109.js').read() + '\n' + open('steppics.js').read() + '\n' + open('swaps.js').read() + '\n' + open('story.js').read()
+theme = open('theme2.css').read() + sections.css(); extra = open('theme2-extra.css').read() + open('ux.css').read(); shim = open('shim.js').read(); scene_js = open('scene.js').read(); art = open('art.js').read(); extras = open('extras.js').read(); features = open('features.js').read() + '\n' + open('looks.js').read() + '\n' + open('v109.js').read() + '\n' + open('steppics.js').read() + '\n' + open('swaps.js').read() + '\n' + open('story.js').read() + '\n' + open('ux.js').read()
 s = src
 def rep(a, b, count=1):
     global s
@@ -10,7 +10,7 @@ def rep(a, b, count=1):
     s = s.replace(a, b)
 # fonts + title
 s = re.sub(r'<link rel="stylesheet" href="https://fonts.googleapis.com/css2[^"]*">',
-  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">', s)
+  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" media="print" onload="this.media=\'all\'"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', s)
 rep("<title>El's Life Planner</title>", "")
 # tokens
 a = s.index(':root{'); b = s.index('*{box-sizing')
