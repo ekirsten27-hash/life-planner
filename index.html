@@ -343,7 +343,7 @@ header.top .date,#today-date{white-space:nowrap}
 @media(max-width:430px){#hdr-action{gap:2px!important}#hdr-action .icon-btn{width:36px;height:36px}#hdr-action .btn.primary{padding-inline:12px}}
 main#main,.wrap main{padding-bottom:90px}
 .bg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-@media(min-width:640px){.bg-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:640px){.bg-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .bg-opt{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;font-size:.85rem;font-weight:600;text-align:center}
 .bg-opt:focus-visible .bg-thumb{outline:2px solid var(--sec);outline-offset:2px}
 .bg-thumb{aspect-ratio:3/5;border-radius:14px;background:#0a2b3b center/cover no-repeat;border:2px solid transparent;display:grid;place-items:center;box-shadow:0 6px 18px -10px rgba(0,0,0,.7)}
@@ -1576,13 +1576,16 @@ window.LOCAL_APP = true;
     firefly: { title:"Firefly Crossing", wide:{ x:.85, y:.6,  shade:[.40,.14,.30] }, tall:{ x:.45, y:.97, shade:[.46,.20,.22] } }
   };
   const woodWide = () => innerWidth >= 820;   // the app's phone/computer breakpoint
-  const woodUrl = k => "icons/bg/" + k + (woodWide() ? "-wide" : "-tall") + ".jpg";
+  WOOD.wood = { title:"Woodland", get wide(){ return WOOD.lantern.wide; }, get tall(){ return WOOD.creek.tall; } };
+  // "wood" = the default: Lantern Delivery on computers, Storybook Creek on phones (El, 16 Dec)
+  const woodPick = k => k === "wood" ? (woodWide() ? "lantern" : "creek") : k;
+  const woodUrl = k => "icons/bg/" + woodPick(k) + (woodWide() ? "-wide" : "-tall") + ".jpg";
   let photoWood = null, photoWide = null;
-  let bgKind = "creek";
-  try { bgKind = localStorage.getItem("lp-bgtheme") || "creek"; } catch(e){}
+  let bgKind = "wood";
+  try { bgKind = localStorage.getItem("lp-bgtheme") || "wood"; } catch(e){}
   function loadUrl(u, wood){ const img = new Image(); img.onload = () => { photo = img; photoWood = wood || null; photoWide = woodWide(); setup(); }; img.onerror = () => { photo = null; photoWood = null; setup(); }; img.src = u; }
   function applyBg(k){
-    if (!["creek","lantern","firefly","sunbeam","night","own"].includes(k)) k = "creek";
+    if (!["wood","creek","lantern","firefly","sunbeam","night","own"].includes(k)) k = "wood";
     bgKind = k; try { localStorage.setItem("lp-bgtheme", k); } catch(e){}
     art = (k === "tree" || k === "glade") ? k : null;
     if (art){ photo = null; setup(); }
@@ -1592,8 +1595,8 @@ window.LOCAL_APP = true;
     else { photo = null; setup(); }
   }
   setTimeout(() => { let stored = null; try { stored = localStorage.getItem("lp-bgtheme"); } catch(e){}
-    if (!stored && window.LP_FILES) LP_FILES.get("bg-photo").then(b => applyBg(b ? "own" : "creek")).catch(() => applyBg("creek")); else applyBg(bgKind); }, 0);
-  window.LP_SCENE = { setPhoto: b => { if (b){ bgKind = "own"; try { localStorage.setItem("lp-bgtheme","own"); } catch(e){} } loadPhoto(b); }, hasPhoto: () => !!photo, setBg: applyBg, bg: () => bgKind, themes: BG, wood: WOOD, thumb: k => WOOD[k] ? "icons/bg/" + k + "-thumb.jpg" : bgUrl(k, 300, 520), refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
+    if (!stored && window.LP_FILES) LP_FILES.get("bg-photo").then(b => applyBg(b ? "own" : "wood")).catch(() => applyBg("wood")); else applyBg(bgKind); }, 0);
+  window.LP_SCENE = { setPhoto: b => { if (b){ bgKind = "own"; try { localStorage.setItem("lp-bgtheme","own"); } catch(e){} } loadPhoto(b); }, hasPhoto: () => !!photo, setBg: applyBg, bg: () => bgKind, themes: BG, wood: WOOD, thumb: k => WOOD[k] ? "icons/bg/" + (k === "wood" ? "lantern" : k) + "-thumb.jpg" : bgUrl(k, 300, 520), refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
   setup(); start();
 })();
 </script>
@@ -4392,7 +4395,7 @@ ICON.settings = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 
 SEC.settings = "today";
 
 /* ===== Settings page ===== */
-const BG_CHOICES = [["creek","Storybook Creek"],["lantern","Lantern Delivery"],["firefly","Firefly Crossing"],["sunbeam","Sunbeam forest"],["night","Glowing night"],["own","My own picture"]];
+const BG_CHOICES = [["wood","Woodland"],["creek","Storybook Creek"],["lantern","Lantern Delivery"],["firefly","Firefly Crossing"],["sunbeam","Sunbeam forest"],["night","Glowing night"],["own","My own picture"]];
 const TAB_CHOICES = ["today","medical","calendar","tasks","daughter","money","car","cooking","meals","zubi","documents","seizures","week","passwords"];
 const tabName = v => v === "daughter" ? (profile().childName || "Lienke") : v === "zubi" ? ((items.get("pet")||{}).name || "Zubi") : v === "seizures" ? "Seizures" : v === "meals" ? "Meals" : v === "documents" ? "Docs" : v === "passwords" ? "Passwords" : v === "week" ? "Week" : (TITLES[v] || v);
 let getTabs = () => { try { const t = JSON.parse(lsGet("lp-tabs","null")); if (Array.isArray(t) && t.length === 4) return t; } catch(e){} return ["today","medical","calendar","tasks"]; };
@@ -4412,7 +4415,7 @@ function viewSettings(){
   return [
     h("div",{class:"card"}, h("h2",null,"Background"),
       h("div",{class:"bg-grid"}, BG_CHOICES.map(bgBtn)), ownInp,
-      h("div",{class:"muted small"},"Sunbeam forest is a free photo from Unsplash. “My own picture” stays on this phone only.")),
+      h("div",{class:"muted small"},"Woodland shows Lantern Delivery on a computer and Storybook Creek on a phone. Sunbeam forest is a free photo from Unsplash. “My own picture” stays on this phone only.")),
     h("div",{class:"card"}, h("h2",null,"Bottom bar"),
       h("div",{class:"muted small"},"Pick the four pages you use most. More is always last."),
       h("div",{class:"tab-sel"}, [0,1,2,3].map(tabSel)),
@@ -6025,7 +6028,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261216055252";
+const APP_VERSION = "20261216070855";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -8833,15 +8836,16 @@ async function storyBg(){
   // your own storybook background wins; otherwise one of the woodland scenes
   let b = null; try { b = await LP_FILES.get("story-bg"); } catch(e){}
   if (b && storyOn()) LP_SCENE.setPhoto(b);
-  else if (storyOn() && !LP_SCENE.wood[LP_SCENE.bg()]) LP_SCENE.setBg("creek");
+  else if (storyOn() && !LP_SCENE.wood[LP_SCENE.bg()]) LP_SCENE.setBg("wood");
 }
 // 16 Dec 2026: move everyone onto the new woodland scenes once (keeps a person's own photo)
 setTimeout(async function woodOnce(){
   if (!window.LP_SCENE || !LP_SCENE.wood){ setTimeout(woodOnce, 300); return; }
-  if (lsGet("lp-woodbg","0") === "1") return;
-  lsSet("lp-woodbg","1");
+  // 16 Dec (2nd): Storybook Creek everywhere becomes Woodland (Lantern on computers)
+  if (lsGet("lp-woodbg","0") === "1"){ if (lsGet("lp-woodbg2","0") !== "1"){ lsSet("lp-woodbg2","1"); if (LP_SCENE.bg() === "creek") LP_SCENE.setBg("wood"); } return; }
+  lsSet("lp-woodbg","1"); lsSet("lp-woodbg2","1");
   let own = null; try { own = await LP_FILES.get(storyOn() ? "story-bg" : "bg-photo"); } catch(e){}
-  if (!LP_SCENE.wood[LP_SCENE.bg()] && !(LP_SCENE.bg() === "own" && own)) LP_SCENE.setBg("creek");
+  if (!LP_SCENE.wood[LP_SCENE.bg()] && !(LP_SCENE.bg() === "own" && own)) LP_SCENE.setBg("wood");
 }, 700);
 function applyStory(){
   const on = storyOn();
@@ -8855,13 +8859,13 @@ function applyStory(){
 function setStory(on){
   if (on === storyOn()) return;
   if (on){
-    lsSet("lp-story-prev", JSON.stringify({look:lsGet("lp-look","forest"), bg:lsGet("lp-bgtheme","creek")}));
+    lsSet("lp-story-prev", JSON.stringify({look:lsGet("lp-look","forest"), bg:lsGet("lp-bgtheme","wood")}));
     lsSet("lp-look","forest"); lsSet("lp-story","1");
     storyBg();
   } else {
     let prev = {}; try { prev = JSON.parse(lsGet("lp-story-prev","{}")) || {}; } catch(e){}
     lsSet("lp-story","0"); lsSet("lp-look", prev.look || "forest");
-    if (window.LP_SCENE) LP_SCENE.setBg(prev.bg || "creek");
+    if (window.LP_SCENE) LP_SCENE.setBg(prev.bg || "wood");
   }
   applyLooks(); render();
 }
@@ -8898,7 +8902,7 @@ viewSettings = function(){
       if (on){ b.classList.remove("on"); b.setAttribute("aria-pressed","false"); }
       b.addEventListener("click", () => { if (!storyOn()) return;
         let prev = {}; try { prev = JSON.parse(lsGet("lp-story-prev","{}")) || {}; } catch(e){}
-        lsSet("lp-story","0"); if (window.LP_SCENE) LP_SCENE.setBg(prev.bg || "creek"); applyLooks(); render(); });
+        lsSet("lp-story","0"); if (window.LP_SCENE) LP_SCENE.setBg(prev.bg || "wood"); applyLooks(); render(); });
     });
     const multi = storyMultiInput();
     const pick = h("button",{type:"button",class:"look-pick"+(on ? " on" : ""),"aria-pressed":String(on),onclick:()=>{
