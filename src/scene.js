@@ -93,9 +93,12 @@
     if (photo){
       // the person's own background picture, filling the screen like a phone wallpaper
       const sc = Math.max(W / photo.width, H / photo.height), pw = photo.width * sc, ph = photo.height * sc;
-      b.drawImage(photo, (W - pw) / 2, (H - ph) / 2, pw, ph);
+      const fit = (WOOD[bgKind] && photoWood === bgKind) ? WOOD[bgKind][woodWide() ? "wide" : "tall"] : null;
+      const fx = fit ? fit.x : .5, fy = fit ? fit.y : .5;
+      b.drawImage(photo, (W - pw) * fx, (H - ph) * fy, pw, ph);
+      const shade = fit ? fit.shade : [.42, .14, .5];
       const sh = b.createLinearGradient(0, 0, 0, H);
-      sh.addColorStop(0, "rgba(2,14,12,.42)"); sh.addColorStop(.45, "rgba(2,14,12,.14)"); sh.addColorStop(1, "rgba(2,14,12,.5)");
+      sh.addColorStop(0, "rgba(2,14,12,"+shade[0]+")"); sh.addColorStop(.45, "rgba(2,14,12,"+shade[1]+")"); sh.addColorStop(1, "rgba(2,14,12,"+shade[2]+")");
       b.fillStyle = sh; b.fillRect(0, 0, W, H);
       return;
     }
@@ -272,30 +275,45 @@
     buildBase(); makeParts(); draw(0);
   }
   function start(){ cancelAnimationFrame(raf); if (!still.matches && !document.hidden) raf = requestAnimationFrame(frame); }
-  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - W) > 40 || Math.abs(innerHeight - H) > 160) setup(); }, 200); });
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
+    if (WOOD[bgKind] && photoWide !== woodWide()){ applyBg(bgKind); return; }
+    if (Math.abs(innerWidth - W) > 40 || Math.abs(innerHeight - H) > 160) setup(); }, 200); });
   document.addEventListener("visibilitychange", () => document.hidden ? cancelAnimationFrame(raf) : start());
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { setup(); });
   function loadPhoto(blob){
+    photoWood = null;
     if (!blob){ photo = null; setup(); return; }
     const img = new Image(); img.onload = () => { photo = img; setup(); }; img.onerror = () => { photo = null; setup(); }; img.src = URL.createObjectURL(blob);
   }
   // Built-in backgrounds: free photos from Unsplash (unsplash.com/license), or the drawn glowing night, or your own picture.
   const BG = { sunbeam:"1603346996604-cd77fc859e1d" };
   const bgUrl = (k, w, h) => "https://images.unsplash.com/photo-" + BG[k] + "?w=" + w + "&h=" + h + "&fit=crop&q=72&auto=format";
-  let bgKind = "glade";
-  try { bgKind = localStorage.getItem("lp-bgtheme") || "sunbeam"; } catch(e){}
-  function loadUrl(u){ const img = new Image(); img.onload = () => { photo = img; setup(); }; img.onerror = () => { photo = null; setup(); }; img.src = u; }
+  // El's woodland scenes (16 Dec 2026): a wide picture on computers, a tall one on phones.
+  // x/y = which part of the picture stays in view when it is cropped (0 left/top, 1 right/bottom);
+  // shade = darkening at the top, middle and bottom so the cards stay readable.
+  const WOOD = {
+    creek:   { title:"Storybook Creek",  wide:{ x:.92, y:.55, shade:[.40,.16,.28] }, tall:{ x:.52, y:.96, shade:[.46,.20,.20] } },
+    lantern: { title:"Lantern Delivery", wide:{ x:1,   y:.5,  shade:[.40,.14,.26] }, tall:{ x:.56, y:.96, shade:[.46,.18,.20] } },
+    firefly: { title:"Firefly Crossing", wide:{ x:.85, y:.6,  shade:[.40,.14,.30] }, tall:{ x:.45, y:.97, shade:[.46,.20,.22] } }
+  };
+  const woodWide = () => innerWidth >= 820;   // the app's phone/computer breakpoint
+  const woodUrl = k => "icons/bg/" + k + (woodWide() ? "-wide" : "-tall") + ".jpg";
+  let photoWood = null, photoWide = null;
+  let bgKind = "creek";
+  try { bgKind = localStorage.getItem("lp-bgtheme") || "creek"; } catch(e){}
+  function loadUrl(u, wood){ const img = new Image(); img.onload = () => { photo = img; photoWood = wood || null; photoWide = woodWide(); setup(); }; img.onerror = () => { photo = null; photoWood = null; setup(); }; img.src = u; }
   function applyBg(k){
-    if (!["sunbeam","night","own"].includes(k)) k = "sunbeam";
+    if (!["creek","lantern","firefly","sunbeam","night","own"].includes(k)) k = "creek";
     bgKind = k; try { localStorage.setItem("lp-bgtheme", k); } catch(e){}
     art = (k === "tree" || k === "glade") ? k : null;
     if (art){ photo = null; setup(); }
+    else if (WOOD[k]) loadUrl(woodUrl(k), k);
     else if (BG[k]) loadUrl(innerHeight > innerWidth ? bgUrl(k, 1080, 1920) : bgUrl(k, 1920, 1080));
     else if (k === "own" && window.LP_FILES) LP_FILES.get("bg-photo").then(b => loadPhoto(b || null)).catch(() => loadPhoto(null));
     else { photo = null; setup(); }
   }
   setTimeout(() => { let stored = null; try { stored = localStorage.getItem("lp-bgtheme"); } catch(e){}
-    if (!stored && window.LP_FILES) LP_FILES.get("bg-photo").then(b => applyBg(b ? "own" : "sunbeam")).catch(() => applyBg("sunbeam")); else applyBg(bgKind); }, 0);
-  window.LP_SCENE = { setPhoto: b => { if (b){ bgKind = "own"; try { localStorage.setItem("lp-bgtheme","own"); } catch(e){} } loadPhoto(b); }, hasPhoto: () => !!photo, setBg: applyBg, bg: () => bgKind, themes: BG, thumb: k => bgUrl(k, 300, 520), refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
+    if (!stored && window.LP_FILES) LP_FILES.get("bg-photo").then(b => applyBg(b ? "own" : "creek")).catch(() => applyBg("creek")); else applyBg(bgKind); }, 0);
+  window.LP_SCENE = { setPhoto: b => { if (b){ bgKind = "own"; try { localStorage.setItem("lp-bgtheme","own"); } catch(e){} } loadPhoto(b); }, hasPhoto: () => !!photo, setBg: applyBg, bg: () => bgKind, themes: BG, wood: WOOD, thumb: k => WOOD[k] ? "icons/bg/" + k + "-thumb.jpg" : bgUrl(k, 300, 520), refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
   setup(); start();
 })();

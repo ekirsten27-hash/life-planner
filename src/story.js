@@ -17,10 +17,19 @@ async function storyLoad(){
 }
 async function storyBg(){
   if (!storyOn() || !window.LP_SCENE) return;
+  // your own storybook background wins; otherwise one of the woodland scenes
   let b = null; try { b = await LP_FILES.get("story-bg"); } catch(e){}
-  if (!b) try { b = await (await fetch(STORY_BUILTIN("bg"))).blob(); } catch(e){}
   if (b && storyOn()) LP_SCENE.setPhoto(b);
+  else if (storyOn() && !LP_SCENE.wood[LP_SCENE.bg()]) LP_SCENE.setBg("creek");
 }
+// 16 Dec 2026: move everyone onto the new woodland scenes once (keeps a person's own photo)
+setTimeout(async function woodOnce(){
+  if (!window.LP_SCENE || !LP_SCENE.wood){ setTimeout(woodOnce, 300); return; }
+  if (lsGet("lp-woodbg","0") === "1") return;
+  lsSet("lp-woodbg","1");
+  let own = null; try { own = await LP_FILES.get(storyOn() ? "story-bg" : "bg-photo"); } catch(e){}
+  if (!LP_SCENE.wood[LP_SCENE.bg()] && !(LP_SCENE.bg() === "own" && own)) LP_SCENE.setBg("creek");
+}, 700);
 function applyStory(){
   const on = storyOn();
   document.documentElement.classList.toggle("story", on);
@@ -33,13 +42,13 @@ function applyStory(){
 function setStory(on){
   if (on === storyOn()) return;
   if (on){
-    lsSet("lp-story-prev", JSON.stringify({look:lsGet("lp-look","forest"), bg:lsGet("lp-bgtheme","sunbeam")}));
+    lsSet("lp-story-prev", JSON.stringify({look:lsGet("lp-look","forest"), bg:lsGet("lp-bgtheme","creek")}));
     lsSet("lp-look","forest"); lsSet("lp-story","1");
     storyBg();
   } else {
     let prev = {}; try { prev = JSON.parse(lsGet("lp-story-prev","{}")) || {}; } catch(e){}
     lsSet("lp-story","0"); lsSet("lp-look", prev.look || "forest");
-    if (window.LP_SCENE) LP_SCENE.setBg(prev.bg || "sunbeam");
+    if (window.LP_SCENE) LP_SCENE.setBg(prev.bg || "creek");
   }
   applyLooks(); render();
 }
@@ -76,7 +85,7 @@ viewSettings = function(){
       if (on){ b.classList.remove("on"); b.setAttribute("aria-pressed","false"); }
       b.addEventListener("click", () => { if (!storyOn()) return;
         let prev = {}; try { prev = JSON.parse(lsGet("lp-story-prev","{}")) || {}; } catch(e){}
-        lsSet("lp-story","0"); if (window.LP_SCENE) LP_SCENE.setBg(prev.bg || "sunbeam"); applyLooks(); render(); });
+        lsSet("lp-story","0"); if (window.LP_SCENE) LP_SCENE.setBg(prev.bg || "creek"); applyLooks(); render(); });
     });
     const multi = storyMultiInput();
     const pick = h("button",{type:"button",class:"look-pick"+(on ? " on" : ""),"aria-pressed":String(on),onclick:()=>{

@@ -738,7 +738,7 @@ ICON.settings = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 
 SEC.settings = "today";
 
 /* ===== Settings page ===== */
-const BG_CHOICES = [["sunbeam","Sunbeam forest"],["night","Glowing night"],["own","My own picture"]];
+const BG_CHOICES = [["creek","Storybook Creek"],["lantern","Lantern Delivery"],["firefly","Firefly Crossing"],["sunbeam","Sunbeam forest"],["night","Glowing night"],["own","My own picture"]];
 const TAB_CHOICES = ["today","medical","calendar","tasks","daughter","money","car","cooking","meals","zubi","documents","seizures","week","passwords"];
 const tabName = v => v === "daughter" ? (profile().childName || "Lienke") : v === "zubi" ? ((items.get("pet")||{}).name || "Zubi") : v === "seizures" ? "Seizures" : v === "meals" ? "Meals" : v === "documents" ? "Docs" : v === "passwords" ? "Passwords" : v === "week" ? "Week" : (TITLES[v] || v);
 let getTabs = () => { try { const t = JSON.parse(lsGet("lp-tabs","null")); if (Array.isArray(t) && t.length === 4) return t; } catch(e){} return ["today","medical","calendar","tasks"]; };
