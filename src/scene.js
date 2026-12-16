@@ -297,13 +297,16 @@
     firefly: { title:"Firefly Crossing", wide:{ x:.85, y:.6,  shade:[.40,.14,.30] }, tall:{ x:.45, y:.97, shade:[.46,.20,.22] } }
   };
   const woodWide = () => innerWidth >= 820;   // the app's phone/computer breakpoint
-  const woodUrl = k => "icons/bg/" + k + (woodWide() ? "-wide" : "-tall") + ".jpg";
+  WOOD.wood = { title:"Woodland", get wide(){ return WOOD.lantern.wide; }, get tall(){ return WOOD.creek.tall; } };
+  // "wood" = the default: Lantern Delivery on computers, Storybook Creek on phones (El, 16 Dec)
+  const woodPick = k => k === "wood" ? (woodWide() ? "lantern" : "creek") : k;
+  const woodUrl = k => "icons/bg/" + woodPick(k) + (woodWide() ? "-wide" : "-tall") + ".jpg";
   let photoWood = null, photoWide = null;
-  let bgKind = "creek";
-  try { bgKind = localStorage.getItem("lp-bgtheme") || "creek"; } catch(e){}
+  let bgKind = "wood";
+  try { bgKind = localStorage.getItem("lp-bgtheme") || "wood"; } catch(e){}
   function loadUrl(u, wood){ const img = new Image(); img.onload = () => { photo = img; photoWood = wood || null; photoWide = woodWide(); setup(); }; img.onerror = () => { photo = null; photoWood = null; setup(); }; img.src = u; }
   function applyBg(k){
-    if (!["creek","lantern","firefly","sunbeam","night","own"].includes(k)) k = "creek";
+    if (!["wood","creek","lantern","firefly","sunbeam","night","own"].includes(k)) k = "wood";
     bgKind = k; try { localStorage.setItem("lp-bgtheme", k); } catch(e){}
     art = (k === "tree" || k === "glade") ? k : null;
     if (art){ photo = null; setup(); }
@@ -313,7 +316,7 @@
     else { photo = null; setup(); }
   }
   setTimeout(() => { let stored = null; try { stored = localStorage.getItem("lp-bgtheme"); } catch(e){}
-    if (!stored && window.LP_FILES) LP_FILES.get("bg-photo").then(b => applyBg(b ? "own" : "creek")).catch(() => applyBg("creek")); else applyBg(bgKind); }, 0);
-  window.LP_SCENE = { setPhoto: b => { if (b){ bgKind = "own"; try { localStorage.setItem("lp-bgtheme","own"); } catch(e){} } loadPhoto(b); }, hasPhoto: () => !!photo, setBg: applyBg, bg: () => bgKind, themes: BG, wood: WOOD, thumb: k => WOOD[k] ? "icons/bg/" + k + "-thumb.jpg" : bgUrl(k, 300, 520), refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
+    if (!stored && window.LP_FILES) LP_FILES.get("bg-photo").then(b => applyBg(b ? "own" : "wood")).catch(() => applyBg("wood")); else applyBg(bgKind); }, 0);
+  window.LP_SCENE = { setPhoto: b => { if (b){ bgKind = "own"; try { localStorage.setItem("lp-bgtheme","own"); } catch(e){} } loadPhoto(b); }, hasPhoto: () => !!photo, setBg: applyBg, bg: () => bgKind, themes: BG, wood: WOOD, thumb: k => WOOD[k] ? "icons/bg/" + (k === "wood" ? "lantern" : k) + "-thumb.jpg" : bgUrl(k, 300, 520), refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
   setup(); start();
 })();
