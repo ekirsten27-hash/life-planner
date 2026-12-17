@@ -3567,8 +3567,8 @@ enhanceView = function(root){
     const cardAdd = e.closest(".card") && [...e.closest(".card").querySelectorAll("button")].find(b => b !== e && /^\s*\+/.test(b.textContent));
     const target = cardAdd || add;
     e.classList.add("empty-simple"); e.title = txt;
-    e.replaceChildren(h("span",null, first.length > 90 ? first.slice(0, 88) + "…" : first),
-      target && !e.querySelector("button") ? h("button",{type:"button",class:"btn primary small",onclick:()=>target.click()}, "＋ Add") : null);
+    e.replaceChildren(...[h("span",null, first.length > 90 ? first.slice(0, 88) + "…" : first),
+      target && !e.querySelector("button") ? h("button",{type:"button",class:"btn primary small",onclick:()=>target.click()}, "＋ Add") : null].filter(Boolean));
   });
 };
 

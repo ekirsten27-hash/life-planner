@@ -40,5 +40,18 @@
         }
       ]
     }
-  }
+  },
+  "shortcuts": [
+    {
+      "name": "Speak an episode",
+      "short_name": "Episode",
+      "url": "./#speak-episode",
+      "icons": [
+        {
+          "src": "icons/flower-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
 }
