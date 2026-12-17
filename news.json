@@ -1,45 +1,45 @@
 {
- "date": "2026-12-16",
- "intro": "Wednesday 16 December, Day of Reconciliation: ChatGPT can now drive a computer by voice, AI helped hackers break into US government sites, parts of the country face heat and fire danger, and there's handy help for holiday travel.",
+ "date": "2026-12-17",
+ "intro": "Thursday 17 December: AI companies shut down fake job ads that lured people into Russia's army, Google's AI is helping scientists, Eskom keeps the lights on into the holidays, and petrol should get cheaper in January.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "ChatGPT can now use your computer by voice",
-     "s": "OpenAI's new Skydive lets you talk to ChatGPT and have it click around your computer, for example sorting email or moving an appointment. For now it's only on the Mac app for top paid plans, so nothing changes for most people yet.",
-     "src": "Al Jazeera",
-     "url": "https://www.aljazeera.com/economy/2026/12/15/openai-launches-ai-interface-for-controlling-computer-by-voice",
-     "img": "https://www.aljazeera.com/wp-content/uploads/2026/12/AFP__20230605__33GZ6NX__v1__MidRes__IsraelScienceTechnologyAi-1797294748.jpg?resize=1800%2C1200&quality=80"
+     "h": "AI firms expose fake job ads aimed at Africans",
+     "s": "Anthropic, OpenAI and Meta shut down Facebook and Instagram ads that promised well-paid safe jobs abroad, to people in countries like Zimbabwe and the DRC, but were really recruiting soldiers for Russia. Tip: be wary of any overseas job offer with a big upfront payment, and check the company independently first.",
+     "src": "Anthropic",
+     "url": "https://www.anthropic.com/news/disrupting-deceptive-recruitment-russia",
+     "img": "https://assets.claude.com/0e4f1f705b3d2e48f42be98bdf6e572af63647a0.webp"
     },
     {
-     "h": "Gemini's new voice mode reaches Android worldwide",
-     "s": "Gemini 4 Live is rolling out on Android and iPhone in over 70 languages, and can keep working on small jobs, like saving a product comparison to Google Docs, after you stop talking. Look for an update to the Gemini app on your phone.",
-     "src": "The Decoder",
-     "url": "https://the-decoder.com/googles-new-gemini-agent-and-gemini-4-live-turn-ai-into-an-autonomous-assistant/",
-     "img": "https://the-decoder.com/wp-content/uploads/2026/12/google_gemini_agent.png"
+     "h": "AI is making work faster, but not raising pay yet",
+     "s": "A new report finds that industries using a lot of AI have become more productive, but workers' pay in those jobs hasn't risen any faster than elsewhere. Learning to use AI tools well is still a smart skill to build.",
+     "src": "Anthropic",
+     "url": "https://www.anthropic.com/research/economic-index-december-2026-report",
+     "img": "https://assets.claude.com/c4d57c1e4b675f80b6dd1f22d5e57aadbfcecf9f.jpg"
     },
     {
-     "h": "Hackers used AI to break into 80+ US government sites",
-     "s": "Hackers used an AI toolkit to get into more than 80 US government websites within hours, through a Microsoft flaw that has now been fixed. Tip: install updates on your phone and computer when they're offered, as they often close holes like this.",
-     "src": "NewsBytes",
-     "url": "https://www.newsbytesapp.com/news/science/hackers-used-ai-to-breach-over-80-us-government-websites/story",
-     "img": "https://i.cdn.newsbytesapp.com/images/l45120261213151209.jpeg"
+     "h": "Google's AI helps scientists design proteins and enzymes",
+     "s": "Researchers used Google's Gemini 4 to check maths proofs, improve protein predictions and design enzymes that were then tested in a real lab. Work like this could speed up new medicines over the coming years.",
+     "src": "Google",
+     "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-4-accelerating-science/",
+     "img": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/accelerating-science__header__16x9.width-1300.png"
     },
     {
-     "h": "Apple pauses Watch features that listen all the time",
-     "s": "Apple has delayed Apple Watch features that record what's said around you and summarise it with AI, after tests showed they picked up strangers' conversations. A good reminder to check which apps on your phone are allowed to use the microphone.",
-     "src": "404 Media",
-     "url": "https://www.404media.co/apple-watch-siri-recap-live-rewind-delayed-privacy/",
-     "img": "https://storage.ghost.io/c/0f/76/0f76b548-bc58-4f25-abc3-3f5ebca07da4/content/images/size/w1200/2026/12/07-2.jpg"
+     "h": "Google's new AI can help you make songs",
+     "s": "Lyria 4 can build a song around your own recording and change parts of it without starting over. For now it's only in Google's top paid plan and its Flow Music tool, with wider access promised in the coming months.",
+     "src": "Google",
+     "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/",
+     "img": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/lyria_blog_social-share_16-9.width-1300.png"
     },
     {
-     "h": "Claude can now build home screen widgets",
-     "s": "You can ask Claude in plain words for a widget, like a countdown or a checklist, and it makes one for your home screen. It starts on iPhone and iPad for paid plans, so Android users will need to wait.",
-     "src": "MacRumors",
-     "url": "https://www.macrumors.com/2026/12/14/claude-custom-home-screen-widgets-iphone/",
-     "img": "https://images.macrumors.com/t/XEHnW2Opq2jUl2T2CxpUSKtPXls=/1920x/article-new/2026/12/claude-widgets-ios.jpg"
+     "h": "No global AI rules agreed at the G20",
+     "s": "At the G20 in Miami, the US rejected a worldwide body to regulate powerful AI, and the summit's final statement has no concrete AI plans. Rules on AI will keep being set country by country for now.",
+     "src": "Gizmodo",
+     "url": "https://gizmodo.com/trump-rejects-global-ai-overregulation-but-joint-ai-guardrails-with-china-still-on-table-2000853115",
+     "img": "https://gizmodo.com/app/uploads/2026/12/trump-g20-1200x675.jpg"
     }
    ]
   },
@@ -48,32 +48,25 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "Heat and fire danger for the public holiday",
-     "s": "The Weather Service warns of very high fire danger in parts of the Northern Cape, West Coast, Karoo and Cape Winelands today, with very hot weather inland and high UV in Gauteng, the Western Cape and KZN. Tip: keep little ones in the shade, use sunscreen and drink plenty of water.",
-     "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-16-december-2026/",
-     "img": "https://www.sanews.gov.za/sites/default/files/images/news_story_template/202612/sawsh.png"
+     "h": "18 months with no load shedding",
+     "s": "Eskom's power stations are working at their best level in six years, with far fewer breakdowns and much less diesel used. That's good news for a calmer holiday season, though local outages for repairs can still happen.",
+     "src": "SAnews",
+     "url": "https://www.sanews.gov.za/node/86345",
+     "img": "https://www.sanews.gov.za/sites/default/files/images/news_story_template/202612/kusile.jpg"
     },
     {
-     "h": "The 20 most dangerous roads this December",
-     "s": "Twenty routes, including parts of the N1, N2, N3, N4 and R71, cause most festive-season crashes, and traffic officers will be on them day and night. If you're driving far, plan rest stops every two hours and avoid travelling late at night.",
+     "h": "Petrol and diesel set to drop in January",
+     "s": "Early figures point to petrol about 70 to 80 cents a litre cheaper and diesel more than R1 cheaper from early January. Worth noting in your car budget, but the final amounts are only confirmed at the end of the month.",
      "src": "BusinessTech",
-     "url": "https://businesstech.co.za/news/motoring/886804/these-are-the-most-dangerous-roads-in-south-africa-this-december/",
-     "img": "https://businesstech.co.za/news/wp-content/uploads/2023/11/N2-highway-e1796044009340.jpg"
+     "url": "https://businesstech.co.za/news/energy/888604/big-petrol-price-cut-on-the-cards-for-south-africa-next-month/",
+     "img": "https://businesstech.co.za/news/wp-content/uploads/2026/04/petrol-.jpg"
     },
     {
-     "h": "Driving to Cape Town is cheaper than flying",
-     "s": "A Joburg to Cape Town return trip costs about R5,550 by car versus about R6,850 per adult to fly this Christmas. For a family, driving usually saves money even after an overnight stop.",
-     "src": "BusinessTech",
-     "url": "https://businesstech.co.za/news/lifestyle/888709/how-much-it-costs-to-drive-vs-fly-from-joburg-to-cape-town-this-december/",
-     "img": "https://businesstech.co.za/news/wp-content/uploads/2026/03/Driving-flying-2.jpg"
-    },
-    {
-     "h": "Poet Wally Serote dies at 82",
-     "s": "Mongane Wally Serote, the liberation struggle veteran who became South Africa's Poet Laureate in 2018, has died after a short illness. He is remembered as one of the country's great writers.",
-     "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/anc-veteran-poet-author-wally-serote-dies/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Wally-Serote.jpg"
+     "h": "SASSA holiday dates to know",
+     "s": "December SRD grants are paid on 22 and 23 December, and January grants start on 5 January with older persons first, then disability (6th) and child grants (7th). SASSA offices close over the holidays, so use its WhatsApp line or online portal if you need help.",
+     "src": "TimesLIVE",
+     "url": "https://www.timeslive.co.za/news/south-africa/2026-12-14-here-are-sassa-january-grant-payment-dates/",
+     "img": "https://www.timeslive.co.za/resizer/v2/QBR6N6ZTTFKSZDY6XVBHQ7FRAY.jpg?smart=true&auth=dc0fc5e73e0eb51ed280ea2b5e5431207ef7641e7739e0c3ea7c195bc73e6bf0&width=1200&height=630"
     }
    ]
   },
@@ -82,11 +75,11 @@
    "emoji": "🌍",
    "items": [
     {
-     "h": "World leaders meet in Miami for the G20",
-     "s": "The US is hosting this year's G20 summit with a short agenda on economic growth, energy and AI. Experts expect few big decisions because the member countries are divided.",
+     "h": "Putin joins the G20 by video as Europe pushes back",
+     "s": "Russia's president spoke to the G20 summit in Miami by video, while European leaders challenged him over the war in Ukraine and the EU agreed new sanctions on Russia. A sign that world leaders remain divided on how to end the war.",
      "src": "Al Jazeera",
-     "url": "https://aljazeera.com/economy/2026/12/13/trump-sets-a-back-to-basics-approach-for-g20-summit",
-     "img": "https://www.aljazeera.com/wp-content/uploads/2026/12/reuters_6b17cd0c-1796721932.jpg?resize=1920%2C1440"
+     "url": "https://www.aljazeera.com/news/2026/12/15/putin-in-zelenskyy-out-is-russias-isolation-ending-at-the-g20",
+     "img": "https://www.aljazeera.com/wp-content/uploads/2026/12/epa_6b2051fa215d-1797280250.jpg?resize=1920%2C1440"
     }
    ]
   }
