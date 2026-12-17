@@ -1185,6 +1185,15 @@ html.ux22 label:has(> input[type=checkbox]){min-height:44px}
 .rash-chips input.check{min-width:20px!important;min-height:20px!important;width:20px;height:20px}
 .rash-pic{margin-top:6px}
 .rash-pic img{max-width:140px;max-height:140px;border-radius:12px;object-fit:cover}
+/* Speak an episode: dark, still, big text, no animation (nausea-friendly) */
+.btn.ep-big{width:100%;justify-content:center;min-height:84px;font-size:1.25rem;font-weight:700;gap:12px;margin:10px 0 8px;border-radius:22px;background:var(--sec,#5fe3a6);color:#062016;border:0}
+.btn.ep-big svg{width:34px;height:34px}
+.ep-voice{position:fixed;inset:0;z-index:9999;background:#050807;color:#9fb3aa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:32px 24px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ep-dot{width:120px;height:120px;border-radius:50%;background:#16382b;box-shadow:0 0 0 14px #0d2219}
+.ep-msg{font-size:1.6rem;font-weight:600;color:#b9cfc5}
+.ep-heard{font-size:1.1rem;line-height:1.5;color:#7f948b;max-width:34em;max-height:30vh;overflow:hidden}
+.ep-hint{font-size:1.1rem;color:#6f8379;margin-top:8px}
+.ep-cancel{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;background:transparent;border:1px solid #2a3a33;color:#8aa096;border-radius:14px;padding:10px 16px;font-size:1rem}
 </style>
 
 </head>
@@ -6028,7 +6037,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261216070855";
+const APP_VERSION = "20261217083356";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -7224,8 +7233,8 @@ enhanceView = function(root){
     const cardAdd = e.closest(".card") && [...e.closest(".card").querySelectorAll("button")].find(b => b !== e && /^\s*\+/.test(b.textContent));
     const target = cardAdd || add;
     e.classList.add("empty-simple"); e.title = txt;
-    e.replaceChildren(h("span",null, first.length > 90 ? first.slice(0, 88) + "…" : first),
-      target && !e.querySelector("button") ? h("button",{type:"button",class:"btn primary small",onclick:()=>target.click()}, "＋ Add") : null);
+    e.replaceChildren(...[h("span",null, first.length > 90 ? first.slice(0, 88) + "…" : first),
+      target && !e.querySelector("button") ? h("button",{type:"button",class:"btn primary small",onclick:()=>target.click()}, "＋ Add") : null].filter(Boolean));
   });
 };
 
@@ -9569,6 +9578,88 @@ KIND_LABEL.rash = "Rash"; KIND_PAGE.rash = "medical";
     return r;
   };
 }
+
+/* ===== Speak an episode (17 Dec) =====
+   One big button: talk instead of typing. The screen goes dark and still,
+   the time is stamped automatically, and the phone says "Saved" out loud,
+   so there is nothing to read during an episode. */
+const EP_SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function epSay(txt){ try { const u = new SpeechSynthesisUtterance(txt); u.lang = "en-ZA"; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){} }
+function epVibe(p){ try { navigator.vibrate && navigator.vibrate(p); } catch(e){} }
+function speakEpisode(){
+  if (document.querySelector(".ep-voice")) return;
+  const start = new Date(), date = todayStr(), time = pad(start.getHours())+":"+pad(start.getMinutes());
+  if (!EP_SR){ epSay("Voice doesn't work in this browser. Logging the time only."); }
+  let finals = "", interim = "", done = false, rec = null, quiet = null, maxT = null;
+  const heard = h("div",{class:"ep-heard"});
+  const msg = h("div",{class:"ep-msg"}, EP_SR ? "Listening. Just talk." : "Saving the time…");
+  const box = h("div",{class:"ep-voice",role:"dialog","aria-label":"Speak an episode note"},
+    h("button",{type:"button",class:"ep-cancel",onclick:e=>{ e.stopPropagation(); finish(false); }},"Cancel"),
+    h("div",{class:"ep-dot"}), msg, heard,
+    h("div",{class:"ep-hint"},"Tap anywhere when you're done"));
+  box.addEventListener("click", () => finish(true));
+  document.body.append(box);
+  const text = () => (finals+" "+interim).replace(/\s+/g," ").trim();
+  const resetQuiet = () => { clearTimeout(quiet); quiet = setTimeout(() => finish(true), text() ? 15000 : 30000); };
+  async function finish(save){
+    if (done) return; done = true;
+    clearTimeout(quiet); clearTimeout(maxT);
+    try { rec && rec.stop(); } catch(e){}
+    box.remove();
+    if (!save){ epSay("Cancelled. Nothing saved."); return; }
+    let t = text(); if (t) t = t.charAt(0).toUpperCase() + t.slice(1);
+    const id = "seizure-"+uid();
+    const doc = {kind:"seizure", date, time, length:"Not sure", notes:t || "Episode (spoken note, no words caught)", voice:true};
+    for (let i = 0; i < 25 && !col; i++) await new Promise(r => setTimeout(r, 200));
+    if (await put(id, doc)){
+      epVibe([60,80,60]);
+      epSay(t ? "Saved at "+time+". Take it easy." : "Saved the time, "+time+". Take it easy.");
+      toast("Episode saved, "+time+".", async () => { await col.doc(id).delete(); toast("Removed"); });
+    } else epSay("Sorry, it didn't save.");
+  }
+  epVibe(80);
+  if (!EP_SR){ setTimeout(() => finish(true), 600); return; }
+  const go = () => {
+    if (done) return;
+    rec = new EP_SR(); rec.lang = "en-ZA"; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = e => {
+      interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++){ const r = e.results[i]; if (r.isFinal) finals += " "+r[0].transcript; else interim += r[0].transcript; }
+      heard.textContent = text(); resetQuiet();
+    };
+    rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed"){ msg.textContent = "Microphone is blocked. Tap to save the time only."; epSay("The microphone is blocked. Tap the screen to save the time only."); done || (rec.onend = null); } };
+    rec.onend = () => { if (interim){ finals += " "+interim; interim = ""; } if (!done) setTimeout(go, 150); };   // Android stops after a pause: keep listening
+    try { rec.start(); } catch(e){}
+  };
+  go(); resetQuiet();
+  maxT = setTimeout(() => finish(true), 5*60*1000);
+}
+/* Big button on the Seizure history page (and Medical → Seizures) */
+const epButton = () => h("button",{type:"button",class:"btn ep-big",onclick:speakEpisode,html:SVG(I_MIC)+"<span>Speak an episode note</span>"});
+const _viewSeizuresEp = viewSeizures;
+viewSeizures = function(){
+  const out = _viewSeizuresEp();
+  const first = Array.isArray(out) ? out[0] : null;
+  const btn = first instanceof Element && [...first.querySelectorAll("button")].find(b => b.textContent === "Log a seizure");
+  if (btn){ btn.before(epButton()); btn.classList.remove("primary"); btn.textContent = "Type it instead"; }
+  return out;
+};
+VIEWS.seizures = viewSeizures; VIEWS.emergency = viewSeizures; VIEWS.report = viewSeizures;
+/* Also in the + sheet */
+const _quickAddEp = quickAdd;
+quickAdd = function(){
+  _quickAddEp();
+  const g = $("#dlg-form .qa-grid"); if (!g) return;
+  g.prepend(h("button",{type:"button",class:"qa c-medical",onclick:()=>{ $("#dlg").close(); setTimeout(speakEpisode, 60); }}, h("span",{class:"ico orb small",html:SVG(I_MIC)}), h("span",null,"Speak an episode")));
+};
+/* Long-press the app icon → "Speak an episode" (manifest shortcut opens #speak-episode) */
+function epFromLink(){
+  if (location.hash !== "#speak-episode") return;
+  history.replaceState(null, "", "#seizures"); render();
+  setTimeout(speakEpisode, 300);
+}
+addEventListener("hashchange", epFromLink);
+setTimeout(epFromLink, 0);
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }
