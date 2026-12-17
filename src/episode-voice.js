@@ -5,7 +5,9 @@
 const EP_SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function epSay(txt){ try { const u = new SpeechSynthesisUtterance(txt); u.lang = "en-ZA"; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){} }
 function epVibe(p){ try { navigator.vibrate && navigator.vibrate(p); } catch(e){} }
-function speakEpisode(){
+function speakEpisode(o){
+  o = o || {};
+  if (typeof o.save !== "function") o = {save: saveSpokenEpisode};
   if (document.querySelector(".ep-voice")) return;
   const start = new Date(), date = todayStr(), time = pad(start.getHours())+":"+pad(start.getMinutes());
   if (!EP_SR){ epSay("Voice doesn't work in this browser. Logging the time only."); }
@@ -27,13 +29,12 @@ function speakEpisode(){
     box.remove();
     if (!save){ epSay("Cancelled. Nothing saved."); return; }
     let t = text(); if (t) t = t.charAt(0).toUpperCase() + t.slice(1);
-    const id = "seizure-"+uid();
-    const doc = {kind:"seizure", date, time, length:"Not sure", notes:t || "Episode (spoken note, no words caught)", voice:true};
     for (let i = 0; i < 25 && !col; i++) await new Promise(r => setTimeout(r, 200));
-    if (await put(id, doc)){
+    const undo = await o.save(t, date, time);
+    if (undo){
       epVibe([60,80,60]);
       epSay(t ? "Saved at "+time+". Take it easy." : "Saved the time, "+time+". Take it easy.");
-      toast("Episode saved, "+time+".", async () => { await col.doc(id).delete(); toast("Removed"); });
+      toast("Saved, "+time+".", undo === true ? null : undo);
     } else epSay("Sorry, it didn't save.");
   }
   epVibe(80);
@@ -53,8 +54,22 @@ function speakEpisode(){
   go(); resetQuiet();
   maxT = setTimeout(() => finish(true), 5*60*1000);
 }
+/* Savers: return an undo function (or true) when saved */
+async function saveSpokenEpisode(t, date, time){
+  const id = "episode-"+uid();
+  return await put(id, {kind:"episode", date, time, length:"Still happening", other:t || "Spoken note (no words caught)", voice:true}) && (async () => { await col.doc(id).delete(); toast("Removed"); });
+}
+async function saveSpokenSeizure(t, date, time){
+  const id = "seizure-"+uid();
+  return await put(id, {kind:"seizure", date, time, length:"Not sure", notes:t || "Episode (spoken note, no words caught)", voice:true}) && (async () => { await col.doc(id).delete(); toast("Removed"); });
+}
+const speakUpdate = e => speakEpisode({save: async (t, date, time) => {
+  if (!t) return false;
+  const cur = items.get(e.id) || e;
+  return await put(e.id, {...cur, updates:(cur.updates||[]).concat([{at: date+" "+time, text:t}])}) && true;
+}});
 /* Big button on the Seizure history page (and Medical → Seizures) */
-const epButton = () => h("button",{type:"button",class:"btn ep-big",onclick:speakEpisode,html:SVG(I_MIC)+"<span>Speak an episode note</span>"});
+const epButton = (fn) => h("button",{type:"button",class:"btn ep-big",onclick:fn || (()=>speakEpisode({save:saveSpokenSeizure})),html:SVG(I_MIC)+"<span>Speak an episode note</span>"});
 const _viewSeizuresEp = viewSeizures;
 viewSeizures = function(){
   const out = _viewSeizuresEp();
@@ -64,6 +79,18 @@ viewSeizures = function(){
   return out;
 };
 VIEWS.seizures = viewSeizures; VIEWS.emergency = viewSeizures; VIEWS.report = viewSeizures;
+/* Main place: the Episodes card (Medical → Health) */
+const _episodeCardEp = episodeCard;
+episodeCard = function(){
+  const c = _episodeCardEp();
+  const sub = c.querySelector(":scope > .muted.small");
+  (sub || c.firstChild).after(epButton(() => speakEpisode()));
+  c.querySelectorAll(".item").forEach((it, i) => {
+    const e = epList()[i], upd = e && [...it.querySelectorAll("button")].find(b => b.textContent === "+ How I feel now");
+    if (upd) upd.after(h("button",{class:"btn ghost small",type:"button",onclick:()=>speakUpdate(e),html:SVG(I_MIC)+"<span>Say it</span>"}));
+  });
+  return c;
+};
 /* Also in the + sheet */
 const _quickAddEp = quickAdd;
 quickAdd = function(){
