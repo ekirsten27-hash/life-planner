@@ -83,11 +83,9 @@ VIEWS.seizures = viewSeizures; VIEWS.emergency = viewSeizures; VIEWS.report = vi
 const _episodeCardEp = episodeCard;
 episodeCard = function(){
   const c = _episodeCardEp();
-  const sub = c.querySelector(":scope > .muted.small");
-  (sub || c.firstChild).after(epButton(() => speakEpisode(), "Speak a new episode"));
   c.querySelectorAll(".item").forEach((it, i) => {
     const e = epList()[i], upd = e && [...it.querySelectorAll("button")].find(b => b.textContent === "+ How I feel now");
-    if (upd) upd.after(h("button",{class:"btn ghost small",type:"button",onclick:()=>speakUpdate(e),html:SVG(I_MIC)+"<span>Add a spoken note</span>"}));
+    if (upd) upd.after(h("button",{class:"btn ghost small",type:"button",onclick:()=>speakUpdate(e),html:SVG(I_MIC)+"<span>Say it</span>"}));
   });
   return c;
 };
