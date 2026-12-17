@@ -15,3 +15,33 @@
     }
   } catch(e){}
 }
+
+/* Move mode: drag each bubble on its own; the order is the Today button list itself */
+{
+  const _arrContainersGo = arrContainers;
+  arrContainers = function(){
+    const out = _arrContainersGo();
+    const row = current() === "today" && document.querySelector("section.view .go-row");
+    if (row) out.push([row, "today:go", el => el.matches("a.go")]);
+    return out;
+  };
+  const _saveOrderGo = saveOrder;
+  saveOrder = function(box){
+    if (box && box.classList && box.classList.contains("go-row")){
+      const l = [...box.querySelectorAll(":scope > a.go")].map(a => (a.getAttribute("href") || "").slice(1)).filter(Boolean);
+      lsSet("lp-go", JSON.stringify(l));
+      if (typeof showSaved === "function") try { showSaved(); } catch(e){}
+      return;
+    }
+    return _saveOrderGo(box);
+  };
+  // Easy to find: a small button under the bubbles that turns on Move mode
+  const _enhanceGo = enhanceView;
+  enhanceView = function(root){
+    _enhanceGo(root);
+    const row = root && root.querySelector && root.querySelector(".go-row");
+    if (row && !row.nextElementSibling?.classList.contains("go-edit")){
+      row.after(h("div",{class:"go-edit","data-fixed":"1"}, h("button",{type:"button",class:"btn ghost small",onclick:()=>{ setArrange(true); window.scrollTo({top:Math.max(0, row.getBoundingClientRect().top + scrollY - 140), behavior:"smooth"}); toast("Drag a bubble to move it, ✕ to remove, + Add for more. Tap Done when finished."); }},"✥ Move, remove or add bubbles")));
+    }
+  };
+}
