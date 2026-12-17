@@ -2494,7 +2494,7 @@ function arrangeBar(){
 // Today's quick buttons
 const GO_DEFAULT = ["daughter","money","meals","zubi","glance","sell"];
 const GO_POOL = ["daughter","money","meals","zubi","glance","sell","car","documents","cooking","medical","calendar","tasks","share","week","passwords","seizures"];
-const goLabel = v => v === "glance" ? "Week" : v === "sell" ? "Buy & sell" : tabName(v);
+const goLabel = v => v === "glance" ? "Week" : v === "week" ? "Check-in" : v === "review" ? "Review" : v === "sell" ? "Buy & sell" : tabName(v);
 function goList(){ let l = null; try { l = JSON.parse(lsGet("lp-go","null")); } catch(e){} return (Array.isArray(l) ? l : GO_DEFAULT).filter(v => VIEWS[v]); }
 function arrangeGo(){
   const cur = goList();

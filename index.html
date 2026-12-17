@@ -6049,7 +6049,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261217203519";
+const APP_VERSION = "20261217204406";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -6172,7 +6172,7 @@ function arrangeBar(){
 // Today's quick buttons
 const GO_DEFAULT = ["daughter","money","meals","zubi","glance","sell"];
 const GO_POOL = ["daughter","money","meals","zubi","glance","sell","car","documents","cooking","medical","calendar","tasks","share","week","passwords","seizures"];
-const goLabel = v => v === "glance" ? "Week" : v === "sell" ? "Buy & sell" : tabName(v);
+const goLabel = v => v === "glance" ? "Week" : v === "week" ? "Check-in" : v === "review" ? "Review" : v === "sell" ? "Buy & sell" : tabName(v);
 function goList(){ let l = null; try { l = JSON.parse(lsGet("lp-go","null")); } catch(e){} return (Array.isArray(l) ? l : GO_DEFAULT).filter(v => VIEWS[v]); }
 function arrangeGo(){
   const cur = goList();
@@ -9925,6 +9925,24 @@ coverLoadOwn().then(() => { if (current() === "today") applyCover(); });
       if (lsGet("lp-cover-pending","0") === "1" && hasToken()) LP_FILES.get("cover-today").then(b => b && coverPush(b)).catch(() => {}); }, 400); };
   const _enhanceCover = enhanceView;
   enhanceView = function(root){ _enhanceCover(root); applyCover(); };
+}
+
+/* ===== Today: every category as a big tile (El, 17 Dec) ===== */
+{
+  const ALL_GO = ["daughter","money","meals","zubi","glance","sell",
+    "medical","calendar","tasks","cooking","car","documents","passwords",
+    "move","mind","week","review","news","share"];
+  const extra = ALL_GO.filter(v => !GO_DEFAULT.includes(v));
+  GO_DEFAULT.push(...extra);
+  ALL_GO.forEach(v => { if (!GO_POOL.includes(v)) GO_POOL.push(v); });
+  // Devices that already saved their own tile list get the missing categories once.
+  try {
+    if (localStorage.getItem("lp-go-all") !== "1"){
+      const saved = JSON.parse(localStorage.getItem("lp-go") || "null");
+      if (Array.isArray(saved)) localStorage.setItem("lp-go", JSON.stringify(saved.concat(ALL_GO.filter(v => !saved.includes(v)))));
+      localStorage.setItem("lp-go-all", "1");
+    }
+  } catch(e){}
 }
 
 /* ---------- boot ---------- */
