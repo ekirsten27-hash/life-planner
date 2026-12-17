@@ -161,10 +161,4 @@ function cnPaste(){
   $("#dlg").showModal();
   try { navigator.clipboard.readText().then(t => { if (t && !box.value){ box.value = t; tryIt(); } }).catch(()=>{}); } catch(e){}
 }
-const _episodeCardCn = episodeCard;
-episodeCard = function(){
-  const c = _episodeCardCn();
-  const sub = c.querySelector(":scope > .muted.small");
-  (sub || c.firstChild).after(h("button",{class:"btn ghost",type:"button",style:"width:100%;justify-content:center;margin-top:8px",onclick:cnPaste},"📋 Add notes from Claude"));
-  return c;
-};
+
