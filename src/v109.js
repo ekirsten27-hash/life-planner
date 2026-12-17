@@ -441,8 +441,7 @@ function episodeCard(){
         e.other ? h("div",{class:"small",style:"margin-top:4px"}, e.other) : null,
         e.before ? h("div",{class:"small muted",style:"margin-top:2px"}, "Before: "+e.before) : null,
         e.now ? h("div",{class:"small",style:"margin-top:2px"}, "After: "+e.now) : null,
-        (e.updates||[]).length ? h("div",{class:"ep-notes"}, h("div",{class:"eyebrow"},"Notes"),
-          (e.updates||[]).slice().sort((a,b)=>a.at.localeCompare(b.at)).map(u => h("div",{class:"ep-note"}, h("b",null, u.at.slice(11)), h("span",null, u.text)))) : null,
+        (e.updates||[]).slice().sort((a,b)=>a.at.localeCompare(b.at)).map(u => h("div",{class:"small",style:"margin-top:2px"}, u.at.slice(11)+" — "+u.text)),
         h("div",{class:"row",style:"gap:6px;margin-top:4px"},
           h("button",{class:"btn ghost small",type:"button",onclick:()=>epUpdate(e)},"+ How I feel now"),
           h("button",{class:"btn ghost small",type:"button",onclick:()=>logEpisode(e)},"Edit"))))))
