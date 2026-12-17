@@ -69,7 +69,7 @@ const speakUpdate = e => speakEpisode({save: async (t, date, time) => {
   return await put(e.id, {...cur, updates:(cur.updates||[]).concat([{at: date+" "+time, text:t}])}) && true;
 }});
 /* Big button on the Seizure history page (and Medical → Seizures) */
-const epButton = (fn) => h("button",{type:"button",class:"btn ep-big",onclick:fn || (()=>speakEpisode({save:saveSpokenSeizure})),html:SVG(I_MIC)+"<span>Speak an episode note</span>"});
+const epButton = (fn, label) => h("button",{type:"button",class:"btn ep-big",onclick:fn || (()=>speakEpisode({save:saveSpokenSeizure})),html:SVG(I_MIC)+"<span>"+(label||"Speak an episode note")+"</span>"});
 const _viewSeizuresEp = viewSeizures;
 viewSeizures = function(){
   const out = _viewSeizuresEp();
@@ -84,10 +84,10 @@ const _episodeCardEp = episodeCard;
 episodeCard = function(){
   const c = _episodeCardEp();
   const sub = c.querySelector(":scope > .muted.small");
-  (sub || c.firstChild).after(epButton(() => speakEpisode()));
+  (sub || c.firstChild).after(epButton(() => speakEpisode(), "Speak a new episode"));
   c.querySelectorAll(".item").forEach((it, i) => {
     const e = epList()[i], upd = e && [...it.querySelectorAll("button")].find(b => b.textContent === "+ How I feel now");
-    if (upd) upd.after(h("button",{class:"btn ghost small",type:"button",onclick:()=>speakUpdate(e),html:SVG(I_MIC)+"<span>Say it</span>"}));
+    if (upd) upd.after(h("button",{class:"btn ghost small",type:"button",onclick:()=>speakUpdate(e),html:SVG(I_MIC)+"<span>Add a spoken note</span>"}));
   });
   return c;
 };
@@ -106,3 +106,59 @@ function epFromLink(){
 }
 addEventListener("hashchange", epFromLink);
 setTimeout(epFromLink, 0);
+/* ===== Notes from Claude (17 Dec) =====
+   El tells Claude how they feel; Claude sends a link like
+   …/#claude-notes=<base64url JSON {n:[{d:"YYYY-MM-DD",t:"HH:MM",x:"text"}]}>.
+   The part after # never leaves the phone. One tap adds the notes to that
+   day's episode as "How I feel now" updates (or makes the episode). */
+function cnDecode(s){
+  try { s = s.replace(/-/g,"+").replace(/_/g,"/"); const bin = atob(s); const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    const o = JSON.parse(new TextDecoder().decode(bytes)); return Array.isArray(o.n) ? o.n.filter(x => x && /^\d{4}-\d\d-\d\d$/.test(x.d) && x.x) : null; } catch(e){ return null; }
+}
+async function cnAdd(notes){
+  for (let i = 0; i < 25 && !col; i++) await new Promise(r => setTimeout(r, 200));
+  let added = 0;
+  const byDay = {}; notes.forEach(n => (byDay[n.d] = byDay[n.d] || []).push(n));
+  for (const d of Object.keys(byDay)){
+    const ns = byDay[d].sort((a,b)=>(a.t||"").localeCompare(b.t||""));
+    let ep = epList().filter(e => e.date === d).sort((a,b)=>(a.time||"").localeCompare(b.time||""))[0];
+    if (!ep){ const first = ns.shift(); ep = {id:"episode-"+uid(), kind:"episode", date:d, time:first.t||"", length:"Not sure", other:first.x, fromClaude:true}; if (!await put(ep.id, ep)) return added; added++; }
+    const cur = items.get(ep.id) || ep, ups = (cur.updates||[]).slice();
+    for (const n of ns){ const at = d+" "+(n.t||"00:00"); if ((cur.other||"") === n.x || ups.some(u => u.text === n.x)) continue; ups.push({at, text:n.x}); added++; }
+    ups.sort((a,b)=>a.at.localeCompare(b.at));
+    if (!await put(ep.id, {...cur, updates:ups})) return added;
+  }
+  return added;
+}
+function cnShow(notes){
+  const f = $("#dlg-form");
+  f.replaceChildren(h("h2",null,"Notes from Claude"),
+    h("div",{class:"muted small"}, notes.length === 1 ? "1 note to add to your episodes:" : notes.length+" notes to add to your episodes:"),
+    h("div",{class:"list"}, notes.map(n => h("div",{class:"item"}, h("div",{class:"grow"}, h("div",{class:"small muted"}, niceY(n.d)+(n.t ? " · "+n.t : "")), h("div",null,n.x))))),
+    h("div",{class:"row",style:"gap:8px;justify-content:flex-end"},
+      h("button",{class:"btn",type:"button",onclick:()=>$("#dlg").close()},"Not now"),
+      h("button",{class:"btn primary",type:"button",onclick:async()=>{ $("#dlg").close(); const n = await cnAdd(notes); location.hash = "#medical"; lsSet("lp-sub-medical","health"); render(); toast(n ? "Added "+n+" note"+(n>1?"s":"")+" to your episodes" : "Those notes are already there"); }},"Add them")));
+  f.onsubmit = e => e.preventDefault();
+  $("#dlg").showModal();
+}
+function cnFromLink(){
+  const m = location.hash.match(/^#claude-notes=([A-Za-z0-9_\-+/=]+)/); if (!m) return;
+  history.replaceState(null, "", "#medical");
+  const notes = cnDecode(m[1]);
+  setTimeout(() => notes && notes.length ? cnShow(notes) : toast("That link didn't work. Ask Claude for a new one."), 400);
+}
+addEventListener("hashchange", cnFromLink);
+setTimeout(cnFromLink, 0);
+/* Fallback: paste a link or the code part */
+async function cnPaste(){
+  let s = ""; try { s = await navigator.clipboard.readText(); } catch(e){}
+  const m = (s||"").match(/claude-notes=([A-Za-z0-9_\-+/=]+)/), notes = m && cnDecode(m[1]);
+  if (notes && notes.length) cnShow(notes); else toast("Copy the link Claude sent you first, then tap this again.");
+}
+const _episodeCardCn = episodeCard;
+episodeCard = function(){
+  const c = _episodeCardCn();
+  const foot = c.lastElementChild;
+  foot && foot.before(h("button",{class:"btn ghost small",type:"button",onclick:cnPaste},"📋 Paste notes from Claude"));
+  return c;
+};
