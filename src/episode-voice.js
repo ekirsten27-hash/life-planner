@@ -148,15 +148,23 @@ function cnFromLink(){
 addEventListener("hashchange", cnFromLink);
 setTimeout(cnFromLink, 0);
 /* Fallback: paste a link or the code part */
-async function cnPaste(){
-  let s = ""; try { s = await navigator.clipboard.readText(); } catch(e){}
-  const m = (s||"").match(/claude-notes=([A-Za-z0-9_\-+/=]+)/), notes = m && cnDecode(m[1]);
-  if (notes && notes.length) cnShow(notes); else toast("Copy the link Claude sent you first, then tap this again.");
+function cnPaste(){
+  const box = h("textarea",{rows:"4",placeholder:"Press and hold here, then tap Paste",style:"width:100%;font-size:1.1rem"});
+  const tryIt = () => { const m = box.value.match(/claude-notes=([A-Za-z0-9_\-+/=]+)/) || box.value.trim().match(/^([A-Za-z0-9_\-]{40,})$/); const notes = m && cnDecode(m[1]); if (notes && notes.length){ $("#dlg").close(); setTimeout(() => cnShow(notes), 80); return true; } return false; };
+  box.addEventListener("input", tryIt);
+  const f = $("#dlg-form");
+  f.replaceChildren(h("h2",null,"Notes from Claude"),
+    h("div",{class:"muted small"},"In Claude, press and hold the notes link and tap Copy. Then paste it here."), box,
+    h("div",{class:"row",style:"gap:8px;justify-content:flex-end"}, h("button",{class:"btn",type:"button",onclick:()=>$("#dlg").close()},"Close"),
+      h("button",{class:"btn primary",type:"button",onclick:()=>{ if (!tryIt()) toast("That isn't a notes link from Claude."); }},"Add")));
+  f.onsubmit = e => e.preventDefault();
+  $("#dlg").showModal();
+  try { navigator.clipboard.readText().then(t => { if (t && !box.value){ box.value = t; tryIt(); } }).catch(()=>{}); } catch(e){}
 }
 const _episodeCardCn = episodeCard;
 episodeCard = function(){
   const c = _episodeCardCn();
-  const foot = c.lastElementChild;
-  foot && foot.before(h("button",{class:"btn ghost small",type:"button",onclick:cnPaste},"📋 Paste notes from Claude"));
+  const sub = c.querySelector(":scope > .muted.small");
+  (sub || c.firstChild).after(h("button",{class:"btn ghost",type:"button",style:"width:100%;justify-content:center;margin-top:8px",onclick:cnPaste},"📋 Add notes from Claude"));
   return c;
 };
