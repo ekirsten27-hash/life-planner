@@ -1,45 +1,38 @@
 {
- "date": "2026-12-17",
- "intro": "Thursday 17 December: AI companies shut down fake job ads that lured people into Russia's army, Google's AI is helping scientists, Eskom keeps the lights on into the holidays, and petrol should get cheaper in January.",
+ "date": "2026-12-18",
+ "intro": "Friday 18 December: Google lets schools switch off AI in Search, Instagram uses AI to spot teens on adult accounts, a heatwave and storms hit parts of the country this weekend, and the new Covid variant is no cause for alarm.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "AI firms expose fake job ads aimed at Africans",
-     "s": "Anthropic, OpenAI and Meta shut down Facebook and Instagram ads that promised well-paid safe jobs abroad, to people in countries like Zimbabwe and the DRC, but were really recruiting soldiers for Russia. Tip: be wary of any overseas job offer with a big upfront payment, and check the company independently first.",
-     "src": "Anthropic",
-     "url": "https://www.anthropic.com/news/disrupting-deceptive-recruitment-russia",
-     "img": "https://assets.claude.com/0e4f1f705b3d2e48f42be98bdf6e572af63647a0.webp"
+     "h": "Instagram will use AI to spot teens posing as adults",
+     "s": "Meta is rolling out AI age checks worldwide, including South Africa, to move teens who signed up with an adult birthday into safer Teen Accounts. Handy to know for later, when Lienke is old enough for social media.",
+     "src": "The Citizen",
+     "url": "https://www.citizen.co.za/lifestyle/technology/instagram-use-ai-catch-teens-lying-about-age/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Meta.jpg"
     },
     {
-     "h": "AI is making work faster, but not raising pay yet",
-     "s": "A new report finds that industries using a lot of AI have become more productive, but workers' pay in those jobs hasn't risen any faster than elsewhere. Learning to use AI tools well is still a smart skill to build.",
-     "src": "Anthropic",
-     "url": "https://www.anthropic.com/research/economic-index-december-2026-report",
-     "img": "https://assets.claude.com/c4d57c1e4b675f80b6dd1f22d5e57aadbfcecf9f.jpg"
+     "h": "Schools can now switch off AI in Google Search",
+     "s": "After a record $1 billion settlement over children's privacy in the US, Google will let schools use Search without AI answers, and says similar controls for parents are coming in the next few months.",
+     "src": "TechCrunch",
+     "url": "https://techcrunch.com/2026/12/16/google-will-let-schools-switch-off-ai-in-search-after-1b-ftc-settlement/",
+     "img": "https://techcrunch.com/wp-content/uploads/2024/08/photos-laptop-computers-mobile-guardian.jpg?resize=1200,800"
     },
     {
-     "h": "Google's AI helps scientists design proteins and enzymes",
-     "s": "Researchers used Google's Gemini 4 to check maths proofs, improve protein predictions and design enzymes that were then tested in a real lab. Work like this could speed up new medicines over the coming years.",
+     "h": "Google's new AI hunts for security holes",
+     "s": "Gemini Titanium finds weak spots in software and suggests fixes, and Google says it has already found 140 unknown flaws in Chrome's code. Keeping your phone and browser updated is how fixes like these reach you.",
      "src": "Google",
-     "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-4-accelerating-science/",
-     "img": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/accelerating-science__header__16x9.width-1300.png"
+     "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+     "img": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-titanium__blog-cover__16-9.width-1300.png"
     },
     {
-     "h": "Google's new AI can help you make songs",
-     "s": "Lyria 4 can build a song around your own recording and change parts of it without starting over. For now it's only in Google's top paid plan and its Flow Music tool, with wider access promised in the coming months.",
-     "src": "Google",
-     "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/",
-     "img": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/lyria_blog_social-share_16-9.width-1300.png"
-    },
-    {
-     "h": "No global AI rules agreed at the G20",
-     "s": "At the G20 in Miami, the US rejected a worldwide body to regulate powerful AI, and the summit's final statement has no concrete AI plans. Rules on AI will keep being set country by country for now.",
-     "src": "Gizmodo",
-     "url": "https://gizmodo.com/trump-rejects-global-ai-overregulation-but-joint-ai-guardrails-with-china-still-on-table-2000853115",
-     "img": "https://gizmodo.com/app/uploads/2026/12/trump-g20-1200x675.jpg"
+     "h": "Adobe adds an off switch for its AI tools",
+     "s": "Photoshop and Lightroom now have a setting to turn off generative AI while keeping helpful tools like Select Subject. Illustrator and InDesign get the switch in January, a good sign that people can choose how much AI they use.",
+     "src": "MacRumors",
+     "url": "https://www.macrumors.com/2026/12/16/adobe-disable-generative-ai/",
+     "img": "https://images.macrumors.com/t/S5GgYVcBKcSHOm0hiynj8voBVeE=/2000x/article-new/2026/12/adobe-generative-ai-toggle.jpg"
     }
    ]
   },
@@ -48,38 +41,32 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "18 months with no load shedding",
-     "s": "Eskom's power stations are working at their best level in six years, with far fewer breakdowns and much less diesel used. That's good news for a calmer holiday season, though local outages for repairs can still happen.",
+     "h": "Heatwave this weekend, storms in the east today",
+     "s": "A heatwave starts in northern Gauteng and Limpopo today and spreads across most of Gauteng, Limpopo and Mpumalanga on Saturday and Sunday, while KZN, the Eastern Cape interior and southern Mpumalanga may get storms with hail. Keep water handy, stay in the shade at midday, and keep little ones and pets cool.",
+     "src": "The Citizen",
+     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-18-december-2026/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Weather-19.jpg"
+    },
+    {
+     "h": "New Covid variant: no cause for alarm",
+     "s": "The Health Department says the PJ.2.1 variant, now found in about 24 countries, shows no sign of causing more serious illness. Normal hygiene like washing hands is enough, and it's best to follow official sources rather than social media rumours.",
      "src": "SAnews",
-     "url": "https://www.sanews.gov.za/node/86345",
-     "img": "https://www.sanews.gov.za/sites/default/files/images/news_story_template/202612/kusile.jpg"
+     "url": "https://www.sanews.gov.za/node/86372",
+     "img": "https://www.sanews.gov.za/sites/default/files/images/news_story_template/202612/covid193.jpg"
     },
     {
-     "h": "Petrol and diesel set to drop in January",
-     "s": "Early figures point to petrol about 70 to 80 cents a litre cheaper and diesel more than R1 cheaper from early January. Worth noting in your car budget, but the final amounts are only confirmed at the end of the month.",
-     "src": "BusinessTech",
-     "url": "https://businesstech.co.za/news/energy/888604/big-petrol-price-cut-on-the-cards-for-south-africa-next-month/",
-     "img": "https://businesstech.co.za/news/wp-content/uploads/2026/04/petrol-.jpg"
+     "h": "Illegal weight-loss injections seized in Pretoria",
+     "s": "The Hawks and Sahpra raided a beauty salon selling unregistered weight-loss jabs and arrested a suspect. The Hawks urge people to only get medicines through a pharmacy or registered healthcare provider.",
+     "src": "The Citizen",
+     "url": "https://www.citizen.co.za/news/south-africa/crime/illegal-weight-loss-jabs-hawks-probe-reported-death-salon-raid/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Weightloss-GLP.jpg"
     },
     {
-     "h": "SASSA holiday dates to know",
-     "s": "December SRD grants are paid on 22 and 23 December, and January grants start on 5 January with older persons first, then disability (6th) and child grants (7th). SASSA offices close over the holidays, so use its WhatsApp line or online portal if you need help.",
-     "src": "TimesLIVE",
-     "url": "https://www.timeslive.co.za/news/south-africa/2026-12-14-here-are-sassa-january-grant-payment-dates/",
-     "img": "https://www.timeslive.co.za/resizer/v2/QBR6N6ZTTFKSZDY6XVBHQ7FRAY.jpg?smart=true&auth=dc0fc5e73e0eb51ed280ea2b5e5431207ef7641e7739e0c3ea7c195bc73e6bf0&width=1200&height=630"
-    }
-   ]
-  },
-  {
-   "title": "World",
-   "emoji": "🌍",
-   "items": [
-    {
-     "h": "Putin joins the G20 by video as Europe pushes back",
-     "s": "Russia's president spoke to the G20 summit in Miami by video, while European leaders challenged him over the war in Ukraine and the EU agreed new sanctions on Russia. A sign that world leaders remain divided on how to end the war.",
-     "src": "Al Jazeera",
-     "url": "https://www.aljazeera.com/news/2026/12/15/putin-in-zelenskyy-out-is-russias-isolation-ending-at-the-g20",
-     "img": "https://www.aljazeera.com/wp-content/uploads/2026/12/epa_6b2051fa215d-1797280250.jpg?resize=1920%2C1440"
+     "h": "Lamola disappointed by Africa's silence on G20",
+     "s": "International Relations Minister Ronald Lamola says African countries at the G20 in Miami didn't speak up about South Africa being left out. It shows South Africa's relationship with the US is still strained.",
+     "src": "The Citizen",
+     "url": "https://www.citizen.co.za/news/south-africa/lamola-blasts-african-nations-staying-silent-trumps-g20-snub/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Ronald-Lamola-1-1-1.jpg"
     }
    ]
   }
