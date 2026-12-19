@@ -1,38 +1,38 @@
 {
- "date": "2026-12-18",
- "intro": "Friday 18 December: Google lets schools switch off AI in Search, Instagram uses AI to spot teens on adult accounts, a heatwave and storms hit parts of the country this weekend, and the new Covid variant is no cause for alarm.",
+ "date": "2026-12-19",
+ "intro": "Saturday 19 December: ChatGPT can now see through your phone camera while you talk, a test shows AI can guess phone PINs from thumb movements, a hot weekend with storms in the east, and petrol looks set to get a little cheaper in January.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "Instagram will use AI to spot teens posing as adults",
-     "s": "Meta is rolling out AI age checks worldwide, including South Africa, to move teens who signed up with an adult birthday into safer Teen Accounts. Handy to know for later, when Lienke is old enough for social media.",
-     "src": "The Citizen",
-     "url": "https://www.citizen.co.za/lifestyle/technology/instagram-use-ai-catch-teens-lying-about-age/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Meta.jpg"
+     "h": "ChatGPT can now see and talk at the same time",
+     "s": "OpenAI's new live voice lets ChatGPT look through your phone camera while you chat, for example to help with a recipe or a broken gadget. Paid plans get the camera version; free users get a voice-only version on Android and iPhone.",
+     "src": "TechRadar",
+     "url": "https://www.techradar.com/ai-platforms-assistants/chatgpt/chatgpt-just-got-a-new-voice-model-that-can-see-listen-and-speak-all-at-the-same-time-on-ios-and-android",
+     "img": "https://cdn.mos.cms.futurecdn.net/DdFiKDa7bX3aLw4iDKNfG-1920-80.jpg"
     },
     {
-     "h": "Schools can now switch off AI in Google Search",
-     "s": "After a record $1 billion settlement over children's privacy in the US, Google will let schools use Search without AI answers, and says similar controls for parents are coming in the next few months.",
-     "src": "TechCrunch",
-     "url": "https://techcrunch.com/2026/12/16/google-will-let-schools-switch-off-ai-in-search-after-1b-ftc-settlement/",
-     "img": "https://techcrunch.com/wp-content/uploads/2024/08/photos-laptop-computers-mobile-guardian.jpg?resize=1200,800"
+     "h": "AI guessed phone PINs from videos of thumbs",
+     "s": "In a small test, OpenAI's newest model worked out four-digit iPhone PINs from videos of thumb movements, even with the screen hidden. A good reminder to shield your hand when typing a PIN in public or on camera.",
+     "src": "The Register",
+     "url": "https://www.theregister.com/security/2026/12/17/openais-gpt-63-astra-guesses-iphone-pins-from-videos-of-thumb-movements/5317387",
+     "img": "https://image.theregister.com/5220288.jpg?imageId=5220288&x=0&y=0&cropw=100&croph=100&panox=0&panoy=0&panow=100&panoh=100&width=1200&height=683"
     },
     {
-     "h": "Google's new AI hunts for security holes",
-     "s": "Gemini Titanium finds weak spots in software and suggests fixes, and Google says it has already found 140 unknown flaws in Chrome's code. Keeping your phone and browser updated is how fixes like these reach you.",
-     "src": "Google",
-     "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
-     "img": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-titanium__blog-cover__16-9.width-1300.png"
+     "h": "Anthropic offers $100 million to test AI science ideas",
+     "s": "Claude helped pull hundreds of possible biology discoveries from public data, and Anthropic will fund scientists to check whether they are true. It is a hopeful sign of AI helping medical research, with real scientists doing the testing.",
+     "src": "Engadget",
+     "url": "https://www.engadget.com/2350237/anthropic-puts-up-100-million-for-scientists-to-test-possible-ai-biology-discoveries/",
+     "img": "https://www.engadget.com/img/gallery/anthropic-puts-up-100-million-for-scientists-to-test-possible-ai-biology-discoveries/l-intro-1797592699.jpg"
     },
     {
-     "h": "Adobe adds an off switch for its AI tools",
-     "s": "Photoshop and Lightroom now have a setting to turn off generative AI while keeping helpful tools like Select Subject. Illustrator and InDesign get the switch in January, a good sign that people can choose how much AI they use.",
-     "src": "MacRumors",
-     "url": "https://www.macrumors.com/2026/12/16/adobe-disable-generative-ai/",
-     "img": "https://images.macrumors.com/t/S5GgYVcBKcSHOm0hiynj8voBVeE=/2000x/article-new/2026/12/adobe-generative-ai-toggle.jpg"
+     "h": "Claude adds talk-to-type and live translation",
+     "s": "New beta features let you speak instead of type in almost any app on your computer, and translate conversations between languages as you talk. Talk-to-type is on the free plan too.",
+     "src": "Anthropic",
+     "url": "https://claude.com/resources/articles/talk-instead-of-type",
+     "img": "https://claude.com/resources/articles/talk-instead-of-type/opengraph-image/og"
     }
    ]
   },
@@ -41,32 +41,25 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "Heatwave this weekend, storms in the east today",
-     "s": "A heatwave starts in northern Gauteng and Limpopo today and spreads across most of Gauteng, Limpopo and Mpumalanga on Saturday and Sunday, while KZN, the Eastern Cape interior and southern Mpumalanga may get storms with hail. Keep water handy, stay in the shade at midday, and keep little ones and pets cool.",
+     "h": "Hot Saturday, storms and hail in the east",
+     "s": "Heatwave conditions are expected in Gauteng, Limpopo, Mpumalanga and the Free State, with severe thunderstorm warnings for KwaZulu-Natal and nearby areas. Keep Lienke and Zubi in the shade with plenty of water, and walk Zubi early or late.",
      "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-18-december-2026/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Weather-19.jpg"
+     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-19-december-2026/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Weather-3.png"
     },
     {
-     "h": "New Covid variant: no cause for alarm",
-     "s": "The Health Department says the PJ.2.1 variant, now found in about 24 countries, shows no sign of causing more serious illness. Normal hygiene like washing hands is enough, and it's best to follow official sources rather than social media rumours.",
-     "src": "SAnews",
-     "url": "https://www.sanews.gov.za/node/86372",
-     "img": "https://www.sanews.gov.za/sites/default/files/images/news_story_template/202612/covid193.jpg"
+     "h": "Petrol and diesel likely cheaper in January",
+     "s": "Latest figures point to petrol dropping around 50 to 60 cents a litre and diesel over R1 on 6 January, even after the temporary fuel levy relief ends. Pump prices may differ a little from these estimates.",
+     "src": "BusinessTech",
+     "url": "https://businesstech.co.za/news/energy/888852/here-is-the-expected-petrol-price-for-january-6/",
+     "img": "https://businesstech.co.za/news/wp-content/uploads/2026/04/Petrol-prices.jpg"
     },
     {
-     "h": "Illegal weight-loss injections seized in Pretoria",
-     "s": "The Hawks and Sahpra raided a beauty salon selling unregistered weight-loss jabs and arrested a suspect. The Hawks urge people to only get medicines through a pharmacy or registered healthcare provider.",
-     "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/south-africa/crime/illegal-weight-loss-jabs-hawks-probe-reported-death-salon-raid/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Weightloss-GLP.jpg"
-    },
-    {
-     "h": "Lamola disappointed by Africa's silence on G20",
-     "s": "International Relations Minister Ronald Lamola says African countries at the G20 in Miami didn't speak up about South Africa being left out. It shows South Africa's relationship with the US is still strained.",
-     "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/south-africa/lamola-blasts-african-nations-staying-silent-trumps-g20-snub/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Ronald-Lamola-1-1-1.jpg"
+     "h": "SASSA offices close 28 Dec to 4 Jan",
+     "s": "SASSA offices will be shut over the holidays, but grant payments will still go out on the normal dates. Sort out anything you need in person before the 28th.",
+     "src": "The Witness",
+     "url": "https://witness.co.za/news/2026/12/17/heres-when-sassa-is-closing-for-the-festive-season/",
+     "img": "https://images.caxton.co.za/wp-content/uploads/sites/144/2022/12/Sassa-social-grants.jpg"
     }
    ]
   }
