@@ -1,38 +1,38 @@
 {
- "date": "2026-12-19",
- "intro": "Saturday 19 December: ChatGPT can now see through your phone camera while you talk, a test shows AI can guess phone PINs from thumb movements, a hot weekend with storms in the east, and petrol looks set to get a little cheaper in January.",
+ "date": "2026-12-20",
+ "intro": "Sunday 20 December: Google's faster Gemini model reaches everyone, Anthropic puts limits on Claude helping build stronger AI, a very hot day with storms in the east, and Eskom prices are set to rise about 9% next year.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "ChatGPT can now see and talk at the same time",
-     "s": "OpenAI's new live voice lets ChatGPT look through your phone camera while you chat, for example to help with a recipe or a broken gadget. Paid plans get the camera version; free users get a voice-only version on Android and iPhone.",
-     "src": "TechRadar",
-     "url": "https://www.techradar.com/ai-platforms-assistants/chatgpt/chatgpt-just-got-a-new-voice-model-that-can-see-listen-and-speak-all-at-the-same-time-on-ios-and-android",
-     "img": "https://cdn.mos.cms.futurecdn.net/DdFiKDa7bX3aLw4iDKNfG-1920-80.jpg"
+     "h": "Faster Gemini model now in the Gemini app",
+     "s": "Google's new Gemini Helium is quicker and smarter than the model it replaces, and it is rolling out to all users of the Gemini app around the world. You don't need to do anything; answers should just come back faster.",
+     "src": "VentureBeat",
+     "url": "https://venturebeat.com/technology/google-launches-new-faster-more-capable-low-end-ai-model-gemini-helium-at-1-50-7-50-and-251-tokens-per-second",
+     "img": "https://images.ctfassets.net/jdtwqhzvc2n1/1gI3tc2ZwwKLhW7X2L8wcm/485d49267a1b049dee11f3cc5e4e7001/Impressionist_Airship_Over_the_Campus.png?w=800&q=75"
     },
     {
-     "h": "AI guessed phone PINs from videos of thumbs",
-     "s": "In a small test, OpenAI's newest model worked out four-digit iPhone PINs from videos of thumb movements, even with the screen hidden. A good reminder to shield your hand when typing a PIN in public or on camera.",
-     "src": "The Register",
-     "url": "https://www.theregister.com/security/2026/12/17/openais-gpt-63-astra-guesses-iphone-pins-from-videos-of-thumb-movements/5317387",
-     "img": "https://image.theregister.com/5220288.jpg?imageId=5220288&x=0&y=0&cropw=100&croph=100&panox=0&panoy=0&panow=100&panoh=100&width=1200&height=683"
+     "h": "Anthropic limits Claude from helping build stronger AI",
+     "s": "Anthropic says its next top Claude model will refuse certain requests about building more powerful AI, to slow down the race between AI companies. Everyday uses like writing, planning and coding are not affected.",
+     "src": "Interesting Engineering",
+     "url": "https://interestingengineering.com/ai-robotics/anthropic-claude-restricts-llm-research-capabilities",
+     "img": "https://cms.interestingengineering.com/wp-content/uploads/2026/07/GettyImages-2271847875.jpg"
     },
     {
-     "h": "Anthropic offers $100 million to test AI science ideas",
-     "s": "Claude helped pull hundreds of possible biology discoveries from public data, and Anthropic will fund scientists to check whether they are true. It is a hopeful sign of AI helping medical research, with real scientists doing the testing.",
-     "src": "Engadget",
-     "url": "https://www.engadget.com/2350237/anthropic-puts-up-100-million-for-scientists-to-test-possible-ai-biology-discoveries/",
-     "img": "https://www.engadget.com/img/gallery/anthropic-puts-up-100-million-for-scientists-to-test-possible-ai-biology-discoveries/l-intro-1797592699.jpg"
+     "h": "People often miss what AI helpers decide for them",
+     "s": "An OpenAI study found researchers only spotted about half of the important choices their AI assistant made, and the AI mentioned fewer than half of them. A good habit: ask any AI to list what it changed or assumed before you rely on it.",
+     "src": "OpenAI",
+     "url": "https://openai.com/index/human-oversight-of-ai-research",
+     "img": "https://images.ctfassets.net/kftzwdyauwt9/d6my0HGaLHZcSrLzN5sml/55b3a7267a1f00e9ed20f8e756e2474b/measuring-human-oversight-of-agent-mediated-ai-research-social.png?w=1600&h=900&fit=fill"
     },
     {
-     "h": "Claude adds talk-to-type and live translation",
-     "s": "New beta features let you speak instead of type in almost any app on your computer, and translate conversations between languages as you talk. Talk-to-type is on the free plan too.",
-     "src": "Anthropic",
-     "url": "https://claude.com/resources/articles/talk-instead-of-type",
-     "img": "https://claude.com/resources/articles/talk-instead-of-type/opengraph-image/og"
+     "h": "South Africa tests AI that listens for TB in a cough",
+     "s": "The Medical Research Council is trialling AI that picks up cough patterns which may point to TB, so people can be sent for a proper test sooner. It is a screening helper only; a clinic test is still needed to know for sure.",
+     "src": "Daily Maverick",
+     "url": "https://www.dailymaverick.co.za/article/2026-12-19-can-ai-hear-tuberculosis-in-a-cough/",
+     "img": "https://cdn.dailymaverick.co.za/i/LTdhL98Lta3HQwkJw2Cxxvc6oHQ=/800x0/smart/filters:strip_exif()/file/attachments/orphans/Featureimage_cottonbrostudio_pexels_271950.jpg"
     }
    ]
   },
@@ -41,25 +41,38 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "Hot Saturday, storms and hail in the east",
-     "s": "Heatwave conditions are expected in Gauteng, Limpopo, Mpumalanga and the Free State, with severe thunderstorm warnings for KwaZulu-Natal and nearby areas. Keep Lienke and Zubi in the shade with plenty of water, and walk Zubi early or late.",
+     "h": "Very hot Sunday, storms in KZN and Mpumalanga",
+     "s": "Heatwave conditions continue in Gauteng, Mpumalanga and Limpopo, with an extreme UV index and severe storm warnings for northern KZN and the eastern Highveld. Keep Lienke and Zubi cool and shaded, use sunscreen, and avoid flooded roads.",
      "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-19-december-2026/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Weather-3.png"
+     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-20-december-2026/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/weather-forecast-20-December.jpg"
     },
     {
-     "h": "Petrol and diesel likely cheaper in January",
-     "s": "Latest figures point to petrol dropping around 50 to 60 cents a litre and diesel over R1 on 6 January, even after the temporary fuel levy relief ends. Pump prices may differ a little from these estimates.",
-     "src": "BusinessTech",
-     "url": "https://businesstech.co.za/news/energy/888852/here-is-the-expected-petrol-price-for-january-6/",
-     "img": "https://businesstech.co.za/news/wp-content/uploads/2026/04/Petrol-prices.jpg"
+     "h": "Electricity to cost about 9% more next year",
+     "s": "Nersa approved an 8.83% Eskom increase from 1 April 2027, and 8.84% for municipalities from 1 July 2027. Worth adding a little extra to your electricity budget in the Money section now.",
+     "src": "The Citizen",
+     "url": "https://www.citizen.co.za/news/just-in-nersa-approves-8-83-eskom-tariff-hike-despite-objections/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Nersa-approves-8.83-Eskom-tariff-hike-for-202728-year-despite-objections.webp"
     },
     {
-     "h": "SASSA offices close 28 Dec to 4 Jan",
-     "s": "SASSA offices will be shut over the holidays, but grant payments will still go out on the normal dates. Sort out anything you need in person before the 28th.",
-     "src": "The Witness",
-     "url": "https://witness.co.za/news/2026/12/17/heres-when-sassa-is-closing-for-the-festive-season/",
-     "img": "https://images.caxton.co.za/wp-content/uploads/sites/144/2022/12/Sassa-social-grants.jpg"
+     "h": "Tshwane boosts resort safety after a pool tragedy",
+     "s": "After a child drowned at Moretele Resort on Friday, the city promised stronger safety at its resorts over the festive season. With so many pool days ahead, keep a grown-up watching little ones in and near water at all times.",
+     "src": "The Citizen",
+     "url": "https://www.citizen.co.za/news/city-of-tshwane-vows-to-strengthen-resort-safety-after-nine-year-old-drowns-at-moretele/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Moretele-Recreation-Resort.jpg"
+    }
+   ]
+  },
+  {
+   "title": "World",
+   "emoji": "🌍",
+   "items": [
+    {
+     "h": "New tension over oil shipping near Iran",
+     "s": "Iran says it will target tankers that swap oil at sea near the Strait of Hormuz, a route that keeps Gulf oil moving. If it disrupts supply it could nudge fuel prices, so the January petrol cut is not guaranteed.",
+     "src": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/19/iran-targets-ship-to-ship-transfers-can-it-drive-down-hormuz-shipping",
+     "img": "https://www.aljazeera.com/wp-content/uploads/2026/12/reuters_6b266467-1797678183.jpg?resize=1920%2C1440"
     }
    ]
   }
