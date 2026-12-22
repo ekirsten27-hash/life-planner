@@ -460,7 +460,7 @@ function installCard(){
   const inApp = /; wv\)|Claude|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
   const hide = () => { try { localStorage.setItem("lp-install-hide","1"); } catch(e){} render(); };
   return h("div",{class:"card c-today install"},
-    h("div",{class:"row",style:"gap:12px;flex-wrap:nowrap;align-items:center"}, h("img",{src:"icons/icon-192.png",alt:"",width:48,height:48,style:"border-radius:12px;flex:none"}),
+    h("div",{class:"row",style:"gap:12px;flex-wrap:nowrap;align-items:center"}, h("img",{src:"icons/lotus-192.png",alt:"",width:48,height:48,style:"border-radius:12px;flex:none"}),
       h("div",{class:"grow"}, h("h2",{style:"margin:0"},"Put Life Planner on your home screen"),
         h("div",{class:"muted small"}, installEvt ? "It gets its own icon and opens like a normal app, with no browser bars." : inApp ? "You're viewing this inside another app. Open the link in Chrome, then tap Install there." : "In Chrome, tap the ⋮ menu at the top right, then “Add to home screen” or “Install app”."))),
     h("div",{class:"row"},
@@ -2075,8 +2075,10 @@ addEventListener("hashchange", () => {
   else { NAV.depth++; try { history.replaceState({lp:NAV.depth}, ""); } catch(e){} }
 });
 addEventListener("popstate", e => {
-  if (NAV.ignorePop){ NAV.ignorePop = false; return; }
-  const dlg = $("#dlg"); if (dlg && dlg.open){ NAV.closingByBack = true; dlg.close(); }
+  const dlg = $("#dlg");
+  if (NAV.ignorePop){ NAV.ignorePop = false; if (e.state && e.state.dlg && !(dlg && dlg.open)){ NAV.ignorePop = true; history.back(); } return; }
+  if (NAV.over){ NAV.over(true); return; } // something open on top of a form closes first (cooking help)
+  if (dlg && dlg.open){ NAV.closingByBack = true; dlg.close(); }
   const st = e.state; if (st && typeof st.lp === "number") NAV.depth = st.lp;
   // Landed on a left-over form step (the form is gone): skip it so one back = one screen
   if (st && st.dlg && !(dlg && dlg.open)){ NAV.ignorePop = true; history.back(); }

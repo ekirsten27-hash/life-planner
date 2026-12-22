@@ -1,7 +1,7 @@
 import re, json
 src = open('planner-source.html').read()
 import sections
-theme = open('theme2.css').read() + sections.css(); extra = open('theme2-extra.css').read() + open('ux.css').read() + open('episode-voice.css').read() + open('cover.css').read() + open('weather.css').read() + open('picks.css').read() + open('magic.css').read() + open('forest.css').read() + open('critters.css').read() + open('wonder.css').read() + open('fun.css').read(); shim = open('shim.js').read(); scene_js = open('skyfx.js').read() + open('scene.js').read(); art = open('art.js').read(); extras = open('extras.js').read(); features = open('features.js').read() + '\n' + open('looks.js').read() + '\n' + open('v109.js').read() + '\n' + open('steppics.js').read() + '\n' + open('swaps.js').read() + '\n' + open('story.js').read() + '\n' + open('woodart.js').read() + '\n' + open('ux.js').read() + '\n' + open('rash.js').read() + '\n' + open('episode-voice.js').read() + '\n' + open('dosetimes.js').read() + '\n' + open('cover.js').read() + '\n' + open('allgo.js').read() + '\n' + open('weather.js').read() + '\n' + open('picks.js').read() + '\n' + open('plants.js').read() + '\n' + open('moon.js').read() + '\n' + open('magic.js').read() + '\n' + open('moveall.js').read() + '\n' + open('forest.js').read() + '\n' + open('critters.js').read() + '\n' + open('wonder.js').read() + '\n' + open('fun.js').read()
+theme = open('theme2.css').read() + sections.css(); extra = open('theme2-extra.css').read() + open('ux.css').read() + open('episode-voice.css').read() + open('cover.css').read() + open('weather.css').read() + open('picks.css').read() + open('magic.css').read() + open('forest.css').read() + open('critters.css').read() + open('wonder.css').read() + open('supper.css').read() + open('fun.css').read(); shim = open('shim.js').read(); scene_js = open('skyfx.js').read() + open('scene.js').read(); art = open('art.js').read(); extras = open('extras.js').read(); features = open('features.js').read() + '\n' + open('looks.js').read() + '\n' + open('v109.js').read() + '\n' + open('steppics.js').read() + '\n' + open('swaps.js').read() + '\n' + open('story.js').read() + '\n' + open('woodart.js').read() + '\n' + open('ux.js').read() + '\n' + open('rash.js').read() + '\n' + open('episode-voice.js').read() + '\n' + open('dosetimes.js').read() + '\n' + open('cover.js').read() + '\n' + open('allgo.js').read() + '\n' + open('weather.js').read() + '\n' + open('picks.js').read() + '\n' + open('plants.js').read() + '\n' + open('moon.js').read() + '\n' + open('magic.js').read() + '\n' + open('moveall.js').read() + '\n' + open('forest.js').read() + '\n' + open('critters.js').read() + '\n' + open('wonder.js').read() + '\n' + open('supper.js').read() + '\n' + open('fun.js').read()
 s = src
 def rep(a, b, count=1):
     global s
@@ -99,8 +99,8 @@ head = '''<!doctype html>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#dcefd2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#05141c" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="icons/flower-192.png">
-<link rel="apple-touch-icon" href="icons/flower-192.png">
+<link rel="icon" href="icons/lotus-192.png">
+<link rel="apple-touch-icon" href="icons/lotus-192.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
 '''
 s = s.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '')
