@@ -1351,6 +1351,18 @@ html.arranging .more-group a.more-row{touch-action:none}
 .dump-more{gap:8px;flex-wrap:nowrap}
 .dump-more > *{flex:1 1 0;min-width:0;font-size:.9rem;padding-block:6px}
 .dump-row.off .grow{opacity:.4}
+/* Living forest: light and weather on the page pictures (22 Dec) */
+.sky-tint,.sky-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sky-tint{isolation:auto}
+.sky-tint i{position:absolute;inset:0;opacity:0;transition:opacity 5s ease}
+.sky-tint .day{background:radial-gradient(90% 120% at 62% -10%,rgba(255,236,170,.42),rgba(255,236,170,0) 70%)}
+.sky-tint .am{background:radial-gradient(110% 130% at 15% 10%,rgba(255,170,150,.42),rgba(190,140,200,.14) 75%)}
+.sky-tint .pm{background:radial-gradient(110% 130% at 88% 15%,rgba(255,140,50,.42),rgba(170,60,90,.18) 75%)}
+.sky-tint .night{background:rgba(14,24,66,.26)}
+.sky-tint .grey{background:rgba(70,95,112,.34)}
+.sky-fx{z-index:1}
+html.sky-live .v-scene.art-head .art-img{filter:var(--sky-pic);transition:filter 5s ease}
+.fo-show{flex-wrap:wrap!important;overflow:visible!important;-webkit-mask:none!important;mask:none!important}
 </style>
 
 </head>
@@ -1443,6 +1455,137 @@ window.LOCAL_APP = true;
 })();
 </script>
 <script>
+/* ===== Living forest: light and weather painted over the pictures (22 Dec) =====
+   grade() tints a finished picture for the time of day and the sky.
+   paint() adds what moves: sunbeams, mist, rain, snow and leaves.
+   El has epilepsy: everything here is slow and faint. No lightning, no flicker, no sudden
+   changes in brightness, also in a storm. Please keep it that way.
+   A sky is {day, gold, morning, night, cloud, rain, snow, fog, wind, dir, moon}: all 0 to 1, dir -1 or 1. */
+window.SKYFX = (function(){
+  const KEYS = ["day","gold","morning","night","cloud","rain","snow","fog","wind","dir","moon"];
+  const sun = s => s.day * (1 - s.cloud);
+  const fill = (c, W, H, op, style) => { c.globalCompositeOperation = op; c.fillStyle = style; c.fillRect(0, 0, W, H); };
+  const down = (c, H, stops) => { const g = c.createLinearGradient(0, 0, 0, H); stops.forEach(([at, col]) => g.addColorStop(at, col)); return g; };
+  const round = (c, x, y, r, col, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); return g; };
+
+  // Lanterns, fireflies and glowing windows, kept apart (small and soft) so they stay lit when night darkens the rest
+  function lights(pic){
+    const w = Math.max(1, Math.round(pic.width / 4)), h = Math.max(1, Math.round(pic.height / 4));
+    const out = document.createElement("canvas"); out.width = w; out.height = h;
+    const c = out.getContext("2d", {willReadFrequently:true}); c.drawImage(pic, 0, 0, w, h);
+    let im; try { im = c.getImageData(0, 0, w, h); } catch(e){ return null; }   // a photo from another website can't be read
+    const d = im.data;
+    for (let i = 0; i < d.length; i += 4){
+      const warm = Math.min(1, Math.max(0, (d[i] - d[i+2] - 50) / 40)), bright = Math.min(1, Math.max(0, (d[i] - 150) / 80));
+      d[i+3] = 255 * warm * bright;
+    }
+    c.putImageData(im, 0, 0); return out;
+  }
+
+  function grade(c, W, H, s, glow){
+    c.save();
+    const S = sun(s), day = s.day;
+    if (day > .01){
+      fill(c, W, H, "soft-light", `rgba(255,255,235,${.5 * day})`);
+      fill(c, W, H, "screen", down(c, H, [[0, `rgba(190,225,170,${.10 * day + .16 * S})`], [.6, `rgba(120,170,110,${.06 * day + .08 * S})`], [1, "rgba(120,170,110,0)"]]));
+      if (S > .01) fill(c, W, H, "screen", round(c, W * .62, -H * .05, Math.max(W, H) * .75, "255,236,170", .34 * S));
+    }
+    if (s.gold > .01){
+      const a = s.gold * (1 - s.cloud * .55), m = s.morning;
+      const mix = (e, d) => e.map((v, i) => Math.round(v + (d[i] - v) * m)).join(",");   // evening to morning
+      fill(c, W, H, "soft-light", down(c, H, [[0, `rgba(${mix([255,150,60],[255,185,170])},${.75 * a})`], [1, `rgba(${mix([190,80,90],[190,150,200])},${.45 * a})`]]));
+      fill(c, W, H, "screen", round(c, W * (m > .5 ? .2 : .8), H * .3, Math.max(W, H) * .7, mix([255,140,50],[255,175,140]), .38 * a));
+    }
+    const grey = Math.max(s.cloud * .5, s.rain * .6, s.fog * .55, s.snow * .5);
+    if (grey > .01){
+      fill(c, W, H, "saturation", `rgba(128,128,128,${.6 * grey})`);
+      fill(c, W, H, "multiply", `rgba(120,145,165,${.5 * grey})`);
+    }
+    if (s.fog > .01 || s.snow > .01) fill(c, W, H, "screen", down(c, H, [[0, `rgba(150,170,175,${.16 * s.fog + .14 * s.snow})`], [.55, `rgba(165,185,190,${.3 * s.fog + .14 * s.snow})`], [1, `rgba(150,170,175,${.12 * s.fog + .2 * s.snow})`]]));
+    if (s.night > .01){
+      fill(c, W, H, "multiply", `rgba(70,92,150,${.72 * s.night})`);
+      const moon = s.moon * (1 - s.cloud);
+      if (moon > .01) fill(c, W, H, "screen", round(c, W * .55, -H * .05, Math.max(W, H) * .8, "120,160,230", .3 * moon * s.night));
+      if (glow){ c.globalCompositeOperation = "lighter"; c.globalAlpha = .9 * s.night; c.drawImage(glow, 0, 0, W, H); }
+    }
+    c.restore();
+  }
+
+  const R = (a, b) => a + Math.random() * (b - a);
+  function pool(W, H){
+    const area = W * H, n = (per, max) => Math.round(Math.min(max, area / per));
+    return {W, H,
+      drops:Array.from({length:n(1300, 330)}, (_, i) => ({x:R(0, 1), y:R(0, 1), z:i % 3})),
+      rings:Array.from({length:n(26000, 26)}, () => ({x:R(0, 1), y:R(0, 1), p:R(0, 1), v:R(.35, .6)})),
+      flakes:Array.from({length:n(6500, 130)}, () => ({x:R(0, 1), y:R(0, 1), r:R(1, 2.8), v:R(16, 34), ph:R(0, 6.28)})),
+      leaves:Array.from({length:n(50000, 14)}, () => ({x:R(0, 1), y:R(0, 1), s:R(4, 8), v:R(.6, 1.2), ph:R(0, 6.28), c:["#a9c46a","#d6a24a","#8fb860","#c97f3d"][Math.floor(R(0, 4))]}))};
+  }
+
+  // t = seconds, dt = seconds since the last frame
+  function paint(c, W, H, t, dt, s, P){
+    dt = Math.min(dt, .1); const wrap = (v, lo, hi) => v > hi ? lo : v < lo ? hi : v;
+    c.save();
+    // sunbeams by day, warm at sunrise and sunset, pale blue under a bright moon
+    const S = sun(s), gold = s.gold * (1 - s.cloud), moon = s.night * s.moon * (1 - s.cloud), beam = Math.max(S, gold * .9, moon * .45);
+    if (beam > .02){
+      c.globalCompositeOperation = "screen";
+      const col = moon * .45 >= beam ? "165,195,255" : gold * .9 >= beam ? (s.morning > .5 ? "255,205,175" : "255,180,105") : "255,244,196";
+      const lean = gold > S ? .5 : .28;
+      for (let i = 0; i < 5; i++){
+        const a = beam * (.10 + .035 * Math.sin(t * .22 + i * 2.3)), x = W * (.02 + i * .2 + Math.sin(t * .09 + i * 1.9) * .03), top = W * (.05 + (i % 3) * .025), run = Math.max(W, H) * lean;
+        const g = c.createLinearGradient(x, 0, x + run * .5, H); g.addColorStop(0, `rgba(${col},${a * 1.9})`); g.addColorStop(.6, `rgba(${col},${a * .7})`); g.addColorStop(1, `rgba(${col},0)`);
+        c.fillStyle = g; c.globalAlpha = .24;   // several thin layers give the beam a soft edge
+        for (let k = 0; k < 5; k++){ const e = top * (.35 - k * .17), f = e * 1.6; c.beginPath(); c.moveTo(x + e, -5); c.lineTo(x + top - e, -5); c.lineTo(x + top + run * 1.1 - f, H); c.lineTo(x + run * .7 + f, H); c.closePath(); c.fill(); }
+        c.globalAlpha = 1;
+      }
+    }
+    // mist: wide soft banks drifting past
+    const mist = Math.max(s.fog, s.rain * .3, s.morning * s.gold * .4);
+    if (mist > .02){
+      c.globalCompositeOperation = "screen";
+      for (let i = 0; i < 5; i++){
+        const r = Math.max(W, H) * (.32 + (i % 3) * .08), x = ((i * .29 * W + t * (5 + i * 1.6) * s.dir) % (W + 2 * r) + W + 2 * r) % (W + 2 * r) - r, y = H * (.35 + i * .14);
+        c.save(); c.translate(x, y); c.scale(1, .42); c.fillStyle = round(c, 0, 0, r, "185,205,210", .30 * mist); c.fillRect(-r, -r, 2 * r, 2 * r); c.restore();
+      }
+    }
+    c.globalCompositeOperation = "source-over";
+    if (s.rain > .02){
+      const slant = s.dir * (.05 + s.wind * .28), n = P.drops.length * Math.min(1, .2 + s.rain * .8);
+      c.lineCap = "round";
+      for (let z = 0; z < 3; z++){
+        const v = 250 + z * 90, len = 11 + z * 6; c.lineWidth = .8 + z * .35; c.strokeStyle = `rgba(200,225,240,${(.2 + z * .08) * Math.min(1, s.rain * 2.5)})`; c.beginPath();
+        for (let i = z; i < n; i += 3){ const d = P.drops[i];
+          d.y += v * dt / H; d.x += v * slant * dt / W; if (d.y > 1.03){ d.y = -.05; d.x = R(0, 1); } d.x = wrap(d.x, -.02, 1.02);
+          const x = d.x * W, y = d.y * H; c.moveTo(x, y); c.lineTo(x - len * slant, y - len); }
+        c.stroke();
+      }
+      // small rings where drops land
+      c.lineWidth = 1;
+      for (let i = 0; i < P.rings.length * s.rain; i++){ const r = P.rings[i]; r.p += r.v * dt; if (r.p > 1){ r.p = 0; r.x = R(0, 1); r.y = R(0, 1); }
+        c.strokeStyle = `rgba(205,230,240,${.32 * Math.sin(r.p * Math.PI) * Math.min(1, s.rain * 2)})`; c.beginPath(); c.ellipse(r.x * W, H * (.86 + r.y * .13), 2 + r.p * 11, 1 + r.p * 3.6, 0, 0, 7); c.stroke(); }
+    }
+    if (s.snow > .02){
+      c.fillStyle = `rgba(240,248,255,${.7 * Math.min(1, s.snow * 2)})`; c.beginPath();
+      for (let i = 0; i < P.flakes.length * s.snow; i++){ const f = P.flakes[i];
+        f.y += f.v * dt / H; f.x += (Math.sin(t * .5 + f.ph) * 7 + s.dir * s.wind * 30) * dt / W; if (f.y > 1.02){ f.y = -.02; f.x = R(0, 1); } f.x = wrap(f.x, -.02, 1.02);
+        c.moveTo(f.x * W + f.r, f.y * H); c.arc(f.x * W, f.y * H, f.r, 0, 7); }
+      c.fill();
+    }
+    // leaves on a windy day, when it isn't raining
+    const blow = Math.max(0, s.wind - .35) / .65 * (1 - Math.min(1, s.rain * 2 + s.snow * 2));
+    if (blow > .02) for (const l of P.leaves){
+      l.x += s.dir * l.v * (28 + 45 * blow) * dt / W; l.y += (12 + Math.sin(t * .8 + l.ph) * 16) * dt / H;
+      if (l.x > 1.04 || l.x < -.04){ l.x = s.dir > 0 ? -.03 : 1.03; l.y = R(0, .8); } if (l.y > 1.04) l.y = -.03;
+      c.save(); c.translate(l.x * W, l.y * H); c.rotate(l.ph + Math.sin(t * .6 + l.ph) * 1.1); c.globalAlpha = .75 * Math.min(1, blow * 2); c.fillStyle = l.c;
+      c.beginPath(); c.moveTo(-l.s, 0); c.quadraticCurveTo(0, -l.s * .75, l.s, 0); c.quadraticCurveTo(0, l.s * .75, -l.s, 0); c.fill(); c.restore();
+    }
+    c.restore();
+  }
+  // Ease one sky towards another, so the weather rolls in over a few seconds
+  function ease(from, to, dt, secs){ const k = 1 - Math.exp(-Math.min(dt, .25) / (secs / 3)); for (const x of KEYS) from[x] += (to[x] - from[x]) * k; from.dir = to.dir; return from; }
+  const same = (a, b) => !!a && !!b && KEYS.every(k => Math.abs(a[k] - b[k]) < .012);
+  return {KEYS, sun, lights, grade, pool, paint, ease, same};
+})();
 /* Animated glowing-forest background, drawn on a canvas. Night: bioluminescent mushrooms by a still stream.
    Day: sunbeams through a green forest. Particles pick up the current section's colour. */
 (function(){
@@ -1456,6 +1599,22 @@ window.LOCAL_APP = true;
 
   /* ---------- Hand-painted scenes (original artwork drawn in code) ---------- */
   let art = null, fairyLights = [];
+
+  /* ---------- Living forest: the sky to show (see skyfx.js); null = switched off ---------- */
+  let sky = null, skyTo = null, skySecs = 8, skyPool = null, lit = null, litOld = null, litFor = null, litAt = 0, glowPic = null, lastT = 0;
+  function relight(){
+    const c = document.createElement("canvas"); c.width = base.width; c.height = base.height;
+    const x = c.getContext("2d"); x.drawImage(base, 0, 0); x.scale(DPR, DPR);
+    if (skyTo.night > .01 && !glowPic) glowPic = SKYFX.lights(base);
+    SKYFX.grade(x, W, H, skyTo, glowPic); litFor = {...skyTo}; return c;
+  }
+  function setSky(s, secs){
+    skySecs = secs || 8;
+    if (!s){ sky = skyTo = lit = litOld = litFor = null; if (still.matches) draw(0); return; }
+    const first = !sky; skyTo = {...s}; if (first || still.matches) sky = {...s};
+    if (!SKYFX.same(litFor, skyTo)){ litOld = first ? null : lit; lit = relight(); litAt = performance.now(); }
+    if (still.matches){ litOld = null; draw(0); }
+  }
   function blob(b, x, y, r, col){ const g = b.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col.replace(/[\d.]+\)$/, "0)")); b.fillStyle = g; b.beginPath(); b.arc(x, y, r, 0, 7); b.fill(); }
   function branch(b, r, x, y, ang, len, w, depth, lights, col){
     const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
@@ -1621,7 +1780,7 @@ window.LOCAL_APP = true;
       ctx.fillStyle = g; ctx.fillRect(o.x - o.r * 2.4, o.y - o.r * 2.4, o.r * 4.8, o.r * 4.8);
     }
     // twinkling star sparkles
-    if (Math.random() < .18 && twinkles.length < 10) twinkles.push({ x: rnd(0, W), y: rnd(0, H * .9), b: t, life: rnd(.7, 1.4), s: rnd(5, 11) });
+    if (!(sky && sky.rain + sky.snow > .15) && Math.random() < .18 && twinkles.length < 10) twinkles.push({ x: rnd(0, W), y: rnd(0, H * .9), b: t, life: rnd(.7, 1.4), s: rnd(5, 11) });
     twinkles = twinkles.filter(k => t - k.b < k.life);
     for (const k of twinkles){
       const p = (t - k.b) / k.life, a = Math.sin(p * Math.PI), s = k.s * (.6 + a * .6);
@@ -1629,12 +1788,13 @@ window.LOCAL_APP = true;
       ctx.beginPath(); ctx.moveTo(k.x, k.y - s); ctx.quadraticCurveTo(k.x, k.y, k.x + s, k.y); ctx.quadraticCurveTo(k.x, k.y, k.x, k.y + s); ctx.quadraticCurveTo(k.x, k.y, k.x - s, k.y); ctx.quadraticCurveTo(k.x, k.y, k.x, k.y - s); ctx.fill();
       glow(ctx, k.x, k.y, s * 2.2, `rgba(255,240,200,${a * .35})`);
     }
-    // glowing butterflies
-    for (const f of flies){
+    // glowing butterflies (they shelter from rain, snow and wind)
+    const fair = sky ? Math.max(0, 1 - sky.rain * 3 - sky.snow * 3 - Math.max(0, sky.wind - .5) * 2) : 1;
+    if (fair > .02) for (const f of flies){
       const x = W * (f.cx + f.ax * Math.sin(t * f.fx * 6.28 * .3 + f.ph)), y = H * (f.cy + f.ay * Math.sin(t * f.fy * 6.28 * .3 + f.ph * 1.7));
       const dx = Math.cos(t * f.fx * 6.28 * .3 + f.ph), flap = .25 + .75 * Math.abs(Math.sin(t * 9 + f.ph)), s = f.s;
-      glow(ctx, x, y, s * 4, `rgba(${f.c[0]},.28)`);
-      ctx.save(); ctx.translate(x, y); ctx.rotate(dx * .35);
+      glow(ctx, x, y, s * 4, `rgba(${f.c[0]},${.28 * fair})`);
+      ctx.save(); ctx.globalAlpha = fair; ctx.translate(x, y); ctx.rotate(dx * .35);
       for (const side of [-1, 1]){
         ctx.save(); ctx.scale(side * flap, 1);
         const wg = ctx.createRadialGradient(s * .5, -s * .3, 0, s * .5, -s * .3, s * 1.2); wg.addColorStop(0, `rgba(${f.c[0]},.95)`); wg.addColorStop(1, `rgba(${f.c[1]},.25)`);
@@ -1659,7 +1819,12 @@ window.LOCAL_APP = true;
   }
   function draw(t){
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.drawImage(base, 0, 0, W, H);
+    const dt = Math.max(0, t - lastT); lastT = t;
+    if (sky){ SKYFX.ease(sky, skyTo, dt, skySecs);
+      const p = litOld ? Math.min(1, (performance.now() - litAt) / (skySecs * 1000)) : 1;   // one light melts into the next
+      ctx.drawImage(p < 1 ? litOld : lit, 0, 0, W, H);
+      if (p < 1){ ctx.globalAlpha = p * p * (3 - 2 * p); ctx.drawImage(lit, 0, 0, W, H); ctx.globalAlpha = 1; } else litOld = null;
+    } else ctx.drawImage(base, 0, 0, W, H);
     // sunbeams or moon haze
     if (!night && !photo && !art){
       ctx.save(); ctx.globalCompositeOperation = "screen";
@@ -1673,7 +1838,7 @@ window.LOCAL_APP = true;
       ctx.restore();
     }
     // light rays drifting slowly over a photo background
-    if ((photo || art) && !still.matches){
+    if ((photo || art) && !still.matches && !sky){
       ctx.save(); ctx.globalCompositeOperation = "screen";
       for (let i = 0; i < 6; i++){
         const sway = Math.sin(t * .13 + i * 1.9) * W * .04, a = .06 + .05 * Math.sin(t * .35 + i * 2.3);
@@ -1711,13 +1876,15 @@ window.LOCAL_APP = true;
       ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * .6, 0, 7); ctx.fill();
     }
     ctx.restore();
+    if (sky && !still.matches) SKYFX.paint(ctx, W, H, t, dt, sky, skyPool);
+    if (sky && window.LP_SCENE && LP_SCENE.onframe) LP_SCENE.onframe(t, dt, sky, still.matches);
   }
   function setup(){
     DPR = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
     cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px";
     night = isNight();
     const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); if (s) secColor = s;
-    buildBase(); makeParts(); draw(0);
+    buildBase(); makeParts(); skyPool = SKYFX.pool(W, H); glowPic = null; litOld = null; if (skyTo) lit = relight(); draw(0);
   }
   function start(){ cancelAnimationFrame(raf); if (!still.matches && !document.hidden) raf = requestAnimationFrame(frame); }
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
@@ -1762,7 +1929,7 @@ window.LOCAL_APP = true;
   }
   setTimeout(() => { let stored = null; try { stored = localStorage.getItem("lp-bgtheme"); } catch(e){}
     if (!stored && window.LP_FILES) LP_FILES.get("bg-photo").then(b => applyBg(b ? "own" : "wood")).catch(() => applyBg("wood")); else applyBg(bgKind); }, 0);
-  window.LP_SCENE = { setPhoto: b => { if (b){ bgKind = "own"; try { localStorage.setItem("lp-bgtheme","own"); } catch(e){} } loadPhoto(b); }, hasPhoto: () => !!photo, setBg: applyBg, bg: () => bgKind, themes: BG, wood: WOOD, thumb: k => WOOD[k] ? "icons/bg/" + (k === "wood" ? "lantern" : k) + "-thumb.jpg" : bgUrl(k, 300, 520), refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
+  window.LP_SCENE = { setSky, setPhoto: b => { if (b){ bgKind = "own"; try { localStorage.setItem("lp-bgtheme","own"); } catch(e){} } loadPhoto(b); }, hasPhoto: () => !!photo, setBg: applyBg, bg: () => bgKind, themes: BG, wood: WOOD, thumb: k => WOOD[k] ? "icons/bg/" + (k === "wood" ? "lantern" : k) + "-thumb.jpg" : bgUrl(k, 300, 520), refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
   setup(); start();
 })();
 </script>
@@ -6262,7 +6429,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261222153735";
+const APP_VERSION = "20261222165408";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -11277,6 +11444,120 @@ function addToMore(){
       a.append(h("button",{type:"button",class:"arr-x","aria-label":"Remove "+label+" from More",title:"Remove from More",onclick:e => { e.preventDefault(); e.stopPropagation(); hideMoreRow(moreRowKey(a), label); }},"✕"));
     });
   };
+}
+
+/* ===== Living forest (22 Dec) =====
+   The forest follows the real sun, moon and weather at El's weather place.
+   The sun and moon are worked out on the device, so day and night work without internet.
+   The weather is the same forecast as the Weather card. Painting: skyfx.js and scene.js. */
+const FO_KEY = "lp-living", foOn = () => lsGet(FO_KEY, "1") === "1";
+const foClamp = v => Math.min(1, Math.max(0, v)), foStep = (a, b, v) => { const x = foClamp((v - a) / (b - a)); return x * x * (3 - 2 * x); };
+const foPlace = () => (items.get("settings") || {}).wxLoc || {lat:-26.2, lon:28.05, name:"Johannesburg"};
+// Height of the sun above the horizon, in degrees
+function foSunAlt(ms, la, lo){
+  const p = mnPos(ms), e = (23.4393 - .013 * p.T) * mnRad, l = p.sun * mnRad;
+  const ra = Math.atan2(Math.sin(l) * Math.cos(e), Math.cos(l)), dec = Math.asin(Math.sin(e) * Math.sin(l));
+  const H = (280.46062 + 360.98564737 * (ms / 86400000 + 2440587.5 - 2451545) + lo) * mnRad - ra;
+  return Math.asin(Math.sin(la * mnRad) * Math.sin(dec) + Math.cos(la * mnRad) * Math.cos(dec) * Math.cos(H)) / mnRad;
+}
+const FO_RAIN = {51:.2,53:.3,55:.4,61:.35,63:.6,65:1,66:.4,67:.7,80:.4,81:.6,82:1,95:.8,96:.9,99:1}, FO_SNOW = {71:.4,73:.7,75:1}, FO_CLOUD = {0:0,1:.12,2:.35,3:.8,45:.7,48:.7};
+// The weather now. An old forecast still knows what this hour should be like.
+function foWeather(){
+  const d = wxFresh(); if (!d) return null;
+  if (Date.now() - d.t < 90 * 60000) return {code:d.cur.weather_code, wind:d.cur.wind_speed_10m || 0, from:d.cur.wind_direction_10m};
+  const H = d.hourly, i = H && H.time ? H.time.findIndex(t => t.slice(0, 13) === wxNow(d).slice(0, 13)) : -1;
+  return i < 0 || H.weather_code[i] == null ? null : {code:H.weather_code[i], wind:0, from:null};
+}
+function foSky(){
+  const p = foPlace(), now = Date.now(), alt = foSunAlt(now, p.lat, p.lon), up = foSunAlt(now + 600000, p.lat, p.lon) > alt, w = foWeather();
+  const night = foStep(-4, -11, alt), gold = foStep(-7, -1, alt) * foStep(13, 4, alt), code = w ? w.code : 0;
+  const rain = FO_RAIN[code] || 0, snow = FO_SNOW[code] || 0;
+  return {day:foStep(-3, 9, alt) * (1 - gold * .5), gold, morning:up ? 1 : 0, night, cloud:FO_CLOUD[code] == null ? .9 : FO_CLOUD[code], rain, snow, fog:code === 45 || code === 48 ? 1 : 0,
+    wind:foClamp((w ? w.wind : 0) / 45), dir:w && w.from != null && w.from < 180 ? -1 : 1,
+    moon:mnAlt(now, p.lat, p.lon) > 0 ? (1 - Math.cos(mnAge(now) * mnRad)) / 2 : 0};
+}
+function foWords(){
+  const s = foSky(), w = foWeather();
+  const when = s.night > .6 ? "night" : s.gold > .5 ? (s.morning ? "sunrise" : "sunset") : s.night > .05 ? (s.morning ? "dawn" : "dusk") : "daytime";
+  return wxCap(when) + (w ? ", " + wxLabel(w.code).toLowerCase() : "");
+}
+
+/* A look at another sky for a minute */
+const FO_BASE = {day:0, gold:0, morning:0, night:0, cloud:0, rain:0, snow:0, fog:0, wind:.1, dir:1, moon:0};
+const FO_SHOW = [["Sunrise",{gold:1, morning:1, day:.3}],["Sunny",{day:1}],["Sunset",{gold:1, day:.3}],["Night",{night:1, moon:1}],["Rain",{day:1, cloud:.9, rain:.7, wind:.3}],["Mist",{day:1, cloud:.7, fog:1}],["Windy",{day:1, cloud:.2, wind:.9}],["Snow",{day:1, cloud:.8, snow:.8}]];
+let foShow = null, foShowT = 0;
+function foPreview(name){
+  clearTimeout(foShowT); foShow = name;
+  if (name) foShowT = setTimeout(() => { foPreview(null); }, 60000);
+  forestTick(true);
+  document.querySelectorAll(".fo-show button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === (foShow || "Now"))));
+}
+
+let foNow = null;   // the sky being shown, or null when switched off
+function forestTick(quick){
+  const pick = foShow && FO_SHOW.find(x => x[0] === foShow);
+  foNow = !foOn() ? null : pick ? {...FO_BASE, ...pick[1]} : foSky();
+  if (window.LP_SCENE) LP_SCENE.setSky(foNow, quick ? 2.5 : 8);
+  forestHead();
+}
+
+/* The picture at the top of each page gets the same light and weather */
+let foHead = null;
+function forestHead(){
+  const sc = document.querySelector("section.view .v-scene.art-head"), r = document.documentElement;
+  r.classList.toggle("sky-live", !!foNow);
+  if (!foNow || !sc){ if (foHead){ foHead.fx.remove(); foHead.tint.remove(); foHead = null; } return; }
+  const s = foNow, S = SKYFX.sun(s), grey = Math.max(s.cloud * .5, s.rain * .6, s.fog * .5, s.snow * .5);
+  r.style.setProperty("--sky-pic", `brightness(${(1 + .2 * s.day + .1 * S + .12 * s.gold - .12 * s.night - .1 * grey).toFixed(2)}) saturate(${(1 + .08 * S - .4 * grey).toFixed(2)})`);
+  if (!foHead || foHead.sc !== sc || !foHead.fx.isConnected){
+    if (foHead){ foHead.fx.remove(); foHead.tint.remove(); }
+    const tint = h("div",{class:"sky-tint","aria-hidden":"true"}, h("i",{class:"day"}), h("i",{class:"am"}), h("i",{class:"pm"}), h("i",{class:"night"}), h("i",{class:"grey"}));
+    foHead = {sc, tint, fx:h("canvas",{class:"sky-fx","aria-hidden":"true"}), pool:null, w:0, hh:0};
+    sc.append(tint, foHead.fx);
+  }
+  const set = (k, v) => { foHead.tint.querySelector("." + k).style.opacity = v.toFixed(3); };
+  set("day", S); set("am", s.gold * s.morning * (1 - s.cloud * .5)); set("pm", s.gold * (1 - s.morning) * (1 - s.cloud * .5)); set("night", s.night); set("grey", grey);
+}
+if (window.LP_SCENE) LP_SCENE.onframe = (t, dt, sky, still) => {
+  if (!foHead || !sky || !foHead.fx.isConnected) return;
+  const b = foHead.sc.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight || !b.width) return;
+  const cv = foHead.fx, D = Math.min(1.5, devicePixelRatio || 1), w = Math.round(b.width), hh = Math.round(b.height);
+  if (w !== foHead.w || hh !== foHead.hh){ foHead.w = w; foHead.hh = hh; cv.width = w * D; cv.height = hh * D; foHead.pool = SKYFX.pool(w, hh); }
+  const c = cv.getContext("2d"); c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, w, hh);
+  if (!still) SKYFX.paint(c, w, hh, t, dt, sky, foHead.pool);
+};
+
+{
+  const _renderForest = render;
+  render = function(){ _renderForest(); forestTick(); };
+  const _enhanceForest = enhanceView;
+  enhanceView = function(root){ _enhanceForest(root); forestHead(); };
+  const _loadWeatherForest = loadWeather;
+  loadWeather = async function(force){ const was = wxState.data; await _loadWeatherForest(force); if (wxState.data !== was) forestTick(); };
+}
+// The sun moves on, and the forecast is fetched again when it is half an hour old
+const foMinute = () => { if (document.hidden) return; if (foOn() && !ARRMODE && !$("#dlg").open) loadWeather(false); forestTick(); };
+setInterval(foMinute, 60000);
+document.addEventListener("visibilitychange", foMinute);
+
+/* Settings card */
+{
+  const g = SET_GROUPS.find(([, names]) => names.includes("Background")); if (g) g[1].push("Living forest");
+  const _viewSettingsForest = viewSettings;
+  viewSettings = function(){
+    const out = _viewSettingsForest(); if (!Array.isArray(out)) return out;
+    const has = (items.get("settings") || {}).wxLoc, on = foOn();
+    out.splice(1, 0, h("div",{class:"card"}, h("h2",null,"Living forest"),
+      h("div",{class:"small muted"},"The forest follows your real sunrise, sunset and weather. It is always soft and slow, with no lightning or flashing."),
+      h("div",{class:"filters"}, [["1","On"],["0","Off"]].map(([k, l]) => h("button",{type:"button","aria-pressed":String((on ? "1" : "0") === k),onclick:()=>{ lsSet(FO_KEY, k); foPreview(null); render(); }}, l))),
+      on ? h("div",{class:"small"}, "Right now: " + foWords() + (has ? " (" + (has.name || "your place") + ")." : ".")) : null,
+      on && !has ? h("div",{class:"small muted"},"Add your town so it can follow the weather too. Until then it uses Johannesburg's sunrise and sunset.") : null,
+      on && !has ? h("div",null, h("button",{type:"button",class:"btn small",onclick:setWeatherPlace},"Add my town")) : null,
+      on ? h("div",null, h("div",{class:"small muted",style:"margin-bottom:6px"},"See another sky for a minute:"),
+        h("div",{class:"filters fo-show"}, [["Now"]].concat(FO_SHOW).map(([k]) => h("button",{type:"button","data-k":k,"aria-pressed":String(k === (foShow || "Now")),onclick:()=>foPreview(k === "Now" ? null : k)}, k)))) : null));
+    return out;
+  };
+  VIEWS.settings = viewSettings;
 }
 
 /* ---------- boot ---------- */
