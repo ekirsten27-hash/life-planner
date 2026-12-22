@@ -9,3 +9,7 @@
 .go-edit{display:flex;justify-content:center;margin:-2px 0 6px}
 html.arranging .go-edit{display:none}
 .go-row > a.go.arr-on{cursor:grab;touch-action:none}
+.more-group.more-empty{display:none}
+html.arranging .more-group.more-empty{display:block}
+html.arranging .more-group.more-empty .list{min-height:56px;border:1px dashed rgba(255,255,255,.25);border-radius:14px}
+html.arranging .more-group a.more-row{touch-action:none}
