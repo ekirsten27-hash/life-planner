@@ -366,7 +366,7 @@ function uxAfterRender(){
   const back = $("#back-btn");
   if (back && v !== "today") back.hidden = UX(2) && barOrder().includes(v);
   // 3: move button only on Today
-  const arr = $("#arr-btn"); if (arr) arr.classList.toggle("ux-hide", UX(3) && v !== "today" && !ARRMODE);
+  const arr = $("#arr-btn"); if (arr) arr.classList.remove("ux-hide"); // 22 Dec: ✥ on every page
   // 23: names on icons
   if (hdr) hdr.querySelectorAll("button[aria-label]").forEach(b => { if (!b.title) b.title = b.getAttribute("aria-label"); });
   // 20: page Add lives in the round +

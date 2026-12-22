@@ -161,7 +161,7 @@ function setArrange(on){
   let bar = $("#arr-bar");
   if (on && !bar){
     bar = h("div",{id:"arr-bar",role:"status"}, h("span",null,"Drag anything to move it"),
-      h("button",{type:"button",class:"btn ghost small",onclick:()=>{ const v = current(); Object.keys(localStorage).filter(k => k.startsWith("lp-ord:" + v)).forEach(k => localStorage.removeItem(k)); render(); toast("Back to the normal order."); }},"Reset"),
+      h("button",{type:"button",class:"btn ghost small",onclick:()=>{ const v = current(); Object.keys(localStorage).filter(k => k.startsWith("lp-ord:" + v)).forEach(k => localStorage.removeItem(k)); if (v === "more") localStorage.removeItem("lp-more-layout"); render(); toast("Back to the normal order."); }},"Reset"),
       h("button",{type:"button",class:"btn primary small",onclick:()=>setArrange(false)},"Done"));
     document.body.append(bar);
   }
@@ -189,6 +189,11 @@ function setArrange(on){
     drag.el.style.pointerEvents = "none";
     const under = document.elementFromPoint(e.clientX, e.clientY); drag.el.style.pointerEvents = "";
     let t = under && under.closest(".arr-on"); while (t && t.parentElement !== drag.box) t = t.parentElement && t.parentElement.closest(".arr-on");
+    if (!t && typeof moreDropTarget === "function"){
+      const m = moreDropTarget(drag, e.clientX, e.clientY);
+      if (m){ if (m.row){ const rr = m.row.getBoundingClientRect(); e.clientY < rr.top + rr.height / 2 ? m.row.before(drag.el) : m.row.after(drag.el); } else m.list.append(drag.el); drag.box = m.list; }
+      return;
+    }
     if (!t || t === drag.el) return;
     const r = t.getBoundingClientRect(), dr = drag.el.getBoundingClientRect();
     const sameRow = Math.abs(r.top - dr.top) < r.height / 2;
