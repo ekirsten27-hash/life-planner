@@ -1380,17 +1380,9 @@ html.hold-moving, html.hold-moving *{user-select:none;-webkit-user-select:none}
 html.sky-live .v-scene.art-head .art-img{filter:var(--sky-pic);transition:filter 5s ease}
 .fo-show{flex-wrap:wrap!important;overflow:visible!important;-webkit-mask:none!important;mask:none!important}
 /* Hidden creatures and their book (22 Dec): slow, no flashing */
-.critter-win{position:absolute;z-index:5;overflow:hidden;pointer-events:none}
-.critter-win.fixed{position:fixed}
-.critter{all:unset;display:block;width:100%;height:100%;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;transform:translateY(102%);transition:transform 2s cubic-bezier(.5,0,.6,1)}
-.critter img{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
-.critter-win.up .critter{transform:translateY(5%);transition:transform 2.8s cubic-bezier(.22,.7,.25,1)}
-.critter:focus-visible{outline:2px solid var(--sec);outline-offset:-3px;border-radius:14px}
-.critter-win.fade{opacity:0;transition:opacity .6s}
-.critter-win.fade .critter{transform:translateY(5%)}
-.critter-win.still{opacity:0;transition:opacity 1.6s}
-.critter-win.still.up{opacity:1}
-.critter-win.still .critter{transform:translateY(5%)!important;transition:none!important}
+.critter-win{position:absolute;z-index:5;width:0;height:0;pointer-events:none}
+.lil-box{position:absolute;overflow:hidden}
+.lil-box img{position:absolute;left:0;bottom:0;max-width:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
 @media print{.critter-win{display:none}}
 .critter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;margin-top:12px}
 @media(min-width:620px){.critter-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -6508,7 +6500,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261222194154";
+const APP_VERSION = "20261222194749";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -11794,9 +11786,9 @@ document.addEventListener("visibilitychange", foMinute);
 }
 
 /* ===== Hidden creatures (22 Dec) =====
-   Now and then a woodland animal peeks out from behind a card. Tap it and it joins the
+   Now and then a small woodland animal pops up behind a tile and hops into it. Tap it and it joins the
    Creature book (#critters). Everything moves slowly and nothing flashes. The animals are
-   cut from the app's own header pictures: icons/critters/<key>.webp (peeking) and
+   cut from the app's own header pictures: icons/critters/<key>-small.webp (visiting), <key>.webp (shadow in the book) and
    <key>-pic.jpg (in the book). Finds are saved as kind "critter", id critter-<key>. */
 ICON.critters = '<path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/>';
 // when: "" any time, "day" early risers (5:00 to 11:00), "night" after dark (17:00 to 5:00)
@@ -11816,65 +11808,94 @@ const CRITTERS = [
   {k:"marten", name:"Maple", what:"pine marten", when:"night", say:"Every pine marten has its own pattern on its creamy bib."}
 ];
 const CR_HINT = {"":"Could pop up any time", day:"An early riser", night:"Comes out after dark"};
-const CR_STAY = 15000, CR_GAP = 10 * 60000;   // how long one stays, and the shortest wait between two
+const CR_FLAT = ["bunny","squirrel","marten","raccoon","fawn"];   // drawn without feet, so these rise inside the tile and never hop
 const crOn = () => lsGet("lp-critters", "1") === "1";
 const crGet = c => items.get("critter-" + c.k);
 const crFound = () => CRITTERS.filter(crGet);
-const crState = () => { try { return JSON.parse(lsGet("lp-critter-seen", "null")) || {}; } catch(e){ return {}; } };
 const crStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const crPic = (c, ext) => "icons/critters/" + c.k + (ext || ".webp");
-let crNow = null, crTimer = null;
+let crNow = null, crTimer = null, crLast = "";
 
 function crPick(){
-  const hr = new Date().getHours(), last = crState().last, awake = c => !c.when || (c.when === "day" ? hr >= 5 && hr < 11 : hr >= 17 || hr < 5);
-  const bag = CRITTERS.filter(c => awake(c) && c.k !== last).flatMap(c => crGet(c) ? [c] : [c, c, c, c]);   // new faces come more often
+  const hr = new Date().getHours(), awake = c => !c.when || (c.when === "day" ? hr >= 5 && hr < 11 : hr >= 17 || hr < 5);
+  const bag = CRITTERS.filter(c => awake(c) && c.k !== crLast).flatMap(c => crGet(c) ? [c] : [c, c, c, c]);   // new faces come more often
   return bag[Math.floor(Math.random() * bag.length)];
 }
 // Never while something needs the attention, and never on the medical pages
 function crQuiet(){
   const a = document.activeElement, v = current();
   return !crOn() || !loaded || document.hidden || crNow || ARRMODE || ["critters","medical","seizures","emergency","passwords","inbox"].includes(v)
-    || document.querySelector("dialog[open],.ep-voice,.toast,.focus-live,[data-wonder]") || (a && a.matches("input,textarea,select"));
+    || document.querySelector("html.hold-moving,dialog[open],.ep-voice,.toast,.focus-live,[data-wonder]") || (a && a.matches("input,textarea,select"));
 }
-/* A free spot: behind the top edge of a card, where the animal covers no buttons and, if possible, no words.
-   Otherwise behind the bottom bar (phone) or the bottom of the window (computer). */
+/* One visit: a small animal pops up behind a tile, hops down into it, sits a while and sinks away.
+   It only lands where it covers no words, icons or buttons. Taps and drags go through to the tile,
+   except a tap right on the animal. */
+const crBox = el => { const r = el.getBoundingClientRect(); return {l:r.left, r:r.right, t:r.top, b:r.bottom}; };
+const crHits = (list, l, t, w, ht) => list.some(q => q.l < l + w && q.r > l && q.t < t + ht && q.b > t);
 function crSpot(w, ht){
-  const H = innerHeight, W = document.documentElement.clientWidth, nav = $("nav.tabs").getBoundingClientRect(), low = nav.top > H / 2 ? nav.top : H, spots = [], words = [];
-  const walk = document.createTreeWalker($("section.view"), NodeFilter.SHOW_TEXT), rg = document.createRange();
-  while (walk.nextNode()) if (walk.currentNode.data.trim()){ rg.selectNodeContents(walk.currentNode); for (const q of rg.getClientRects()) if (q.bottom > 0 && q.top < H) words.push(q); }
-  const onWords = (x, y) => words.some(q => q.left < x + w && q.right > x && q.top < y && q.bottom > y - ht * .85);
-  const busy = (x, y) => { for (let i = 0; i <= 4; i++) for (let j = 0; j <= 3; j++){ const el = document.elementFromPoint(x + w * i / 4, y - ht * (j + .1) / 3.2); if (!el || el.closest("a,button,input,select,label,[role=button],nav,.fab,.toast")) return true; } return false; };
-  document.querySelectorAll("section.view .card").forEach(card => {
-    if (card.parentElement.closest(".card")) return;
-    const r = card.getBoundingClientRect(); if (r.width < w + 60 || r.top < ht + 90 || r.top > low - 70) return;
-    for (const f of [.1, .36, .62, .88]){ const x = r.left + 18 + (r.width - 36 - w) * f; if (!busy(x, r.top)) spots.push({x, y:r.top, card, words:onWords(x, r.top)}); }
-  });
-  for (const f of [.14, .3, .46, .62, .78]){ const x = (W - w) * f; if (!busy(x, low - 2)) spots.push({x, y:low, card:null, words:onWords(x, low)}); }
-  const clear = spots.filter(s => !s.words), from = clear.length ? clear : spots;   // cover words only when there is no other place
+  const view = $("section.view"), H = innerHeight, nav = crBox($("nav.tabs")), low = nav.t > H / 2 ? nav.t : H, high = nav.t > H / 2 ? 0 : nav.b, words = [];
+  if (!view) return null;
+  const walk = document.createTreeWalker(view, NodeFilter.SHOW_TEXT), rg = document.createRange();
+  while (walk.nextNode()) if (walk.currentNode.data.trim()){ rg.selectNodeContents(walk.currentNode); for (const q of rg.getClientRects()) if (q.bottom > 0 && q.top < H) words.push({l:q.left - 2, r:q.right + 2, t:q.top + 3, b:q.bottom - 3}); }
+  const solid = [...view.querySelectorAll(".ico,button,input,select,textarea,img,canvas,video"), ...document.querySelectorAll(".fab,.saved-chip.on")].map(crBox).filter(q => q.r > q.l && q.b > 0 && q.t < H), block = words.concat(solid), spots = [];
+  const tiles = [...view.querySelectorAll(".go-row > a.go")], cards = [...view.querySelectorAll(".card")].filter(c => !c.parentElement.closest(".card"));
+  for (const host of tiles.concat(cards)){
+    const r = crBox(host), wide = r.r - r.l; if (wide < w * 2 + 12 || r.b - r.t < ht + 8 || r.t < high + ht + 6 || r.b > low - 4) continue;
+    for (const side of [0, 1]){
+      const x = side ? r.r - w - 4 : r.l + 4; if (crHits(block, x, r.b - ht, w, ht)) continue;
+      const step = Math.min(wide - w - 8, w * 1.5) * (side ? -1 : 1), up = x + step;
+      spots.push({host, x, up, top:r.t, bottom:r.b - 1, tile:tiles.includes(host), clear:!crHits(block, up, r.t - ht, w, ht) && !crHits(solid, Math.min(x, up), r.t - 12, Math.abs(step) + w, 14)});
+    }
+  }
+  // the Home tiles first, and a place where even the peek covers nothing if there is one
+  const own = spots.filter(s => s.tile), pool = own.length ? own : spots, clear = pool.filter(s => s.clear), from = clear.length ? clear : pool;
   return from.length ? from[Math.floor(Math.random() * from.length)] : null;
 }
 async function crShow(c){
-  const img = h("img",{src:crPic(c), alt:"", draggable:"false"});
+  const img = h("img",{src:crPic(c, "-small.webp"), alt:"", draggable:"false"});
   try { await img.decode(); } catch(e){ return false; }   // not on this device yet (offline)
   if (crQuiet()) return false;
-  const base = innerWidth >= 820 ? 132 : 104, ratio = img.naturalWidth / img.naturalHeight, w = Math.round(Math.min(base * 1.25, base * Math.sqrt(ratio))), ht = Math.round(w / ratio);
-  const s = crSpot(w, ht); if (!s) return false;
-  const win = h("div",{class:"critter-win" + (s.card ? "" : " fixed") + (crStill() ? " still" : ""), style:"width:" + w + "px;height:" + ht + "px;left:" + Math.round(s.x + (s.card ? scrollX : 0)) + "px;top:" + Math.round(s.y - ht + (s.card ? scrollY : 0)) + "px"},
-    h("button",{type:"button",class:"critter","aria-label":"A " + c.what + " is peeking out. Tap to say hello.",onclick:()=>crCatch(c)}, img));
+  const size = innerWidth >= 820 ? 46 : 37, ratio = img.naturalWidth / img.naturalHeight, fit = k => [Math.round(size * k * Math.sqrt(ratio)), Math.round(size * k / Math.sqrt(ratio))];
+  // a little smaller when the free corners are tight
+  let w, ht, s = null; for (const k of [1, .88, .78]){ [w, ht] = fit(k); if (s = crSpot(w, ht)) break; }
+  if (!s) return false;
+  const deep = Math.round(s.bottom - s.top), still = crStill(), put2 = (x, y) => h("div",{class:"lil-box",style:"left:" + Math.round(x - s.up) + "px;top:" + (y - ht - 4) + "px;width:" + w + "px;height:" + (ht + 4) + "px"});
+  const behind = put2(s.up, 0), inside = put2(s.x, deep), win = h("div",{class:"critter-win lil","aria-hidden":"true",style:"left:" + Math.round(s.up + scrollX) + "px;top:" + Math.round(s.top + scrollY) + "px"}, behind, inside);
+  img.style.width = w + "px"; img.style.height = ht + "px";
+  const me = crNow = {c, win, img, card:s.host, y:s.top + scrollY, at:Date.now()}; crLast = c.k;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const move = (frames, ms, ease) => { const a = img.animate(frames, {duration:ms, easing:ease || "cubic-bezier(.4,0,.3,1)", fill:"forwards"}); return a.finished.catch(() => {}); };
+  const y = n => ({transform:"translateY(" + n + "%)"}), DOWN = 112;
+  me.sink = () => me.landed && !still ? move([y(0), y(DOWN)], 1800) : win.animate([{opacity:1}, {opacity:0}], {duration:700, fill:"forwards"}).finished.catch(() => {});
+  (still ? inside : behind).append(img); if (!still) img.style.transform = "translateY(" + DOWN + "%)";
   document.body.append(win);
-  const me = crNow = {c, win, card:s.card, y:s.card ? s.card.getBoundingClientRect().top + scrollY : 0, at:Date.now()};
-  win.offsetWidth; win.classList.add("up");
-  lsSet("lp-critter-seen", JSON.stringify({at:Date.now(), day:todayStr(), last:c.k}));
-  me.watch = setInterval(() => {   // slip away if the page changes underneath, or when it is time
-    if (Date.now() - me.at > CR_STAY || (me.card && (!me.card.isConnected || Math.abs(me.card.getBoundingClientRect().top + scrollY - me.y) > 3))) crHide();
-  }, 250);
+  me.watch = setInterval(() => {   // slip away if the page changes underneath or a tile is being moved
+    if (ARRMODE || document.documentElement.classList.contains("hold-moving") || !s.host.isConnected || Math.abs(s.host.getBoundingClientRect().top + scrollY - me.y) > 3) crHide(true);
+  }, 200);
+  (async () => {
+    const off = () => me.gone;
+    if (still) await win.animate([{opacity:0}, {opacity:1}], {duration:1400}).finished.catch(() => {});
+    else {
+      await move([y(DOWN), y(38)], 1700); await wait(1300); if (off()) return;   // two eyes first
+      if (CR_FLAT.includes(c.k)){
+        await move([y(38), y(DOWN)], 1100); if (off()) return;
+        inside.append(img); await wait(350); await move([y(DOWN), y(0)], 1700);
+      } else {
+        await move([y(38), y(0)], 1000); await wait(600); if (off()) return;
+        behind.style.overflow = "visible";
+        const dx = Math.round(s.x) - Math.round(s.up), frames = Array.from({length:21}, (_, i) => { const q = i / 20, lift = 13; return {transform:"translate(" + (dx * q).toFixed(1) + "px," + (deep * q * q - lift * 4 * q * (1 - q)).toFixed(1) + "px)"}; });
+        await move(frames, 1300, "cubic-bezier(.45,.05,.55,.95)"); if (off()) return;
+        inside.append(img); img.getAnimations().forEach(a => a.cancel()); img.style.transform = "";
+      }
+    }
+    if (off()) return; me.landed = true; await wait(12000); if (!off()) crHide();
+  })();
   return true;
 }
-function crHide(){
+async function crHide(lost){
   const me = crNow; if (!me || me.gone) return; me.gone = true; clearInterval(me.watch);
-  const lost = me.card && !me.card.isConnected; me.win.classList.add(lost ? "fade" : "down"); me.win.classList.remove("up");
-  setTimeout(() => { me.win.remove(); if (crNow === me) crNow = null; }, lost ? 700 : 2100);
-  if (lost && !me.hit && !document.hidden && Date.now() - me.at < 8000) crTry(true);   // the page redrew before the user could see, so come back soon
+  if (lost === true) me.landed = false;
+  await me.sink(); me.win.remove(); if (crNow === me) crNow = null;
 }
 async function crCatch(c){
   const me = crNow; if (!me || me.gone || me.hit) return; me.hit = true; buzz(12);
@@ -11885,24 +11906,25 @@ async function crCatch(c){
   if (old) toast(c.name + " the " + c.what + " came to say hello again.");
   else setTimeout(() => { if (!$("#dlg").open) crOpen(c, true); }, 500);
 }
-function crTry(sure){
+addEventListener("click", e => {
+  const me = crNow; if (!me || me.gone || ARRMODE || !e.isTrusted || !e.clientX) return;
+  const r = crBox(me.img), box = crBox(me.img.parentElement), pad = 5, clip = me.img.parentElement.style.overflow !== "visible", b = clip ? Math.min(r.b, box.b) : r.b;
+  if (r.t >= b || e.clientX < r.l - pad || e.clientX > r.r + pad || e.clientY < r.t - pad || e.clientY > b + 1) return;
+  e.preventDefault(); e.stopImmediatePropagation(); crCatch(me.c);
+}, true);
+// Home has company more often than the other pages
+function crNext(soon, again){
   clearTimeout(crTimer);
-  const s = crState(), first = s.day !== todayStr(), wait = CR_GAP - (Date.now() - (s.at || 0));
-  // one for certain each day, then sometimes
-  const go = async () => {
+  const home = current() === "today", ms = again ? 2500 : soon ? 4000 + Math.random() * 3000 : home ? 22000 + Math.random() * 20000 : 45000 + Math.random() * 45000;
+  crTimer = setTimeout(async () => {
     if (!crOn()) return;
-    if (crQuiet()){ crTimer = setTimeout(go, 15000); return; }
-    const c = crPick(); if (!c || !await crShow(c)){ crTimer = setTimeout(go, 20000); return; }
-    crLater();
-  };
-  if (first || sure) crTimer = setTimeout(go, 6000 + Math.random() * 6000);
-  else if (Math.random() < .5) crTimer = setTimeout(go, Math.max(wait, 9000 + Math.random() * 15000));
-  else crLater();
+    const c = crQuiet() ? null : crPick(), ok = c && await crShow(c);
+    if (ok) crNext(); else if (!document.hidden) crNext(true, true);
+  }, ms);
 }
-const crLater = () => { clearTimeout(crTimer); crTimer = setTimeout(() => crTry(), CR_GAP + Math.random() * CR_GAP); };
-document.addEventListener("visibilitychange", () => { if (document.hidden){ clearTimeout(crTimer); crHide(); } else crTry(); });
-addEventListener("hashchange", crHide);
-crTry();
+document.addEventListener("visibilitychange", () => { if (document.hidden){ clearTimeout(crTimer); crHide(true); } else crNext(true); });
+addEventListener("hashchange", () => { crHide(true); crNext(current() === "today"); });
+crNext(true);
 
 /* ---------- The little book ---------- */
 // closing a dialog steps back in the history first, so wait for that before opening the page
@@ -11921,14 +11943,14 @@ function crOpen(c, isNew){
 }
 function crSwitch(){
   return h("label",{class:"item",style:"border:0;padding:0"},
-    h("input",{type:"checkbox",class:"check",checked:crOn(),onchange:e=>{ lsSet("lp-critters", e.target.checked ? "1" : "0"); if (e.target.checked) crTry(true); else { clearTimeout(crTimer); crHide(); } }}),
-    h("div",{class:"grow"}, h("div",{class:"t"},"Let creatures visit"), h("div",{class:"small muted"},"They peek out slowly now and then. Never on Medical.")));
+    h("input",{type:"checkbox",class:"check",checked:crOn(),onchange:e=>{ lsSet("lp-critters", e.target.checked ? "1" : "0"); if (e.target.checked) crNext(true); else { clearTimeout(crTimer); crHide(); } }}),
+    h("div",{class:"grow"}, h("div",{class:"t"},"Let creatures visit"), h("div",{class:"small muted"},"Small animals pop up and hop into your tiles. Never on Medical.")));
 }
 function viewCritters(){
   const n = crFound().length;
   return [
     h("div",{class:"card c-critters"}, h("h2",null, n === CRITTERS.length ? "Everyone is here" : n ? n + " of " + CRITTERS.length + " found" : "Who lives in your forest?"),
-      h("div",{class:"muted"}, n === CRITTERS.length ? "Your book is full. They'll still come and say hello." : "Watch for someone peeking out while you use the app. Tap them before they slip away."),
+      h("div",{class:"muted"}, n === CRITTERS.length ? "Your book is full. They'll still come and say hello." : "Watch for someone small popping up behind a tile. Tap them before they slip away."),
       h("div",{class:"critter-grid"}, CRITTERS.map(c => crGet(c)
         ? h("button",{type:"button",class:"critter-tile",onclick:()=>crOpen(c)}, h("span",{class:"critter-face"}, h("img",{src:crPic(c, "-pic.jpg"), alt:"", loading:"lazy", decoding:"async"})), h("b",null, c.name), h("span",{class:"small muted"}, c.what))
         : h("div",{class:"critter-tile"}, h("span",{class:"critter-face hid"}, h("img",{src:crPic(c), alt:"", loading:"lazy", decoding:"async"})), h("b",{"aria-label":"Not found yet"},"?"), h("span",{class:"small muted"}, CR_HINT[c.when]))))),
