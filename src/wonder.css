@@ -1,0 +1,27 @@
+/* Zubi's trot, fairy dust, daily leaf, wishing star, forest depth (22 Dec) */
+/* "Stop all movement": one switch for everything that moves */
+html.lp-still,html.lp-still *,html.lp-still *::before,html.lp-still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.wonder{position:fixed;pointer-events:none;-webkit-tap-highlight-color:transparent}
+.trot{left:0;z-index:29;will-change:transform}
+.trot-dog{background:url(icons/art/zubi-trot.webp) 0 0/400% 400% no-repeat;width:100%;aspect-ratio:440/348;position:relative}
+.trot::before{content:"";position:absolute;left:14%;right:14%;bottom:-3%;height:12%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent)}
+.dust{inset:0;z-index:58;width:100%;height:100%}
+.leaf-pic{display:block;background:url(icons/art/leaves.webp) calc(var(--n)*25%) 0/500% 100% no-repeat;aspect-ratio:1}
+.day-leaf{left:max(8px,env(safe-area-inset-left,0px));z-index:28;width:72px;height:72px;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer}
+.day-leaf .leaf-pic{width:60px;margin:6px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.5)) drop-shadow(0 0 9px rgba(255,214,130,.45));transform:rotate(-58deg)}
+.day-leaf.fall{animation:leaf-down 11s cubic-bezier(.3,.3,.45,1) both}
+.day-leaf.fall .leaf-pic{animation:leaf-sway 11s ease-in-out both}
+@keyframes leaf-down{from{transform:translateY(calc(-100vh - 20px));opacity:0}8%{opacity:1}to{transform:none;opacity:1}}
+@keyframes leaf-sway{0%{transform:translateX(22vw) rotate(20deg)}22%{transform:translateX(9vw) rotate(-26deg)}44%{transform:translateX(20vw) rotate(8deg)}66%{transform:translateX(5vw) rotate(-44deg)}84%{transform:translateX(9vw) rotate(-30deg)}100%{transform:rotate(-58deg)}}
+.leaf-card{display:grid;justify-items:center;text-align:center;gap:14px;padding:6px 4px}
+.leaf-card .leaf-pic{width:128px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
+.leaf-say{font-family:var(--display);font-size:1.6rem;font-weight:600;line-height:1.25;max-width:20ch;text-wrap:balance}
+.wish-star{left:0;top:0;z-index:28;width:104px;height:104px;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;will-change:transform,opacity;opacity:0}
+.wish-star::before{content:"";position:absolute;right:50%;top:50%;width:150px;height:10px;margin-top:-5px;transform-origin:100% 50%;transform:rotate(var(--tail,14deg));background:linear-gradient(90deg,transparent,rgba(255,226,160,.22) 45%,rgba(255,244,214,.85));clip-path:polygon(0 50%,100% 0,100% 100%);filter:blur(1.5px)}
+.wish-star i{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,240,200,.75),rgba(255,214,130,.26) 24%,transparent 62%)}
+.star-shape{display:block;background:radial-gradient(circle at 42% 36%,#fffdf2,#ffe9ae 45%,#f0b95a);clip-path:polygon(50% 0,62% 34%,98% 36%,70% 58%,80% 94%,50% 73%,20% 94%,30% 58%,2% 36%,38% 34%)}
+.wish-star .star-shape{position:absolute;inset:36px}
+.dream.wish::after{content:"";position:absolute;right:10px;top:10px;width:24px;height:24px;background:radial-gradient(circle at 42% 36%,#fffdf2,#ffe9ae 45%,#f0b95a);clip-path:polygon(50% 0,62% 34%,98% 36%,70% 58%,80% 94%,50% 73%,20% 94%,30% 58%,2% 36%,38% 34%)}
+.wish-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.wish-btn .star-shape{width:20px;height:20px}
+.wonder-row{align-items:center;gap:10px}
