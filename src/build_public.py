@@ -91,6 +91,12 @@ sub(r'\bLienke\b', 'your little one', 0)
 sub(r'lienke', 'kiddo')
 
 # ---------- the pet ----------
+rep('"+ Add a dog"', '"+ Add a pet"', 1)
+rep('"Add a dog"', '"Add a pet"', 1)
+rep('"Remove this dog"', '"Remove this pet"', 1)
+rep('? "Dogs" :', '? "Pets" :', 1)
+rep('"New dog"', '"New pet"', 1)
+rep('"the dogs"', '"your pets"')
 sub(r'\|\|\s*"Zubi"', '|| PETN()')
 sub(r'zubi:"Zubi"', 'mypet:"Pet"', 0)
 sub(r'"Zubi"', '"Pets"', 0)

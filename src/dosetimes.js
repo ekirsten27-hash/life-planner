@@ -24,7 +24,7 @@ function editDoseTimes(){
       (s.doseAlarms ? " If you also set alarms in Google Calendar, change those in Google Calendar too." : "")));
   }
 }
-// Today's doses card: show each dose's time, a Change times button, and judge "late" by your own times
+// Today's doses card: show each dose's time (El asked 22 Dec: no times row at the bottom; change them on Medical), and judge "late" by your own times
 {
   const _dosesCardT = dosesCard;
   dosesCard = function(){
@@ -38,9 +38,6 @@ function editDoseTimes(){
       if (!cb.checked && hm >= addMin(t[slot], 180) && addMin(t[slot], 180) > t[slot])
         row.append(h("span",{class:"chip warn"},"Did you take it?"));
     });
-    if (mySlots().length) c.append(h("div",{class:"row between",style:"margin-top:8px;gap:8px"},
-      h("span",{class:"small muted"}, "⏰ " + doseTimesText()),
-      h("button",{class:"btn ghost small",type:"button",onclick:editDoseTimes},"Change times")));
     return c;
   };
 }

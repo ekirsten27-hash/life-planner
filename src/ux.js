@@ -52,7 +52,7 @@ ICON.share = '<circle cx="6.5" cy="12" r="2.3"/><circle cx="17.5" cy="6" r="2.3"
   const _viewMoreUx = viewMore;
   viewMore = function(){
     if (!UX(4)) return _viewMoreUx();
-    const nm = v => v === "daughter" ? (profile().childName||"Lienke") : v === "zubi" ? ((items.get("pet")||{}).name||"Zubi") : (TITLES[v] || v);
+    const nm = v => v === "daughter" ? (profile().childName||"Lienke") : v === "zubi" ? petsTitle() : (TITLES[v] || v);
     const bar = barOrder();
     const food = (typeof foodHubOn === "function" && foodHubOn()) ? [["food","cooking","Meals, shopping, pantry, recipes"]]
       : [["pantry","cooking","What I have, and what I can make"],["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]];
@@ -130,7 +130,7 @@ const SET_GROUPS = [
       out.push({kind:"tip", title, sub:label, txt:(title+" "+text).toLowerCase(), page, tip:{title, text}}); });
     try { tip(KID_TIPS, "daughter", "Tip for Lienke"); } catch(e){}
     try { tip(MONEY_TIPS, "money", "Money tip"); } catch(e){}
-    try { tip(ZUBI_TIPS, "zubi", "Tip for Zubi"); } catch(e){}
+    try { tip(ZUBI_TIPS, "zubi", "Dog tip"); } catch(e){}
     try { for (const [k, arr] of Object.entries(TIPS)) tip(arr, VIEWS[k] ? k : "today", "Tip"); } catch(e){}
     SET_GROUPS.forEach(([g, names]) => names.forEach(n => out.push({kind:"setting", title:n, sub:g, txt:(n+" setting "+g).toLowerCase(), page:"settings", setting:n})));
     for (const [v, n] of Object.entries(TITLES)) if (VIEWS[v] && !out.some(r => r.kind === "page" && r.page === v)) out.push({kind:"page", title:n, sub:"Open page", txt:n.toLowerCase(), page:v});
@@ -143,10 +143,11 @@ const SET_GROUPS = [
     const idx = searchIndex();
     const inp = h("input",{type:"search",placeholder:"Search everything…",autocomplete:"off","aria-label":"Search",class:"search-in"});
     const res = h("div",{class:"search-res ux-sres"});
-    const pageName = v => v === "daughter" ? (profile().childName || "Lienke") : v === "zubi" ? ((items.get("pet")||{}).name || "Zubi") : (TITLES[v] || v);
+    const pageName = v => v === "daughter" ? (profile().childName || "Lienke") : v === "zubi" ? petsTitle() : (TITLES[v] || v);
     const go = r => {
       $("#dlg").close();
       if (r.tip){ setTimeout(() => showTip(r.tip), 80); return; }
+      openPetHit(r);
       location.hash = "#" + r.page;
       if (r.setting){ lsSet("lp-setgrp", "All"); setTimeout(() => { const c = [...document.querySelectorAll("section.view > .card, section.view .card")].find(x => (x.querySelector("h2")||{}).textContent === r.setting); if (c){ c.scrollIntoView({behavior:"smooth", block:"start"}); c.classList.add("ux-flash"); setTimeout(() => c.classList.remove("ux-flash"), 1600); } }, 250); return; }
       const ed = r.item && KIND_EDIT()[r.kind]; if (ed) setTimeout(() => ed(r.item), 120);

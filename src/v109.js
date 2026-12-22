@@ -200,7 +200,7 @@ editDebit = function(d){
     {k:"amount",l:"Amount (R)",t:"number",min:0,req:true},
     {k:"day",l:"Day of the month it's due",t:"number",min:1,def:1,req:true},
     {k:"pay",l:"How is it paid?",t:"select",opts:["Debit order (goes off by itself)","I pay it myself"]},
-    {k:"cat",l:"Budget category",t:"select",opts:MONEY_CATS},
+    {k:"cat",l:"Budget category",t:"select",opts:moneyCats(d && d.cat)},
     {k:"rem",l:"Remind me every month, 3 days before and on the day (Google Calendar)",t:"check",def:!d || !d.gcalAt}
   ], d ? {...d, pay: d.pay === "self" ? "I pay it myself" : "Debit order (goes off by itself)", rem:false} : null, async o => {
     const rem = o.rem; delete o.rem; o.pay = /myself/.test(o.pay) ? "self" : "debit";
@@ -220,7 +220,7 @@ attentionCard = function(){
   let c = _attentionCardB(); const t = todayStr(), extra = [];
   for (const id of carIds()){ const car = items.get(id) || {}; if (!car.licence) continue; const n = diffDays(t, car.licence);
     if (n <= 30) extra.push(["car", n < 0 ? "Licence disc expired: " + carLabel(id) : "Licence disc expires in " + n + " day" + (n === 1 ? "" : "s"), n < 0 ? "Renew it as soon as you can." : "Renew it at the post office, licensing office or online.", "#car"]); }
-  const z = items.get("pet") || {}; if (z.nextVet){ const n = diffDays(t, z.nextVet); if (n >= 0 && n <= 3) extra.push(["zubi", (z.name || "Zubi") + "'s vet visit " + (n === 0 ? "is today" : n === 1 ? "is tomorrow" : "in " + n + " days"), z.vet || "Take his vaccination card.", "#zubi"]); }
+  for (const id of petIds()){ const z = petOf(id); if (!z.nextVet) continue; const n = diffDays(t, z.nextVet); if (n >= 0 && n <= 3) extra.push(["zubi", petName(id) + "'s vet visit " + (n === 0 ? "is today" : n === 1 ? "is tomorrow" : "in " + n + " days"), z.vet || "Take the vaccination card.", "#zubi"]); }
   for (const d of all("debit")){ if (d.pay !== "self") continue; const n = diffDays(t, nextDebit(d, t)); if (n === 3) extra.push(["money", "Pay " + d.name + " " + R(d.amount), "Due in 3 days", "#money"]); }
   if (moneyLocked && moneyLocked()) for (let k = extra.length - 1; k >= 0; k--) if (extra[k][0] === "money") extra.splice(k, 1);
   if (!extra.length) return c;
@@ -246,30 +246,31 @@ paydayCard = function(){
 
 /* ---------- Zubi: vet card ---------- */
 function editVetVisit(){
-  const z = items.get("pet") || {name:"Zubi"};
-  openForm("Next vet visit", [
+  const id = activePet(), z = petOf(id);
+  openForm(petName(id) + ": next vet visit", [
     {k:"nextVet",l:"Date",t:"date",req:true,def:z.nextVet || ""},
     {k:"nextVetTime",l:"Time",t:"time",def:z.nextVetTime || "09:00"},
     {k:"nextVetWhy",l:"What for?",ph:"e.g. Yearly vaccinations, check-up"},
     {k:"rem",l:"Remind me a week before, a day before and on the day (Google Calendar)",t:"check",def:true}
-  ], z, async o => { const rem = o.rem; delete o.rem; await put("pet", {...z, ...o, kind:"pet"});
-    if (rem){ const r = await addToGoogle({title:(z.name || "Zubi") + " to the vet" + (o.nextVetWhy ? ": " + o.nextVetWhy : ""), date:o.nextVet, time:o.nextVetTime || "09:00", notes:[z.vet, z.vetPhone].filter(Boolean).join(" · ") || "Take his vaccination card.", reminders:[10080, 1440, 60]}); if (!r.ok) toast(r.msg); } });
+  ], z, async o => { const rem = o.rem; delete o.rem; await put(id, {...z, ...o, kind:"pet"});
+    if (rem){ const r = await addToGoogle({title:petName(id) + " to the vet" + (o.nextVetWhy ? ": " + o.nextVetWhy : ""), date:o.nextVet, time:o.nextVetTime || "09:00", notes:[z.vet, z.vetPhone].filter(Boolean).join(" · ") || "Take the vaccination card.", reminders:[10080, 1440, 60]}); if (!r.ok) toast(r.msg); } });
 }
 function logPetWeight(){
-  openForm("Weigh-in", [{k:"kg",l:"Weight (kg)",t:"number",step:"0.1",min:0,req:true},{k:"date",l:"Date",t:"date",req:true,def:todayStr()}], null,
-    async o => { await put("petw-" + uid(), {kind:"petweight", kg:Number(o.kg), date:o.date}); const z = items.get("pet") || {}; await put("pet", {...z, kind:"pet", weight:Number(o.kg)}); });
+  const id = activePet();
+  openForm(petName(id) + ": weigh-in", [{k:"kg",l:"Weight (kg)",t:"number",step:"0.1",min:0,req:true},{k:"date",l:"Date",t:"date",req:true,def:todayStr()}], null,
+    async o => { await put("petw-" + uid(), {kind:"petweight", petId:id, kg:Number(o.kg), date:o.date}); await put(id, {...petOf(id), kind:"pet", weight:Number(o.kg)}); });
 }
 function vetCard(){
-  const z = items.get("pet") || {}, name = z.name || "Zubi", t = todayStr();
-  const logs = all("petlog").sort((a, b) => b.date.localeCompare(a.date));
+  const id = activePet(), z = petOf(id), name = petName(id), t = todayStr();
+  const logs = petLogs(id);
   const vacc = logs.filter(l => l.type === "Vaccination").slice(0, 4);
-  const ws = all("petweight").sort((a, b) => a.date.localeCompare(b.date)).slice(-12);
+  const ws = petWeights(id).slice(-12);
   const n = z.nextVet ? diffDays(t, z.nextVet) : null;
   let spark = null;
   if (ws.length >= 2){ const min = Math.min(...ws.map(w => w.kg)), max = Math.max(...ws.map(w => w.kg)), W = 220, H = 44, rng = Math.max(.5, max - min);
     const pts = ws.map((w, k) => [k / (ws.length - 1) * W, H - 4 - (w.kg - min) / rng * (H - 8)]);
     spark = h("div",{class:"vet-spark",html:'<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="'+pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")+'"/></svg>'}); }
-  const vax = nextOfPet("Vaccination");
+  const vax = petNextOf(id, "Vaccination");
   return h("div",{class:"card c-zubi vet-card"},
     sectionHead("Vet card"),
     h("div",{class:"list"},
@@ -286,7 +287,6 @@ function vetCard(){
           spark),
         h("button",{type:"button",class:"btn ghost small",onclick:logPetWeight},"+ Weigh"))));
 }
-function nextOfPet(type){ const l = all("petlog").sort((a, b) => b.date.localeCompare(a.date)).find(x => x.type === type); return l ? (l.next || (PET_NEXT[type] ? addDays(l.date, PET_NEXT[type]) : null)) : null; }
 const _viewZubiV = viewZubi;
 viewZubi = function(){
   const out = _viewZubiV(); if (!Array.isArray(out) || lsGet("lp-sub-zubi", "overview") !== "overview") return out;
@@ -308,9 +308,9 @@ viewWeek = function(){
     if (svcDate && diffDays(t, svcDate) <= 21) rows.push(row("car", carLabel(id) + ": service", diffDays(t, svcDate) < 0 ? "overdue" : nice(svcDate), diffDays(t, svcDate) <= 7 ? "warn" : "", "#car"));
     if (c.licence && diffDays(t, c.licence) <= 30) rows.push(row("car", carLabel(id) + ": licence disc", diffDays(t, c.licence) < 0 ? "expired" : nice(c.licence), "warn", "#car")); }
   for (const m of all("med")){ const p = typeof pillInfo === "function" ? pillInfo(m) : null; const i = medInfo(m);
-    const due = p && p.runOut ? addDays(p.runOut, -7) : i.due; if (due && diffDays(t, due) <= 8) rows.push(row("medical", "Reorder " + m.name + (m.who === "dog" ? " (" + ((items.get("pet") || {}).name || "Zubi") + ")" : ""), diffDays(t, due) <= 0 ? "now" : "by " + nice(due), diffDays(t, due) <= 2 ? "warn" : "", "#medical")); }
+    const due = p && p.runOut ? addDays(p.runOut, -7) : i.due; if (due && diffDays(t, due) <= 8) rows.push(row("medical", "Reorder " + m.name + (m.who === "dog" ? " (" + petName(petRef(m)) + ")" : ""), diffDays(t, due) <= 0 ? "now" : "by " + nice(due), diffDays(t, due) <= 2 ? "warn" : "", "#medical")); }
   if (!(typeof moneyLocked === "function" && moneyLocked())) for (const d of all("debit")){ const n = nextDebit(d, t); if (diffDays(t, n) <= 7) rows.push(row("money", (d.pay === "self" ? "Pay " : "") + d.name + " " + R(d.amount), nice(n), "", "#money")); }
-  const z = items.get("pet") || {}; if (z.nextVet && z.nextVet >= t && z.nextVet <= end) rows.push(row("zubi", (z.name || "Zubi") + " to the vet", nice(z.nextVet), "", "#zubi"));
+  for (const id of petIds()){ const z = petOf(id); if (z.nextVet && z.nextVet >= t && z.nextVet <= end) rows.push(row("zubi", petName(id) + " to the vet", nice(z.nextVet), "", "#zubi")); }
   const card = h("div",{class:"card c-week"}, sectionHead("Next week at a glance"),
     h("div",{class:"eyebrow"},"Appointments"), appts.length ? h("div",{class:"list"}, appts.map(evRow)) : h("div",{class:"muted small"},"No appointments."),
     h("div",{class:"eyebrow"},"Meds, car and bills"), rows.length ? h("div",{class:"list"}, rows) : h("div",{class:"muted small"},"Nothing to order, service or pay."));

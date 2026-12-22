@@ -453,8 +453,7 @@ function timeline(){
     out.push({date:nextYearly(p.childDob), title:(p.childName||"Daughter")+"'s birthday", cat:"Birthday", auto:true});
   }
   for (const d of all("doc")) if (d.expires) out.push({date:d.expires, title:d.title+" expires", cat:"Important", auto:true});
-  { const logs = all("petlog").sort((a,b)=>b.date.localeCompare(a.date)), nm = (items.get("pet")||{}).name || "Zubi";
-    for (const tp of ["Vaccination","Deworming","Tick and flea"]){ const l = logs.find(x => x.type === tp); if (!l) continue; const n = l.next || addDays(l.date, PET_NEXT[tp]); out.push({date:n, title:nm+": "+tp.toLowerCase()+" due", cat:"Zubi", auto:true}); } }
+  for (const id of petIds()) for (const tp of ["Vaccination","Deworming","Tick and flea"]){ const n = petNextOf(id, tp); if (n) out.push({date:n, title:petName(id)+": "+tp.toLowerCase()+" due", cat:"Zubi", catName:petName(id), auto:true}); }
   const car = carInfo();
   if (car.svcDate) out.push({date:car.svcDate, title:"Car service due", cat:"Car", auto:true});
   if (car.c.licence) out.push({date:car.c.licence, title:"Car licence disc expires", cat:"Car", auto:true});
@@ -473,7 +472,7 @@ function current(){ const v = location.hash.slice(1); return VIEWS[v] ? v : "tod
 function render(){
   const v = current();
   document.querySelectorAll("#tabs a").forEach(a => (a.dataset.v === v || (a.dataset.v === "more" && UNDER_MORE.includes(v)) || (a.dataset.v === "medical" && UNDER_MED.includes(v))) ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
-  $("#title").textContent = v === "daughter" && profile().childName ? profile().childName : v === "zubi" ? ((items.get("pet")||{}).name || "Zubi") : TITLES[v];
+  $("#title").textContent = v === "daughter" && profile().childName ? profile().childName : v === "zubi" ? petsTitle() : TITLES[v];
   $("#hdr-action").replaceChildren();
   const main = $("#main"); const y = window.scrollY;
   main.replaceChildren(h("section",{class:"view"}, VIEWS[v]()));
@@ -488,7 +487,7 @@ function medCard(m){
     : i.state === "bad" ? h("span",{class:"chip bad"}, i.left === 0 ? "Order today" : "Order now, "+Math.abs(i.left)+" days late")
     : i.state === "warn" ? h("span",{class:"chip warn"},"Order soon") : h("span",{class:"chip ok"},"Stocked");
   return h("div",{class:"card"},
-    h("div",{class:"row between"}, h("div",null, h("div",{class:"eyebrow"}, m.who === "dog" ? (m.forName ? m.forName+"'s medicine" : "Dog's medicine") : "My medicine"), h("h3",null,m.name)), chip),
+    h("div",{class:"row between"}, h("div",null, h("div",{class:"eyebrow"}, m.who === "dog" ? petName(petRef(m))+"'s medicine" : "My medicine"), h("h3",null,m.name)), chip),
     m.dose ? h("div",{class:"muted small"}, m.dose) : null,
     i.due ? [
       h("div",{class:"row",style:"align-items:baseline"}, h("span",{class:"med-days"}, Math.max(0,i.left)), h("span",{class:"muted"}, "days until reorder · "+nice(i.due))),
@@ -509,7 +508,7 @@ async function markOrdered(m, date){
   const i = medInfo(next);
   toast(m.name+" ordered. Next order "+nice(i.due)+".", () => put(m.id, before));
   if (i.due >= todayStr() && (items.get(m.id)||{}).gcalFor !== i.due){
-    const r = await addToGoogle({title:"Order "+m.name+(m.who==="dog"?" for "+(m.forName||"the dog"):""), date:i.due, time:"09:00",
+    const r = await addToGoogle({title:"Order "+m.name+(m.who==="dog"?" for "+petName(petRef(m)):""), date:i.due, time:"09:00",
       notes:"Time to reorder "+m.name+". Last ordered "+niceY(next.lastOrdered)+". Open El's Life Planner and tap 'I ordered' when done.",
       reminders:[10080, 1440, 0]});
     const cur = items.get(m.id) || next;
@@ -518,16 +517,19 @@ async function markOrdered(m, date){
   }
 }
 function editMed(m){
-  const isNew = !m;
+  const isNew = !m, dogs = petIds();
+  const whoOpts = ["me"]; dogs.forEach(id => { let n = petName(id); while (whoOpts.includes(n)) n += " (2)"; whoOpts.push(n); });
+  const init = m ? {...m, who: m.who === "dog" ? whoOpts[dogs.indexOf(petRef(m))+1] : "me"} : null;
   openForm(isNew ? "Add a medicine" : "Edit "+m.name, [
     {k:"name",l:"Name",req:true,ph:"e.g. Epitec"},
-    {k:"who",l:"Who is it for?",t:"select",opts:["me","dog"]},
+    {k:"who",l:"Who is it for?",t:"select",opts:whoOpts},
     {k:"dose",l:"Dose",ph:"e.g. 200 mg morning, 200 mg night"},
     {k:"everyDays",l:"Order every how many days?",t:"number",def:30,min:1,help:"A box of 60 at 2 a day lasts 30 days."},
     {k:"lastOrdered",l:"Last ordered",t:"date"},
     {k:"times",l:"Daily tick-off",t:"select",opts:Object.keys(DOSE_TIMES),def: m && m.who==="dog" ? "No daily tick-off" : "Morning and night"},
     {k:"pharmacy",l:"Pharmacy or vet, phone number",ph:"Optional"}
-  ], m, async o => {
+  ], init, async o => {
+    const dog = dogs[whoOpts.indexOf(o.who)-1]; o.who = dog ? "dog" : "me"; o.petId = dog || null;
     const id = m ? m.id : "med-"+uid();
     const orders = m && m.orders ? m.orders : (o.lastOrdered ? [o.lastOrdered] : []);
     if (o.lastOrdered && !orders.includes(o.lastOrdered)) orders.unshift(o.lastOrdered);
@@ -565,7 +567,7 @@ function evRow(x){
   return h("div",{class:"item"},
     h("div",{class:"datebox"}, h("b",null,d.getDate()), h("span",null,MON[d.getMonth()])),
     h("div",{class:"grow"}, h("div",{class:"t"}, x.title),
-      h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip "+(CAT_CLASS[x.cat]||"")}, x.cat||"Other"), (x.time ? x.time+" · " : "")+rel(n))),
+      h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip "+(CAT_CLASS[x.cat]||"")}, x.catName||x.cat||"Other"), (x.time ? x.time+" · " : "")+rel(n))),
     x.src ? h("button",{class:"btn ghost small",type:"button",onclick:()=>editEvent(x.src)},"Edit") : null);
 }
 
@@ -869,7 +871,7 @@ const MORE = [
   {v:"emergency", name:"Seizure card", sub:"Show this to someone in an emergency"}
 ];
 function viewMore(){
-  return h("div",{class:"grid2"}, MORE.map(m => h("a",{href:"#"+m.v,class:"card hub"}, h("h2",null,m.v==="daughter" ? (profile().childName||"Daughter") : m.v==="zubi" ? ((items.get("pet")||{}).name||"Zubi") : m.name), h("div",{class:"muted small"},m.sub))));
+  return h("div",{class:"grid2"}, MORE.map(m => h("a",{href:"#"+m.v,class:"card hub"}, h("h2",null,m.v==="daughter" ? (profile().childName||"Daughter") : m.v==="zubi" ? petsTitle() : m.name), h("div",{class:"muted small"},m.sub))));
 }
 
 /* ---------- Money ---------- */
@@ -910,7 +912,7 @@ function moneyTip(m){
 function viewMoney(){
   $("#hdr-action").append(addBtn("Spending",()=>editTxn(null)));
   const mk = curMonth(), m = moneyMonth(mk);
-  const budgeted = MONEY_CATS.concat(Object.keys(m.cats).filter(c=>!MONEY_CATS.includes(c))).filter(c => (m.cats[c]||0) > 0 || (m.spent[c]||0) > 0);
+  const budgeted = moneyCats(Object.keys(m.cats)).filter(c => (m.cats[c]||0) > 0 || (m.spent[c]||0) > 0);
   const pct = m.income ? Math.min(100, (m.out / m.income) * 100) : 0;
   const goals = all("goal");
   const txs = m.tx.slice().sort((a,b)=>b.date.localeCompare(a.date));
@@ -966,7 +968,7 @@ function viewMoney(){
 function editTxn(t, type){
   const isIn = t ? t.type === "in" : type === "in";
   const fields = [{k:"amount",l:"Amount (R)",t:"number",req:true,min:0,step:"0.01"}];
-  if (!isIn) fields.push({k:"cat",l:"Category",t:"select",opts:MONEY_CATS});
+  if (!isIn) fields.push({k:"cat",l:"Category",t:"select",opts:moneyCats(t && t.cat)});
   fields.push({k:"date",l:"Date",t:"date",req:true,def:todayStr()}, {k:"note",l:isIn ? "From" : "What was it?",ph:isIn ? "e.g. Side job" : "e.g. Checkers groceries"});
   fields.push({k:"file",l:t && t.assetId ? "Replace slip photo" : "Slip or receipt photo (optional)",t:"file"});
   openForm(t ? "Edit entry" : isIn ? "Extra income" : "Add spending", fields, t, async o => {
@@ -976,10 +978,10 @@ function editTxn(t, type){
 }
 function editBudget(){
   const b = items.get("budget") || {}, cats = b.cats || {};
-  const init = {income: b.income}; MONEY_CATS.forEach((c,i) => init["c"+i] = cats[c]);
+  const bcats = moneyCats(Object.keys(cats)), init = {income: b.income}; bcats.forEach((c,i) => init["c"+i] = cats[c]);
   openForm("Monthly budget", [{k:"income",l:"Take-home pay per month (R)",t:"number",min:0,help:"What lands in your account after tax and deductions."}]
-    .concat(MONEY_CATS.map((c,i) => ({k:"c"+i,l:c+" (R)",t:"number",min:0}))), init, async o => {
-    const nc = {}; MONEY_CATS.forEach((c,i) => { if (o["c"+i]) nc[c] = o["c"+i]; });
+    .concat(bcats.map((c,i) => ({k:"c"+i,l:c+" (R)",t:"number",min:0}))), init, async o => {
+    const nc = {}; bcats.forEach((c,i) => { if (o["c"+i]) nc[c] = o["c"+i]; });
     await put("budget", {kind:"budget", income:o.income||0, cats:nc});
     const total = Object.values(nc).reduce((a,b)=>a+b,0);
     toast(o.income && total > o.income ? "Budget is "+R(total-o.income)+" more than your pay. Try trimming a want." : "Budget saved");
@@ -1257,7 +1259,7 @@ function dosesCard(){
     const late = !done && ((time === "Morning" && hr >= 10) || (time === "Night" && hr >= 22));
     rows.push(h("div",{class:"item"+(done?" done":"")},
       h("input",{type:"checkbox",class:"check","aria-label":m.name+" "+time,checked:done,onchange:e=>toggleDose(t,key,e.target.checked)}),
-      h("div",{class:"grow"}, h("div",{class:"t"}, m.name+" · "+time.toLowerCase()), h("div",{class:"small muted"}, done ? "Taken at "+tk[key] : (m.who==="dog" ? (m.forName||"Dog")+"'s dose" : "Not ticked yet"))),
+      h("div",{class:"grow"}, h("div",{class:"t"}, m.name+" · "+time.toLowerCase()), h("div",{class:"small muted"}, done ? "Taken at "+tk[key] : (m.who==="dog" ? petName(petRef(m))+"'s dose" : "Not ticked yet"))),
       late ? h("span",{class:"chip warn"},"Did you take it?") : null));
   }
   return h("div",{class:"card"},
@@ -1517,22 +1519,45 @@ function viewWeek(){
 /* ---------- Zubi ---------- */
 const PET_TYPES = ["Vet visit","Vaccination","Deworming","Tick and flea","Grooming","Other"];
 const PET_NEXT = {"Vaccination":365, "Deworming":91, "Tick and flea":30};
+/* More than one dog: the first is doc "pet", the others "pet-<id>". Log entries, weigh-ins and medicines carry a petId; none means the first dog.
+   A removed first dog is kept as {gone:true}, because a missing "pet" doc only means its details were never filled in. */
+const petIds = () => {
+  const more = all("pet").filter(p => p.id !== "pet" && !p.gone).sort((a,b) => (a.added||"").localeCompare(b.added||"")).map(p => p.id);
+  return (items.get("pet")||{}).gone && more.length ? more : ["pet", ...more];
+};
+const activePet = () => { const ids = petIds(); let id = "pet"; try { id = localStorage.getItem("lp-pet") || "pet"; } catch(e){} return ids.includes(id) ? id : ids[0]; };
+const setActivePet = id => { try { localStorage.setItem("lp-pet", id); } catch(e){} };
+const petOf = id => items.get(id) || {};
+const petName = id => { const z = petOf(id); return id === "pet" ? z.name || "Zubi" : z.name || "New dog"; };
+const petsTitle = () => { const ids = petIds(); return ids.length > 1 ? "Dogs" : petName(ids[0]); };
+const petRef = x => x.petId || "pet";
+const petLogs = id => all("petlog").filter(l => petRef(l) === id).sort((a,b) => b.date.localeCompare(a.date));
+const petWeights = id => all("petweight").filter(w => petRef(w) === id).sort((a,b) => a.date.localeCompare(b.date));
+const petMeds = id => all("med").filter(m => m.who === "dog" && petRef(m) === id);
+const petNextOf = (id, type) => { const l = petLogs(id).find(x => x.type === type); return l ? (l.next || (PET_NEXT[type] ? addDays(l.date, PET_NEXT[type]) : null)) : null; };
+// Spending for the first dog stays under its original category, so older entries and the budget still match
+const petMoneyCat = id => id === "pet" ? PET_CAT : petName(id);
+const PET_CAT = "Zubi";
+const moneyCats = cur => { const extra = petIds().filter(id => id !== "pet").map(petMoneyCat).concat(cur || []); return MONEY_CATS.concat([...new Set(extra)].filter(c => !MONEY_CATS.includes(c))); };
 function viewZubi(){
-  const z = items.get("pet") || {}, name = z.name || "Zubi", t = todayStr();
+  const id = activePet(), z = petOf(id), name = petName(id), t = todayStr(), ids = petIds();
   $("#hdr-action").append(addBtn("Log",()=>editPetLog(null)));
-  const logs = all("petlog").sort((a,b)=>b.date.localeCompare(a.date));
-  const meds = all("med").filter(m => m.who === "dog");
-  const nextOf = type => { const l = logs.find(x => x.type === type); return l ? (l.next || (PET_NEXT[type] ? addDays(l.date, PET_NEXT[type]) : null)) : null; };
+  const logs = petLogs(id), meds = petMeds(id), nextOf = type => petNextOf(id, type);
+  const switcher = h("div",{class:"car-switch",role:"tablist","aria-label":"Dogs"},
+    ids.map(x => h("button",{type:"button",role:"tab","aria-selected":String(x === id),onclick:()=>{ setActivePet(x); render(); }}, petName(x))),
+    h("button",{type:"button",class:"car-add",onclick:()=>editPet(null, true)},"+ Add a dog"));
+  switcher.dataset.tab = "all";
   const dueBox = (type, label) => { const n = nextOf(type), last = logs.find(x => x.type === type); const d = n ? diffDays(t,n) : null;
     return h("div",{class:"card"}, h("div",{class:"eyebrow"},label), h("h3",null, n ? nice(n) : "Not logged yet"),
       n ? h("span",{class: d < 0 ? "chip bad" : d <= 14 ? "chip warn" : "chip ok",style:"align-self:flex-start"}, d < 0 ? "Overdue" : "Due "+rel(d)) : null,
       h("div",{class:"small muted"}, last ? "Last: "+niceY(last.date) : "Add it to the log to start tracking.")); };
   const yr = t.slice(0,4), cost = logs.filter(l => l.date.startsWith(yr)).reduce((a,l)=>a+(Number(l.cost)||0),0);
   return [
+    switcher,
     h("div",{class:"card"},
-      sectionHead(name, h("button",{class:"btn ghost",type:"button",onclick:editPet},"Edit")),
-      h("div",{class:"row small muted",style:"gap:12px"}, z.breed||null, z.dob ? "Born "+niceY(z.dob) : null, z.weight ? z.weight+" kg" : null),
-      z.vet || z.vetPhone ? h("div",{class:"small"}, "Vet: "+[z.vet, z.vetPhone].filter(Boolean).join(" · ")) : h("div",{class:"empty"},"Add his vet's name and number."), extraView(z)),
+      sectionHead(name, h("button",{class:"btn ghost",type:"button",onclick:()=>editPet(id)},"Edit")),
+      h("div",{class:"row small muted",style:"gap:12px"}, [z.breed, z.dob ? "Born "+niceY(z.dob) : null, z.weight ? z.weight+" kg" : null].filter(Boolean).join(" · ")),
+      z.vet || z.vetPhone ? h("div",{class:"small"}, "Vet: "+[z.vet, z.vetPhone].filter(Boolean).join(" · ")) : h("div",{class:"empty"},"Add the vet's name and number."), extraView(z)),
     meds.length ? h("div",{class:"grid2"}, meds.map(medCard)) : null,
     h("div",{class:"grid2"}, dueBox("Vaccination","Vaccinations (yearly)"), dueBox("Deworming","Deworming (every 3 months)"), dueBox("Tick and flea","Tick and flea (monthly)")),
     h("div",{class:"card"},
@@ -1544,29 +1569,48 @@ function viewZubi(){
         l.assetId ? h("a",{class:"file small",href:"/_blob/"+l.assetId,target:"_blank",rel:"noopener"},"Open "+(l.assetName||"file")) : null,
         h("button",{class:"btn ghost small",type:"button",onclick:()=>editPetLog(l)},"Edit"))))
       : h("div",{class:"empty"},"Vet visits, vaccinations, deworming and tick treatments.")),
-    tipBox("Rabies vaccination is required by law for dogs in South Africa. Keep his vaccination card with your documents.")
+    tipBox("Rabies vaccination is required by law for dogs in South Africa. Keep the vaccination card with your documents.")
   ];
 }
-function editPet(){
-  const z = items.get("pet") || {name:"Zubi"};
-  openForm("About your dog", [
-    {k:"name",l:"Name",def:"Zubi"}, {k:"breed",l:"Breed"}, {k:"dob",l:"Birth date (roughly is fine)",t:"date"},
+function editPet(id, isNew){
+  const z = isNew ? {} : petOf(id);
+  openForm(isNew ? "Add a dog" : "About "+petName(id), [
+    {k:"name",l:"Name",req:true,def:isNew ? "" : petName(id)}, {k:"breed",l:"Breed"}, {k:"dob",l:"Birth date (roughly is fine)",t:"date"},
     {k:"weight",l:"Weight (kg)",t:"number",step:"0.1",min:0}, {k:"vet",l:"Vet"}, {k:"vetPhone",l:"Vet's phone",t:"tel"}, {k:"notes",l:"Notes",t:"textarea"}
-  ], z, async o => { await put("pet", {...z, ...o, kind:"pet"}); });
+  ], isNew ? {vet:petOf(activePet()).vet, vetPhone:petOf(activePet()).vetPhone} : z, async o => {
+    const nid = isNew ? "pet-"+uid() : id;
+    if (!await put(nid, {...z, ...o, kind:"pet", ...(isNew ? {added:new Date().toISOString()} : {})})) return;
+    if (isNew){ setActivePet(nid); toast(o.name+" added"); }
+  }, !isNew && petIds().length > 1 ? removePetBtn(id) : null);
+}
+// Two taps, and Undo puts everything back
+function removePetBtn(id){
+  let armed = false;
+  const b = h("button",{type:"button",class:"btn danger",onclick:async()=>{
+    if (!armed){ armed = true; b.textContent = "Tap again to remove "+petName(id); return; }
+    const name = petName(id), before = [items.get(id), ...petLogs(id), ...petWeights(id), ...petMeds(id)].filter(Boolean).map(x => ({...x}));
+    $("#dlg").close();
+    for (const x of before) if (x.id !== "pet") await del(x.id);
+    if (id === "pet") await put("pet", {...petOf("pet"), kind:"pet", gone:true});
+    setActivePet(petIds()[0]); render();
+    toast(name+" removed", async () => { if (id === "pet") await put("pet", {...petOf("pet"), kind:"pet", gone:false}); for (const x of before) await put(x.id, x); setActivePet(id); render(); });
+  }},"Remove this dog");
+  return b;
 }
 function editPetLog(l){
-  openForm(l ? "Edit entry" : "Add to "+((items.get("pet")||{}).name||"Zubi")+"'s log", [
+  const pid = l ? petRef(l) : activePet();
+  openForm(l ? "Edit entry" : "Add to "+petName(pid)+"'s log", [
     {k:"type",l:"Type",t:"select",opts:PET_TYPES},
     {k:"date",l:"Date",t:"date",req:true,def:todayStr()},
     {k:"next",l:"Next one due (optional)",t:"date",help:"Leave empty and I'll use: vaccination 1 year, deworming 3 months, tick and flea 1 month."},
     {k:"cost",l:"Cost (R)",t:"number",min:0,step:"0.01"},
     {k:"notes",l:"Notes",t:"textarea"},
     {k:"file",l:l && l.assetId ? "Replace photo" : "Photo or vet slip (optional)",t:"file"},
-    {k:"money",l:"Also add the cost to Money under Zubi",t:"check",def:!l}
+    {k:"money",l:"Also add the cost to Money under "+petMoneyCat(pid),t:"check",def:!l}
   ], l, async o => {
     const addMoney = o.money; delete o.money;
-    await put(l ? l.id : "petlog-"+uid(), {...(l||{}), ...o, kind:"petlog"});
-    if (addMoney && o.cost) await put("txn-"+uid(), {kind:"txn", type:"out", amount:o.cost, cat:"Zubi", date:o.date, note:o.type});
+    await put(l ? l.id : "petlog-"+uid(), {...(l||{}), ...o, kind:"petlog", petId:pid});
+    if (addMoney && o.cost) await put("txn-"+uid(), {kind:"txn", type:"out", amount:o.cost, cat:petMoneyCat(pid), date:o.date, note:o.type});
   }, l ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(l.id);}},"Delete") : null);
 }
 
