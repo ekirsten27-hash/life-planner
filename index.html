@@ -1222,6 +1222,10 @@ html.arranging .go-edit{display:none}
 html.arranging .more-group.more-empty{display:block}
 html.arranging .more-group.more-empty .list{min-height:56px;border:1px dashed rgba(255,255,255,.25);border-radius:14px}
 html.arranging .more-group a.more-row{touch-action:none}
+/* touch and hold to move */
+section.view a, #tabs a{-webkit-touch-callout:none}
+.hold-lift{position:relative;z-index:30;transform:scale(1.06);box-shadow:0 18px 40px -12px rgba(0,0,0,.7),0 0 0 2px color-mix(in srgb,var(--c,var(--sec)) 70%,transparent);border-radius:18px;transition:transform .15s ease,box-shadow .15s ease;cursor:grabbing}
+html.hold-moving, html.hold-moving *{user-select:none;-webkit-user-select:none}
 /* Weather on Today, told in words (22 Dec) */
 .wx-card{scroll-margin-top:14px;min-width:0;overflow:hidden}
 .wx-card ul{list-style:none;margin:0;padding:0}
@@ -6487,7 +6491,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261222194436";
+const APP_VERSION = "20261222194749";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -10888,6 +10892,58 @@ function picksAfterRender(){
   wideCols(v, view);
 }
 
+/* ===== Most used first (El, 22 Dec): Health (Medical), Cooking, Lienke, Car =====
+   Home tiles: once per device, these four move to the front of the saved tile list
+   (added back if missing; other hidden tiles stay hidden). Still free to rearrange.
+   More: a "Most used" group at the top holding the same four. */
+const PRIO = ["medical", "cooking", "daughter", "car"];
+{
+  const rest = GO_DEFAULT.filter(v => !PRIO.includes(v));
+  GO_DEFAULT.splice(0, GO_DEFAULT.length, ...PRIO, ...rest);
+  PRIO.forEach(v => { if (!GO_POOL.includes(v)) GO_POOL.push(v); });
+  try {
+    if (localStorage.getItem("lp-prio-1") !== "1"){
+      const saved = JSON.parse(localStorage.getItem("lp-go") || "null");
+      if (Array.isArray(saved)) localStorage.setItem("lp-go", JSON.stringify(PRIO.concat(saved.filter(v => !PRIO.includes(v)))));
+      // More: put "Most used" first in any saved More layout, take the four out of other groups, unhide them
+      const L = JSON.parse(localStorage.getItem("lp-more-layout") || "null");
+      if (L && typeof L === "object"){
+        if (Array.isArray(L.groups)) L.groups = ["Most used"].concat(L.groups.filter(g => g !== "Most used"));
+        if (L.rows){ Object.keys(L.rows).forEach(g => { L.rows[g] = (L.rows[g] || []).filter(k => !PRIO.includes(k) && k !== "food"); }); L.rows["Most used"] = null; delete L.rows["Most used"]; }
+        if (Array.isArray(L.hidden)) L.hidden = L.hidden.filter(k => !PRIO.includes(k) && k !== "food");
+        localStorage.setItem("lp-more-layout", JSON.stringify(L));
+      }
+      localStorage.setItem("lp-prio-1", "1");
+    }
+  } catch(e){}
+}
+{
+  const _viewMorePrio = viewMore;
+  viewMore = function(){
+    const out = _viewMorePrio(); if (!Array.isArray(out)) return out;
+    const groups = out.filter(c => c instanceof Element && c.classList.contains("more-group"));
+    const nm = v => v === "daughter" ? (profile().childName || "Lienke") : (TITLES[v] || v);
+    const subs = {medical:"Health, meds, seizures, records", cooking:"Recipes, meals, shopping, pantry", food:"Recipes, meals, shopping, pantry", daughter:"Milestones, health, food, school", car:"Services, fuel, licence"};
+    const cook = (typeof foodHubOn === "function" && foodHubOn()) ? "food" : "cooking";
+    const want = PRIO.map(v => v === "cooking" ? cook : v);
+    const rows = want.map(v => {
+      let a = null;
+      groups.forEach(g => { const r = g.querySelector('.list > a.more-row[href="#' + v + '"]'); if (r && !a){ a = r; } });
+      if (a) a.remove();
+      else if (VIEWS[v]){ const s = v === "food" ? "cooking" : (SEC[v] || "today");
+        a = h("a",{href:"#"+v,class:"item more-row c-"+s}, icon(v === "food" ? "cooking" : s, "orb small"), h("div",{class:"grow"}, h("div",{class:"t"}, nm(v)), h("div",{class:"small muted"}, subs[v] || "")), h("span",{class:"attn-go","aria-hidden":"true"},"›")); }
+      if (a){ const sub = a.querySelector(".small.muted"); if (sub && subs[v]) sub.textContent = subs[v]; }
+      return a;
+    }).filter(Boolean);
+    groups.forEach(g => { if (!g.querySelector(".list > a.more-row")) { const i = out.indexOf(g); if (i >= 0) out.splice(i, 1); } });
+    const card = h("div",{class:"card more-group more-prio"}, h("div",{class:"eyebrow"},"Most used"), h("div",{class:"list"}, rows));
+    const first = out.findIndex(c => c instanceof Element && c.classList.contains("more-group"));
+    out.splice(first < 0 ? 0 : first, 0, card);
+    return out;
+  };
+  VIEWS.more = viewMore;
+}
+
 /* ===== Growing plants (22 Dec) =====
    Trees for savings goals and plants for the focus timer, painted on a small canvas
    in the storybook style. g runs from 0 (a seed) to 1 (fully grown). The same seed
@@ -11505,6 +11561,107 @@ function addToMore(){
   };
 }
 
+/* ===== Touch and hold to move (El, 22 Dec): like an Android home screen =====
+   Hold a bubble, tile, row, card or tab still for a moment: it lifts, follows your finger, and drops where you let go.
+   The page still scrolls normally; list items that open the hold menu (tasks etc.) keep that menu, with "↕ Move" in it. */
+(function holdToMove(){
+  const HOLD = 420, SLOP = 10;
+  let pend = null, lift = null, swallow = false;
+  function pickTarget(t){
+    if (!t || !t.closest || !t.closest("section.view, #tabs")) return null;
+    if (t.closest("input,textarea,select,label,.arr-x,#arr-bar,#dlg,[contenteditable]")) return null;
+    const it = t.closest("section.view .list > .item");
+    if (it && [...it.querySelectorAll("button")].some(b => /^\s*Edit\s*$/.test(b.textContent))) return null; // hold menu wins
+    const boxes = arrContainers();
+    for (let n = t; n && n !== document.body; n = n.parentElement){
+      const c = boxes.find(([box, , ok]) => n.parentElement === box && ok(n));
+      if (c && !n.dataset.fixed) return {el:n, box:c[0]};
+    }
+    return null;
+  }
+  function moveTo(x, y){
+    const d = lift; d.el.style.pointerEvents = "none";
+    const under = document.elementFromPoint(x, y); d.el.style.pointerEvents = "";
+    let t = under && under.closest && under.closest("*");
+    while (t && t.parentElement !== d.box) t = t.parentElement;
+    if (!t){ const m = moreDropTarget(d, x, y); if (m){ if (m.row){ const rr = m.row.getBoundingClientRect(); y < rr.top + rr.height / 2 ? m.row.before(d.el) : m.row.after(d.el); } else m.list.append(d.el); d.box = m.list; } return; }
+    if (t === d.el || t.dataset.fixed) return;
+    const r = t.getBoundingClientRect(), dr = d.el.getBoundingClientRect();
+    const sameRow = Math.abs(r.top - dr.top) < r.height / 2;
+    const before = sameRow ? x < r.left + r.width / 2 : y < r.top + r.height / 2;
+    before ? t.before(d.el) : t.after(d.el);
+  }
+  let scrollRaf = null, lastY = 0;
+  function autoScroll(){
+    if (!lift) { scrollRaf = null; return; }
+    const v = lastY < 90 ? -10 : lastY > innerHeight - 130 ? 10 : 0;
+    if (v){ scrollBy(0, v); }
+    scrollRaf = requestAnimationFrame(autoScroll);
+  }
+  function start(p){
+    lift = {el:p.el, box:p.box}; pend = null; swallow = true;
+    p.el.classList.add("hold-lift");
+    document.documentElement.classList.add("hold-moving");
+    try { const s = getSelection(); s && s.removeAllRanges(); } catch(e){}
+    if (typeof buzz === "function") try { buzz(15); } catch(e){} else if (navigator.vibrate) try { navigator.vibrate(15); } catch(e){}
+    if (!scrollRaf) scrollRaf = requestAnimationFrame(autoScroll);
+  }
+  function end(){
+    clearTimeout(pend && pend.tm); pend = null;
+    if (!lift) return;
+    const d = lift; lift = null;
+    d.el.classList.remove("hold-lift"); document.documentElement.classList.remove("hold-moving");
+    saveOrder(d.box);
+    if (d.box.id === "tabs" && typeof buildTabs === "function") { /* bottom bar order saved by saveOrder */ }
+    setTimeout(() => { swallow = false; }, 400);
+  }
+  addEventListener("touchstart", e => {
+    if (ARRMODE || e.touches.length !== 1) { end(); return; }
+    const t = e.touches[0], p = pickTarget(e.target); if (!p) return;
+    p.x = t.clientX; p.y = t.clientY;
+    p.tm = setTimeout(() => { if (pend === p) start(p); }, HOLD);
+    pend = p;
+  }, {passive:true, capture:true});
+  addEventListener("touchmove", e => {
+    const t = e.touches[0]; if (!t) return;
+    if (pend && (Math.abs(t.clientX - pend.x) > SLOP || Math.abs(t.clientY - pend.y) > SLOP)){ clearTimeout(pend.tm); pend = null; return; }
+    if (!lift) return;
+    e.preventDefault(); e.stopPropagation(); lastY = t.clientY; moveTo(t.clientX, t.clientY);
+  }, {passive:false, capture:true});
+  addEventListener("touchend", end, {passive:true, capture:true});
+  addEventListener("touchcancel", end, {passive:true, capture:true});
+  // no phone menu, text selection or tap after a hold
+  addEventListener("contextmenu", e => { if (lift || pend || (e.target.closest && pickTarget(e.target))) e.preventDefault(); }, true);
+  addEventListener("selectstart", e => { if (lift || pend) e.preventDefault(); }, true);
+  addEventListener("click", e => { if (swallow){ swallow = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  // mouse: same feel with press and hold (computer)
+  let mp = null;
+  addEventListener("mousedown", e => {
+    if (ARRMODE || e.button !== 0 || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) return;
+    const p = pickTarget(e.target); if (!p) return;
+    p.x = e.clientX; p.y = e.clientY; p.tm = setTimeout(() => { if (mp === p){ start(p); } }, HOLD + 80); mp = p; pend = p;
+  });
+  addEventListener("mousemove", e => {
+    if (mp && !lift && (Math.abs(e.clientX - mp.x) > SLOP || Math.abs(e.clientY - mp.y) > SLOP)){ clearTimeout(mp.tm); mp = null; pend = null; return; }
+    if (lift && mp){ e.preventDefault(); lastY = e.clientY; moveTo(e.clientX, e.clientY); }
+  });
+  addEventListener("mouseup", () => { if (mp){ clearTimeout(mp.tm); mp = null; end(); } });
+})();
+// Hold menu on list items gets "↕ Move" (turns on moving for this page)
+{
+  const _showModalHold = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function(){
+    const r = _showModalHold.apply(this, arguments);
+    const list = this.querySelector(".hold-list");
+    if (list && !list.querySelector(".hold-move")){
+      const cancel = [...list.children].find(b => /Cancel/.test(b.textContent));
+      const mv = h("button",{type:"button",class:"btn hold-move",onclick:()=>{ this.close(); setTimeout(() => { setArrange(true); toast("Drag to move. Tap Done when finished."); }, 60); }},"↕ Move");
+      cancel ? cancel.before(mv) : list.append(mv);
+    }
+    return r;
+  };
+}
+
 /* ===== Living forest (22 Dec) =====
    The forest follows the real sun, moon and weather at El's weather place.
    The sun and moon are worked out on the device, so day and night work without internet.
@@ -11659,7 +11816,7 @@ function crPick(){
 function crQuiet(){
   const a = document.activeElement, v = current();
   return !crOn() || !loaded || document.hidden || crNow || ARRMODE || ["critters","medical","seizures","emergency","passwords","inbox"].includes(v)
-    || document.querySelector("dialog[open],.ep-voice,.toast,.focus-live,[data-wonder]") || (a && a.matches("input,textarea,select"));
+    || document.querySelector("html.hold-moving,dialog[open],.ep-voice,.toast,.focus-live,[data-wonder]") || (a && a.matches("input,textarea,select"));
 }
 /* One visit: a small animal pops up behind a tile, hops down into it, sits a while and sinks away.
    It only lands where it covers no words, icons or buttons. Taps and drags go through to the tile,
@@ -11704,7 +11861,7 @@ async function crShow(c){
   (still ? inside : behind).append(img); if (!still) img.style.transform = "translateY(" + DOWN + "%)";
   document.body.append(win);
   me.watch = setInterval(() => {   // slip away if the page changes underneath or a tile is being moved
-    if (ARRMODE || !s.host.isConnected || Math.abs(s.host.getBoundingClientRect().top + scrollY - me.y) > 3) crHide(true);
+    if (ARRMODE || document.documentElement.classList.contains("hold-moving") || !s.host.isConnected || Math.abs(s.host.getBoundingClientRect().top + scrollY - me.y) > 3) crHide(true);
   }, 200);
   (async () => {
     const off = () => me.gone;
@@ -11813,7 +11970,7 @@ try {   // devices with their own saved bubbles get this one once
 }
 
 /* ===== More magical touches (22 Dec): ideas 107 to 111 =====
-   Zubi trots by when the day is ticked off, fairy dust, a daily leaf, a wishing star and forest depth.
+   Zubi trots by on the dog page, fairy dust, a daily leaf, a wishing star and forest depth.
    El has epilepsy and gets nauseous, so everything is slow, fades in and out, and never flashes.
    "Stop all movement" (lp-still, see shim.js) switches off every moving thing in the app. */
 const isStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -11832,21 +11989,21 @@ function setStill(on){
   toast(on ? "All movement is off." : "The forest is moving again.");
 }
 
-/* ---------- 107: Zubi trots across when the day is ticked off ---------- */
+/* ---------- 107: Zubi trots across, small, and only on the dog page (El, 22 Dec) ---------- */
 const TROT_FRAMES = 16, TROT_STRIDE = .536;   // one full stride covers .536 of the dog's own width, so the paws don't slide
 async function trot(){
-  if (isStill() || document.querySelector(".trot")) return false;
+  if (isStill() || current() !== "zubi" || document.querySelector(".trot")) return false;
   const pic = new Image(); pic.src = "icons/art/zubi-trot.webp";
   try { await pic.decode(); } catch(e){ return false; }
-  if (document.querySelector(".trot")) return false;
-  const w = innerWidth >= 820 ? 250 : 180, dog = h("div",{class:"trot-dog"}), box = h("div",{class:"wonder trot","aria-hidden":"true","data-wonder":"trot"}, dog);
+  if (current() !== "zubi" || document.querySelector(".trot")) return false;
+  const w = innerWidth >= 820 ? 130 : 96, dog = h("div",{class:"trot-dog"}), box = h("div",{class:"wonder trot","aria-hidden":"true","data-wonder":"trot"}, dog);
   box.style.width = w + "px"; box.style.bottom = floorGap() + 6 + "px"; box.style.transform = "translateX(" + -w + "px)";
   document.body.append(box);
   const speed = w * .62, far = innerWidth + w * 1.1; let x = -w, last = performance.now(), shown = -1;
   requestAnimationFrame(function step(now){
     if (!box.isConnected) return;
     x += speed * Math.min(.05, Math.max(0, now - last) / 1000); last = now;
-    if (x > far){ box.remove(); return; }
+    if (x > far || current() !== "zubi"){ box.remove(); return; }
     const f = Math.floor(((x + w) / (w * TROT_STRIDE) % 1) * TROT_FRAMES);
     if (f !== shown){ shown = f; dog.style.backgroundPosition = (f % 4) * 100 / 3 + "% " + Math.floor(f / 4) * 100 / 3 + "%"; }
     box.style.transform = "translateX(" + x.toFixed(1) + "px)";
@@ -11854,28 +12011,12 @@ async function trot(){
   });
   return true;
 }
-// Ticked off = every dose taken and nothing due today still open
-function dayTicked(){
-  const t = todayStr(), taken = dosesFor(t);
-  return doseMeds().every(m => medTimes(m).every(s => taken[m.id + "_" + s])) && !all("task").some(x => !x.done && x.due === t);
-}
-{
-  const _putTrot = put;
-  put = async function(id, data){
-    const before = items.get(id) || null, r = await _putTrot(id, data);
-    try {
-      const t = todayStr(), n = d => Object.keys((d && d.taken) || {}).length;
-      const dose = data && data.kind === "doses" && data.date === t && n(data) > n(before);
-      const task = data && data.kind === "task" && data.done && !(before && before.done) && ((data.due && data.due <= t) || !all("task").some(x => !x.done && x.id !== id));
-      // the list updates just after saving, and the sparkle goes first
-      if (r && (dose || task) && wonderOn("trot") && lsGet("lp-trot-day", "") !== t) setTimeout(() => {
-        if (lsGet("lp-trot-day", "") === t || !dayTicked()) return;
-        whenQuiet(async () => { if (lsGet("lp-trot-day", "") !== t && dayTicked() && await trot()) lsSet("lp-trot-day", t); }, 40);
-      }, 2200);
-    } catch(e){}
-    return r;
-  };
-}
+// Once each time the dog page is opened
+let trotSeen = false;
+setInterval(() => {
+  if (current() !== "zubi"){ trotSeen = false; return; }
+  if (!trotSeen && loaded && wonderOn("trot") && !isStill() && wonderQuiet()){ trotSeen = true; trot(); }
+}, 1500);
 
 /* ---------- 108: fairy dust follows your finger ---------- */
 (function(){
@@ -12034,7 +12175,7 @@ SET_GROUPS[0][1].unshift("Magic and movement");
       see ? h("button",{type:"button",class:"btn small",onclick:()=>{ if (isStill()) toast("Movement is off. Switch it on first."); else if (document.querySelector("[data-wonder]")) toast("One at a time. Wait for this one to finish."); else see(); }},"See it") : null);
     out.unshift(h("div",{class:"card"}, h("h2",null,"Magic and movement"), h("div",{class:"list"},
       h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:still,onchange:e=>setStill(e.target.checked)}), h("div",{class:"grow"}, h("div",{class:"t"},"Stop all movement"), h("div",{class:"small muted"},"Makes the whole app still. Also in the + menu."))),
-      row("trot", petName("pet") + " trots by", "When today's doses and tasks are all ticked.", trot),
+      row("trot", petName("pet") + " trots by", "Only on the dog page, when you open it.", () => { trotSeen = false; location.hash = "#zubi"; }),
       row("dust", "Fairy dust", "Follows your finger."),
       row("leaf", "Daily leaf", "One a day on Home, with a kind message.", () => leafShow(true)),
       row("star", "Wishing star", "Crosses Home in the evening. Tap it to make a wish.", starFly),

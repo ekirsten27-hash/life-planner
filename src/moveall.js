@@ -103,3 +103,104 @@ function addToMore(){
     });
   };
 }
+
+/* ===== Touch and hold to move (El, 22 Dec): like an Android home screen =====
+   Hold a bubble, tile, row, card or tab still for a moment: it lifts, follows your finger, and drops where you let go.
+   The page still scrolls normally; list items that open the hold menu (tasks etc.) keep that menu, with "↕ Move" in it. */
+(function holdToMove(){
+  const HOLD = 420, SLOP = 10;
+  let pend = null, lift = null, swallow = false;
+  function pickTarget(t){
+    if (!t || !t.closest || !t.closest("section.view, #tabs")) return null;
+    if (t.closest("input,textarea,select,label,.arr-x,#arr-bar,#dlg,[contenteditable]")) return null;
+    const it = t.closest("section.view .list > .item");
+    if (it && [...it.querySelectorAll("button")].some(b => /^\s*Edit\s*$/.test(b.textContent))) return null; // hold menu wins
+    const boxes = arrContainers();
+    for (let n = t; n && n !== document.body; n = n.parentElement){
+      const c = boxes.find(([box, , ok]) => n.parentElement === box && ok(n));
+      if (c && !n.dataset.fixed) return {el:n, box:c[0]};
+    }
+    return null;
+  }
+  function moveTo(x, y){
+    const d = lift; d.el.style.pointerEvents = "none";
+    const under = document.elementFromPoint(x, y); d.el.style.pointerEvents = "";
+    let t = under && under.closest && under.closest("*");
+    while (t && t.parentElement !== d.box) t = t.parentElement;
+    if (!t){ const m = moreDropTarget(d, x, y); if (m){ if (m.row){ const rr = m.row.getBoundingClientRect(); y < rr.top + rr.height / 2 ? m.row.before(d.el) : m.row.after(d.el); } else m.list.append(d.el); d.box = m.list; } return; }
+    if (t === d.el || t.dataset.fixed) return;
+    const r = t.getBoundingClientRect(), dr = d.el.getBoundingClientRect();
+    const sameRow = Math.abs(r.top - dr.top) < r.height / 2;
+    const before = sameRow ? x < r.left + r.width / 2 : y < r.top + r.height / 2;
+    before ? t.before(d.el) : t.after(d.el);
+  }
+  let scrollRaf = null, lastY = 0;
+  function autoScroll(){
+    if (!lift) { scrollRaf = null; return; }
+    const v = lastY < 90 ? -10 : lastY > innerHeight - 130 ? 10 : 0;
+    if (v){ scrollBy(0, v); }
+    scrollRaf = requestAnimationFrame(autoScroll);
+  }
+  function start(p){
+    lift = {el:p.el, box:p.box}; pend = null; swallow = true;
+    p.el.classList.add("hold-lift");
+    document.documentElement.classList.add("hold-moving");
+    try { const s = getSelection(); s && s.removeAllRanges(); } catch(e){}
+    if (typeof buzz === "function") try { buzz(15); } catch(e){} else if (navigator.vibrate) try { navigator.vibrate(15); } catch(e){}
+    if (!scrollRaf) scrollRaf = requestAnimationFrame(autoScroll);
+  }
+  function end(){
+    clearTimeout(pend && pend.tm); pend = null;
+    if (!lift) return;
+    const d = lift; lift = null;
+    d.el.classList.remove("hold-lift"); document.documentElement.classList.remove("hold-moving");
+    saveOrder(d.box);
+    if (d.box.id === "tabs" && typeof buildTabs === "function") { /* bottom bar order saved by saveOrder */ }
+    setTimeout(() => { swallow = false; }, 400);
+  }
+  addEventListener("touchstart", e => {
+    if (ARRMODE || e.touches.length !== 1) { end(); return; }
+    const t = e.touches[0], p = pickTarget(e.target); if (!p) return;
+    p.x = t.clientX; p.y = t.clientY;
+    p.tm = setTimeout(() => { if (pend === p) start(p); }, HOLD);
+    pend = p;
+  }, {passive:true, capture:true});
+  addEventListener("touchmove", e => {
+    const t = e.touches[0]; if (!t) return;
+    if (pend && (Math.abs(t.clientX - pend.x) > SLOP || Math.abs(t.clientY - pend.y) > SLOP)){ clearTimeout(pend.tm); pend = null; return; }
+    if (!lift) return;
+    e.preventDefault(); e.stopPropagation(); lastY = t.clientY; moveTo(t.clientX, t.clientY);
+  }, {passive:false, capture:true});
+  addEventListener("touchend", end, {passive:true, capture:true});
+  addEventListener("touchcancel", end, {passive:true, capture:true});
+  // no phone menu, text selection or tap after a hold
+  addEventListener("contextmenu", e => { if (lift || pend || (e.target.closest && pickTarget(e.target))) e.preventDefault(); }, true);
+  addEventListener("selectstart", e => { if (lift || pend) e.preventDefault(); }, true);
+  addEventListener("click", e => { if (swallow){ swallow = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  // mouse: same feel with press and hold (computer)
+  let mp = null;
+  addEventListener("mousedown", e => {
+    if (ARRMODE || e.button !== 0 || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) return;
+    const p = pickTarget(e.target); if (!p) return;
+    p.x = e.clientX; p.y = e.clientY; p.tm = setTimeout(() => { if (mp === p){ start(p); } }, HOLD + 80); mp = p; pend = p;
+  });
+  addEventListener("mousemove", e => {
+    if (mp && !lift && (Math.abs(e.clientX - mp.x) > SLOP || Math.abs(e.clientY - mp.y) > SLOP)){ clearTimeout(mp.tm); mp = null; pend = null; return; }
+    if (lift && mp){ e.preventDefault(); lastY = e.clientY; moveTo(e.clientX, e.clientY); }
+  });
+  addEventListener("mouseup", () => { if (mp){ clearTimeout(mp.tm); mp = null; end(); } });
+})();
+// Hold menu on list items gets "↕ Move" (turns on moving for this page)
+{
+  const _showModalHold = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function(){
+    const r = _showModalHold.apply(this, arguments);
+    const list = this.querySelector(".hold-list");
+    if (list && !list.querySelector(".hold-move")){
+      const cancel = [...list.children].find(b => /Cancel/.test(b.textContent));
+      const mv = h("button",{type:"button",class:"btn hold-move",onclick:()=>{ this.close(); setTimeout(() => { setArrange(true); toast("Drag to move. Tap Done when finished."); }, 60); }},"↕ Move");
+      cancel ? cancel.before(mv) : list.append(mv);
+    }
+    return r;
+  };
+}

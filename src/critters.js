@@ -38,7 +38,7 @@ function crPick(){
 function crQuiet(){
   const a = document.activeElement, v = current();
   return !crOn() || !loaded || document.hidden || crNow || ARRMODE || ["critters","medical","seizures","emergency","passwords","inbox"].includes(v)
-    || document.querySelector("dialog[open],.ep-voice,.toast,.focus-live,[data-wonder]") || (a && a.matches("input,textarea,select"));
+    || document.querySelector("html.hold-moving,dialog[open],.ep-voice,.toast,.focus-live,[data-wonder]") || (a && a.matches("input,textarea,select"));
 }
 /* One visit: a small animal pops up behind a tile, hops down into it, sits a while and sinks away.
    It only lands where it covers no words, icons or buttons. Taps and drags go through to the tile,
@@ -83,7 +83,7 @@ async function crShow(c){
   (still ? inside : behind).append(img); if (!still) img.style.transform = "translateY(" + DOWN + "%)";
   document.body.append(win);
   me.watch = setInterval(() => {   // slip away if the page changes underneath or a tile is being moved
-    if (ARRMODE || !s.host.isConnected || Math.abs(s.host.getBoundingClientRect().top + scrollY - me.y) > 3) crHide(true);
+    if (ARRMODE || document.documentElement.classList.contains("hold-moving") || !s.host.isConnected || Math.abs(s.host.getBoundingClientRect().top + scrollY - me.y) > 3) crHide(true);
   }, 200);
   (async () => {
     const off = () => me.gone;
