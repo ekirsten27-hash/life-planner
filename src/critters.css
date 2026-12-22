@@ -1,15 +1,7 @@
 /* Hidden creatures and their book (22 Dec): slow, no flashing */
-.critter-win{position:absolute;z-index:5;overflow:hidden;pointer-events:none}
-.critter-win.fixed{position:fixed}
-.critter{all:unset;display:block;width:100%;height:100%;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;transform:translateY(102%);transition:transform 2s cubic-bezier(.5,0,.6,1)}
-.critter img{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
-.critter-win.up .critter{transform:translateY(5%);transition:transform 2.8s cubic-bezier(.22,.7,.25,1)}
-.critter:focus-visible{outline:2px solid var(--sec);outline-offset:-3px;border-radius:14px}
-.critter-win.fade{opacity:0;transition:opacity .6s}
-.critter-win.fade .critter{transform:translateY(5%)}
-.critter-win.still{opacity:0;transition:opacity 1.6s}
-.critter-win.still.up{opacity:1}
-.critter-win.still .critter{transform:translateY(5%)!important;transition:none!important}
+.critter-win{position:absolute;z-index:5;width:0;height:0;pointer-events:none}
+.lil-box{position:absolute;overflow:hidden}
+.lil-box img{position:absolute;left:0;bottom:0;max-width:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
 @media print{.critter-win{display:none}}
 .critter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;margin-top:12px}
 @media(min-width:620px){.critter-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
