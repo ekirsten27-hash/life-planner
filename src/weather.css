@@ -1,0 +1,15 @@
+/* More weather on Today (22 Dec) */
+.wx-card{scroll-margin-top:14px;min-width:0}
+.wx-now{display:flex;align-items:center;gap:12px}
+.wx-now > div:last-child{min-width:0}
+.wx-strip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;overscroll-behavior-x:contain}
+.wx-strip::-webkit-scrollbar{display:none}
+.wx-cell{flex:1 0 66px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:color-mix(in srgb,var(--fg) 6%,transparent);text-align:center;white-space:nowrap}
+.wx-cell .wx-ico{width:32px;height:32px;filter:none}
+.wx-cell .wx-ico *{animation:none!important}
+.wx-when,.wx-pop{font-size:.8rem}
+.wx-main{font-weight:700}
+.wx-main .muted{font-weight:400;font-size:.85rem}
+.wx-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}
+.wx-v{font-weight:700;font-size:1.05rem}
+.v-hero .v-txt .ux-wx{max-width:100%;box-sizing:border-box}

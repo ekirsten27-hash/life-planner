@@ -1,45 +1,38 @@
 {
- "date": "2026-12-17",
- "intro": "Thursday 17 December: AI companies shut down fake job ads that lured people into Russia's army, Google's AI is helping scientists, Eskom keeps the lights on into the holidays, and petrol should get cheaper in January.",
+ "date": "2026-12-22",
+ "intro": "Tuesday 22 December: new Claude models arrive, researchers ask chatbot companies to be more open about safety, the lights should stay on over Christmas, and it stays hot with storms in the north-east.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "AI firms expose fake job ads aimed at Africans",
-     "s": "Anthropic, OpenAI and Meta shut down Facebook and Instagram ads that promised well-paid safe jobs abroad, to people in countries like Zimbabwe and the DRC, but were really recruiting soldiers for Russia. Tip: be wary of any overseas job offer with a big upfront payment, and check the company independently first.",
+     "h": "New Claude models are out",
+     "s": "Anthropic released Claude Opus 5.6 and Sonnet 5.6. Sonnet 5.6 is now the standard model on the free plan, and Anthropic says its everyday answers are clearer and easier to read, so you don't need to change anything.",
      "src": "Anthropic",
-     "url": "https://www.anthropic.com/news/disrupting-deceptive-recruitment-russia",
-     "img": "https://assets.claude.com/0e4f1f705b3d2e48f42be98bdf6e572af63647a0.webp"
+     "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+     "img": "https://assets.claude.com/a39e96880e09f416deea71dc0fb832b6be3aab3a.jpg"
     },
     {
-     "h": "AI is making work faster, but not raising pay yet",
-     "s": "A new report finds that industries using a lot of AI have become more productive, but workers' pay in those jobs hasn't risen any faster than elsewhere. Learning to use AI tools well is still a smart skill to build.",
-     "src": "Anthropic",
-     "url": "https://www.anthropic.com/research/economic-index-december-2026-report",
-     "img": "https://assets.claude.com/c4d57c1e4b675f80b6dd1f22d5e57aadbfcecf9f.jpg"
+     "h": "Chatbot apps make outside safety checks difficult",
+     "s": "Researchers at Transluce looked at 12 AI chatbot services and found that all of them put up barriers to independent safety testing. Chatbots are handy for ideas and planning, but for health or personal worries it's best to check with a real person too.",
+     "src": "The Decoder",
+     "url": "https://the-decoder.com/ai-chatbot-companies-are-blocking-independent-tests-for-mental-health-risks-study-finds/",
+     "img": "https://the-decoder.com/wp-content/uploads/2026/10/chatgpt_safety_fail.png"
     },
     {
-     "h": "Google's AI helps scientists design proteins and enzymes",
-     "s": "Researchers used Google's Gemini 4 to check maths proofs, improve protein predictions and design enzymes that were then tested in a real lab. Work like this could speed up new medicines over the coming years.",
-     "src": "Google",
-     "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-4-accelerating-science/",
-     "img": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/accelerating-science__header__16x9.width-1300.png"
+     "h": "New York wants AI companies to be more open",
+     "s": "Two new laws in New York ask AI developers to publish a summary of what their AI learned from, and require hidden labels showing where AI-made content came from. Labels like these could make fake pictures easier to spot over time.",
+     "src": "The Decoder",
+     "url": "https://the-decoder.com/new-york-requires-ai-developers-to-disclose-what-data-they-train-their-models-on/",
+     "img": "https://the-decoder.com/wp-content/uploads/2026/12/ny_ai_transparency_laws.jpg"
     },
     {
-     "h": "Google's new AI can help you make songs",
-     "s": "Lyria 4 can build a song around your own recording and change parts of it without starting over. For now it's only in Google's top paid plan and its Flow Music tool, with wider access promised in the coming months.",
-     "src": "Google",
-     "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/",
-     "img": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/lyria_blog_social-share_16-9.width-1300.png"
-    },
-    {
-     "h": "No global AI rules agreed at the G20",
-     "s": "At the G20 in Miami, the US rejected a worldwide body to regulate powerful AI, and the summit's final statement has no concrete AI plans. Rules on AI will keep being set country by country for now.",
-     "src": "Gizmodo",
-     "url": "https://gizmodo.com/trump-rejects-global-ai-overregulation-but-joint-ai-guardrails-with-china-still-on-table-2000853115",
-     "img": "https://gizmodo.com/app/uploads/2026/12/trump-g20-1200x675.jpg"
+     "h": "Google AI researcher leaves to work on safety",
+     "s": "Neel Nanda, who led a Google DeepMind team studying why AI behaves as it does, resigned because he feels AI is moving too fast. He is joining METR, an independent group that checks AI for safety.",
+     "src": "TechCrunch",
+     "url": "https://techcrunch.com/2026/12/21/another-ai-employee-leaves-google-over-frontier-pacing-concerns/",
+     "img": "https://techcrunch.com/wp-content/uploads/2024/05/Demis-Hassabis-Google-Deepmind-IO.png?resize=1200,706"
     }
    ]
   },
@@ -48,25 +41,39 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "18 months with no load shedding",
-     "s": "Eskom's power stations are working at their best level in six years, with far fewer breakdowns and much less diesel used. That's good news for a calmer holiday season, though local outages for repairs can still happen.",
+     "h": "Hot today, with storms in Mpumalanga and Limpopo",
+     "s": "A yellow level 2 storm warning covers most of Mpumalanga and parts of Limpopo, with a heatwave in North West and parts of the Free State. Keep water handy, keep Lienke and Zubi in the shade at midday, and avoid flooded roads.",
+     "src": "The Citizen",
+     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-22-december-2026/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Weather-forecast-22-December-2026.jpg"
+    },
+    {
+     "h": "Eskom expects to keep the lights on this Christmas",
+     "s": "Eskom says it has plenty of spare power for the holidays, after 581 days in a row without load shedding. Local faults can still happen, so keep a torch and a charged power bank nearby.",
      "src": "SAnews",
-     "url": "https://www.sanews.gov.za/node/86345",
-     "img": "https://www.sanews.gov.za/sites/default/files/images/news_story_template/202612/kusile.jpg"
+     "url": "https://www.sanews.gov.za/south-africa/festive-electricity-demand-will-be-met-eskom",
+     "img": "https://www.greenbuildingafrica.co.za/wp-content/uploads/2025/09/Bheki-Nxumalo-.jpg"
     },
     {
-     "h": "Petrol and diesel set to drop in January",
-     "s": "Early figures point to petrol about 70 to 80 cents a litre cheaper and diesel more than R1 cheaper from early January. Worth noting in your car budget, but the final amounts are only confirmed at the end of the month.",
+     "h": "Petrol still set for only a small drop",
+     "s": "The latest estimate is about 17 to 28 cents a litre off petrol on 6 January, and roughly R1.23 to R1.53 off diesel. These are not official prices yet, so don't count on big savings in your January budget.",
+     "src": "Swisher Post",
+     "url": "https://www.swisherpost.com/news/january-2027-fuel-price-forecast-petrol-diesel/",
+     "img": "https://www.swisherpost.com/wp-content/uploads/2026/08/august-2026-fuel-price-petrol-diesel-changes.jpg"
+    },
+    {
+     "h": "Think twice before borrowing for Christmas",
+     "s": "The National Financial Ombud says festive loans can make January harder, when school fees and other bills arrive. Set January money aside first, and look at the full cost of any credit, not just the monthly instalment.",
+     "src": "IOL",
+     "url": "https://iol.co.za/business-report/companies/2026-12-21-south-africans-warned-against-festive-borrowing-as-january-bills-loom/",
+     "img": "https://iol-prod.appspot.com/image/ecfee3b5b412c30403b942b4e251123d9dd728af/1000/jpeg"
+    },
+    {
+     "h": "Licence disc and card costs may change",
+     "s": "Government is considering a Road Accident Fund charge on licence disc renewals and a higher fee for licence cards. Nothing is final, and a plan to make ordinary car licences last 10 years instead of five is also still being finalised.",
      "src": "BusinessTech",
-     "url": "https://businesstech.co.za/news/energy/888604/big-petrol-price-cut-on-the-cards-for-south-africa-next-month/",
-     "img": "https://businesstech.co.za/news/wp-content/uploads/2026/04/petrol-.jpg"
-    },
-    {
-     "h": "SASSA holiday dates to know",
-     "s": "December SRD grants are paid on 22 and 23 December, and January grants start on 5 January with older persons first, then disability (6th) and child grants (7th). SASSA offices close over the holidays, so use its WhatsApp line or online portal if you need help.",
-     "src": "TimesLIVE",
-     "url": "https://www.timeslive.co.za/news/south-africa/2026-12-14-here-are-sassa-january-grant-payment-dates/",
-     "img": "https://www.timeslive.co.za/resizer/v2/QBR6N6ZTTFKSZDY6XVBHQ7FRAY.jpg?smart=true&auth=dc0fc5e73e0eb51ed280ea2b5e5431207ef7641e7739e0c3ea7c195bc73e6bf0&width=1200&height=630"
+     "url": "https://businesstech.co.za/news/motoring/888547/double-blow-coming-for-south-africans-with-licences/",
+     "img": "https://businesstech.co.za/news/wp-content/uploads/2026/07/driving-licence.jpg"
     }
    ]
   },
@@ -75,11 +82,18 @@
    "emoji": "🌍",
    "items": [
     {
-     "h": "Putin joins the G20 by video as Europe pushes back",
-     "s": "Russia's president spoke to the G20 summit in Miami by video, while European leaders challenged him over the war in Ukraine and the EU agreed new sanctions on Russia. A sign that world leaders remain divided on how to end the war.",
+     "h": "Two more ships hit in the Strait of Hormuz",
+     "s": "A tanker and a cargo ship were struck on Sunday, with no injuries reported. This is a key oil route, so ongoing trouble there can affect what we pay for fuel in the new year.",
      "src": "Al Jazeera",
-     "url": "https://www.aljazeera.com/news/2026/12/15/putin-in-zelenskyy-out-is-russias-isolation-ending-at-the-g20",
-     "img": "https://www.aljazeera.com/wp-content/uploads/2026/12/epa_6b2051fa215d-1797280250.jpg?resize=1920%2C1440"
+     "url": "https://www.aljazeera.com/news/2026/12/21/two-more-ships-attacked-in-hormuz-as-iran-remains-defiant",
+     "img": "https://www.aljazeera.com/wp-content/uploads/2026/12/afp_6b24b369263c-1797567337.jpg?resize=1920%2C1440"
+    },
+    {
+     "h": "Congo's Ebola outbreak may continue into 2027",
+     "s": "The World Health Organization says fighting in eastern Congo is slowing the response, though the spread has stopped in four provinces without conflict. First vaccine results are expected early in 2027.",
+     "src": "PBS News",
+     "url": "https://www.pbs.org/newshour/world/violence-means-congos-ebola-outbreak-could-last-at-least-until-vaccine-is-ready-who-chief-says",
+     "img": "https://d3i6fh83elv35t.cloudfront.net/static/2026/12/2026-12-21T073020Z_826514099_RC2PBPAUUL7D_RTRMADP_3_HEALTH-EBOLA-CONGO-TEDROS-1024x651.jpg"
     }
    ]
   }

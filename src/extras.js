@@ -99,16 +99,18 @@ let wxState = { data:null, err:null, loading:false };
 try { const c = JSON.parse(localStorage.getItem("lp-wx") || "null"); if (c) wxState.data = c; } catch(e){}
 async function loadWeather(force){
   const loc = (items.get("settings")||{}).wxLoc; if (!loc) return;
-  if (!force && wxState.data && wxState.data.key === loc.lat+","+loc.lon && Date.now() - wxState.data.t < 30*60000) return;
+  if (!force && wxState.data && wxState.data.hourly && wxState.data.key === loc.lat+","+loc.lon && Date.now() - wxState.data.t < 30*60000) return;
+  // After a failed try, wait 5 minutes, so being offline does not redraw Today over and over
+  if (!force && wxState.failedAt && Date.now() - wxState.failedAt < 5*60000) return;
   if (wxState.loading) return; wxState.loading = true;
   try {
-    const u = "https://api.open-meteo.com/v1/forecast?latitude="+loc.lat+"&longitude="+loc.lon+"&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=auto&forecast_days=3";
+    const u = "https://api.open-meteo.com/v1/forecast?latitude="+loc.lat+"&longitude="+loc.lon+"&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_direction_10m,relative_humidity_2m&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=7";
     const r = await fetch(u); if (!r.ok) throw new Error("http");
     const j = await r.json();
-    wxState.data = { t:Date.now(), key:loc.lat+","+loc.lon, cur:j.current, daily:j.daily };
-    wxState.err = null;
+    wxState.data = { t:Date.now(), key:loc.lat+","+loc.lon, off:j.utc_offset_seconds, cur:j.current, hourly:j.hourly, daily:j.daily };
+    wxState.err = null; wxState.failedAt = 0;
     try { localStorage.setItem("lp-wx", JSON.stringify(wxState.data)); } catch(e){}
-  } catch(e){ wxState.err = "Couldn't load the weather. Check your internet connection."; }
+  } catch(e){ wxState.failedAt = Date.now(); wxState.err = "Couldn't load the weather. Check your internet connection."; }
   wxState.loading = false;
   if (current() === "today" && !$("#dlg").open) render();
 }

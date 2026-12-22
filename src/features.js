@@ -872,7 +872,7 @@ Object.assign(VIEWS, { daughter:viewDaughter, money:viewMoney });
 /* ===== Swipe between pages (7) ===== */
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
 { let sx = 0, sy = 0, st = 0, ok = false;
-  addEventListener("touchstart", e => { const t = e.touches[0]; ok = e.touches.length === 1 && !(IS_ANDROID && (t.clientX < 32 || t.clientX > innerWidth - 32)) && !$("#dlg").open && !e.target.closest("input,textarea,select,.pins,.filters,.subtabs,.gchart,.hbars,.vbars,.tabs,.item[data-swipe],.cd-row") && !(t.clientX < 26 && !barOrder().includes(current()) && current() !== "today"); sx = t.clientX; sy = t.clientY; st = Date.now(); }, {passive:true});
+  addEventListener("touchstart", e => { const t = e.touches[0]; ok = e.touches.length === 1 && !(IS_ANDROID && (t.clientX < 32 || t.clientX > innerWidth - 32)) && !$("#dlg").open && !e.target.closest("input,textarea,select,.pins,.filters,.subtabs,.gchart,.hbars,.vbars,.tabs,.item[data-swipe],.cd-row,.wx-strip") && !(t.clientX < 26 && !barOrder().includes(current()) && current() !== "today"); sx = t.clientX; sy = t.clientY; st = Date.now(); }, {passive:true});
   addEventListener("touchend", e => {
     if (!ok || lsGet("lp-swipe","1") !== "1") return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) * .5 || Date.now() - st > 600) return;
