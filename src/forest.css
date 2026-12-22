@@ -1,0 +1,12 @@
+/* Living forest: light and weather on the page pictures (22 Dec) */
+.sky-tint,.sky-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sky-tint{isolation:auto}
+.sky-tint i{position:absolute;inset:0;opacity:0;transition:opacity 5s ease}
+.sky-tint .day{background:radial-gradient(90% 120% at 62% -10%,rgba(255,236,170,.42),rgba(255,236,170,0) 70%)}
+.sky-tint .am{background:radial-gradient(110% 130% at 15% 10%,rgba(255,170,150,.42),rgba(190,140,200,.14) 75%)}
+.sky-tint .pm{background:radial-gradient(110% 130% at 88% 15%,rgba(255,140,50,.42),rgba(170,60,90,.18) 75%)}
+.sky-tint .night{background:rgba(14,24,66,.26)}
+.sky-tint .grey{background:rgba(70,95,112,.34)}
+.sky-fx{z-index:1}
+html.sky-live .v-scene.art-head .art-img{filter:var(--sky-pic);transition:filter 5s ease}
+.fo-show{flex-wrap:wrap!important;overflow:visible!important;-webkit-mask:none!important;mask:none!important}

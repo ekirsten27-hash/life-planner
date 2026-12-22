@@ -11,6 +11,22 @@
 
   /* ---------- Hand-painted scenes (original artwork drawn in code) ---------- */
   let art = null, fairyLights = [];
+
+  /* ---------- Living forest: the sky to show (see skyfx.js); null = switched off ---------- */
+  let sky = null, skyTo = null, skySecs = 8, skyPool = null, lit = null, litOld = null, litFor = null, litAt = 0, glowPic = null, lastT = 0;
+  function relight(){
+    const c = document.createElement("canvas"); c.width = base.width; c.height = base.height;
+    const x = c.getContext("2d"); x.drawImage(base, 0, 0); x.scale(DPR, DPR);
+    if (skyTo.night > .01 && !glowPic) glowPic = SKYFX.lights(base);
+    SKYFX.grade(x, W, H, skyTo, glowPic); litFor = {...skyTo}; return c;
+  }
+  function setSky(s, secs){
+    skySecs = secs || 8;
+    if (!s){ sky = skyTo = lit = litOld = litFor = null; if (still.matches) draw(0); return; }
+    const first = !sky; skyTo = {...s}; if (first || still.matches) sky = {...s};
+    if (!SKYFX.same(litFor, skyTo)){ litOld = first ? null : lit; lit = relight(); litAt = performance.now(); }
+    if (still.matches){ litOld = null; draw(0); }
+  }
   function blob(b, x, y, r, col){ const g = b.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col.replace(/[\d.]+\)$/, "0)")); b.fillStyle = g; b.beginPath(); b.arc(x, y, r, 0, 7); b.fill(); }
   function branch(b, r, x, y, ang, len, w, depth, lights, col){
     const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
@@ -176,7 +192,7 @@
       ctx.fillStyle = g; ctx.fillRect(o.x - o.r * 2.4, o.y - o.r * 2.4, o.r * 4.8, o.r * 4.8);
     }
     // twinkling star sparkles
-    if (Math.random() < .18 && twinkles.length < 10) twinkles.push({ x: rnd(0, W), y: rnd(0, H * .9), b: t, life: rnd(.7, 1.4), s: rnd(5, 11) });
+    if (!(sky && sky.rain + sky.snow > .15) && Math.random() < .18 && twinkles.length < 10) twinkles.push({ x: rnd(0, W), y: rnd(0, H * .9), b: t, life: rnd(.7, 1.4), s: rnd(5, 11) });
     twinkles = twinkles.filter(k => t - k.b < k.life);
     for (const k of twinkles){
       const p = (t - k.b) / k.life, a = Math.sin(p * Math.PI), s = k.s * (.6 + a * .6);
@@ -184,12 +200,13 @@
       ctx.beginPath(); ctx.moveTo(k.x, k.y - s); ctx.quadraticCurveTo(k.x, k.y, k.x + s, k.y); ctx.quadraticCurveTo(k.x, k.y, k.x, k.y + s); ctx.quadraticCurveTo(k.x, k.y, k.x - s, k.y); ctx.quadraticCurveTo(k.x, k.y, k.x, k.y - s); ctx.fill();
       glow(ctx, k.x, k.y, s * 2.2, `rgba(255,240,200,${a * .35})`);
     }
-    // glowing butterflies
-    for (const f of flies){
+    // glowing butterflies (they shelter from rain, snow and wind)
+    const fair = sky ? Math.max(0, 1 - sky.rain * 3 - sky.snow * 3 - Math.max(0, sky.wind - .5) * 2) : 1;
+    if (fair > .02) for (const f of flies){
       const x = W * (f.cx + f.ax * Math.sin(t * f.fx * 6.28 * .3 + f.ph)), y = H * (f.cy + f.ay * Math.sin(t * f.fy * 6.28 * .3 + f.ph * 1.7));
       const dx = Math.cos(t * f.fx * 6.28 * .3 + f.ph), flap = .25 + .75 * Math.abs(Math.sin(t * 9 + f.ph)), s = f.s;
-      glow(ctx, x, y, s * 4, `rgba(${f.c[0]},.28)`);
-      ctx.save(); ctx.translate(x, y); ctx.rotate(dx * .35);
+      glow(ctx, x, y, s * 4, `rgba(${f.c[0]},${.28 * fair})`);
+      ctx.save(); ctx.globalAlpha = fair; ctx.translate(x, y); ctx.rotate(dx * .35);
       for (const side of [-1, 1]){
         ctx.save(); ctx.scale(side * flap, 1);
         const wg = ctx.createRadialGradient(s * .5, -s * .3, 0, s * .5, -s * .3, s * 1.2); wg.addColorStop(0, `rgba(${f.c[0]},.95)`); wg.addColorStop(1, `rgba(${f.c[1]},.25)`);
@@ -215,7 +232,12 @@
   }
   function draw(t){
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.drawImage(base, 0, 0, W, H);
+    const dt = Math.max(0, t - lastT); lastT = t;
+    if (sky){ SKYFX.ease(sky, skyTo, dt, skySecs);
+      const p = litOld ? Math.min(1, (performance.now() - litAt) / (skySecs * 1000)) : 1;   // one light melts into the next
+      ctx.drawImage(p < 1 ? litOld : lit, 0, 0, W, H);
+      if (p < 1){ ctx.globalAlpha = p * p * (3 - 2 * p); ctx.drawImage(lit, 0, 0, W, H); ctx.globalAlpha = 1; } else litOld = null;
+    } else ctx.drawImage(base, 0, 0, W, H);
     // sunbeams or moon haze
     if (!night && !photo && !art){
       ctx.save(); ctx.globalCompositeOperation = "screen";
@@ -229,7 +251,7 @@
       ctx.restore();
     }
     // light rays drifting slowly over a photo background
-    if ((photo || art) && !still.matches){
+    if ((photo || art) && !still.matches && !sky){
       ctx.save(); ctx.globalCompositeOperation = "screen";
       for (let i = 0; i < 6; i++){
         const sway = Math.sin(t * .13 + i * 1.9) * W * .04, a = .06 + .05 * Math.sin(t * .35 + i * 2.3);
@@ -268,13 +290,16 @@
       ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * .6, 0, 7); ctx.fill();
     }
     ctx.restore();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (sky && !still.matches) SKYFX.paint(ctx, W, H, t, dt, sky, skyPool);
+    if (sky && window.LP_SCENE && LP_SCENE.onframe) LP_SCENE.onframe(t, dt, sky, still.matches);
   }
   function setup(){
     DPR = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
     cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px";
     night = isNight();
     const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); if (s) secColor = s;
-    buildBase(); makeParts(); draw(0);
+    buildBase(); makeParts(); skyPool = SKYFX.pool(W, H); glowPic = null; litOld = null; if (skyTo) lit = relight(); draw(0);
   }
   function start(){ cancelAnimationFrame(raf); if (!still.matches && !document.hidden) raf = requestAnimationFrame(frame); }
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
@@ -319,6 +344,6 @@
   }
   setTimeout(() => { let stored = null; try { stored = localStorage.getItem("lp-bgtheme"); } catch(e){}
     if (!stored && window.LP_FILES) LP_FILES.get("bg-photo").then(b => applyBg(b ? "own" : "wood")).catch(() => applyBg("wood")); else applyBg(bgKind); }, 0);
-  window.LP_SCENE = { wake:() => start(), setPhoto: b => { if (b){ bgKind = "own"; try { localStorage.setItem("lp-bgtheme","own"); } catch(e){} } loadPhoto(b); }, hasPhoto: () => !!photo, setBg: applyBg, bg: () => bgKind, themes: BG, wood: WOOD, thumb: k => WOOD[k] ? "icons/bg/" + (k === "wood" ? "lantern" : k) + "-thumb.jpg" : bgUrl(k, 300, 520), refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
+  window.LP_SCENE = { setSky, wake:() => start(), setPhoto: b => { if (b){ bgKind = "own"; try { localStorage.setItem("lp-bgtheme","own"); } catch(e){} } loadPhoto(b); }, hasPhoto: () => !!photo, setBg: applyBg, bg: () => bgKind, themes: BG, wood: WOOD, thumb: k => WOOD[k] ? "icons/bg/" + (k === "wood" ? "lantern" : k) + "-thumb.jpg" : bgUrl(k, 300, 520), refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
   setup(); start();
 })();
