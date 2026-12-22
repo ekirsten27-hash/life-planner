@@ -439,6 +439,10 @@ function ageText(dob){
 function ageMonths(dob){ const a = parse(dob), b = new Date(); let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth(); if (b.getDate()<a.getDate()) m--; return m; }
 function vaxDue(dob, at){ const d = parse(dob); d.setDate(d.getDate() + Math.round(at*30.44)); return ymd(d); }
 
+const XMAS = [
+  ["12-24", "Oukersdag en Kersnag", /^\s*(ou\s?kers(dag|aand)|kersnag|christmas eve)\s*$/i],
+  ["12-25", "Kersdag", /^\s*(kersdag|kersfees|christmas( day)?)\s*$/i]
+];
 // Every dated thing in one timeline
 function timeline(){
   const t = todayStr(), out = [];
@@ -459,6 +463,11 @@ function timeline(){
   if (car.c.licence) out.push({date:car.c.licence, title:"Car licence disc expires", cat:"Car", auto:true});
   for (const g of all("goal")) if (g.by && (g.saved||0) < g.target) out.push({date:g.by, title:"Savings goal: "+g.name, cat:"Money", auto:true});
   for (const x of all("task")) if (x.due && !x.done) out.push({date:x.due, title:x.title, cat:"Task", auto:true});
+  // Christmas, every year. Skipped if the same day is already in the calendar by hand.
+  for (const [md, title, own] of XMAS){
+    const date = nextYearly(todayStr().slice(0,4)+"-"+md);
+    if (!out.some(x => x.date === date && x.src && own.test(x.title || ""))) out.push({date, title, cat:"Important", auto:true});
+  }
   return out.sort((a,b) => (a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
 }
 const CAT_CLASS = {Appointment:"acc", Birthday:"plum", Important:"warn", Meds:"bad", Vaccination:"plum", Car:"", Task:"", Money:"acc", Zubi:"acc", Other:""};
