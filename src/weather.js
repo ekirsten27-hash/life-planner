@@ -101,7 +101,7 @@ function weatherCard(){
 
   // What to do about it
   const tips = [];
-  if (hiLeft >= 30) tips.push(["💧", "Drink plenty of water, since heat and dehydration can be seizure triggers. Extra water for Lienke and Zubi too."]);
+  if (hiLeft >= 30) tips.push(["💧", "Drink plenty of water, since heat and dehydration can be seizure triggers. Extra water for Lienke and " + (petIds().length > 1 ? "the dogs" : petsTitle()) + " too."]);
   if (wetPart) tips.push(["🧺", wetPart.start && !rainNow ? "Bring the washing in before " + wetPart.start + "." : "Keep the washing inside."]);
   if (uv >= 6 && hour < 16) tips.push(["🧢", "The sun is strong today (UV " + uv + ", " + wxUv(uv) + "). Hat and sunscreen for Lienke if you go out."]);
   if (wind >= 35) tips.push(["🍃", "It's windy. Bring in anything loose outside."]);

@@ -32,7 +32,7 @@ function render(){
   document.querySelectorAll("#tabs a").forEach(a => (a.dataset.v === v || (a.dataset.v === "more" && UNDER_MORE.includes(v)) || (a.dataset.v === "medical" && UNDER_MED.includes(v))) ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
   const sec = SEC[v] || "today";
   document.documentElement.dataset.sec = sec;
-  $("#title").textContent = v === "daughter" && profile().childName ? profile().childName : v === "zubi" ? ((items.get("pet")||{}).name || "Zubi") : TITLES[v];
+  $("#title").textContent = v === "daughter" && profile().childName ? profile().childName : v === "zubi" ? petsTitle() : TITLES[v];
   let orb = $("#sec-orb"); if (!orb){ orb = h("div",{id:"sec-orb"}); $("header.top").prepend(orb); }
   orb.replaceChildren(icon(v === "meals" ? "meals" : v === "backup" ? "backup" : sec));
   $("#hdr-action").replaceChildren();
@@ -48,7 +48,7 @@ function evRow(x){
   return h("div",{class:"item c-"+s},
     h("div",{class:"datebox"}, h("b",null,d.getDate()), h("span",null,MON[d.getMonth()])),
     h("div",{class:"grow"}, h("div",{class:"t"}, x.title),
-      h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip cat"}, x.cat||"Other"), (x.time ? x.time+" · " : "")+rel(n))),
+      h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip cat"}, x.catName||x.cat||"Other"), (x.time ? x.time+" · " : "")+rel(n))),
     x.src ? h("button",{class:"btn ghost small",type:"button",onclick:()=>editEvent(x.src)},"Edit") : null);
 }
 
@@ -61,7 +61,7 @@ function viewMore(){
   return [
     h("div",{class:"grid2"}, list.map(m => h("a",{href:"#"+m.v,class:"card hub c-"+secFor[m.v]},
       h("div",{class:"row",style:"gap:12px;flex-wrap:nowrap"}, icon(m.v==="meals"?"meals":m.v==="backup"?"backup":secFor[m.v],"orb"),
-        h("div",{style:"min-width:0"}, h("h2",null, m.v==="daughter" ? (profile().childName||"Daughter") : m.v==="zubi" ? ((items.get("pet")||{}).name||"Zubi") : m.name), h("div",{class:"muted small"},m.sub)))))),
+        h("div",{style:"min-width:0"}, h("h2",null, m.v==="daughter" ? (profile().childName||"Daughter") : m.v==="zubi" ? petsTitle() : m.name), h("div",{class:"muted small"},m.sub)))))),
     h("div",{class:"card"},
       h("h2",null,"Look"),
       h("div",{class:"filters"}, [["auto","Match my phone"],["light","Sunlit forest"],["dark","Glowing night"]].map(([k,l]) => h("button",{type:"button","aria-pressed":String(pref===k),onclick:()=>setTheme(k)},l))),
@@ -143,7 +143,7 @@ function weatherBlock(){
   const k = (!c.is_day && (kind === "sun")) ? "cloud" : kind;
   const hi = Math.round(d.daily.temperature_2m_max[0]), lo = Math.round(d.daily.temperature_2m_min[0]), rain = d.daily.precipitation_probability_max[0], uv = d.daily.uv_index_max[0];
   const tips = [];
-  if (hi >= 30) tips.push("Hot today. Drink plenty of water, since heat and dehydration can be seizure triggers. Extra water for Lienke and Zubi too.");
+  if (hi >= 30) tips.push("Hot today. Drink plenty of water, since heat and dehydration can be seizure triggers. Extra water for Lienke and " + (petIds().length > 1 ? "the dogs" : petsTitle()) + " too.");
   if (rain >= 60) tips.push("Rain is likely ("+rain+"%). Keep the washing inside.");
   if (uv >= 8) tips.push("High UV. Hat and sunscreen for Lienke if you go out.");
   if (lo <= 8) tips.push("Cold night ahead. An extra blanket for Lienke.");
@@ -173,8 +173,7 @@ function viewToday(){
   const p = profile();
   const nextVax = p.childDob ? VAX.filter(v => !items.get("vax-"+v.k)).map(v => ({v, d:vaxDue(p.childDob, v.at)})).find(x => x.d >= t) : null;
   const ws = weekStart(t), dinner = (((items.get("meals-"+ws)||{}).days||{})[t]||{}).dinner;
-  const zLogs = all("petlog").sort((a,b)=>b.date.localeCompare(a.date));
-  const zNext = ["Vaccination","Deworming","Tick and flea"].map(tp => { const l = zLogs.find(x=>x.type===tp); return l ? {tp, d:l.next || addDays(l.date, PET_NEXT[tp])} : null; }).filter(Boolean).sort((a,b)=>a.d.localeCompare(b.d))[0];
+  const zNext = petIds().flatMap(id => ["Vaccination","Deworming","Tick and flea"].map(tp => ({id, tp, d:petNextOf(id, tp)}))).filter(x => x.d).sort((a,b)=>a.d.localeCompare(b.d))[0];
   const tiles = [
     doseTotal ? tile("medical","medical","Doses today", doseDone+" of "+doseTotal, doseDone === doseTotal ? "All taken" : "Tap to tick off", "#today-doses") : null,
     medsDue[0] ? tile("medical","emergency","Next reorder", medsDue[0].i.left <= 0 ? "Now" : medsDue[0].i.left+" days", medsDue[0].m.name, "#medical") : null,
@@ -182,7 +181,7 @@ function viewToday(){
     tile("tasks","tasks","To do", String(tasks.length), tasks[0] ? tasks[0].title : "All clear", "#tasks"),
     mm.income || mm.out ? tile("money","money","Money left", R(mm.left), "this month", "#money") : tile("money","money","Money","Set budget","under Money","#money"),
     p.childDob ? tile("lienke","lienke", p.childName || "Lienke", ageText(p.childDob), nextVax ? "Next jab "+nice(nextVax.d) : "Milestones", "#daughter") : null,
-    tile("zubi","zubi", (items.get("pet")||{}).name || "Zubi", zNext ? nice(zNext.d) : "All good", zNext ? zNext.tp.toLowerCase()+" due" : "Log vet visits", "#zubi"),
+    tile("zubi","zubi", petsTitle(), zNext ? nice(zNext.d) : "All good", zNext ? (petIds().length > 1 ? petName(zNext.id)+": " : "")+zNext.tp.toLowerCase()+" due" : "Log vet visits", "#zubi"),
     tile("cooking","cooking","Tonight", dinner || "Not planned", dinner ? "dinner" : "Plan meals", "#meals")
   ].filter(Boolean);
   const dc = dosesCard(); if (dc) dc.id = "today-doses";
