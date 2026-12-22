@@ -241,7 +241,7 @@ json.dump(man, open(os.path.join(OUT, 'manifest.webmanifest'), 'w'), indent=2)
 
 # pictures: flower icon, woodland backgrounds and animal art (El's video stills are left out)
 icons = os.path.join(OUT, 'icons')
-for sub_dir in ['art', 'bg']:
+for sub_dir in ['art', 'bg', 'critters']:
     d = os.path.join(icons, sub_dir); os.makedirs(d, exist_ok=True)
     for f in os.listdir(os.path.join(ROOT, 'icons', sub_dir)):
         shutil.copy(os.path.join(ROOT, 'icons', sub_dir, f), os.path.join(d, f.replace('zubi', 'mypet')))
