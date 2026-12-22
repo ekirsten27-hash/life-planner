@@ -6504,7 +6504,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261222170258";
+const APP_VERSION = "20261222194005";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -11800,7 +11800,7 @@ try {   // devices with their own saved bubbles get this one once
 }
 
 /* ===== More magical touches (22 Dec): ideas 107 to 111 =====
-   your pet trots by when the day is ticked off, fairy dust, a daily leaf, a wishing star and forest depth.
+   your pet trots by on the dog page, fairy dust, a daily leaf, a wishing star and forest depth.
    the user has epilepsy and gets nauseous, so everything is slow, fades in and out, and never flashes.
    "Stop all movement" (lp-still, see shim.js) switches off every moving thing in the app. */
 const isStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -11819,21 +11819,21 @@ function setStill(on){
   toast(on ? "All movement is off." : "The forest is moving again.");
 }
 
-/* ---------- 107: your pet trots across when the day is ticked off ---------- */
+/* ---------- 107: your pet trots across, small, and only on the dog page (the user, 22 Dec) ---------- */
 const TROT_FRAMES = 16, TROT_STRIDE = .536;   // one full stride covers .536 of the dog's own width, so the paws don't slide
 async function trot(){
-  if (isStill() || document.querySelector(".trot")) return false;
+  if (isStill() || current() !== "mypet" || document.querySelector(".trot")) return false;
   const pic = new Image(); pic.src = "icons/art/mypet-trot.webp";
   try { await pic.decode(); } catch(e){ return false; }
-  if (document.querySelector(".trot")) return false;
-  const w = innerWidth >= 820 ? 250 : 180, dog = h("div",{class:"trot-dog"}), box = h("div",{class:"wonder trot","aria-hidden":"true","data-wonder":"trot"}, dog);
+  if (current() !== "mypet" || document.querySelector(".trot")) return false;
+  const w = innerWidth >= 820 ? 130 : 96, dog = h("div",{class:"trot-dog"}), box = h("div",{class:"wonder trot","aria-hidden":"true","data-wonder":"trot"}, dog);
   box.style.width = w + "px"; box.style.bottom = floorGap() + 6 + "px"; box.style.transform = "translateX(" + -w + "px)";
   document.body.append(box);
   const speed = w * .62, far = innerWidth + w * 1.1; let x = -w, last = performance.now(), shown = -1;
   requestAnimationFrame(function step(now){
     if (!box.isConnected) return;
     x += speed * Math.min(.05, Math.max(0, now - last) / 1000); last = now;
-    if (x > far){ box.remove(); return; }
+    if (x > far || current() !== "mypet"){ box.remove(); return; }
     const f = Math.floor(((x + w) / (w * TROT_STRIDE) % 1) * TROT_FRAMES);
     if (f !== shown){ shown = f; dog.style.backgroundPosition = (f % 4) * 100 / 3 + "% " + Math.floor(f / 4) * 100 / 3 + "%"; }
     box.style.transform = "translateX(" + x.toFixed(1) + "px)";
@@ -11841,28 +11841,12 @@ async function trot(){
   });
   return true;
 }
-// Ticked off = every dose taken and nothing due today still open
-function dayTicked(){
-  const t = todayStr(), taken = dosesFor(t);
-  return doseMeds().every(m => medTimes(m).every(s => taken[m.id + "_" + s])) && !all("task").some(x => !x.done && x.due === t);
-}
-{
-  const _putTrot = put;
-  put = async function(id, data){
-    const before = items.get(id) || null, r = await _putTrot(id, data);
-    try {
-      const t = todayStr(), n = d => Object.keys((d && d.taken) || {}).length;
-      const dose = data && data.kind === "doses" && data.date === t && n(data) > n(before);
-      const task = data && data.kind === "task" && data.done && !(before && before.done) && ((data.due && data.due <= t) || !all("task").some(x => !x.done && x.id !== id));
-      // the list updates just after saving, and the sparkle goes first
-      if (r && (dose || task) && wonderOn("trot") && lsGet("lp-trot-day", "") !== t) setTimeout(() => {
-        if (lsGet("lp-trot-day", "") === t || !dayTicked()) return;
-        whenQuiet(async () => { if (lsGet("lp-trot-day", "") !== t && dayTicked() && await trot()) lsSet("lp-trot-day", t); }, 40);
-      }, 2200);
-    } catch(e){}
-    return r;
-  };
-}
+// Once each time the dog page is opened
+let trotSeen = false;
+setInterval(() => {
+  if (current() !== "mypet"){ trotSeen = false; return; }
+  if (!trotSeen && loaded && wonderOn("trot") && !isStill() && wonderQuiet()){ trotSeen = true; trot(); }
+}, 1500);
 
 /* ---------- 108: fairy dust follows your finger ---------- */
 (function(){
@@ -12021,7 +12005,7 @@ SET_GROUPS[0][1].unshift("Magic and movement");
       see ? h("button",{type:"button",class:"btn small",onclick:()=>{ if (isStill()) toast("Movement is off. Switch it on first."); else if (document.querySelector("[data-wonder]")) toast("One at a time. Wait for this one to finish."); else see(); }},"See it") : null);
     out.unshift(h("div",{class:"card"}, h("h2",null,"Magic and movement"), h("div",{class:"list"},
       h("label",{class:"item"}, h("input",{type:"checkbox",class:"check",checked:still,onchange:e=>setStill(e.target.checked)}), h("div",{class:"grow"}, h("div",{class:"t"},"Stop all movement"), h("div",{class:"small muted"},"Makes the whole app still. Also in the + menu."))),
-      row("trot", petName("pet") + " trots by", "When today's doses and tasks are all ticked.", trot),
+      row("trot", petName("pet") + " trots by", "Only on the dog page, when you open it.", () => { trotSeen = false; location.hash = "#mypet"; }),
       row("dust", "Fairy dust", "Follows your finger."),
       row("leaf", "Daily leaf", "One a day on Home, with a kind message.", () => leafShow(true)),
       row("star", "Wishing star", "Crosses Home in the evening. Tap it to make a wish.", starFly),
