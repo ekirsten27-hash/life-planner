@@ -510,7 +510,7 @@ setInterval(() => {
       doseNoteAt[s] = Date.now();
       const first = hm < addMin(times[s], 10);
       navigator.serviceWorker.ready.then(r => r.showNotification(first ? "💊 Time for your " + s.toLowerCase() + " " + myNames() : "💊 Still not ticked: " + myNames() + " (" + s.toLowerCase() + ")",
-        {body:"Tap to open Life Planner and tick it off.", tag:"dose-" + s, renotify:true, requireInteraction:true, icon:"icons/flower-192.png", badge:"icons/flower-192.png", data:{url:"./#today"}, vibrate:[200,100,200]}));
+        {body:"Tap to open Life Planner and tick it off.", tag:"dose-" + s, renotify:true, requireInteraction:true, icon:"icons/lotus-192.png", badge:"icons/lotus-192.png", data:{url:"./#today"}, vibrate:[200,100,200]}));
     });
   } catch(e){}
 }, 30000);
@@ -546,7 +546,7 @@ setInterval(() => {
     if (count > Number(base)){ closeWaterNotes(); return; }   // a glass was added since this reminder: done
     if (Date.now() - waterNoteAt < 30 * 60000) return;
     waterNoteAt = Date.now();
-    navigator.serviceWorker.ready.then(r => r.showNotification("💧 Time for a glass of water", {body:"Tap + on your water glasses in Life Planner when you've had it. ("+count+" of 6 today)", tag:"water", renotify:true, icon:"icons/flower-192.png", badge:"icons/flower-192.png", data:{url:"./#today"}}));
+    navigator.serviceWorker.ready.then(r => r.showNotification("💧 Time for a glass of water", {body:"Tap + on your water glasses in Life Planner when you've had it. ("+count+" of 6 today)", tag:"water", renotify:true, icon:"icons/lotus-192.png", badge:"icons/lotus-192.png", data:{url:"./#today"}}));
   } catch(e){}
 }, 30000);
 
