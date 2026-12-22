@@ -1,0 +1,64 @@
+/* Savings trees, focus timer, vision board, moon, brain dump (22 Dec) */
+.plant-pic{flex:none;width:112px;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#0a2f33 url(icons/art/glade.jpg) center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.plant-pic canvas{display:block;width:100%;height:100%}
+.plant-pic.big{width:min(100%,340px);margin:0 auto}
+.goal-row{gap:14px;align-items:center}
+.goal-row .grow{display:grid;gap:6px;min-width:0}
+.goal-row .row{gap:6px;flex-wrap:wrap}
+@media(min-width:820px){.goal-row .plant-pic{width:150px}}
+.focus-times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.focus-times .btn{justify-content:center;padding-inline:4px}
+.focus-live{text-align:center;justify-items:center;display:grid;gap:14px;padding:22px 18px}
+.focus-clock{font-family:var(--display);font-size:3.4rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.focus-say{font-size:1.1rem;line-height:1.45;max-width:26ch;text-wrap:balance}
+.garden{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+@media(min-width:620px){.garden{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.garden-plot{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:2px;text-align:center}
+.garden-plot .plant-pic{width:100%;margin-bottom:4px}
+.garden-plot:focus-visible,.dream:focus-visible,.moon-card:focus-visible{outline:2px solid var(--sec);outline-offset:3px}
+.dreams{columns:2;column-gap:12px}
+@media(min-width:620px){.dreams{columns:3}}
+.dream{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;width:100%;break-inside:avoid;margin:0 0 12px;border-radius:18px;overflow:hidden;box-shadow:var(--card-shadow);background:#12343a}
+.dream img{display:block;width:100%;min-height:90px;max-height:340px;object-fit:cover}
+.dream-t{position:absolute;inset:auto 0 0;padding:34px 14px 12px;color:#fff;font-family:var(--display);font-size:1.25rem;font-weight:600;line-height:1.15;background:linear-gradient(transparent,rgba(4,16,14,.82));overflow-wrap:anywhere}
+.dream.no-pic .dream-t{position:static;display:grid;place-items:center;text-align:center;min-height:130px;padding:20px 14px;font-size:1.4rem;background:none}
+.dream.no-pic.tone0{background:linear-gradient(150deg,#7a3a72,#33204f)}
+.dream.no-pic.tone1{background:linear-gradient(150deg,#1f6f62,#123a44)}
+.dream.no-pic.tone2{background:linear-gradient(150deg,#96602a,#4a2740)}
+.dream.no-pic.tone3{background:linear-gradient(150deg,#3b5a9a,#2a2a5e)}
+.small-ones{columns:3}
+.small-ones .dream-t,.small-ones .dream.no-pic .dream-t{font-size:1rem;min-height:0}
+.dream-big img{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:16px}
+.moon-card{position:relative;overflow:hidden;min-height:168px;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:row}
+.moon-sky{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,18,24,.72),rgba(3,18,24,.1) 70%),#0a2f38 url(icons/art/moon-forest.jpg) 60% 40%/cover}
+.moon-sky.big{position:relative;inset:auto;height:230px;border-radius:18px;overflow:hidden;background:#0a2f38 url(icons/art/moon-forest.jpg) 50% 40%/cover}
+.moon-ball{position:absolute;right:26px;top:50%;width:104px;height:104px;margin-top:-52px;border-radius:50%}
+.moon-ball::before{content:"";position:absolute;inset:-90%;background:radial-gradient(circle,rgba(255,244,206,var(--lit)),rgba(190,226,220,calc(var(--lit)*.35)) 38%,transparent 68%);pointer-events:none}
+.moon-ball canvas{position:relative;display:block;width:100%;height:100%}
+.moon-sky.big .moon-ball{left:50%;right:auto;width:140px;height:140px;margin:-70px 0 0 -70px}
+.moon-txt{position:relative;align-self:flex-end;padding-right:130px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7);line-height:1.4}
+.moon-txt h2{margin:0;font-size:1rem;color:#fff}
+.moon-name{font-family:var(--display);font-size:1.6rem;font-weight:600;line-height:1.15}
+.moon-next canvas{width:38px;height:38px;flex:none}
+:root[data-theme="light"] .moon-next canvas{background:#17323c;border-radius:50%}
+.view:has(.focus-live) > .v-scene{display:none}
+.focus-live .plant-pic.big{width:min(100%,300px)}
+.dump-box,.dump-row input[type=text],.dump-more > *{font:inherit;color:var(--fg);background:color-mix(in srgb,var(--fg) 7%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color-scheme:dark}
+:root[data-theme="light"] :is(.dump-box,.dump-row input,.dump-more > *){color-scheme:light}
+.dump-row select option{background:var(--surface-solid);color:var(--fg)}
+.dump-open,.dump-mic{display:inline-flex;align-items:center}
+.dump-open{width:100%;justify-content:center;gap:10px;margin-bottom:2px}
+.dump-box{width:100%;box-sizing:border-box;font-size:1.1rem;line-height:1.5;min-height:190px;resize:vertical}
+.dump-mic{gap:8px}
+.dump-mic svg{width:22px;height:22px}
+.dump-mic.on{background:var(--sec);color:#08201a;border-color:transparent}
+:root[data-theme="light"] .dump-mic.on{color:#fff}
+.dump-list{display:grid;gap:4px}
+.dump-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.dump-row:first-child{border-top:0}
+.dump-row .check{margin-top:10px;flex:none}
+.dump-row .grow{flex:1 1 auto;min-width:0;display:grid;gap:6px}
+.dump-row input[type=text]{width:100%;box-sizing:border-box}
+.dump-more{gap:8px;flex-wrap:nowrap}
+.dump-more > *{flex:1 1 0;min-width:0;font-size:.9rem;padding-block:6px}
+.dump-row.off .grow{opacity:.4}

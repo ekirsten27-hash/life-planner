@@ -62,7 +62,7 @@ ICON.share = '<circle cx="6.5" cy="12" r="2.3"/><circle cx="17.5" cy="6" r="2.3"
       ["Money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"]]],
       ["Home", [["car","car","Services, licence, km"],["documents","documents","IDs, cards, papers"],["passwords","passwords","Locked password vault"]]],
       ["Food", food],
-      ["Health and me", [["medical","medical","Meds, health, seizures, records"],["move","move","Walks, workouts, weekly goal"],["mind","mind","Breathe, meditate, rewire your brain"],["week","week","How last week went"],["review","week","How the month went"]]],
+      ["Health and me", [["medical","medical","Meds, health, seizures, records"],["move","move","Walks, workouts, weekly goal"],["mind","mind","Breathe, meditate, rewire your brain"],["focus","focus","A plant grows while you focus"],["vision","vision","Your dreams, in photos and words"],["week","week","How last week went"],["review","week","How the month went"]]],
       ["App", [["settings","today","Look, bottom bar, money lock"],["backup","documents","Sync and backup"]].concat(typeof INBOX !== "undefined" && INBOX.items.length ? [["inbox","today", INBOX.items.length+" shared to sort"]] : [])]
     ];
     return groups.map(([g, rows]) => {
