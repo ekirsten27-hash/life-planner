@@ -2075,8 +2075,10 @@ addEventListener("hashchange", () => {
   else { NAV.depth++; try { history.replaceState({lp:NAV.depth}, ""); } catch(e){} }
 });
 addEventListener("popstate", e => {
-  if (NAV.ignorePop){ NAV.ignorePop = false; return; }
-  const dlg = $("#dlg"); if (dlg && dlg.open){ NAV.closingByBack = true; dlg.close(); }
+  const dlg = $("#dlg");
+  if (NAV.ignorePop){ NAV.ignorePop = false; if (e.state && e.state.dlg && !(dlg && dlg.open)){ NAV.ignorePop = true; history.back(); } return; }
+  if (NAV.over){ NAV.over(true); return; } // something open on top of a form closes first (cooking help)
+  if (dlg && dlg.open){ NAV.closingByBack = true; dlg.close(); }
   const st = e.state; if (st && typeof st.lp === "number") NAV.depth = st.lp;
   // Landed on a left-over form step (the form is gone): skip it so one back = one screen
   if (st && st.dlg && !(dlg && dlg.open)){ NAV.ignorePop = true; history.back(); }
