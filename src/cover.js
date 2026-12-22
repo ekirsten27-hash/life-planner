@@ -31,7 +31,7 @@ function applyCover(){
   if (img.getAttribute("src") !== src) img.setAttribute("src", src);
   img.style.objectPosition = pos;
   if (!sc.querySelector(".cover-btn"))
-    sc.append(h("button",{type:"button",class:"cover-btn","aria-label":"Change the cover picture",onclick:e=>{ e.stopPropagation(); coverSheet(); }}, "🖼️ Change picture"));
+    sc.append(h("button",{type:"button",class:"cover-btn","aria-label":"Change the cover picture",onclick:e=>{ e.stopPropagation(); coverSheet(); }}, "+"));
 }
 async function coverSave(patch){
   const d = coverDoc() || {};
@@ -72,7 +72,7 @@ async function coverPull(){
   } catch(e){} finally { coverBusy = false; }
 }
 function coverSheet(){
-  openForm("Today's cover picture", [], null, async () => {});
+  openForm("Home cover picture", [], null, async () => {});
   const f = $("#dlg-form"), hd = f.querySelector("h2");
   f.querySelector('button[type="submit"]')?.remove();
   const cancel = [...f.querySelectorAll("button")].find(b => b.textContent === "Cancel"); if (cancel) cancel.textContent = "Done";

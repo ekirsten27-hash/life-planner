@@ -559,7 +559,7 @@ function searchIndex(){
     out.push({kind:x.kind, title:String(title), sub:[x.date ? niceY(x.date) : null, x.amount ? R(x.amount) : null, x.person && x.kind === "gift" ? "for "+x.person : null].filter(Boolean).join(" · "), txt:(txt+" "+(x.date||"")).toLowerCase(), page, item:x}); }
   for (const r of RECIPES) out.push({kind:"built", title:r.name, sub:"Food for "+(profile().childName||"Lienke")+" · "+r.meal, txt:(r.name+" "+r.meal+" "+(r.ing||[]).join(" ")).toLowerCase(), page:"daughter"});
   for (const r of COOK) out.push({kind:"built", title:r.name, sub:"Easy recipe for you", txt:(r.name+" "+(r.ing||[]).join(" ")).toLowerCase(), page:"cooking"});
-  const pages = {today:"Today", medical:"Medical", seizures:"Seizure history", calendar:"Calendar", tasks:"Tasks", more:"More"}; for (const m of MORE) pages[m.v] = m.name;
+  const pages = {today:"Home", medical:"Medical", seizures:"Seizure history", calendar:"Calendar", tasks:"Tasks", more:"More"}; for (const m of MORE) pages[m.v] = m.name;
   for (const [v, n] of Object.entries(pages)) if (VIEWS[v]) out.push({kind:"page", title:n, sub:"Open page", txt:n.toLowerCase(), page:v});
   return out;
 }
@@ -1172,7 +1172,7 @@ buildTabs = function(){
   nav.replaceChildren(...barOrder().map(v => {
     const a = h("a",{href:"#"+v,"data-v":v,class:"c-"+(v === "more" || v === "today" ? "today" : (SEC[v]||"today"))+(v === "today" ? " home-tab" : "")});
     const svg = NAV_SVG[v] || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICON[SEC[v]] || ICON.today)+'</svg>';
-    if (v === "today"){ a.innerHTML = '<span class="home-orb">'+svg+'</span>'; a.append("Today"); } else { a.innerHTML = svg; a.append(v === "more" ? "More" : tabName(v)); }
+    if (v === "today"){ a.innerHTML = '<span class="home-orb">'+svg+'</span>'; a.append("Home"); } else { a.innerHTML = svg; a.append(v === "more" ? "More" : tabName(v)); }
     return a; }));
 };
 buildTabs();
