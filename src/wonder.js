@@ -6,7 +6,7 @@ const isStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wonderOn = k => lsGet("lp-" + k, "1") === "1";
 const wonderHour = () => new Date().getHours();
 // Nothing starts over an open form, the dark episode screen, move mode, or a visiting creature
-const wonderQuiet = () => !document.hidden && !$("#dlg").open && !document.querySelector(".ep-voice, .critter-win, .wonder[data-wonder]") && !(typeof ARRMODE !== "undefined" && ARRMODE);
+const wonderQuiet = () => !document.hidden && !$("#dlg").open && !document.querySelector(".toast, .ep-voice, .critter-win, .wonder[data-wonder]") && !(typeof ARRMODE !== "undefined" && ARRMODE);
 function whenQuiet(fn, tries){ if (wonderQuiet()) fn(); else if (tries > 0) setTimeout(() => whenQuiet(fn, tries - 1), 1500); }
 // How far the tab bar reaches up from the bottom (0 on computers, where it is at the top)
 function floorGap(){ const n = $("nav.tabs"), r = n && n.getBoundingClientRect(); return r && r.height && r.top > innerHeight / 2 ? innerHeight - r.top : 0; }
