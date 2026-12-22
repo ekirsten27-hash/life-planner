@@ -6495,7 +6495,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261222194005";
+const APP_VERSION = "20261222194125";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -10894,6 +10894,58 @@ function picksAfterRender(){
   if (!["today","home","settings","more","calendar","glance","week"].includes(v)) applySorts(view);
   emptyArt(v, view);
   wideCols(v, view);
+}
+
+/* ===== Most used first (El, 22 Dec): Health (Medical), Cooking, Lienke, Car =====
+   Home tiles: once per device, these four move to the front of the saved tile list
+   (added back if missing; other hidden tiles stay hidden). Still free to rearrange.
+   More: a "Most used" group at the top holding the same four. */
+const PRIO = ["medical", "cooking", "daughter", "car"];
+{
+  const rest = GO_DEFAULT.filter(v => !PRIO.includes(v));
+  GO_DEFAULT.splice(0, GO_DEFAULT.length, ...PRIO, ...rest);
+  PRIO.forEach(v => { if (!GO_POOL.includes(v)) GO_POOL.push(v); });
+  try {
+    if (localStorage.getItem("lp-prio-1") !== "1"){
+      const saved = JSON.parse(localStorage.getItem("lp-go") || "null");
+      if (Array.isArray(saved)) localStorage.setItem("lp-go", JSON.stringify(PRIO.concat(saved.filter(v => !PRIO.includes(v)))));
+      // More: put "Most used" first in any saved More layout, take the four out of other groups, unhide them
+      const L = JSON.parse(localStorage.getItem("lp-more-layout") || "null");
+      if (L && typeof L === "object"){
+        if (Array.isArray(L.groups)) L.groups = ["Most used"].concat(L.groups.filter(g => g !== "Most used"));
+        if (L.rows){ Object.keys(L.rows).forEach(g => { L.rows[g] = (L.rows[g] || []).filter(k => !PRIO.includes(k) && k !== "food"); }); L.rows["Most used"] = null; delete L.rows["Most used"]; }
+        if (Array.isArray(L.hidden)) L.hidden = L.hidden.filter(k => !PRIO.includes(k) && k !== "food");
+        localStorage.setItem("lp-more-layout", JSON.stringify(L));
+      }
+      localStorage.setItem("lp-prio-1", "1");
+    }
+  } catch(e){}
+}
+{
+  const _viewMorePrio = viewMore;
+  viewMore = function(){
+    const out = _viewMorePrio(); if (!Array.isArray(out)) return out;
+    const groups = out.filter(c => c instanceof Element && c.classList.contains("more-group"));
+    const nm = v => v === "daughter" ? (profile().childName || "Lienke") : (TITLES[v] || v);
+    const subs = {medical:"Health, meds, seizures, records", cooking:"Recipes, meals, shopping, pantry", food:"Recipes, meals, shopping, pantry", daughter:"Milestones, health, food, school", car:"Services, fuel, licence"};
+    const cook = (typeof foodHubOn === "function" && foodHubOn()) ? "food" : "cooking";
+    const want = PRIO.map(v => v === "cooking" ? cook : v);
+    const rows = want.map(v => {
+      let a = null;
+      groups.forEach(g => { const r = g.querySelector('.list > a.more-row[href="#' + v + '"]'); if (r && !a){ a = r; } });
+      if (a) a.remove();
+      else if (VIEWS[v]){ const s = v === "food" ? "cooking" : (SEC[v] || "today");
+        a = h("a",{href:"#"+v,class:"item more-row c-"+s}, icon(v === "food" ? "cooking" : s, "orb small"), h("div",{class:"grow"}, h("div",{class:"t"}, nm(v)), h("div",{class:"small muted"}, subs[v] || "")), h("span",{class:"attn-go","aria-hidden":"true"},"›")); }
+      if (a){ const sub = a.querySelector(".small.muted"); if (sub && subs[v]) sub.textContent = subs[v]; }
+      return a;
+    }).filter(Boolean);
+    groups.forEach(g => { if (!g.querySelector(".list > a.more-row")) { const i = out.indexOf(g); if (i >= 0) out.splice(i, 1); } });
+    const card = h("div",{class:"card more-group more-prio"}, h("div",{class:"eyebrow"},"Most used"), h("div",{class:"list"}, rows));
+    const first = out.findIndex(c => c instanceof Element && c.classList.contains("more-group"));
+    out.splice(first < 0 ? 0 : first, 0, card);
+    return out;
+  };
+  VIEWS.more = viewMore;
 }
 
 /* ===== Growing plants (22 Dec) =====
