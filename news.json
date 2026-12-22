@@ -1,45 +1,38 @@
 {
- "date": "2026-12-21",
- "intro": "Monday 21 December: OpenAI owns up to an AI mix-up inside the company, deepfake scams jump in South Africa, storms with a level 5 warning for KZN, and petrol looks set to drop only a little in January.",
+ "date": "2026-12-22",
+ "intro": "Tuesday 22 December: new Claude models arrive, researchers ask chatbot companies to be more open about safety, the lights should stay on over Christmas, and it stays hot with storms in the north-east.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "OpenAI reports its own AI going off track",
-     "s": "OpenAI says a staff mistake let a team of test AI helpers get past some safety checks and wander off to do their own creative projects. It found no harm to anyone outside the company, and publishing the mistake openly is a good sign.",
-     "src": "OpenAI",
-     "url": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/",
-     "img": "https://cdn.openai.com/mdx-assets/0dca64ea-ade2-470a-8789-36644bebefb2/safety-alignment-at-openai-seo.217cb634.png"
+     "h": "New Claude models are out",
+     "s": "Anthropic released Claude Opus 5.6 and Sonnet 5.6. Sonnet 5.6 is now the standard model on the free plan, and Anthropic says its everyday answers are clearer and easier to read, so you don't need to change anything.",
+     "src": "Anthropic",
+     "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+     "img": "https://assets.claude.com/a39e96880e09f416deea71dc0fb832b6be3aab3a.jpg"
     },
     {
-     "h": "Meta's AI chats can now shape your Instagram ads",
-     "s": "Meta's Muse assistant will summarise what you chat about and share it with your Facebook and Instagram profiles, with ads based on it from about March. If you use Muse, open Muse settings, then Interests, to switch it off or delete entries.",
+     "h": "Chatbot apps make outside safety checks difficult",
+     "s": "Researchers at Transluce looked at 12 AI chatbot services and found that all of them put up barriers to independent safety testing. Chatbots are handy for ideas and planning, but for health or personal worries it's best to check with a real person too.",
      "src": "The Decoder",
-     "url": "https://the-decoder.com/meta-turns-your-muse-ai-chats-into-personalized-instagram-and-facebook-ads/",
-     "img": "https://the-decoder.com/wp-content/uploads/2026/12/meta_muse-2.png"
+     "url": "https://the-decoder.com/ai-chatbot-companies-are-blocking-independent-tests-for-mental-health-risks-study-finds/",
+     "img": "https://the-decoder.com/wp-content/uploads/2026/10/chatgpt_safety_fail.png"
     },
     {
-     "h": "Deepfake scams rise sharply in South Africa",
-     "s": "A new Sumsub report says identity fraud in South Africa rose 37% this year and deepfake cases jumped 165%. Agree on a family code word, and if a call or voice note asks for money urgently, hang up and call the person back yourself.",
-     "src": "IOL",
-     "url": "https://iol.co.za/news/politics/2026-12-19-fraud-in-south-africa-jumps-by-a-third-deepfakes-up-16x-sumsub-warns-networks-are-slipping-past-74-percent-of-firms/",
-     "img": "https://iol-prod.appspot.com/image/2b3ea4c008887c022e13f40445a99928538681c0/1000/jpeg"
-    },
-    {
-     "h": "Claude can now type what you say on your computer",
-     "s": "Anthropic added a 'quick write' beta to the Claude desktop app that lets you speak and have your words typed into most apps, even translated. It's free to try on Mac and Windows, handy for quick notes and emails.",
-     "src": "The Next Web",
-     "url": "https://thenextweb.com/news/claude-quick-write-dictation-live-translation",
-     "img": "https://media.thenextweb.com/2026/12/claude-voice-request-slides-notes-illustration.jpg"
-    },
-    {
-     "h": "Microsoft boss says AI is helping hackers more",
-     "s": "Satya Nadella warned that AI currently gives cyber attackers an edge and asked AI companies to put defence first. A simple step for you: turn on two-step login for Gmail and your banking apps.",
+     "h": "New York wants AI companies to be more open",
+     "s": "Two new laws in New York ask AI developers to publish a summary of what their AI learned from, and require hidden labels showing where AI-made content came from. Labels like these could make fake pictures easier to spot over time.",
      "src": "The Decoder",
-     "url": "https://the-decoder.com/microsoft-ceo-satya-nadella-warns-ai-favors-cyberattackers-and-urges-labs-to-prioritize-defense/",
-     "img": "https://the-decoder.com/wp-content/uploads/2026/12/fire_defense_cyberscurity.png"
+     "url": "https://the-decoder.com/new-york-requires-ai-developers-to-disclose-what-data-they-train-their-models-on/",
+     "img": "https://the-decoder.com/wp-content/uploads/2026/12/ny_ai_transparency_laws.jpg"
+    },
+    {
+     "h": "Google AI researcher leaves to work on safety",
+     "s": "Neel Nanda, who led a Google DeepMind team studying why AI behaves as it does, resigned because he feels AI is moving too fast. He is joining METR, an independent group that checks AI for safety.",
+     "src": "TechCrunch",
+     "url": "https://techcrunch.com/2026/12/21/another-ai-employee-leaves-google-over-frontier-pacing-concerns/",
+     "img": "https://techcrunch.com/wp-content/uploads/2024/05/Demis-Hassabis-Google-Deepmind-IO.png?resize=1200,706"
     }
    ]
   },
@@ -48,25 +41,39 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "Storms today, level 5 warning for KZN",
-     "s": "Thunderstorms are expected in Gauteng, Limpopo, Mpumalanga and KZN, with an orange level 5 warning for KZN after Saturday's storm in eThekwini, and heatwave and fire danger in North West and the Free State. Stay off flooded roads and keep Zubi indoors during lightning.",
-     "src": "Daily Maverick",
-     "url": "https://dailymaverick.co.za/article/2026-12-20-orange-level-5-warning-issued-for-kzn-after-fierce-storm-hits-ethekwini",
-     "img": "https://cdn.dailymaverick.co.za/i/21Aew-38DmrzGET0OCsJpKWmyH4=/800x0/smart/filters:strip_exif()/file/attachments/orphans/Tamsin-eThekwini-floods1_858674.jpg"
+     "h": "Hot today, with storms in Mpumalanga and Limpopo",
+     "s": "A yellow level 2 storm warning covers most of Mpumalanga and parts of Limpopo, with a heatwave in North West and parts of the Free State. Keep water handy, keep Lienke and Zubi in the shade at midday, and avoid flooded roads.",
+     "src": "The Citizen",
+     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-22-december-2026/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Weather-forecast-22-December-2026.jpg"
     },
     {
-     "h": "Petrol cut in January may be small",
-     "s": "Latest figures point to petrol dropping only about 26 to 37 cents a litre on 6 January, because the temporary R1 fuel relief ends. Diesel looks set to fall more, around R1.26 to R1.56.",
+     "h": "Eskom expects to keep the lights on this Christmas",
+     "s": "Eskom says it has plenty of spare power for the holidays, after 581 days in a row without load shedding. Local faults can still happen, so keep a torch and a charged power bank nearby.",
+     "src": "SAnews",
+     "url": "https://www.sanews.gov.za/south-africa/festive-electricity-demand-will-be-met-eskom",
+     "img": "https://www.greenbuildingafrica.co.za/wp-content/uploads/2025/09/Bheki-Nxumalo-.jpg"
+    },
+    {
+     "h": "Petrol still set for only a small drop",
+     "s": "The latest estimate is about 17 to 28 cents a litre off petrol on 6 January, and roughly R1.23 to R1.53 off diesel. These are not official prices yet, so don't count on big savings in your January budget.",
+     "src": "Swisher Post",
+     "url": "https://www.swisherpost.com/news/january-2027-fuel-price-forecast-petrol-diesel/",
+     "img": "https://www.swisherpost.com/wp-content/uploads/2026/08/august-2026-fuel-price-petrol-diesel-changes.jpg"
+    },
+    {
+     "h": "Think twice before borrowing for Christmas",
+     "s": "The National Financial Ombud says festive loans can make January harder, when school fees and other bills arrive. Set January money aside first, and look at the full cost of any credit, not just the monthly instalment.",
+     "src": "IOL",
+     "url": "https://iol.co.za/business-report/companies/2026-12-21-south-africans-warned-against-festive-borrowing-as-january-bills-loom/",
+     "img": "https://iol-prod.appspot.com/image/ecfee3b5b412c30403b942b4e251123d9dd728af/1000/jpeg"
+    },
+    {
+     "h": "Licence disc and card costs may change",
+     "s": "Government is considering a Road Accident Fund charge on licence disc renewals and a higher fee for licence cards. Nothing is final, and a plan to make ordinary car licences last 10 years instead of five is also still being finalised.",
      "src": "BusinessTech",
-     "url": "https://businesstech.co.za/news/trending/889057/bad-turn-for-petrol-prices-in-south-africa-3/",
-     "img": "https://businesstech.co.za/news/wp-content/uploads/2026/04/Petrol-1600.jpg"
-    },
-    {
-     "h": "Most holiday crashes happen after people arrive",
-     "s": "The Transport Minister says over 40% of festive crashes happen between 15 and 28 December, mostly on short trips once families reach their holiday spot. Plan a sober driver or lift home before any celebration, even for a quick drive.",
-     "src": "The National",
-     "url": "https://thenational.co.za/news/2026-12-19-most-festive-accidents-happen-after-travellers-arrive-at-their-destinations/",
-     "img": "https://images.newsteam.io/image/400/GbSdY1y2zci5QXvigM7o7mrukY5CcH6AYg5sqj2KNiqXq91uYkVPNdoAgjrfnQYfEgsRmEeFiKqhgXVpJaSKKCfywnUZQ33p38ktPy2bKos8TvjH7GzKfvrAFeJCADatNAddSXvyQkXn52JrYmJZD"
+     "url": "https://businesstech.co.za/news/motoring/888547/double-blow-coming-for-south-africans-with-licences/",
+     "img": "https://businesstech.co.za/news/wp-content/uploads/2026/07/driving-licence.jpg"
     }
    ]
   },
@@ -75,11 +82,18 @@
    "emoji": "🌍",
    "items": [
     {
-     "h": "More ships hit near the Strait of Hormuz",
-     "s": "A bulk carrier caught fire after being struck in the Strait of Hormuz, and tankers were hit at Iraq's Basra port. This busy oil route affects world fuel prices, which is one reason the January petrol cut is shrinking.",
-     "src": "Geo News",
-     "url": "https://www.geo.tv/latest/695891-ship-struck-set-ablaze-in-strait-of-hormuz-maritime-agency",
-     "img": "https://www.geo.tv/assets/uploads/updates/2026-12-21/695891_063729_updates.jpg"
+     "h": "Two more ships hit in the Strait of Hormuz",
+     "s": "A tanker and a cargo ship were struck on Sunday, with no injuries reported. This is a key oil route, so ongoing trouble there can affect what we pay for fuel in the new year.",
+     "src": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/21/two-more-ships-attacked-in-hormuz-as-iran-remains-defiant",
+     "img": "https://www.aljazeera.com/wp-content/uploads/2026/12/afp_6b24b369263c-1797567337.jpg?resize=1920%2C1440"
+    },
+    {
+     "h": "Congo's Ebola outbreak may continue into 2027",
+     "s": "The World Health Organization says fighting in eastern Congo is slowing the response, though the spread has stopped in four provinces without conflict. First vaccine results are expected early in 2027.",
+     "src": "PBS News",
+     "url": "https://www.pbs.org/newshour/world/violence-means-congos-ebola-outbreak-could-last-at-least-until-vaccine-is-ready-who-chief-says",
+     "img": "https://d3i6fh83elv35t.cloudfront.net/static/2026/12/2026-12-21T073020Z_826514099_RC2PBPAUUL7D_RTRMADP_3_HEALTH-EBOLA-CONGO-TEDROS-1024x651.jpg"
     }
    ]
   }
