@@ -947,13 +947,7 @@ function viewMoney(){
       : h("div",{class:"empty"},"No entries for "+monthName(mk)+" yet.")),
     h("div",{class:"card"},
       sectionHead("Savings goals", addBtn("Goal",()=>editGoal(null))),
-      goals.length ? h("div",{class:"list"}, goals.map(g => { const p = g.target ? Math.min(100, (g.saved||0)/g.target*100) : 0;
-        return h("div",{class:"item",style:"flex-direction:column;gap:6px"},
-          h("div",{class:"row between",style:"width:100%"}, h("b",null,g.name), h("span",{class:"small",style:"font-variant-numeric:tabular-nums"}, R(g.saved||0)+" of "+R(g.target))),
-          h("div",{class:"meter",style:"width:100%"}, h("i",{style:"width:"+p+"%"})),
-          h("div",{class:"row"}, h("button",{class:"btn",type:"button",onclick:()=>openForm("Add to "+g.name,[{k:"amt",l:"Amount (R)",t:"number",req:true,min:0,step:"0.01"}],null,async o=>{ await put(g.id,{...g,saved:(Number(g.saved)||0)+(o.amt||0)}); toast(p+(o.amt/g.target*100) >= 100 ? "Goal reached. Well done!" : "Added "+R(o.amt)); })},"+ Add money"),
-            g.by ? h("span",{class:"muted small"},"By "+niceY(g.by)) : null,
-            h("button",{class:"btn ghost small",type:"button",onclick:()=>editGoal(g)},"Edit"))); }))
+      goals.length ? h("div",{class:"list"}, goals.map(goalRow))
       : h("div",{class:"empty"},"Try an emergency fund first: R1 000 to start.")),
     h("div",{class:"card"},
       sectionHead("Learn money skills"),
@@ -964,6 +958,19 @@ function viewMoney(){
           h("p",{class:"small",style:"margin:6px 0"}, l.text),
           read ? null : h("button",{class:"btn small",type:"button",onclick:()=>put("learn-"+l.k,{kind:"learn",key:l.k,date:todayStr()})},"Mark as read")); })))
   ];
+}
+/* Each savings goal is a tree that grows as the money comes in (plants.js) */
+function goalRow(g){
+  const saved = Number(g.saved)||0, p = g.target ? Math.min(1, saved/g.target) : 0, pct = Math.floor(p*100);
+  const add = () => openForm("Add to "+g.name,[{k:"amt",l:"Amount (R)",t:"number",req:true,min:0,step:"0.01"}],null,async o=>{ await put(g.id,{...g,saved:saved+(o.amt||0)}); toast(saved+(o.amt||0) >= g.target ? "Goal reached. Your tree is in full bloom!" : "Added "+R(o.amt)+". Your tree grew."); });
+  return h("div",{class:"item goal-row"},
+    plantPic("tree", p, g.id, {key:g.id, label:g.name+" tree, "+pct+"% grown"}),
+    h("div",{class:"grow"},
+      h("div",{class:"t"}, g.name),
+      h("div",{class:"small",style:"font-variant-numeric:tabular-nums"}, R(saved)+" of "+R(g.target)),
+      h("div",{class:"meter"}, h("i",{style:"width:"+pct+"%"})),
+      p >= 1 ? h("div",{class:"small"},"In full bloom") : g.by ? h("div",{class:"small muted"},"By "+niceY(g.by)) : null,
+      h("div",{class:"row"}, h("button",{class:"btn",type:"button",onclick:add},"+ Add money"), h("button",{class:"btn ghost small",type:"button",onclick:()=>editGoal(g)},"Edit"))));
 }
 function editTxn(t, type){
   const isIn = t ? t.type === "in" : type === "in";

@@ -18,11 +18,13 @@ const WOOD_ART = {
   passwords:{bg:"#18221d", pos:"58% 28%", sub:"Locked password\nvault"},
   food:     {bg:"#18231d", pos:"62% 32%", sub:"Meals, shopping,\npantry, recipes"},
   move:     {bg:"#18231d", pos:"70% 32%", sub:"Walks, workouts,\nweekly goal"},
+  focus:    {bg:"#0b2b2c", pos:"60% 45%", sub:"Put your phone down\nand grow a plant"},
+  vision:   {bg:"#0d2a29", pos:"70% 50%", sub:"Your dreams, in\nphotos and words"},
   week:     {bg:"#17211c", pos:"60% 30%", sub:"How last week went"},
   review:   {bg:"#141f22", pos:"60% 34%", sub:"How the month went"}
 };
 /* Round face icons for the More menu rows (pre-cropped to each animal's face) */
-const WOOD_ICON = ["calendar","daughter","zubi","share","money","sell","car","documents","passwords","food","move","mind","week","review"];
+const WOOD_ICON = ["calendar","daughter","zubi","share","money","sell","car","documents","passwords","food","move","mind","focus","vision","week","review"];
 function applyWoodIcons(){
   document.querySelectorAll("a.more-row").forEach(a => {
     const k = (a.getAttribute("href") || "").slice(1), ico = a.querySelector(".ico");
