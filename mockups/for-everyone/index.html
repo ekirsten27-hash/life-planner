@@ -1231,6 +1231,10 @@ html.arranging .go-edit{display:none}
 html.arranging .more-group.more-empty{display:block}
 html.arranging .more-group.more-empty .list{min-height:56px;border:1px dashed rgba(255,255,255,.25);border-radius:14px}
 html.arranging .more-group a.more-row{touch-action:none}
+/* touch and hold to move */
+section.view a, #tabs a{-webkit-touch-callout:none}
+.hold-lift{position:relative;z-index:30;transform:scale(1.06);box-shadow:0 18px 40px -12px rgba(0,0,0,.7),0 0 0 2px color-mix(in srgb,var(--c,var(--sec)) 70%,transparent);border-radius:18px;transition:transform .15s ease,box-shadow .15s ease;cursor:grabbing}
+html.hold-moving, html.hold-moving *{user-select:none;-webkit-user-select:none}
 /* Weather on Today, told in words (22 Dec) */
 .wx-card{scroll-margin-top:14px;min-width:0;overflow:hidden}
 .wx-card ul{list-style:none;margin:0;padding:0}
@@ -6504,7 +6508,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261222194005";
+const APP_VERSION = "20261222194154";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -10905,6 +10909,58 @@ function picksAfterRender(){
   wideCols(v, view);
 }
 
+/* ===== Most used first (the user, 22 Dec): Health (Medical), Cooking, your little one, Car =====
+   Home tiles: once per device, these four move to the front of the saved tile list
+   (added back if missing; other hidden tiles stay hidden). Still free to rearrange.
+   More: a "Most used" group at the top holding the same four. */
+const PRIO = ["medical", "cooking", "daughter", "car"];
+{
+  const rest = GO_DEFAULT.filter(v => !PRIO.includes(v));
+  GO_DEFAULT.splice(0, GO_DEFAULT.length, ...PRIO, ...rest);
+  PRIO.forEach(v => { if (!GO_POOL.includes(v)) GO_POOL.push(v); });
+  try {
+    if (localStorage.getItem("lp-prio-1") !== "1"){
+      const saved = JSON.parse(localStorage.getItem("lp-go") || "null");
+      if (Array.isArray(saved)) localStorage.setItem("lp-go", JSON.stringify(PRIO.concat(saved.filter(v => !PRIO.includes(v)))));
+      // More: put "Most used" first in any saved More layout, take the four out of other groups, unhide them
+      const L = JSON.parse(localStorage.getItem("lp-more-layout") || "null");
+      if (L && typeof L === "object"){
+        if (Array.isArray(L.groups)) L.groups = ["Most used"].concat(L.groups.filter(g => g !== "Most used"));
+        if (L.rows){ Object.keys(L.rows).forEach(g => { L.rows[g] = (L.rows[g] || []).filter(k => !PRIO.includes(k) && k !== "food"); }); L.rows["Most used"] = null; delete L.rows["Most used"]; }
+        if (Array.isArray(L.hidden)) L.hidden = L.hidden.filter(k => !PRIO.includes(k) && k !== "food");
+        localStorage.setItem("lp-more-layout", JSON.stringify(L));
+      }
+      localStorage.setItem("lp-prio-1", "1");
+    }
+  } catch(e){}
+}
+{
+  const _viewMorePrio = viewMore;
+  viewMore = function(){
+    const out = _viewMorePrio(); if (!Array.isArray(out)) return out;
+    const groups = out.filter(c => c instanceof Element && c.classList.contains("more-group"));
+    const nm = v => v === "daughter" ? (profile().childName || KIDN()) : (TITLES[v] || v);
+    const subs = {medical:"Health, meds, seizures, records", cooking:"Recipes, meals, shopping, pantry", food:"Recipes, meals, shopping, pantry", daughter:"Milestones, health, food, school", car:"Services, fuel, licence"};
+    const cook = (typeof foodHubOn === "function" && foodHubOn()) ? "food" : "cooking";
+    const want = PRIO.map(v => v === "cooking" ? cook : v);
+    const rows = want.map(v => {
+      let a = null;
+      groups.forEach(g => { const r = g.querySelector('.list > a.more-row[href="#' + v + '"]'); if (r && !a){ a = r; } });
+      if (a) a.remove();
+      else if (VIEWS[v]){ const s = v === "food" ? "cooking" : (SEC[v] || "today");
+        a = h("a",{href:"#"+v,class:"item more-row c-"+s}, icon(v === "food" ? "cooking" : s, "orb small"), h("div",{class:"grow"}, h("div",{class:"t"}, nm(v)), h("div",{class:"small muted"}, subs[v] || "")), h("span",{class:"attn-go","aria-hidden":"true"},"›")); }
+      if (a){ const sub = a.querySelector(".small.muted"); if (sub && subs[v]) sub.textContent = subs[v]; }
+      return a;
+    }).filter(Boolean);
+    groups.forEach(g => { if (!g.querySelector(".list > a.more-row")) { const i = out.indexOf(g); if (i >= 0) out.splice(i, 1); } });
+    const card = h("div",{class:"card more-group more-prio"}, h("div",{class:"eyebrow"},"Most used"), h("div",{class:"list"}, rows));
+    const first = out.findIndex(c => c instanceof Element && c.classList.contains("more-group"));
+    out.splice(first < 0 ? 0 : first, 0, card);
+    return out;
+  };
+  VIEWS.more = viewMore;
+}
+
 /* ===== Growing plants (22 Dec) =====
    Trees for savings goals and plants for the focus timer, painted on a small canvas
    in the storybook style. g runs from 0 (a seed) to 1 (fully grown). The same seed
@@ -11519,6 +11575,107 @@ function addToMore(){
       a.classList.add("arr-xhost");
       a.append(h("button",{type:"button",class:"arr-x","aria-label":"Remove "+label+" from More",title:"Remove from More",onclick:e => { e.preventDefault(); e.stopPropagation(); hideMoreRow(moreRowKey(a), label); }},"✕"));
     });
+  };
+}
+
+/* ===== Touch and hold to move (the user, 22 Dec): like an Android home screen =====
+   Hold a bubble, tile, row, card or tab still for a moment: it lifts, follows your finger, and drops where you let go.
+   The page still scrolls normally; list items that open the hold menu (tasks etc.) keep that menu, with "↕ Move" in it. */
+(function holdToMove(){
+  const HOLD = 420, SLOP = 10;
+  let pend = null, lift = null, swallow = false;
+  function pickTarget(t){
+    if (!t || !t.closest || !t.closest("section.view, #tabs")) return null;
+    if (t.closest("input,textarea,select,label,.arr-x,#arr-bar,#dlg,[contenteditable]")) return null;
+    const it = t.closest("section.view .list > .item");
+    if (it && [...it.querySelectorAll("button")].some(b => /^\s*Edit\s*$/.test(b.textContent))) return null; // hold menu wins
+    const boxes = arrContainers();
+    for (let n = t; n && n !== document.body; n = n.parentElement){
+      const c = boxes.find(([box, , ok]) => n.parentElement === box && ok(n));
+      if (c && !n.dataset.fixed) return {el:n, box:c[0]};
+    }
+    return null;
+  }
+  function moveTo(x, y){
+    const d = lift; d.el.style.pointerEvents = "none";
+    const under = document.elementFromPoint(x, y); d.el.style.pointerEvents = "";
+    let t = under && under.closest && under.closest("*");
+    while (t && t.parentElement !== d.box) t = t.parentElement;
+    if (!t){ const m = moreDropTarget(d, x, y); if (m){ if (m.row){ const rr = m.row.getBoundingClientRect(); y < rr.top + rr.height / 2 ? m.row.before(d.el) : m.row.after(d.el); } else m.list.append(d.el); d.box = m.list; } return; }
+    if (t === d.el || t.dataset.fixed) return;
+    const r = t.getBoundingClientRect(), dr = d.el.getBoundingClientRect();
+    const sameRow = Math.abs(r.top - dr.top) < r.height / 2;
+    const before = sameRow ? x < r.left + r.width / 2 : y < r.top + r.height / 2;
+    before ? t.before(d.el) : t.after(d.el);
+  }
+  let scrollRaf = null, lastY = 0;
+  function autoScroll(){
+    if (!lift) { scrollRaf = null; return; }
+    const v = lastY < 90 ? -10 : lastY > innerHeight - 130 ? 10 : 0;
+    if (v){ scrollBy(0, v); }
+    scrollRaf = requestAnimationFrame(autoScroll);
+  }
+  function start(p){
+    lift = {el:p.el, box:p.box}; pend = null; swallow = true;
+    p.el.classList.add("hold-lift");
+    document.documentElement.classList.add("hold-moving");
+    try { const s = getSelection(); s && s.removeAllRanges(); } catch(e){}
+    if (typeof buzz === "function") try { buzz(15); } catch(e){} else if (navigator.vibrate) try { navigator.vibrate(15); } catch(e){}
+    if (!scrollRaf) scrollRaf = requestAnimationFrame(autoScroll);
+  }
+  function end(){
+    clearTimeout(pend && pend.tm); pend = null;
+    if (!lift) return;
+    const d = lift; lift = null;
+    d.el.classList.remove("hold-lift"); document.documentElement.classList.remove("hold-moving");
+    saveOrder(d.box);
+    if (d.box.id === "tabs" && typeof buildTabs === "function") { /* bottom bar order saved by saveOrder */ }
+    setTimeout(() => { swallow = false; }, 400);
+  }
+  addEventListener("touchstart", e => {
+    if (ARRMODE || e.touches.length !== 1) { end(); return; }
+    const t = e.touches[0], p = pickTarget(e.target); if (!p) return;
+    p.x = t.clientX; p.y = t.clientY;
+    p.tm = setTimeout(() => { if (pend === p) start(p); }, HOLD);
+    pend = p;
+  }, {passive:true, capture:true});
+  addEventListener("touchmove", e => {
+    const t = e.touches[0]; if (!t) return;
+    if (pend && (Math.abs(t.clientX - pend.x) > SLOP || Math.abs(t.clientY - pend.y) > SLOP)){ clearTimeout(pend.tm); pend = null; return; }
+    if (!lift) return;
+    e.preventDefault(); e.stopPropagation(); lastY = t.clientY; moveTo(t.clientX, t.clientY);
+  }, {passive:false, capture:true});
+  addEventListener("touchend", end, {passive:true, capture:true});
+  addEventListener("touchcancel", end, {passive:true, capture:true});
+  // no phone menu, text selection or tap after a hold
+  addEventListener("contextmenu", e => { if (lift || pend || (e.target.closest && pickTarget(e.target))) e.preventDefault(); }, true);
+  addEventListener("selectstart", e => { if (lift || pend) e.preventDefault(); }, true);
+  addEventListener("click", e => { if (swallow){ swallow = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  // mouse: same feel with press and hold (computer)
+  let mp = null;
+  addEventListener("mousedown", e => {
+    if (ARRMODE || e.button !== 0 || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) return;
+    const p = pickTarget(e.target); if (!p) return;
+    p.x = e.clientX; p.y = e.clientY; p.tm = setTimeout(() => { if (mp === p){ start(p); } }, HOLD + 80); mp = p; pend = p;
+  });
+  addEventListener("mousemove", e => {
+    if (mp && !lift && (Math.abs(e.clientX - mp.x) > SLOP || Math.abs(e.clientY - mp.y) > SLOP)){ clearTimeout(mp.tm); mp = null; pend = null; return; }
+    if (lift && mp){ e.preventDefault(); lastY = e.clientY; moveTo(e.clientX, e.clientY); }
+  });
+  addEventListener("mouseup", () => { if (mp){ clearTimeout(mp.tm); mp = null; end(); } });
+})();
+// Hold menu on list items gets "↕ Move" (turns on moving for this page)
+{
+  const _showModalHold = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function(){
+    const r = _showModalHold.apply(this, arguments);
+    const list = this.querySelector(".hold-list");
+    if (list && !list.querySelector(".hold-move")){
+      const cancel = [...list.children].find(b => /Cancel/.test(b.textContent));
+      const mv = h("button",{type:"button",class:"btn hold-move",onclick:()=>{ this.close(); setTimeout(() => { setArrange(true); toast("Drag to move. Tap Done when finished."); }, 60); }},"↕ Move");
+      cancel ? cancel.before(mv) : list.append(mv);
+    }
+    return r;
   };
 }
 

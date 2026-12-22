@@ -13,3 +13,7 @@ html.arranging .go-edit{display:none}
 html.arranging .more-group.more-empty{display:block}
 html.arranging .more-group.more-empty .list{min-height:56px;border:1px dashed rgba(255,255,255,.25);border-radius:14px}
 html.arranging .more-group a.more-row{touch-action:none}
+/* touch and hold to move */
+section.view a, #tabs a{-webkit-touch-callout:none}
+.hold-lift{position:relative;z-index:30;transform:scale(1.06);box-shadow:0 18px 40px -12px rgba(0,0,0,.7),0 0 0 2px color-mix(in srgb,var(--c,var(--sec)) 70%,transparent);border-radius:18px;transition:transform .15s ease,box-shadow .15s ease;cursor:grabbing}
+html.hold-moving, html.hold-moving *{user-select:none;-webkit-user-select:none}
