@@ -12,7 +12,7 @@ function whenQuiet(fn, tries){ if (wonderQuiet()) fn(); else if (tries > 0) setT
 function floorGap(){ const n = $("nav.tabs"), r = n && n.getBoundingClientRect(); return r && r.height && r.top > innerHeight / 2 ? innerHeight - r.top : 0; }
 function setStill(on){
   lsSet("lp-still", on ? "1" : "0"); document.documentElement.classList.toggle("lp-still", on);
-  if (on){ document.querySelectorAll(".trot, .dust, .wish-star, .confetti, .ffly").forEach(e => e.remove()); document.querySelectorAll(".day-leaf").forEach(e => { e.classList.remove("fall"); delete e.dataset.wonder; }); tiltReset(); }
+  if (on){ document.querySelectorAll(".trot, .dust, .wish-star, .owl-fly, .critter-win, .confetti, .ffly").forEach(e => e.remove()); document.querySelectorAll(".day-leaf").forEach(e => { e.classList.remove("fall"); delete e.dataset.wonder; }); tiltReset(); }
   if (window.LP_SCENE && LP_SCENE.wake) LP_SCENE.wake();
   render();
   toast(on ? "All movement is off." : "The forest is moving again.");
@@ -208,6 +208,9 @@ SET_GROUPS[0][1].unshift("Magic and movement");
       row("dust", "Fairy dust", "Follows your finger."),
       row("leaf", "Daily leaf", "One a day on Home, with a kind message.", () => leafShow(true)),
       row("star", "Wishing star", "Crosses Home in the evening. Tap it to make a wish.", starFly),
+      row("owl", "Owl post", "An owl brings your reminders to Home as little letters.", () => { location.hash = "#today"; setTimeout(() => whenQuiet(owlFly, 8), 900); }),
+      row("pot", "Cooking pot", "Ingredients drop into a pot as you tick them off in Cook mode."),
+      row("road", "Forest road", "Your car drives towards its next service on the Car page."),
       row("tilt", "Forest depth", "The forest shifts as you tilt your phone."))));
     return out;
   };

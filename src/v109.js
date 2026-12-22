@@ -53,17 +53,17 @@ function cookMode(r){
   const steps = (r.steps && Array.isArray(r.steps) ? r.steps : String(r.steps || "").split(/\n+/)).map(x => String(x).replace(/^\s*\d+[.)]\s*/, "").trim()).filter(Boolean);
   const name = r.name || r.title || "Recipe";
   let i = -1; // -1 = ingredients page
-  const got = new Set();
+  const got = new Set(), pot = cookPot(ing, got);
   const dlg = $("#dlg"), f = $("#dlg-form");
   const body = h("div",{class:"cm-body"}), dots = h("div",{class:"cm-dots"});
   const prev = h("button",{type:"button",class:"btn cm-nav"},"‹ Back"), next = h("button",{type:"button",class:"btn primary cm-nav"},"Next ›");
   const draw = () => {
     dots.replaceChildren(...[-1].concat(steps.map((_, k) => k)).map(k => h("i",{class: k === i ? "on" : k < i ? "past" : ""})));
-    prev.disabled = i < 0;
+    prev.disabled = i < 0; if (pot) pot.show(i < 0);
     if (i < 0){
       body.replaceChildren(h("div",{class:"cm-step-n"},"First, get these out"),
         h("div",{class:"cm-ing"}, ing.map(x => h("label",{class:"cm-ing-row"+(got.has(x)?" got":"")},
-          h("input",{type:"checkbox",checked:got.has(x),onchange:e=>{ e.target.checked ? got.add(x) : got.delete(x); e.target.parentElement.classList.toggle("got", e.target.checked); }}), h("span",null,x),
+          h("input",{type:"checkbox",checked:got.has(x),onchange:e=>{ e.target.checked ? got.add(x) : got.delete(x); e.target.parentElement.classList.toggle("got", e.target.checked); if (pot) pot.set(x, e.target.checked); }}), h("span",null,x),
           typeof swapFor === "function" && swapFor(x) ? h("button",{type:"button",class:"swap-btn",onclick:ev=>{ ev.preventDefault(); ev.stopPropagation(); const row = ev.target.closest(".cm-ing-row"); const nx = row.nextElementSibling; if (nx && nx.classList.contains("swap-box")){ nx.remove(); return; } row.after(swapBox(swapFor(x))); }},"↔ Swap") : null))));
       next.textContent = steps.length ? "Start cooking ›" : "Done";
     } else {
@@ -90,7 +90,7 @@ function cookMode(r){
     const m = prompt("Timer for how many minutes?", "10"); const n = parseFloat(m); if (n > 0) cmAddTimer(Math.round(n * 60), n + " min timer"); }}, "⏱ My own timer"));
   f.replaceChildren(
     h("div",{class:"cm-top"}, h("div",{class:"cm-title"}, name), h("button",{type:"button",class:"btn ghost cm-close","aria-label":"Close cook mode",onclick:()=>dlg.close()},"✕")),
-    dots, h("div",{id:"cm-timers",class:"cm-timers",hidden:true}), body, own,
+    dots, h("div",{id:"cm-timers",class:"cm-timers",hidden:true}), ...(pot ? [pot.pot, pot.say] : []), body, own,
     h("div",{class:"cm-foot"}, prev, next),
     h("div",{class:"cm-awake small muted"}, "wakeLock" in navigator ? "☀ Your screen stays on while you cook." : "Tip: tap the screen now and then so it stays on."));
   document.documentElement.classList.add("cooking-now"); dlg.classList.add("cook-dlg");
