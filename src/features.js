@@ -1961,7 +1961,7 @@ viewMore = function(){
     ["Money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"]]],
     ["Home", [["car","car","Services, licence, km"],["documents","documents","IDs, cards, papers"]]],
     ["Food", [["pantry","cooking","What I have, and what I can make"],["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]]],
-    ["Me", [["news","news","Today's news, with AI first"],["glance","calendar","The next 7 days"],["week","week","How last week went"],["move","move","Walks, workouts, weekly goal"],["mind","mind","Breathe, meditate, rewire your brain"],["focus","focus","A plant grows while you focus"],["vision","vision","Your dreams, in photos and words"],["review","week","How the month went"],["passwords","passwords","Locked password vault"]]],
+    ["Me", [["news","news","Today's news, with AI first"],["glance","calendar","The next 7 days"],["week","week","How last week went"],["move","move","Walks, workouts, weekly goal"],["mind","mind","Breathe, meditate, rewire your brain"],["focus","focus","A plant grows while you focus"],["vision","vision","Your dreams, in photos and words"],["critters","critters","Woodland friends you've found"],["review","week","How the month went"],["passwords","passwords","Locked password vault"]]],
     ["App", [["settings","today","Look, bottom bar, money lock"],["backup","documents","Sync and backup"]].concat(INBOX.items.length ? [["inbox","today", INBOX.items.length+" shared to sort"]] : [])]
   ];
   return groups.map(([g, rows]) => h("div",{class:"card more-group"}, h("div",{class:"eyebrow"}, g),
