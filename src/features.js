@@ -460,7 +460,7 @@ function installCard(){
   const inApp = /; wv\)|Claude|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
   const hide = () => { try { localStorage.setItem("lp-install-hide","1"); } catch(e){} render(); };
   return h("div",{class:"card c-today install"},
-    h("div",{class:"row",style:"gap:12px;flex-wrap:nowrap;align-items:center"}, h("img",{src:"icons/icon-192.png",alt:"",width:48,height:48,style:"border-radius:12px;flex:none"}),
+    h("div",{class:"row",style:"gap:12px;flex-wrap:nowrap;align-items:center"}, h("img",{src:"icons/lotus-192.png",alt:"",width:48,height:48,style:"border-radius:12px;flex:none"}),
       h("div",{class:"grow"}, h("h2",{style:"margin:0"},"Put Life Planner on your home screen"),
         h("div",{class:"muted small"}, installEvt ? "It gets its own icon and opens like a normal app, with no browser bars." : inApp ? "You're viewing this inside another app. Open the link in Chrome, then tap Install there." : "In Chrome, tap the ⋮ menu at the top right, then “Add to home screen” or “Install app”."))),
     h("div",{class:"row"},
