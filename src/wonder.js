@@ -77,7 +77,7 @@ function dayTicked(){
     const now = performance.now(); if (lx === null || now - lastAt > 400){ lx = x; ly = y; lastAt = now; return; }
     lastAt = now; const d = Math.hypot(x - lx, y - ly); if (d < 13) return;
     const n = Math.min(3, Math.floor(d / 13));
-    for (let i = 1; i <= n && bits.length < 45; i++) bits.push({x:lx + (x - lx) * i / n + (Math.random() - .5) * 14, y:ly + (y - ly) * i / n + (Math.random() - .5) * 14, vx:(Math.random() - .5) * 10, vy:6 + Math.random() * 12, s:7 + Math.random() * 13, b:now, l:1100 + Math.random() * 900, k:Math.floor(Math.random() * 4)});
+    for (let i = 1; i <= n && bits.length < 45; i++) bits.push({x:lx + (x - lx) * i / n + (Math.random() - .5) * 14, y:ly + (y - ly) * i / n + (Math.random() - .5) * 14, vx:(Math.random() - .5) * 10, vy:6 + Math.random() * 12, s:9 + Math.random() * 14, b:now, l:1100 + Math.random() * 900, k:Math.floor(Math.random() * 4)});
     lx = x; ly = y; if (!cv && bits.length) open();
   }
   function step(now){
@@ -85,7 +85,7 @@ function dayTicked(){
     bits = bits.filter(p => now - p.b < p.l);
     if (!bits.length || !cv.isConnected){ cv.remove(); cv = null; bits = []; return; }
     c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, innerWidth, innerHeight); c.globalCompositeOperation = "lighter";
-    for (const p of bits){ const q = Math.max(0, now - p.b) / p.l, s = p.s * (1 - q * .4), t = q * p.l / 1000; c.globalAlpha = Math.min(1, q / .18) * (1 - q) * .8; c.drawImage(spots[p.k], p.x + p.vx * t - s, p.y + p.vy * t - s, s * 2, s * 2); }
+    for (const p of bits){ const q = Math.max(0, now - p.b) / p.l, s = p.s * (1 - q * .4), t = q * p.l / 1000; c.globalAlpha = Math.min(1, q / .18) * (1 - q); c.drawImage(spots[p.k], p.x + p.vx * t - s, p.y + p.vy * t - s, s * 2, s * 2); }
     requestAnimationFrame(step);
   }
   const o = {passive:true};
