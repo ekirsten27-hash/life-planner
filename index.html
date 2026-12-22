@@ -59,6 +59,8 @@
 :root[data-sec="move"]{--sec:#5f6e0c;--sec-n:#d4e86a} .c-move{--c:#5f6e0c;--c-n:#d4e86a}
 :root[data-sec="mind"]{--sec:#4a3aa8;--sec-n:#9d8cff} .c-mind{--c:#4a3aa8;--c-n:#9d8cff}
 :root[data-sec="news"]{--sec:#1f5f99;--sec-n:#7cc4ff} .c-news{--c:#1f5f99;--c-n:#7cc4ff}
+:root[data-sec="focus"]{--sec:#38702a;--sec-n:#b5e8a0} .c-focus{--c:#38702a;--c-n:#b5e8a0}
+:root[data-sec="vision"]{--sec:#8a3a7c;--sec-n:#f2b8e6} .c-vision{--c:#8a3a7c;--c-n:#f2b8e6}
 @media (prefers-color-scheme: dark){
 :root:not([data-theme="light"])[data-sec="today"]{--sec:#5fe0d6} :root:not([data-theme="light"]) .c-today{--c:#5fe0d6}
 :root:not([data-theme="light"])[data-sec="medical"]{--sec:#5fe3a6} :root:not([data-theme="light"]) .c-medical{--c:#5fe3a6}
@@ -77,6 +79,8 @@
 :root:not([data-theme="light"])[data-sec="move"]{--sec:#d4e86a} :root:not([data-theme="light"]) .c-move{--c:#d4e86a}
 :root:not([data-theme="light"])[data-sec="mind"]{--sec:#9d8cff} :root:not([data-theme="light"]) .c-mind{--c:#9d8cff}
 :root:not([data-theme="light"])[data-sec="news"]{--sec:#7cc4ff} :root:not([data-theme="light"]) .c-news{--c:#7cc4ff}
+:root:not([data-theme="light"])[data-sec="focus"]{--sec:#b5e8a0} :root:not([data-theme="light"]) .c-focus{--c:#b5e8a0}
+:root:not([data-theme="light"])[data-sec="vision"]{--sec:#f2b8e6} :root:not([data-theme="light"]) .c-vision{--c:#f2b8e6}
 }
 :root[data-theme="dark"][data-sec="today"]{--sec:#5fe0d6} :root[data-theme="dark"] .c-today{--c:#5fe0d6}
 :root[data-theme="dark"][data-sec="medical"]{--sec:#5fe3a6} :root[data-theme="dark"] .c-medical{--c:#5fe3a6}
@@ -95,6 +99,8 @@
 :root[data-theme="dark"][data-sec="move"]{--sec:#d4e86a} :root[data-theme="dark"] .c-move{--c:#d4e86a}
 :root[data-theme="dark"][data-sec="mind"]{--sec:#9d8cff} :root[data-theme="dark"] .c-mind{--c:#9d8cff}
 :root[data-theme="dark"][data-sec="news"]{--sec:#7cc4ff} :root[data-theme="dark"] .c-news{--c:#7cc4ff}
+:root[data-theme="dark"][data-sec="focus"]{--sec:#b5e8a0} :root[data-theme="dark"] .c-focus{--c:#b5e8a0}
+:root[data-theme="dark"][data-sec="vision"]{--sec:#f2b8e6} :root[data-theme="dark"] .c-vision{--c:#f2b8e6}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;margin:0}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
@@ -1239,6 +1245,108 @@ html.arranging .go-edit{display:none}
 .wx-week summary::after{content:"▾"}
 .wx-week details[open] summary::after{content:"▴"}
 :root[data-theme="light"] .wx-row .wx-ico{filter:drop-shadow(0 0 1px rgba(20,50,70,.75))}
+/* ===== El's picks 22 Dec (picks.js) ===== */
+/* 40 save button always visible */
+#dlg-form > .row:last-child:has(button[type=submit]){position:sticky;bottom:calc(-1 * var(--dlg-pad,18px));z-index:5;margin-inline:calc(-1 * var(--dlg-pad,18px));padding:12px var(--dlg-pad,18px) calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface-solid,#0b1d26);border-top:1px solid var(--line,rgba(255,255,255,.12));box-shadow:0 -10px 24px -14px rgba(0,0,0,.6)}
+:root[data-theme="light"] #dlg-form > .row:last-child:has(button[type=submit]){background:#fff}
+/* 48 call and directions */
+.act-row{gap:6px;margin-top:6px;flex-wrap:wrap}
+.act-row .btn{text-decoration:none}
+/* 47 contacts */
+.contact-row .grow{min-width:0}
+/* 42 same as last time */
+.same-last{margin:2px 0 6px;align-self:flex-start}
+/* 43 select several */
+.sel-list{max-height:52vh;overflow:auto}
+.sel-row{cursor:pointer}
+.sel-actions{gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:8px}
+/* 45 sort */
+.sort-row{display:flex;justify-content:flex-end;margin:-4px 0 2px}
+.sort-btn{font-size:.82rem;opacity:.85}
+/* 35 pictures on empty pages */
+.empty.has-art,.has-art{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.empty-art{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px rgba(255,255,255,.12),0 8px 24px -10px rgba(0,0,0,.7)}
+/* 54 two columns on more pages */
+@media (min-width:1100px){
+  html[data-page="medical"] .wrap,html[data-page="daughter"] .wrap,html[data-page="money"] .wrap{max-width:1180px}
+}
+/* 53 print */
+.print-head{display:none}
+@media print{
+  html,body{background:#fff!important;color:#000!important}
+  #scene,nav,#tabs,.fab,.voice-fab,#hdr-action,#back-btn,#sec-orb,.v-scene,.art-head,.subtabs,.sort-row,.act-row,button,.toast,.saved-chip,.update-bar,#dlg,.tip{display:none!important}
+  .print-head{display:block!important;font:14px sans-serif;margin:0 0 10px}
+  *{color:#000!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important}
+  .card{border:1px solid #bbb!important;break-inside:avoid;margin-bottom:10px}
+  .wrap{max-width:none!important;padding:0!important}
+  .ux-cols{display:block!important}
+  img{max-width:160px!important}
+  .chip{border:1px solid #999!important}
+}
+/* Savings trees, focus timer, vision board, moon, brain dump (22 Dec) */
+.plant-pic{flex:none;width:112px;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#0a2f33 url(icons/art/glade.jpg) center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.plant-pic canvas{display:block;width:100%;height:100%}
+.plant-pic.big{width:min(100%,340px);margin:0 auto}
+.goal-row{gap:14px;align-items:center}
+.goal-row .grow{display:grid;gap:6px;min-width:0}
+.goal-row .row{gap:6px;flex-wrap:wrap}
+@media(min-width:820px){.goal-row .plant-pic{width:150px}}
+.focus-times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.focus-times .btn{justify-content:center;padding-inline:4px}
+.focus-live{text-align:center;justify-items:center;display:grid;gap:14px;padding:22px 18px}
+.focus-clock{font-family:var(--display);font-size:3.4rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.focus-say{font-size:1.1rem;line-height:1.45;max-width:26ch;text-wrap:balance}
+.garden{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+@media(min-width:620px){.garden{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.garden-plot{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:2px;text-align:center}
+.garden-plot .plant-pic{width:100%;margin-bottom:4px}
+.garden-plot:focus-visible,.dream:focus-visible,.moon-card:focus-visible{outline:2px solid var(--sec);outline-offset:3px}
+.dreams{columns:2;column-gap:12px}
+@media(min-width:620px){.dreams{columns:3}}
+.dream{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;width:100%;break-inside:avoid;margin:0 0 12px;border-radius:18px;overflow:hidden;box-shadow:var(--card-shadow);background:#12343a}
+.dream img{display:block;width:100%;min-height:90px;max-height:340px;object-fit:cover}
+.dream-t{position:absolute;inset:auto 0 0;padding:34px 14px 12px;color:#fff;font-family:var(--display);font-size:1.25rem;font-weight:600;line-height:1.15;background:linear-gradient(transparent,rgba(4,16,14,.82));overflow-wrap:anywhere}
+.dream.no-pic .dream-t{position:static;display:grid;place-items:center;text-align:center;min-height:130px;padding:20px 14px;font-size:1.4rem;background:none}
+.dream.no-pic.tone0{background:linear-gradient(150deg,#7a3a72,#33204f)}
+.dream.no-pic.tone1{background:linear-gradient(150deg,#1f6f62,#123a44)}
+.dream.no-pic.tone2{background:linear-gradient(150deg,#96602a,#4a2740)}
+.dream.no-pic.tone3{background:linear-gradient(150deg,#3b5a9a,#2a2a5e)}
+.small-ones{columns:3}
+.small-ones .dream-t,.small-ones .dream.no-pic .dream-t{font-size:1rem;min-height:0}
+.dream-big img{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:16px}
+.moon-card{position:relative;overflow:hidden;min-height:168px;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:row}
+.moon-sky{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,18,24,.72),rgba(3,18,24,.1) 70%),#0a2f38 url(icons/art/moon-forest.jpg) 60% 40%/cover}
+.moon-sky.big{position:relative;inset:auto;height:230px;border-radius:18px;overflow:hidden;background:#0a2f38 url(icons/art/moon-forest.jpg) 50% 40%/cover}
+.moon-ball{position:absolute;right:26px;top:50%;width:104px;height:104px;margin-top:-52px;border-radius:50%}
+.moon-ball::before{content:"";position:absolute;inset:-90%;background:radial-gradient(circle,rgba(255,244,206,var(--lit)),rgba(190,226,220,calc(var(--lit)*.35)) 38%,transparent 68%);pointer-events:none}
+.moon-ball canvas{position:relative;display:block;width:100%;height:100%}
+.moon-sky.big .moon-ball{left:50%;right:auto;width:140px;height:140px;margin:-70px 0 0 -70px}
+.moon-txt{position:relative;align-self:flex-end;padding-right:130px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7);line-height:1.4}
+.moon-txt h2{margin:0;font-size:1rem;color:#fff}
+.moon-name{font-family:var(--display);font-size:1.6rem;font-weight:600;line-height:1.15}
+.moon-next canvas{width:38px;height:38px;flex:none}
+:root[data-theme="light"] .moon-next canvas{background:#17323c;border-radius:50%}
+.view:has(.focus-live) > .v-scene{display:none}
+.focus-live .plant-pic.big{width:min(100%,300px)}
+.dump-box,.dump-row input[type=text],.dump-more > *{font:inherit;color:var(--fg);background:color-mix(in srgb,var(--fg) 7%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color-scheme:dark}
+:root[data-theme="light"] :is(.dump-box,.dump-row input,.dump-more > *){color-scheme:light}
+.dump-row select option{background:var(--surface-solid);color:var(--fg)}
+.dump-open,.dump-mic{display:inline-flex;align-items:center}
+.dump-open{width:100%;justify-content:center;gap:10px;margin-bottom:2px}
+.dump-box{width:100%;box-sizing:border-box;font-size:1.1rem;line-height:1.5;min-height:190px;resize:vertical}
+.dump-mic{gap:8px}
+.dump-mic svg{width:22px;height:22px}
+.dump-mic.on{background:var(--sec);color:#08201a;border-color:transparent}
+:root[data-theme="light"] .dump-mic.on{color:#fff}
+.dump-list{display:grid;gap:4px}
+.dump-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.dump-row:first-child{border-top:0}
+.dump-row .check{margin-top:10px;flex:none}
+.dump-row .grow{flex:1 1 auto;min-width:0;display:grid;gap:6px}
+.dump-row input[type=text]{width:100%;box-sizing:border-box}
+.dump-more{gap:8px;flex-wrap:nowrap}
+.dump-more > *{flex:1 1 0;min-width:0;font-size:.9rem;padding-block:6px}
+.dump-row.off .grow{opacity:.4}
 </style>
 
 </head>
@@ -2477,13 +2585,7 @@ function viewMoney(){
       : h("div",{class:"empty"},"No entries for "+monthName(mk)+" yet.")),
     h("div",{class:"card"},
       sectionHead("Savings goals", addBtn("Goal",()=>editGoal(null))),
-      goals.length ? h("div",{class:"list"}, goals.map(g => { const p = g.target ? Math.min(100, (g.saved||0)/g.target*100) : 0;
-        return h("div",{class:"item",style:"flex-direction:column;gap:6px"},
-          h("div",{class:"row between",style:"width:100%"}, h("b",null,g.name), h("span",{class:"small",style:"font-variant-numeric:tabular-nums"}, R(g.saved||0)+" of "+R(g.target))),
-          h("div",{class:"meter",style:"width:100%"}, h("i",{style:"width:"+p+"%"})),
-          h("div",{class:"row"}, h("button",{class:"btn",type:"button",onclick:()=>openForm("Add to "+g.name,[{k:"amt",l:"Amount (R)",t:"number",req:true,min:0,step:"0.01"}],null,async o=>{ await put(g.id,{...g,saved:(Number(g.saved)||0)+(o.amt||0)}); toast(p+(o.amt/g.target*100) >= 100 ? "Goal reached. Well done!" : "Added "+R(o.amt)); })},"+ Add money"),
-            g.by ? h("span",{class:"muted small"},"By "+niceY(g.by)) : null,
-            h("button",{class:"btn ghost small",type:"button",onclick:()=>editGoal(g)},"Edit"))); }))
+      goals.length ? h("div",{class:"list"}, goals.map(goalRow))
       : h("div",{class:"empty"},"Try an emergency fund first: R1 000 to start.")),
     h("div",{class:"card"},
       sectionHead("Learn money skills"),
@@ -2494,6 +2596,19 @@ function viewMoney(){
           h("p",{class:"small",style:"margin:6px 0"}, l.text),
           read ? null : h("button",{class:"btn small",type:"button",onclick:()=>put("learn-"+l.k,{kind:"learn",key:l.k,date:todayStr()})},"Mark as read")); })))
   ];
+}
+/* Each savings goal is a tree that grows as the money comes in (plants.js) */
+function goalRow(g){
+  const saved = Number(g.saved)||0, p = g.target ? Math.min(1, saved/g.target) : 0, pct = Math.floor(p*100);
+  const add = () => openForm("Add to "+g.name,[{k:"amt",l:"Amount (R)",t:"number",req:true,min:0,step:"0.01"}],null,async o=>{ await put(g.id,{...g,saved:saved+(o.amt||0)}); toast(saved+(o.amt||0) >= g.target ? "Goal reached. Your tree is in full bloom!" : "Added "+R(o.amt)+". Your tree grew."); });
+  return h("div",{class:"item goal-row"},
+    plantPic("tree", p, g.id, {key:g.id, label:g.name+" tree, "+pct+"% grown"}),
+    h("div",{class:"grow"},
+      h("div",{class:"t"}, g.name),
+      h("div",{class:"small",style:"font-variant-numeric:tabular-nums"}, R(saved)+" of "+R(g.target)),
+      h("div",{class:"meter"}, h("i",{style:"width:"+pct+"%"})),
+      p >= 1 ? h("div",{class:"small"},"In full bloom") : g.by ? h("div",{class:"small muted"},"By "+niceY(g.by)) : null,
+      h("div",{class:"row"}, h("button",{class:"btn",type:"button",onclick:add},"+ Add money"), h("button",{class:"btn ghost small",type:"button",onclick:()=>editGoal(g)},"Edit"))));
 }
 function editTxn(t, type){
   const isIn = t ? t.type === "in" : type === "in";
@@ -4569,7 +4684,7 @@ render = function(){
 };
 
 /* ===== Fold-away sections (2) ===== */
-const DEFAULT_FOLDED = ["Vaccinations","Learn money skills","Savings goals","School and crèche","Log","Health log","Kitchen basics","Records"];
+const DEFAULT_FOLDED = ["Vaccinations","Learn money skills","School and crèche","Log","Health log","Kitchen basics","Records"];
 function foldSections(v){
   if (lsGet("lp-fold","1") !== "1" || ["today","settings","seizures","more"].includes(v)) return;
   document.querySelectorAll("#main .view > .card, #main .view > div > .card").forEach(card => {
@@ -5717,7 +5832,7 @@ viewMore = function(){
     ["Money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"]]],
     ["Home", [["car","car","Services, licence, km"],["documents","documents","IDs, cards, papers"]]],
     ["Food", [["pantry","cooking","What I have, and what I can make"],["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]]],
-    ["Me", [["news","news","Today's news, with AI first"],["glance","calendar","The next 7 days"],["week","week","How last week went"],["move","move","Walks, workouts, weekly goal"],["mind","mind","Breathe, meditate, rewire your brain"],["review","week","How the month went"],["passwords","passwords","Locked password vault"]]],
+    ["Me", [["news","news","Today's news, with AI first"],["glance","calendar","The next 7 days"],["week","week","How last week went"],["move","move","Walks, workouts, weekly goal"],["mind","mind","Breathe, meditate, rewire your brain"],["focus","focus","A plant grows while you focus"],["vision","vision","Your dreams, in photos and words"],["review","week","How the month went"],["passwords","passwords","Locked password vault"]]],
     ["App", [["settings","today","Look, bottom bar, money lock"],["backup","documents","Sync and backup"]].concat(INBOX.items.length ? [["inbox","today", INBOX.items.length+" shared to sort"]] : [])]
   ];
   return groups.map(([g, rows]) => h("div",{class:"card more-group"}, h("div",{class:"eyebrow"}, g),
@@ -6134,7 +6249,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261222151434";
+const APP_VERSION = "20261222152730";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -9064,11 +9179,13 @@ const WOOD_ART = {
   passwords:{bg:"#18221d", pos:"58% 28%", sub:"Locked password\nvault"},
   food:     {bg:"#18231d", pos:"62% 32%", sub:"Meals, shopping,\npantry, recipes"},
   move:     {bg:"#18231d", pos:"70% 32%", sub:"Walks, workouts,\nweekly goal"},
+  focus:    {bg:"#0b2b2c", pos:"60% 45%", sub:"Put your phone down\nand grow a plant"},
+  vision:   {bg:"#0d2a29", pos:"70% 50%", sub:"Your dreams, in\nphotos and words"},
   week:     {bg:"#17211c", pos:"60% 30%", sub:"How last week went"},
   review:   {bg:"#141f22", pos:"60% 34%", sub:"How the month went"}
 };
 /* Round face icons for the More menu rows (pre-cropped to each animal's face) */
-const WOOD_ICON = ["calendar","daughter","zubi","share","money","sell","car","documents","passwords","food","move","mind","week","review"];
+const WOOD_ICON = ["calendar","daughter","zubi","share","money","sell","car","documents","passwords","food","move","mind","focus","vision","week","review"];
 function applyWoodIcons(){
   document.querySelectorAll("a.more-row").forEach(a => {
     const k = (a.getAttribute("href") || "").slice(1), ico = a.querySelector(".ico");
@@ -9161,7 +9278,7 @@ ICON.share = '<circle cx="6.5" cy="12" r="2.3"/><circle cx="17.5" cy="6" r="2.3"
       ["Money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"]]],
       ["Home", [["car","car","Services, licence, km"],["documents","documents","IDs, cards, papers"],["passwords","passwords","Locked password vault"]]],
       ["Food", food],
-      ["Health and me", [["medical","medical","Meds, health, seizures, records"],["move","move","Walks, workouts, weekly goal"],["mind","mind","Breathe, meditate, rewire your brain"],["week","week","How last week went"],["review","week","How the month went"]]],
+      ["Health and me", [["medical","medical","Meds, health, seizures, records"],["move","move","Walks, workouts, weekly goal"],["mind","mind","Breathe, meditate, rewire your brain"],["focus","focus","A plant grows while you focus"],["vision","vision","Your dreams, in photos and words"],["week","week","How last week went"],["review","week","How the month went"]]],
       ["App", [["settings","today","Look, bottom bar, money lock"],["backup","documents","Sync and backup"]].concat(typeof INBOX !== "undefined" && INBOX.items.length ? [["inbox","today", INBOX.items.length+" shared to sort"]] : [])]
     ];
     return groups.map(([g, rows]) => {
@@ -10220,6 +10337,823 @@ function weatherCard(){
     }
   };
 }
+
+/* ===== El's picks, 22 Dec: 35, 40, 42, 43, 45, 47, 48, 53, 54 =====
+   48 Call and Directions on appointments (most important)
+   47 Contacts page          40 Save always visible (CSS)
+   42 Same as last time      43 Select several at once
+   45 Sort lists your way    53 Print or save as PDF
+   54 Two columns on more pages (computer)
+   35 Pictures on empty pages */
+
+/* ---------- shared helpers ---------- */
+const telHref = p => "tel:" + String(p || "").replace(/[^\d+]/g, "");
+const waHref = p => { let d = String(p || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "27" + d.slice(1); return "https://wa.me/" + d; };
+const mapsHref = a => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(a);
+function actionLinks(o){
+  const a = [];
+  if (o.phone) a.push(h("a",{class:"btn small act-call",href:telHref(o.phone)},"📞 Call"));
+  if (o.phone && o.wa !== false && o.showWa) a.push(h("a",{class:"btn small",href:waHref(o.phone),target:"_blank",rel:"noopener"},"💬 WhatsApp"));
+  if (o.where) a.push(h("a",{class:"btn small act-map",href:mapsHref(o.where),target:"_blank",rel:"noopener"},"🧭 Directions"));
+  if (o.email) a.push(h("a",{class:"btn small",href:"mailto:"+o.email},"✉ Email"));
+  return a.length ? h("div",{class:"row act-row"}, a) : null;
+}
+
+/* ---------- 47: Contacts ---------- */
+const CONTACT_ROLES = ["Doctor","Specialist","Pharmacy","Hospital or clinic","Vet","School","Family","Friend","Work","Other"];
+const contactList = () => all("contact").sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+function editContact(c, done){
+  openForm(c ? "Edit contact" : "Add a contact", [
+    {k:"name",l:"Name",req:true,ph:"e.g. Dr Naidoo"},
+    {k:"role",l:"Who are they?",t:"select",opts:CONTACT_ROLES},
+    {k:"phone",l:"Phone",t:"tel",ph:"e.g. 082 123 4567"},
+    {k:"email",l:"Email",t:"email"},
+    {k:"where",l:"Address",ph:"Street, suburb, town"},
+    {k:"notes",l:"Notes",t:"textarea",ph:"Practice number, hours, reception name…"}
+  ], c, async o => {
+    const id = c ? c.id : "contact-" + uid();
+    await put(id, {...(c || {}), ...o, kind:"contact"});
+    toast(c ? "Saved" : "Contact added");
+    if (done) done({...o, id});
+  }, c ? h("button",{type:"button",class:"btn danger",onclick:()=>{ $("#dlg").close(); del(c.id); }},"Delete") : null);
+}
+function viewContacts(){
+  $("#hdr-action").append(addBtn("Add", () => editContact(null)));
+  const list = contactList();
+  if (!list.length) return [h("div",{class:"card"}, h("h2",null,"Your contacts"),
+    h("div",{class:"empty"},"Add your doctor, pharmacy, vet, Lienke's school and family, so you can call, WhatsApp or get directions in one tap."),
+    h("div",null, h("button",{type:"button",class:"btn primary",onclick:()=>editContact(null)},"+ Add a contact")))];
+  const groups = new Map();
+  CONTACT_ROLES.forEach(r => { const xs = list.filter(c => (c.role || "Other") === r); if (xs.length) groups.set(r, xs); });
+  return [...groups].map(([r, xs]) => h("div",{class:"card"}, h("div",{class:"eyebrow"}, r),
+    h("div",{class:"list"}, xs.map(c => h("div",{class:"item contact-row"},
+      h("div",{class:"grow"}, h("div",{class:"t"}, c.name),
+        c.phone ? h("div",{class:"small muted"}, c.phone) : null,
+        c.where ? h("div",{class:"small muted"}, c.where) : null,
+        c.notes ? h("div",{class:"small"}, c.notes) : null,
+        actionLinks({...c, showWa:true})),
+      h("button",{type:"button",class:"btn ghost small",onclick:()=>editContact(c)},"Edit"))))));
+}
+VIEWS.contacts = viewContacts; TITLES.contacts = "Contacts"; SEC.contacts = "documents";
+if (!UNDER_MORE.includes("contacts")) UNDER_MORE.push("contacts");
+ICON.contacts = '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>';
+KIND_PAGE.contact = "contacts"; KIND_LABEL.contact = "Contact";
+TEXT_KEYS.push("role", "phone", "email");
+{ // More menu: Contacts under Family
+  const _viewMoreC = viewMore;
+  viewMore = function(){
+    const out = _viewMoreC(); if (!Array.isArray(out)) return out;
+    const fam = out.find(c => c instanceof Element && /Family/.test((c.querySelector(".eyebrow") || {}).textContent || ""));
+    const list = fam && fam.querySelector(".list");
+    if (list && !list.querySelector('a[href="#contacts"]')) list.append(h("a",{href:"#contacts",class:"item more-row c-documents"}, icon("contacts","orb small"),
+      h("div",{class:"grow"}, h("div",{class:"t"},"Contacts"), h("div",{class:"small muted"},"Doctor, pharmacy, vet, school, family")), h("span",{class:"attn-go","aria-hidden":"true"},"›")));
+    return out;
+  };
+  VIEWS.more = viewMore;
+}
+
+/* ---------- 48: Call and Directions on appointments ---------- */
+editEvent = function(e){
+  const contacts = contactList();
+  const fields = [
+    {k:"title",l:"What",req:true,ph:"e.g. Neurologist check-up"},
+    {k:"cat",l:"Type",t:"select",opts:["Appointment","Birthday","Important","Car","Other"]},
+    {k:"date",l:"Date",t:"date",req:true,def:todayStr()},
+    {k:"time",l:"Time",t:"time",help:"Leave empty for 9:00."},
+    {k:"yearly",l:"Repeats every year (birthdays, anniversaries)",t:"check"}];
+  if (contacts.length) fields.push({k:"contactId",l:"Who with? (from Contacts)",t:"select",opts:["(none)"].concat(contacts.map(c => c.name + (c.role ? " · " + c.role : "")))});
+  fields.push(
+    {k:"where",l:"Address",ph:"Where it is, for Directions"},
+    {k:"phone",l:"Phone number",t:"tel",ph:"To call them in one tap"},
+    {k:"notes",l:"Notes",t:"textarea"},
+    {k:"google",l:e && e.gcal==="added" ? "Already in Google Calendar" : "Also add to Google Calendar with phone reminders",t:"check",def:!(e && e.gcal==="added")});
+  const init = e ? {...e} : null;
+  if (init && init.contactId){ const c = contacts.find(x => x.id === init.contactId); init.contactId = c ? c.name + (c.role ? " · " + c.role : "") : "(none)"; }
+  openForm(e ? "Edit event" : "Add to calendar", fields, init, async o => {
+    const id = e ? e.id : "ev-"+uid(); const want = o.google; delete o.google;
+    if (o.contactId !== undefined){ const c = contacts.find(x => o.contactId === x.name + (x.role ? " · " + x.role : "")); o.contactId = c ? c.id : null;
+      if (c){ if (!o.where && c.where) o.where = c.where; if (!o.phone && c.phone) o.phone = c.phone; } }
+    if (o.cat === "Birthday") o.yearly = true;
+    const rec = {...(e||{}), ...o, kind:"event"};
+    if (!await put(id, rec)) return;
+    if (want && !(e && e.gcal === "added")) pushToGoogle(id, eventForGoogle(rec));
+    else toast("Saved");
+  }, e ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(e.id);}},"Delete") : null);
+  // picking a contact fills address and phone
+  const sel = $("#f_contactId");
+  if (sel) sel.addEventListener("change", () => { const c = contacts.find(x => sel.value === x.name + (x.role ? " · " + x.role : "")); if (!c) return;
+    const w = $("#f_where"), p = $("#f_phone"); if (w && !w.value && c.where) w.value = c.where; if (p && !p.value && c.phone) p.value = c.phone; });
+  // save a new place or number as a contact
+  const p = $("#f_phone"); if (p && !e) p.closest("label").after(h("div",{class:"small muted"},"Tip: add people under More → Contacts, then pick them here."));
+};
+{
+  const _eventForGoogle = eventForGoogle;
+  eventForGoogle = function(r){ const g = _eventForGoogle(r); const extra = [r.where ? "Where: " + r.where : null, r.phone ? "Phone: " + r.phone : null].filter(Boolean).join("\n");
+    if (extra) g.notes = [g.notes, extra].filter(Boolean).join("\n"); if (r.where) g.location = r.where; return g; };
+}
+{
+  const _evRowAct = evRow;
+  evRow = function(x){
+    const row = _evRowAct(x), src = x && x.src; if (!src) return row;
+    const c = src.contactId ? items.get(src.contactId) : null;
+    const act = actionLinks({phone:src.phone || (c && c.phone), where:src.where || (c && c.where)});
+    if (act){ const g = row.querySelector(".grow"); (g || row).append(act); }
+    return row;
+  };
+}
+
+/* ---------- 42: Same as last time ---------- */
+function fillForm(rec, skip){
+  for (const [k, v] of Object.entries(rec)){
+    if (skip.includes(k) || v == null) continue;
+    const el = document.getElementById("f_" + k);
+    if (el && el.type === "checkbox") el.checked = !!v;
+    else if (el && el.tagName === "DIV"){ const r = document.getElementById("f_" + k + "_" + (Number(v) - 1)); if (r) r.checked = true; }
+    else if (el && el.type !== "file") el.value = v;
+    else { const r = document.getElementById("f_" + k + "_" + (Number(v) - 1)); if (r) r.checked = true; }
+  }
+}
+function sameAsLast(last, skip){
+  if (!last) return;
+  const hd = $("#dlg-form h2"); if (!hd) return;
+  const b = h("button",{type:"button",class:"btn small same-last",onclick:()=>{ fillForm(last, skip); b.textContent = "✓ Filled in from last time"; b.disabled = true; }},"↺ Same as last time");
+  hd.after(b);
+}
+const SAME_SKIP = ["id","kind","date","time","_t","updates","assetId","assetName","file","gone","goneDate","nextId","gcal","gcalId"];
+{
+  const _logRash = logRash;
+  logRash = function(e){ _logRash(e); if (!e) sameAsLast(rashList()[0], SAME_SKIP.concat(["notes"])); };
+  const _logEp = logEpisode;
+  logEpisode = function(e, pre){ _logEp(e, pre); if (!e && !pre) sameAsLast(epList()[0], SAME_SKIP.concat(["other","before","now","notes"])); };
+  const _editTxn = editTxn;
+  editTxn = function(t, type){ _editTxn(t, type); if (!t){ const isIn = type === "in"; const last = all("txn").filter(x => (x.type === "in") === isIn).sort((a, b) => ((b.date || "") + (b._t || "")).localeCompare((a.date || "") + (a._t || "")))[0]; sameAsLast(last, SAME_SKIP); } };
+}
+
+/* ---------- 43: Select several at once ---------- */
+const PAGE_KINDS = {tasks:["task"], documents:["doc"], calendar:["event"], money:["txn"], car:["carlog","fuel","cardoc"], zubi:["petlog"], sell:["sale","wish"], medical:["record","episode","rash","health"], daughter:["memory","school","growth"], seizures:["seizure"], contacts:["contact"]};
+const kindName = {task:"Task", doc:"Document", event:"Calendar", txn:"Money", carlog:"Car log", fuel:"Fuel", cardoc:"Car document", petlog:"Zubi log", sale:"For sale", wish:"Wishlist", record:"Medical record", episode:"Episode", rash:"Rash", health:"Check-in", memory:"Photo diary", school:"School", growth:"Growth", seizure:"Seizure", contact:"Contact"};
+const itemTitle = x => x.title || x.name || x.note || x.idea || (x.kind === "rash" ? "Rash" + (x.date ? " " + nice(x.date) : "") : x.kind === "episode" ? "Episode" : x.kind === "seizure" ? "Seizure" : x.kind === "txn" ? (x.note || x.cat || "Entry") + " " + R(x.amount || 0) : kindName[x.kind] || "Item");
+function selectSeveral(){
+  const v = current(), kinds = PAGE_KINDS[v] || []; if (!kinds.length) return;
+  const rows = [...items.values()].filter(x => kinds.includes(x.kind) && !(x.kind === "task" && x.done && false))
+    .sort((a, b) => ((b.date || b.due || "") + (b._t || "")).localeCompare((a.date || a.due || "") + (a._t || "")));
+  const picked = new Set();
+  const q = h("input",{type:"search",class:"search-in",placeholder:"Filter…","aria-label":"Filter"});
+  const count = h("b",null,"0 selected");
+  const box = h("div",{class:"list sel-list"});
+  const draw = () => {
+    const s = q.value.trim().toLowerCase();
+    box.replaceChildren(...rows.filter(x => !s || itemTitle(x).toLowerCase().includes(s)).slice(0, 200).map(x => {
+      const cb = h("input",{type:"checkbox",class:"check",checked:picked.has(x.id),onchange:()=>{ cb.checked ? picked.add(x.id) : picked.delete(x.id); count.textContent = picked.size + " selected"; }});
+      return h("label",{class:"item sel-row"}, cb, h("div",{class:"grow"}, h("div",{class:"t"}, itemTitle(x)),
+        h("div",{class:"small muted"}, [kinds.length > 1 ? kindName[x.kind] : null, x.cat, x.date || x.due ? nice(x.date || x.due) : null].filter(Boolean).join(" · "))));
+    }));
+  };
+  q.addEventListener("input", draw);
+  const chosen = () => [...picked].map(id => items.get(id)).filter(Boolean);
+  const need = fn => () => { if (!picked.size){ toast("Tick at least one first"); return; } fn(chosen()); };
+  const doDelete = async xs => {
+    const copies = xs.map(x => ({...x})); $("#dlg").close();
+    for (const x of xs) await del(x.id);
+    toast(xs.length + " deleted", async () => { for (const c of copies){ const {id, ...rest} = c; await put(id, rest); } });
+  };
+  const doShare = async xs => {
+    const text = xs.map(x => "• " + itemTitle(x) + (x.date || x.due ? " (" + nice(x.date || x.due) + ")" : "") + (x.notes ? " – " + x.notes : "")).join("\n");
+    try { if (navigator.share){ await navigator.share({title:TITLES[v] || "Life Planner", text}); return; } } catch(e){ return; }
+    try { await navigator.clipboard.writeText(text); toast("Copied. Paste it anywhere."); } catch(e){ toast("Couldn't share from this browser."); }
+  };
+  const moveTargets = () => {
+    const ks = new Set(chosen().map(x => x.kind));
+    if (ks.size !== 1) return null;
+    const k = [...ks][0];
+    if (k === "task") return {label:"category", opts:catList("task")};
+    if (k === "doc") return {label:"category", opts:(typeof catList === "function" ? (() => { try { return catList("doc"); } catch(e){ return DOC_CATS; } })() : DOC_CATS)};
+    if (k === "txn") return {label:"category", opts:MONEY_CATS};
+    if (k === "contact") return {label:"group", opts:CONTACT_ROLES};
+    return null;
+  };
+  const doMove = xs => {
+    const t = moveTargets(); const datey = xs.every(x => x.kind === "task" || x.kind === "event");
+    if (!t && !datey){ toast("These can't be moved. Pick items of one kind, like only tasks."); return; }
+    const flds = [];
+    if (t) flds.push({k:"cat",l:"Move to " + t.label,t:"select",opts:["(keep as is)"].concat(t.opts)});
+    if (datey) flds.push({k:"date",l:"New date (optional)",t:"date"});
+    openForm("Move " + xs.length + (xs.length === 1 ? " item" : " items"), flds, null, async o => {
+      for (const x of xs){ const n = {...x};
+        if (o.cat && o.cat !== "(keep as is)") n[x.kind === "contact" ? "role" : "cat"] = o.cat;
+        if (o.date){ if (x.kind === "task") n.due = o.date; else n.date = o.date; }
+        const {id, ...rest} = n; await put(id, rest); }
+      toast("Moved " + xs.length);
+    });
+  };
+  const f = $("#dlg-form"); f.onsubmit = e => e.preventDefault();
+  f.replaceChildren(h("h2",null,"Select several"),
+    h("div",{class:"small muted"},"Tick the ones you want, then choose what to do."), q,
+    h("div",{class:"row between"}, count, h("button",{type:"button",class:"btn ghost small",onclick:()=>{ const vis = box.querySelectorAll("input.check"); const all1 = [...vis].every(c => c.checked); vis.forEach(c => { if (c.checked === all1) c.click(); }); }},"All / none")),
+    box,
+    h("div",{class:"row sel-actions"},
+      h("button",{type:"button",class:"btn",onclick:need(doShare)},"↗ Share"),
+      h("button",{type:"button",class:"btn",onclick:need(doMove)},"⇢ Move"),
+      h("button",{type:"button",class:"btn danger",onclick:need(doDelete)},"🗑 Delete"),
+      h("button",{type:"button",class:"btn ghost",onclick:()=>$("#dlg").close()},"Close")));
+  draw(); $("#dlg").showModal();
+}
+
+/* ---------- 45: Sort lists your way ---------- */
+const SORTS = [["usual","Usual order"],["rev","Reversed"],["az","A to Z"],["cat","By category"]];
+function sortKeyFor(card, i){ const hd = card.querySelector("h2, .eyebrow"); return "lp-sort:" + current() + ":" + (hd ? hd.textContent.trim().slice(0, 30) : i); }
+function applySorts(view){
+  [...view.querySelectorAll(".card")].forEach((card, i) => {
+    const list = card.querySelector(":scope > .list, :scope > details > .list"); if (!list || card.dataset.sortReady) return;
+    const rows = [...list.children].filter(r => r.classList.contains("item"));
+    if (rows.length < 5) return;
+    card.dataset.sortReady = "1";
+    const key = sortKeyFor(card, i), orig = rows.slice();
+    const textOf = r => ((r.querySelector(".t") || r).textContent || "").trim().toLowerCase();
+    const catOf = r => ((r.querySelector(".chip.cat, .chip") || {}).textContent || "~").trim().toLowerCase();
+    const apply = m => {
+      let order = orig.slice();
+      if (m === "rev") order.reverse();
+      if (m === "az") order.sort((a, b) => textOf(a).localeCompare(textOf(b)));
+      if (m === "cat") order.sort((a, b) => catOf(a).localeCompare(catOf(b)) || textOf(a).localeCompare(textOf(b)));
+      const first = list.firstChild; order.forEach(r => list.insertBefore(r, null));
+      btn.textContent = m === "usual" ? "⇅ Sort" : "⇅ " + SORTS.find(s => s[0] === m)[1];
+    };
+    const btn = h("button",{type:"button",class:"btn ghost small sort-btn","aria-label":"Sort this list",onclick:()=>{
+      const cur = lsGet(key, "usual"), j = (SORTS.findIndex(s => s[0] === cur) + 1) % SORTS.length; lsSet(key, SORTS[j][0]); apply(SORTS[j][0]); }});
+    list.before(h("div",{class:"sort-row"}, btn));
+    apply(lsGet(key, "usual"));
+  });
+}
+
+/* ---------- 53: Print or save as PDF ---------- */
+function printPage(){
+  const v = current(), hd = h("div",{class:"print-head"}, h("b",null,"Life Planner · " + (TITLES[v] || v)), h("span",null," · printed " + niceY(todayStr())));
+  document.body.prepend(hd);
+  // open folded parts so everything prints
+  const opened = [...document.querySelectorAll("section.view details:not([open])")]; opened.forEach(d => d.open = true);
+  const hidden = [...document.querySelectorAll("section.view [hidden]")].filter(el => el.closest(".list")); hidden.forEach(el => el.hidden = false);
+  document.documentElement.classList.add("printing");
+  setTimeout(() => { window.print(); setTimeout(() => { hd.remove(); opened.forEach(d => d.open = false); hidden.forEach(el => el.hidden = true); document.documentElement.classList.remove("printing"); }, 500); }, 100);
+}
+
+/* ---------- 35: Pictures on empty pages ---------- */
+const EMPTY_ART = {daughter:"daughter", zubi:"zubi", money:"money", sell:"sell", car:"car", documents:"documents", passwords:"passwords", food:"food", cooking:"food", meals:"food", pantry:"food", shop:"food", move:"move", mind:"mind", week:"week", glance:"week", review:"review", calendar:"calendar", tasks:"week", medical:"medical", seizures:"medical", contacts:"share", share:"share"};
+function emptyArt(v, view){
+  const k = EMPTY_ART[v] || "week", src = "icons/art/icon-" + (["medical","tasks"].includes(k) ? (k === "medical" ? "medical" : "week") : k) + ".jpg";
+  view.querySelectorAll(".empty, .ux-empty > div:first-child").forEach(e => {
+    if (e.dataset.art) return; e.dataset.art = "1";
+    e.classList.add("has-art"); e.prepend(h("img",{class:"empty-art",src,alt:"",loading:"lazy",decoding:"async",onerror:function(){ this.remove(); }}));
+  });
+}
+
+/* ---------- 54: Two columns on more pages (computer) ---------- */
+const WIDE_PAGES = ["medical","daughter","money"];
+function wideCols(v, view){
+  if (innerWidth < 1100 || !WIDE_PAGES.includes(v) || (typeof ARRMODE !== "undefined" && ARRMODE) || view.querySelector(".wide-cols")) return;
+  const kids = [...view.children];
+  let start = 0; kids.forEach((el, i) => { if (el.matches(".subtabs, .v-scene, .art-head, [class*=art-]") && !el.classList.contains("card")) start = i + 1; });
+  const firstCard = kids.findIndex((el, i) => i >= start && el.classList.contains("card"));
+  if (firstCard < 0) return;
+  const cards = kids.slice(firstCard).filter(el => el.classList.contains("card") || el.tagName === "DETAILS");
+  if (cards.length < 3) return;
+  const L = h("div",{class:"ux-col"}), Rt = h("div",{class:"ux-col"}), wrap = h("div",{class:"ux-cols wide-cols"}, L, Rt);
+  kids[firstCard].before(wrap);
+  let hl = 0, hr = 0;
+  cards.forEach(c => { const ht = c.getBoundingClientRect().height || 200; if (hl <= hr){ L.append(c); hl += ht; } else { Rt.append(c); hr += ht; } });
+}
+let wideNow = innerWidth >= 1100;
+addEventListener("resize", () => { const w = innerWidth >= 1100; if (w !== wideNow){ wideNow = w; if (WIDE_PAGES.includes(current())) render(); } });
+
+/* ---------- after every render ---------- */
+{
+  const _renderPicks = render;
+  render = function(){
+    _renderPicks.apply(this, arguments);
+    try { picksAfterRender(); } catch(e){ console.warn("picks", e); }
+  };
+}
+function picksAfterRender(){
+  const v = current(), view = $("section.view"), act = $("#hdr-action"); if (!view) return;
+  if (act && v !== "today" && v !== "home"){
+    if (PAGE_KINDS[v] && !act.querySelector(".sel-btn")) act.append(h("button",{type:"button",class:"btn ghost icon-btn sel-btn","aria-label":"Select several",title:"Select several",onclick:selectSeveral,html:SVG('<rect x="3.5" y="4" width="7" height="7" rx="1.5"/><path d="M5.3 7.6l1.4 1.4 2.4-2.6"/><rect x="3.5" y="13" width="7" height="7" rx="1.5"/><path d="M13.5 7.5h7M13.5 16.5h7"/>')}));
+    if (!act.querySelector(".print-btn")) act.append(h("button",{type:"button",class:"btn ghost icon-btn print-btn","aria-label":"Print or save as PDF",title:"Print or save as PDF",onclick:printPage,html:SVG('<path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 14h10v6H7z"/>')}));
+  }
+  if (!["today","home","settings","more","calendar","glance","week"].includes(v)) applySorts(view);
+  emptyArt(v, view);
+  wideCols(v, view);
+}
+
+/* ===== Growing plants (22 Dec) =====
+   Trees for savings goals and plants for the focus timer, painted on a small canvas
+   in the storybook style. g runs from 0 (a seed) to 1 (fully grown). The same seed
+   always gives the same plant, so a tree keeps its shape while it grows. */
+const plClamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const plStep = (g, from, dur) => { const t = plClamp((g - from) / dur, 0, 1); return t * t * (3 - 2 * t); };
+const plMix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const plRgb = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a == null ? 1 : a})`;
+function plSeed(str){ let n = 2166136261; for (const c of String(str)) n = Math.imul(n ^ c.charCodeAt(0), 16777619); n >>>= 0;
+  return () => { n = (n + 0x6D2B79F5) >>> 0; let t = Math.imul(n ^ (n >>> 15), 1 | n); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function plGlow(c, x, y, r, col, a){ const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, plRgb(col, a)); g.addColorStop(1, plRgb(col, 0)); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+const BLOSSOMS = [[[255,170,205],[255,226,240]], [[255,214,130],[255,244,205]], [[236,232,255],[255,255,255]], [[255,176,140],[255,226,205]]];
+
+// Everything is drawn in a 100 x 100 box with the ground at y = 86.
+function plGround(c, r){
+  const m = c.createRadialGradient(50, 82, 4, 50, 98, 44); m.addColorStop(0, "#6f9a3c"); m.addColorStop(.35, "#3f6e30"); m.addColorStop(.75, "#1b3f27"); m.addColorStop(1, "#0a2219");
+  c.fillStyle = m; c.beginPath(); c.moveTo(-2, 102); c.bezierCurveTo(4, 88, 30, 84.5, 50, 84.5); c.bezierCurveTo(70, 84.5, 96, 88, 102, 102); c.fill();
+  for (let i = 0; i < 150; i++){ const x = r() * 100, top = 84.8 + Math.pow(Math.abs(x - 50) / 50, 2) * 8, y = top + Math.pow(r(), 1.6) * 14, lit = 1 - Math.abs(x - 58) / 60;
+    c.strokeStyle = plRgb(plMix([22,58,34], [158,190,82], plClamp(lit * r() * 1.2, 0, 1)), .75); c.lineWidth = .35; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (r() - .5) * 1.4, y - 1 - r() * 1.6); c.stroke(); }
+}
+const plTrees = new Map();
+function plTreeShape(seed){
+  if (plTrees.has(seed)) return plTrees.get(seed);
+  const r = plSeed(seed), segs = [], leaves = [];
+  const grow = (x, y, ang, len, w, depth, born) => {
+    const bend = (r() - .5) * .5, x1 = x + Math.cos(ang) * len, y1 = y + Math.sin(ang) * len;
+    const s = {x, y, cx:x + Math.cos(ang + bend) * len * .55, cy:y + Math.sin(ang + bend) * len * .55, x1, y1, w, w1:w * .66, born, depth}; segs.push(s);
+    if (depth >= 2) for (let i = 0; i < (depth >= 4 ? 13 : 7); i++){ const a = r() * 6.28, d = Math.sqrt(r()) * (depth >= 4 ? 8.6 : 6.4), t = .4 + r() * .6;
+      leaves.push({x:x + (x1 - x) * t + Math.cos(a) * d, y:y + (y1 - y) * t + Math.sin(a) * d * .8, s:1.25 + r() * 1.15, rot:r() * 3.14, n:r(), born:Math.min(.88, born + .05 + r() * .55), bloom:r()}); }
+    if (depth >= 4) return;
+    const kids = depth === 0 ? 4 : r() < .45 ? 3 : 2;
+    for (let i = 0; i < kids; i++){ const off = (i - (kids - 1) / 2) * (depth === 0 ? .56 : .62) + (r() - .5) * .3;
+      const a = ang + off, up = -1.57 + (a + 1.57) * .94;
+      const at = depth === 0 ? 1 - (i % 2) * .18 : 1;
+      grow(x + (x1 - x) * at, y + (y1 - y) * at, up, len * (depth === 0 ? .62 : .74 + r() * .12), w * (depth === 0 ? .58 : .64), depth + 1, born + .065 + r() * .025); }
+  };
+  grow(50, 86, -1.57 + (r() - .5) * .12, 25, 7.2, 0, .02);
+  const cx = leaves.reduce((s, l) => s + l.x, 0) / leaves.length, cy = leaves.reduce((s, l) => s + l.y, 0) / leaves.length;
+  // light comes from the upper right, like the lanterns in the forest pictures
+  leaves.forEach(l => { l.t = plClamp(.42 + ((l.x - cx) * .55 - (l.y - cy) * .85) / 46 + (l.n - .5) * .5, 0, 1); });
+  leaves.sort((a, b) => a.t - b.t);
+  const shape = {segs, leaves, cx, cy, bloom:BLOSSOMS[Math.floor(r() * BLOSSOMS.length)]};
+  plTrees.set(seed, shape); return shape;
+}
+function plLeaf(c, x, y, s, rot, col, a){ c.fillStyle = plRgb(col, a); c.beginPath(); c.ellipse(x, y, s, s * .56, rot, 0, 7); c.fill(); }
+function plSprout(c, k){
+  // a seed that opens into two leaves
+  const hgt = 2 + k * 12, top = 86 - hgt;
+  if (k < .5){ c.save(); c.globalAlpha = 1 - k * 2; const a = c.createRadialGradient(51, 82, .5, 50, 84, 5); a.addColorStop(0, "#e8b06a"); a.addColorStop(1, "#6d3d1a"); c.fillStyle = a; c.beginPath(); c.ellipse(50, 84, 3.4, 4.2, .25, 0, 7); c.fill();
+    c.fillStyle = "#8a6a3a"; c.beginPath(); c.ellipse(50.6, 80.8, 3.6, 1.9, .25, 0, 7); c.fill(); c.restore(); }
+  if (k <= .02) return;
+  c.strokeStyle = "#8cc152"; c.lineWidth = 1 + k * .5; c.lineCap = "round"; c.beginPath(); c.moveTo(50, 86); c.quadraticCurveTo(48.6, 86 - hgt * .5, 50, top); c.stroke();
+  for (const sd of [-1, 1]){ const L = 2 + k * 7; c.save(); c.translate(50, top); c.rotate(sd * .5 - (sd < 0 ? 0 : 0)); const lg = c.createLinearGradient(0, 0, sd * L, -L * .4); lg.addColorStop(0, "#4f8f3a"); lg.addColorStop(1, sd > 0 ? "#d6ee86" : "#a5d463");
+    c.fillStyle = lg; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(sd * L * .4, -L * .8, sd * L, -L * .35); c.quadraticCurveTo(sd * L * .6, L * .25, 0, 0); c.fill(); c.restore(); }
+}
+function plTree(c, g, seed){
+  if (g < .1){ plSprout(c, g / .1); return; }
+  const {segs, leaves, cx, cy, bloom} = plTreeShape(seed), k = .4 + .6 * Math.pow(g, .8), tuft = 1 - plStep(g, .3, .45);
+  c.save(); c.translate(50, 86); c.scale(k, k); c.translate(-50, -86);
+  if (g > .35) plGlow(c, cx + 6, cy - 4, 44, [255,222,140], .2 * plStep(g, .35, .5));
+  // dark leaves behind the branches give the crown some depth
+  for (let i = 0; i < leaves.length; i += 2){ const l = leaves[i], a = plStep(g, l.born, .12); if (a > 0) plLeaf(c, cx + (l.x - cx) * .93, cy + (l.y - cy) * .93 + 1.5, l.s * 1.9 * a, l.rot, plMix([8,42,32], [22,82,48], l.n), .85); }
+  c.lineCap = "round";
+  for (const s of segs){ const a = plStep(g, s.born, .13); if (a <= 0) continue;
+    const ex = s.x + (s.x1 - s.x) * a, ey = s.y + (s.y1 - s.y) * a, mx = s.x + (s.cx - s.x) * a, my = s.y + (s.cy - s.y) * a, w = s.w * (.45 + .55 * plStep(g, s.born, .6));
+    if (s.depth === 0){ const b = c.createLinearGradient(50 - w, 0, 50 + w, 0); b.addColorStop(0, "#1d110b"); b.addColorStop(.45, "#5b3a22"); b.addColorStop(.8, "#b07a45"); b.addColorStop(1, "#5e3a20"); c.fillStyle = b;
+      c.beginPath(); c.moveTo(s.x - w * 1.25, s.y + 1.4); c.quadraticCurveTo(s.x - w * .5, s.y - 3, ex - w * .42, ey); c.lineTo(ex + w * .42, ey); c.quadraticCurveTo(s.x + w * .5, s.y - 3, s.x + w * 1.3, s.y + 1.4); c.fill();
+      c.strokeStyle = "rgba(20,10,5,.4)"; c.lineWidth = .35; for (let i = -2; i <= 2; i++){ c.beginPath(); c.moveTo(s.x + i * w * .26, s.y); c.quadraticCurveTo(s.x + i * w * .14, (s.y + ey) / 2, ex + i * w * .15, ey); c.stroke(); } continue; }
+    c.strokeStyle = "#2a190f"; c.lineWidth = w; c.beginPath(); c.moveTo(s.x, s.y); c.quadraticCurveTo(mx, my, ex, ey); c.stroke();
+    c.strokeStyle = "rgba(176,122,70,.75)"; c.lineWidth = w * .35; c.beginPath(); c.moveTo(s.x + w * .2, s.y - w * .1); c.quadraticCurveTo(mx + w * .2, my - w * .1, ex + w * .15, ey - w * .1); c.stroke(); }
+  // a young tree carries leaves on the tips of its branches from the very start
+  if (tuft > 0) segs.forEach((s, n) => { const a = plStep(g, s.born, .13); if (a <= .1) return; const ex = s.x + (s.x1 - s.x) * a, ey = s.y + (s.y1 - s.y) * a, S = (s.depth < 2 ? 3.6 : 2.5) * tuft * Math.min(1, a * 1.6);
+    for (let i = 0; i < 6; i++){ const q = i * 1.05 + n, d = S * (.5 + (i % 3) * .55); plLeaf(c, ex + Math.cos(q) * d, ey - S * .3 + Math.sin(q) * d * .8, S * .95, q * .8, plMix([38,104,54], [206,226,112], plClamp(.35 + Math.cos(q + .8) * .4, 0, 1)), .96); } });
+  for (const l of leaves){ const a = plStep(g, l.born, .12); if (a <= 0) continue;
+    const col = l.t < .55 ? plMix([18,74,46], [70,142,62], l.t / .55) : plMix([70,142,62], [226,232,122], (l.t - .55) / .45);
+    plLeaf(c, l.x, l.y, l.s * 1.35 * a, l.rot, col, .95); }
+  const f = plStep(g, .86, .14);
+  if (f > 0) for (const l of leaves){ if (l.bloom > .2 || l.t < .3) continue; const s = (.75 + l.n * .55) * f; c.fillStyle = plRgb(l.n > .4 ? bloom[0] : bloom[1]);
+    for (let i = 0; i < 5; i++){ c.beginPath(); c.arc(l.x + Math.cos(i * 1.257 + l.rot) * s * .8, l.y + Math.sin(i * 1.257 + l.rot) * s * .8, s * .62, 0, 7); c.fill(); }
+    c.fillStyle = "#fff3b8"; c.beginPath(); c.arc(l.x, l.y, s * .4, 0, 7); c.fill(); }
+  c.restore();
+}
+function plFlower(c, g, seed){
+  if (g < .1){ plSprout(c, g / .1); return; }
+  const r = plSeed(seed), pal = [[[196,60,130],[255,176,214]], [[122,82,214],[214,190,255]], [[226,120,60],[255,214,150]], [[70,120,210],[186,220,255]]][Math.floor(r() * 4)], lean = (r() - .5) * 10;
+  const hgt = 12 + 42 * plStep(g, .05, .65), top = 86 - hgt, tx = 50 + lean * plStep(g, .05, .65);
+  const at = t => { const u = 1 - t, mx = 50 - lean * .7; return [u*u*50 + 2*u*t*mx + t*t*tx, u*u*86 + 2*u*t*(86 - hgt*.55) + t*t*top]; };
+  c.lineCap = "round"; c.strokeStyle = "#1f5130"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(50, 86); c.quadraticCurveTo(50 - lean * .7, 86 - hgt * .55, tx, top); c.stroke();
+  c.strokeStyle = "#8fc257"; c.lineWidth = .9; c.beginPath(); c.moveTo(50.6, 86); c.quadraticCurveTo(50.6 - lean * .7, 86 - hgt * .55, tx + .5, top); c.stroke();
+  for (let i = 0; i < 5; i++){ const a = plStep(g, .1 + i * .1, .22); if (a <= 0) continue; const [x, y] = at(.1 + i * .15), sd = i % 2 ? 1 : -1, L = (17 - i * 1.8) * a;
+    c.save(); c.translate(x, y); c.rotate(sd * (-.32 - i * .05)); const lg = c.createLinearGradient(0, 0, sd * L, 0); lg.addColorStop(0, "#1c5a34"); lg.addColorStop(.6, sd > 0 ? "#6fb04a" : "#3b8445"); lg.addColorStop(1, sd > 0 ? "#c8e27a" : "#6aa84f");
+    c.fillStyle = lg; c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(sd * L * .3, -L * .38, sd * L * .8, -L * .3, sd * L, 0); c.bezierCurveTo(sd * L * .7, L * .16, sd * L * .3, L * .14, 0, 0); c.fill();
+    c.strokeStyle = "rgba(230,255,190,.4)"; c.lineWidth = .35; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(sd * L * .5, -L * .08, sd * L * .92, -.2); c.stroke(); c.restore(); }
+  const bud = plStep(g, .45, .2), open = plStep(g, .62, .36); if (bud <= 0) return;
+  if (open > 0) plGlow(c, tx, top, 26, pal[1], .28 * open);
+  for (let layer = 0; layer < 3; layer++){ const n = [11, 9, 7][layer], L = [15, 11.5, 7.8][layer] * (.35 + .65 * open) * bud;
+    for (let i = 0; i < n; i++){ const a = i / n * 6.283 + layer * .33 + r() * .12, fan = -1.57 + Math.atan2(Math.sin(a + 1.57), Math.cos(a + 1.57)) * (.16 + .84 * open);
+      c.save(); c.translate(tx, top); c.rotate(fan); const lit = plClamp(.5 + Math.cos(fan + .8) * .4, 0, 1), pg = c.createLinearGradient(0, 0, L, 0); pg.addColorStop(0, plRgb(plMix(pal[0], [40,10,50], .35))); pg.addColorStop(.5, plRgb(plMix(pal[0], pal[1], .3 + lit * .3))); pg.addColorStop(1, plRgb(plMix(pal[0], pal[1], .55 + lit * .45)));
+      c.fillStyle = pg; c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(L * .3, -L * .3, L * .85, -L * .3, L, 0); c.bezierCurveTo(L * .85, L * .3, L * .3, L * .3, 0, 0); c.fill(); c.strokeStyle = "rgba(60,10,50,.18)"; c.lineWidth = .3; c.stroke(); c.restore(); } }
+  if (open > .15){ const R = 3.2 * open, h = c.createRadialGradient(tx + .8, top - .8, .2, tx, top, R); h.addColorStop(0, "#fff6c4"); h.addColorStop(.6, "#ffc94f"); h.addColorStop(1, "#b8741d"); c.fillStyle = h; c.beginPath(); c.arc(tx, top, R, 0, 7); c.fill(); }
+}
+function plShrooms(c, g, seed){
+  const r = plSeed(seed), pal = [[[150,34,30],[255,128,84]], [[176,92,24],[255,206,120]], [[84,66,170],[196,180,255]]][Math.floor(r() * 3)];
+  for (const [x, base, size, born] of [[33, 88, .62, .34], [68, 88.5, .5, .5], [50, 87, 1, 0]]){ const k = Math.sqrt(plStep(g, born, born ? 1 - born : .85)) * size; if (k <= .02) continue;
+    const H = 40 * k, W = 25 * k * (.5 + .5 * plStep(g, born + .1, .5)), tw = 4.6 * k, ty = base - H, tilt = (x - 50) / 9;
+    plGlow(c, x + tilt, ty + 3, 30 * k, pal[1], .3 * g);
+    const s = c.createLinearGradient(x - tw, 0, x + tw, 0); s.addColorStop(0, "#8d7355"); s.addColorStop(.6, "#f6e6c6"); s.addColorStop(1, "#cfae80"); c.fillStyle = s;
+    c.beginPath(); c.moveTo(x - tw * 1.15, base); c.quadraticCurveTo(x - tw * .6, base - H * .5, x + tilt - tw * .7, ty); c.lineTo(x + tilt + tw * .7, ty); c.quadraticCurveTo(x + tw * .7, base - H * .5, x + tw * 1.2, base); c.fill();
+    c.save(); c.translate(x + tilt, ty); c.rotate(tilt * .03);
+    const u = c.createRadialGradient(0, 0, 0, 0, 0, W); u.addColorStop(0, "#ffe9bd"); u.addColorStop(1, "#a8713f"); c.fillStyle = u; c.beginPath(); c.ellipse(0, 0, W, W * .2, 0, 0, 7); c.fill();
+    c.strokeStyle = "rgba(110,66,30,.45)"; c.lineWidth = .3; for (let i = -7; i <= 7; i++){ c.beginPath(); c.moveTo(i * tw * .08, -W * .02); c.lineTo(i * W * .125, W * .17 * Math.sqrt(1 - Math.pow(i / 8, 2))); c.stroke(); }
+    const cap = c.createRadialGradient(W * .35, -W * .55, W * .06, 0, -W * .1, W * 1.15); cap.addColorStop(0, plRgb(plMix(pal[1], [255,250,230], .5))); cap.addColorStop(.35, plRgb(pal[1])); cap.addColorStop(1, plRgb(pal[0])); c.fillStyle = cap;
+    c.beginPath(); c.moveTo(-W, W * .02); c.bezierCurveTo(-W * .95, -W * .72, -W * .4, -W * .92, 0, -W * .92); c.bezierCurveTo(W * .4, -W * .92, W * .95, -W * .72, W, W * .02); c.quadraticCurveTo(0, W * .2, -W, W * .02); c.fill();
+    for (const [sx, sy, sr] of [[-.52,-.32,.11],[-.12,-.66,.12],[.3,-.4,.15],[.62,-.18,.09],[-.2,-.22,.1],[.42,-.72,.07]]){ c.fillStyle = "rgba(255,246,226,.9)"; c.beginPath(); c.ellipse(sx * W, sy * W, sr * W, sr * W * .75, sx * .6, 0, 7); c.fill(); }
+    c.restore(); }
+  if (g < .06) plSprout(c, 0);
+}
+const PLANTS = {tree:plTree, flower:plFlower, shrooms:plShrooms};
+function plDraw(cv, kind, g, seed, o){
+  const c = cv.getContext("2d"), k = cv.width / 100, r = plSeed(seed + "ground"); g = plClamp(g, 0, 1);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); 
+  const z = 1 + .9 * (1 - plStep(g, .02, .5));   // look closer while the plant is small
+  c.setTransform(k * z, 0, 0, k * z, 50 * k * (1 - z), 94 * k * (1 - z));
+  plGround(c, r); (PLANTS[kind] || plTree)(c, g, seed);
+  if (g >= 1 || (o && o.gold)) for (let i = 0; i < 9; i++){ const x = 10 + r() * 80, y = 12 + r() * 66, s = .5 + r() * .5; plGlow(c, x, y, s * 6, [255,220,120], .5); c.fillStyle = "#fff6cf"; c.beginPath(); c.arc(x, y, s, 0, 7); c.fill(); }
+}
+const plShown = new Map();
+/* A framed picture of a plant. key = remember how big it was, so new growth is animated once. */
+function plantPic(kind, g, seed, o){
+  o = o || {};
+  const cv = h("canvas",{width:o.px || 320, height:o.px || 320, role:"img", "aria-label":o.label || "Your plant"});
+  const from = o.key && plShown.has(o.key) ? plShown.get(o.key) : g; if (o.key) plShown.set(o.key, g);
+  if (g > from + .004 && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+    plDraw(cv, kind, from, seed, o); const t0 = performance.now(), T = 1600;
+    const step = now => { const t = plClamp((now - t0) / T, 0, 1); plDraw(cv, kind, from + (g - from) * (1 - Math.pow(1 - t, 3)), seed, o); if (t < 1 && (cv.isConnected || t < .1)) requestAnimationFrame(step); else plDraw(cv, kind, g, seed, o); };
+    requestAnimationFrame(step);
+  } else plDraw(cv, kind, g, seed, o);
+  return h("div",{class:"plant-pic" + (o.cls ? " " + o.cls : "")}, cv);
+}
+
+/* ===== Tonight's real moon (22 Dec) =====
+   Works out the real phase and the rise and set times on the device (short form of
+   Meeus, Astronomical Algorithms), so it needs no internet. South of the equator the
+   moon is seen the other way up, so a growing moon is lit on the left. */
+const mnRad = Math.PI / 180, mnMod = x => ((x % 360) + 360) % 360, MN_KEY = "h:Tonight's moon";
+function mnPos(ms){
+  const T = (ms / 86400000 + 2440587.5 - 2451545 + 0.0008) / 36525, s = d => Math.sin(d * mnRad);
+  const L = 218.3165 + 481267.8813 * T, D = 297.8502 + 445267.1115 * T, M = 357.5291 + 35999.0503 * T, A = 134.9634 + 477198.8676 * T, F = 93.2721 + 483202.0175 * T;
+  const lon = L + 6.2888*s(A) + 1.274*s(2*D-A) + .6583*s(2*D) + .2136*s(2*A) - .1851*s(M) - .1143*s(2*F) + .0588*s(2*D-2*A) + .0572*s(2*D-M-A) + .0533*s(2*D+A)
+    + .0458*s(2*D-M) + .041*s(A-M) - .0347*s(D) - .0304*s(M+A) + .0153*s(2*D-2*F) - .0125*s(A+2*F) + .011*s(A-2*F) + .0107*s(4*D-A) + .01*s(3*A) + .0085*s(4*D-2*A);
+  const lat = 5.1281*s(F) + .2806*s(A+F) + .2777*s(A-F) + .1732*s(2*D-F) + .0554*s(2*D-A+F) + .0463*s(2*D-A-F) + .0326*s(2*D+F) + .0172*s(2*A+F);
+  const sun = 280.4665 + 36000.7698 * T + 1.9146*s(M) + .02*s(2*M);
+  return {lon:mnMod(lon), lat, sun:mnMod(sun), T};
+}
+const mnAge = ms => { const p = mnPos(ms); return mnMod(p.lon - p.sun); };   // 0 new, 90 first quarter, 180 full, 270 last quarter
+function mnAlt(ms, la, lo){
+  const {lon, lat, T} = mnPos(ms), e = (23.4393 - .013 * T) * mnRad, l = lon * mnRad, b = lat * mnRad;
+  const ra = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l)), dec = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
+  const gst = 280.46062 + 360.98564737 * (ms / 86400000 + 2440587.5 - 2451545), H = (gst + lo) * mnRad - ra;
+  return Math.asin(Math.sin(la * mnRad) * Math.sin(dec) + Math.cos(la * mnRad) * Math.cos(dec) * Math.cos(H)) / mnRad - .125;   // .125 = size, haze and distance together
+}
+// The next time the moon reaches an angle
+function mnNext(ms, target){
+  const off = t => mnMod(mnAge(t) - target + 180) - 180;
+  let t = ms + mnMod(target - mnAge(ms)) / 360 * 29.530589 * 86400000;
+  for (let i = 0; i < 6; i++) t -= off(t) / 360 * 29.530589 * 86400000;
+  return t < ms ? mnNext(ms + 5 * 86400000, target) : t;
+}
+function mnTonight(now){
+  now = now || new Date();
+  const noon = new Date(now); if (now.getHours() < 5) noon.setDate(noon.getDate() - 1); noon.setHours(12, 0, 0, 0);
+  const nine = new Date(noon); nine.setHours(21); const at = Math.max(+now, +nine), end = +noon + 86400000;
+  const loc = (items.get("settings") || {}).wxLoc || {lat:-26.2, lon:28.05};
+  const age = mnAge(at), lit = Math.round((1 - Math.cos(age * mnRad)) / 2 * 100);
+  const main = [["New moon", 0], ["First quarter", 90], ["Full moon", 180], ["Last quarter", 270]].find(([, a]) => mnNext(+noon, a) < end);
+  const name = main ? main[0] : age < 90 ? "Waxing crescent" : age < 180 ? "Waxing gibbous" : age < 270 ? "Waning gibbous" : "Waning crescent";
+  const times = []; let prev = mnAlt(+noon, loc.lat, loc.lon);
+  for (let t = +noon + 600000; t <= end; t += 600000){ const a = mnAlt(t, loc.lat, loc.lon); if ((a > 0) !== (prev > 0)){ const d = new Date(t - 600000 * Math.abs(a) / (Math.abs(a) + Math.abs(prev))); times.push([a > 0 ? "Rises" : "Sets", pad(d.getHours()) + ":" + pad(d.getMinutes())]); } prev = a; }
+  return {age, lit, name, times, south:loc.lat < 0, noon:+noon};
+}
+/* The moon itself: a lit ball, pixel by pixel, with its dark seas and bright craters */
+const MN_SEAS = [[-.32,.42,.3],[.2,.42,.2],[.36,.14,.24],[.72,.3,.12],[.6,-.1,.19],[.4,-.26,.12],[-.14,-.3,.2],[-.46,-.36,.13],[-.6,.1,.3],[-.66,.36,.18],[-.36,-.04,.2],[.02,.05,.1]];
+const MN_SPOTS = [[-.12,-.7,.05],[-.3,.14,.05],[-.6,.13,.03],[.1,-.45,.03],[.5,-.55,.04],[.3,.7,.04],[-.5,-.62,.035]];
+let mnTex = null;
+function mnTexture(n){
+  if (mnTex) return mnTex;
+  const r = plSeed("moon"), G = 48, grid = Array.from({length:G * G}, r), sm = t => t * t * (3 - 2 * t);
+  const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = sm(x - i), v = sm(y - j), q = (a, b) => grid[((b % G + G) % G) * G + (a % G + G) % G]; return (q(i,j)*(1-u)+q(i+1,j)*u)*(1-v)+(q(i,j+1)*(1-u)+q(i+1,j+1)*u)*v; };
+  mnTex = new Float32Array(n * n);
+  for (let py = 0; py < n; py++) for (let px = 0; px < n; px++){ const x = (px + .5) / n * 2 - 1, y = 1 - (py + .5) / n * 2; if (x * x + y * y > 1) continue;
+    const f = noise(x * 5 + 9, y * 5 + 9) * .5 + noise(x * 12, y * 12 + 30) * .3 + noise(x * 30 + 7, y * 30) * .2;
+    let sea = 0; const wx = x + (noise(x * 3 + 20, y * 3) - .5) * .2, wy = y + (noise(x * 3, y * 3 + 20) - .5) * .2;
+    for (const [sx, sy, sr] of MN_SEAS) sea += Math.exp(-1.5 * ((wx - sx) ** 2 + (wy - sy) ** 2) / (sr * sr));
+    sea = sm(plClamp((sea - .22) / .75, 0, 1)) * (.8 + f * .4);
+    let v = .84 + (f - .5) * .2 - sea * .27;
+    for (const [sx, sy, sr] of MN_SPOTS){ const dx = x - sx, dy = y - sy, d = Math.hypot(dx, dy); if (d < sr * 1.3) v += .15 * (1 - sm(plClamp((d / sr - .6) / .7, 0, 1))); if (d >= sr && sy < -.6 && sx > -.2 && d < .6) v += .1 * (1 - d / .6) * Math.pow(Math.abs(Math.cos(Math.atan2(dy, dx) * 4.5)), 14); }
+    mnTex[py * n + px] = v; }
+  return mnTex;
+}
+function moonPic(age, south, label){
+  const n = 220, cv = h("canvas",{width:n, height:n, role:"img", "aria-label":label}), c = cv.getContext("2d"), im = c.createImageData(n, n), tex = mnTexture(n), sx = Math.sin(age * mnRad), sz = -Math.cos(age * mnRad);
+  for (let py = 0; py < n; py++) for (let px = 0; px < n; px++){ const x = (px + .5) / n * 2 - 1, y = 1 - (py + .5) / n * 2, rr = x * x + y * y; if (rr > 1) continue;
+    const z = Math.sqrt(1 - rr), lit = plClamp((x * sx + z * sz + .03) / .22, 0, 1), v = tex[py * n + px], edge = plClamp((1 - Math.sqrt(rr)) * n / 2, 0, 1);
+    const to = south ? (n - 1 - py) * n + (n - 1 - px) : py * n + px, b = v * (.86 + .14 * z), i = to * 4;
+    im.data[i] = lit * b * 285 + (1 - lit) * v * 44; im.data[i+1] = lit * b * 274 + (1 - lit) * v * 74; im.data[i+2] = lit * b * 240 + (1 - lit) * v * 84; im.data[i+3] = 255 * edge * (lit + (1 - lit) * .5); }
+  c.putImageData(im, 0, 0); return cv;
+}
+const mnWhen = m => m.times.length ? m.times.map(([a, t], i) => (i ? a.toLowerCase() : a) + " " + t).join(", ") : "";
+const mnScene = (m, big) => h("div",{class:"moon-sky" + (big ? " big" : ""), style:"--lit:" + (.12 + m.lit / 100 * .6).toFixed(2)}, h("div",{class:"moon-ball"}, moonPic(m.age, m.south, m.name + ", " + m.lit + "% lit")));
+function moonCard(){
+  const m = mnTonight();
+  return h("div",{class:"card c-today moon-card",role:"button",tabindex:"0",onclick:moonSheet,onkeydown:e=>{ if (e.key === "Enter" && e.target === e.currentTarget) moonSheet(); }},
+    mnScene(m), h("div",{class:"moon-txt"}, h("h2",null,"Tonight's moon"), h("div",{class:"moon-name"}, m.name), h("div",{class:"small"}, m.lit + "% lit"), mnWhen(m) ? h("div",{class:"small"}, mnWhen(m)) : null));
+}
+function moonSheet(){
+  const m = mnTonight(), f = $("#dlg-form"), now = Date.now();
+  const next = [["Full moon",180],["Last quarter",270],["New moon",0],["First quarter",90]].map(([l, a]) => [l, mnNext(now, a), a]).sort((a, b) => a[1] - b[1]);
+  f.replaceChildren(mnScene(m, true),
+    h("h2",null, m.name), h("div",null, m.lit + "% of the moon is lit tonight. " + (mnWhen(m) ? mnWhen(m) + "." : "")),
+    h("div",{class:"list"}, next.map(([l, t, a]) => { const d = ymd(new Date(t)); return h("div",{class:"item moon-next"}, moonPic(a, m.south, ""), h("div",{class:"grow"}, h("div",{class:"t"}, l), h("div",{class:"small muted"}, nice(d) + " · " + rel(diffDays(todayStr(), d))))); })),
+    h("div",{class:"row",style:"justify-content:flex-end"}, h("button",{type:"button",class:"btn",onclick:()=>$("#dlg").close()},"Close")));
+  f.onsubmit = e => e.preventDefault(); $("#dlg").showModal();
+}
+if (!TIDY_KEEP.includes(MN_KEY)) TIDY_KEEP.push(MN_KEY);
+{
+  const _viewTodayMoon = viewToday;
+  viewToday = function(){
+    const out = _viewTodayMoon(); if (!Array.isArray(out)) return out;
+    const flat = out.flat(Infinity).filter(Boolean), pref = items.get(todayLayoutId()) || {};
+    if (!pref.tidy && (pref.hidden || []).includes(MN_KEY)) return flat;
+    // after the weather, or after the important things when there is no weather card
+    const first = ["hero", "attn", "h:Today's doses", "h:Today", "h:Tomorrow", WX_KEY];
+    let at = -1; flat.forEach((el, i) => { if (el.id === "today-doses" || el.id === "today-weather" || first.includes(todayKey2(el))) at = i; });
+    flat.splice(at + 1, 0, moonCard());
+    return flat;
+  };
+  VIEWS.today = viewToday;
+}
+
+/* ===== Magical extras (22 Dec) =====
+   Focus timer (#focus), vision board (#vision) and brain dump. The savings trees and the
+   moon use plants.js and moon.js. */
+ICON.focus = '<path d="M12 21v-9"/><path d="M12 13c0-4 2.5-7 7-7 0 4.5-2.5 7-7 7z"/><path d="M12 16c0-3-2-5.5-6-5.5 0 3.5 2 5.5 6 5.5z"/>';
+ICON.vision = '<path d="M3 18l5.5-7 4 4.5 2.5-3 6 5.5"/><circle cx="16.5" cy="7" r="2.2"/><path d="M6.5 3.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8L4 6l1.8-.7z"/>';
+
+/* ---------- Focus timer: a plant grows while you leave your phone alone ----------
+   The running session is kept on this device (lp-focus) and follows the clock, so it keeps
+   growing with the screen off or the app closed. Picking the phone up is counted, never punished. */
+const FOCUS_MINS = [10, 25, 45], FOCUS_PLANTS = ["flower", "tree", "shrooms"], FOCUS_MIN_KEEP = 5;
+const FOCUS_NAME = {flower:"flower", tree:"tree", shrooms:"mushrooms"};
+let focusLock = null, focusBusy = false;
+const focusGet = () => { try { return JSON.parse(lsGet("lp-focus", "null")); } catch(e){ return null; } };
+const focusSet = s => lsSet("lp-focus", JSON.stringify(s));
+const focusGrown = s => plClamp((Date.now() - s.start) / (s.end - s.start), 0, 1);
+const focusList = () => all("focus").sort((a, b) => (b.at || 0) - (a.at || 0));
+async function focusWake(on){
+  try {
+    if (on && !document.hidden && "wakeLock" in navigator){ if (!focusLock || focusLock.released) focusLock = await navigator.wakeLock.request("screen"); }
+    else if (!on && focusLock){ const l = focusLock; focusLock = null; await l.release(); }
+  } catch(e){}
+}
+function focusStart(mins){
+  const now = Date.now();
+  focusSet({start:now, end:now + mins * 60000, mins, plant:FOCUS_PLANTS[Math.floor(Math.random() * FOCUS_PLANTS.length)], peeks:0, away:0});
+  render(); window.scrollTo({top:0});
+}
+async function focusSave(s, grown){
+  if (focusBusy) return false; focusBusy = true;
+  try {
+    for (let i = 0; i < 25 && !col; i++) await new Promise(r => setTimeout(r, 200));
+    // the id comes from the start time, so the same session can never be saved twice
+    const mins = grown >= 1 ? s.mins : Math.floor((s.end - s.start) * grown / 60000);
+    const ok = await put("focus-" + s.start.toString(36), {kind:"focus", date:ymd(new Date(s.start)), at:s.start, mins, plant:s.plant, grown:+grown.toFixed(3), peeks:s.peeks || 0});
+    if (ok) focusSet(null);
+    return ok;
+  } finally { focusBusy = false; }
+}
+async function focusStop(){
+  const s = focusGet(); if (!s) return; const g = focusGrown(s), mins = Math.floor((Date.now() - s.start) / 60000);
+  if (g >= 1){ focusTick(); return; }
+  if (mins < FOCUS_MIN_KEEP){ focusSet(null); render(); toast("Stopped. Start again whenever you like.", () => { focusSet(s); render(); }); return; }
+  if (await focusSave(s, g)){ render(); toast(mins + " calm minutes. Your plant is in the garden."); }
+}
+function focusTick(){
+  const s = focusGet(); if (!s){ focusWake(false); return; }
+  if (Date.now() >= s.end){
+    if (!focusBusy) focusSave(s, 1).then(ok => { if (!ok) return; buzz([60, 80, 60]); chime(); celebrate(); toast("Time's up. Your " + FOCUS_NAME[s.plant] + (s.plant === "shrooms" ? " are" : " is") + " fully grown."); if (current() === "focus") render(); });
+    return;
+  }
+  const live = $("#focus-live"); focusWake(!!live); if (!live) return;
+  const g = focusGrown(s), left = Math.ceil((s.end - Date.now()) / 1000), cv = live.querySelector("canvas");
+  live.querySelector(".focus-clock").textContent = Math.floor(left / 60) + ":" + pad(left % 60);
+  if (Math.abs(g - Number(cv.dataset.g || -1)) > .003){ cv.dataset.g = g; plDraw(cv, s.plant, g, String(s.start)); }
+}
+function focusBack(){
+  const s = focusGet(); if (!s || !s.away) return;
+  const gone = Date.now() - s.away; s.away = 0;
+  if (gone > 4000 && Date.now() < s.end) s.peeks = (s.peeks || 0) + 1;
+  focusSet(s); if (current() === "focus") render();
+}
+document.addEventListener("visibilitychange", () => {
+  const s = focusGet(); if (!s) return;
+  if (document.hidden){ s.away = Date.now(); focusSet(s); } else { focusBack(); focusTick(); }
+});
+setInterval(focusTick, 1000);
+if (!document.hidden) focusBack();
+function viewFocus(){
+  const s = focusGet(), list = focusList(), t = todayStr();
+  if (s && Date.now() < s.end){
+    const g = focusGrown(s), left = Math.ceil((s.end - Date.now()) / 1000);
+    setTimeout(focusTick, 0);
+    return [h("div",{class:"card c-focus focus-live",id:"focus-live"},
+      plantPic(s.plant, g, String(s.start), {px:640, cls:"big", label:"Your plant, " + Math.round(g * 100) + "% grown"}),
+      h("div",{class:"focus-clock",role:"timer"}, Math.floor(left / 60) + ":" + pad(left % 60)),
+      h("div",{class:"focus-say"}, s.peeks ? "Welcome back. It's still growing, so put me down again." : "Put your phone down. I'll grow while you focus."),
+      h("button",{type:"button",class:"btn ghost",onclick:focusStop},"Stop early"))];
+  }
+  const week = list.filter(x => x.date >= weekStart(t)).reduce((n, x) => n + (Number(x.mins) || 0), 0);
+  const other = () => openForm("How long?", [{k:"mins", l:"Minutes", t:"number", min:1, req:true, def:15}], null, async o => { focusStart(plClamp(Math.round(o.mins), 1, 240)); });
+  return [
+    h("div",{class:"card c-focus"}, h("h2",null,"Grow something"),
+      h("div",{class:"muted"},"Pick a time and put your phone down. A plant grows while you leave it alone."),
+      h("div",{class:"focus-times"}, FOCUS_MINS.map(m => h("button",{type:"button",class:"btn primary",onclick:()=>focusStart(m)}, m + " min")), h("button",{type:"button",class:"btn ghost",onclick:other},"Other"))),
+    h("div",{class:"card c-focus"}, h("h2",null,"My garden"),
+      h("div",{class:"small muted"}, list.length ? week + " minutes this week · " + list.length + (list.length === 1 ? " plant" : " plants") : "Your first plant will stand here."),
+      list.length ? h("div",{class:"garden"}, list.slice(0, 12).map(x => h("button",{type:"button",class:"garden-plot",onclick:()=>focusOpen(x)},
+        plantPic(x.plant, x.grown == null ? 1 : x.grown, String(x.at), {px:200, gold:x.grown >= 1 && !x.peeks, label:"Open this plant"}), h("span",{class:"small"}, x.mins + " min"), h("span",{class:"small muted"}, nice(x.date))))) : null)
+  ];
+}
+function focusOpen(x){
+  const f = $("#dlg-form"), calm = x.grown >= 1 && !x.peeks;
+  f.replaceChildren(plantPic(x.plant, x.grown == null ? 1 : x.grown, String(x.at), {px:640, cls:"big", gold:calm}), h("h2",null, x.mins + " calm minutes"),
+    h("div",{class:"muted"}, niceY(x.date) + (calm ? ". You didn't touch your phone once, so it glows." : x.grown < 1 ? ". A young plant." : ".")),
+    h("div",{class:"row",style:"justify-content:flex-end"}, h("button",{type:"button",class:"btn danger",onclick:()=>{ $("#dlg").close(); del(x.id); }},"Delete"), h("button",{type:"button",class:"btn",onclick:()=>$("#dlg").close()},"Close")));
+  f.onsubmit = e => e.preventDefault(); $("#dlg").showModal();
+}
+
+/* ---------- Vision board: your own photos and words ---------- */
+const dreamUrls = new Map();
+function dreamImg(id, alt){
+  const img = h("img",{alt:alt || "", decoding:"async"});
+  if (dreamUrls.has(id)) img.src = dreamUrls.get(id);
+  else LP_FILES.get(id).then(b => { if (!b) throw 0; const u = URL.createObjectURL(b); dreamUrls.set(id, u); img.src = u; }).catch(() => { const box = img.closest(".dream"); if (box) box.classList.add("no-pic"); img.remove(); });
+  return img;
+}
+function editDream(x){
+  const has = x && x.assetId;
+  openForm(x ? "Edit dream" : "Add to my vision board", [
+    {k:"file", l:has ? "Change the photo" : "Photo (optional)", t:"file"},
+    {k:"note", l:"In a few words", ph:"e.g. A cottage by the sea"},
+    {k:"text", l:"Why it matters to me (optional)", t:"textarea"}
+  ], x, async o => {
+    if (!o.note && !o.assetId && !has){ toast("Add a photo or a few words."); return; }
+    if (o.assetId){ try { const b = await LP_FILES.get(o.assetId); if (b) await LP_FILES.put(o.assetId, await shrinkPic(b, 1400)); } catch(e){} }
+    await put(x ? x.id : "dream-" + uid(), {at:Date.now(), ...(x || {}), ...o, kind:"dream"});
+  }, x ? h("button",{type:"button",class:"btn danger",onclick:()=>{ $("#dlg").close(); del(x.id); }},"Delete") : null);
+  const fi = $("#dlg-form").querySelector('input[type="file"]'); if (fi) fi.accept = "image/*";
+}
+function openDream(x){
+  const f = $("#dlg-form");
+  f.replaceChildren(...[x.assetId ? h("div",{class:"dream-big"}, dreamImg(x.assetId, x.note)) : null, x.note ? h("h2",null, x.note) : null, x.text ? h("div",{style:"white-space:pre-line"}, x.text) : null,
+    x.done ? h("div",{class:"muted"}, "✨ It came true on " + niceY(x.done) + ".") : null,
+    h("div",{class:"row",style:"justify-content:flex-end;gap:8px;flex-wrap:wrap"},
+      h("button",{type:"button",class:"btn",onclick:()=>{ $("#dlg").close(); setTimeout(() => editDream(x), 60); }},"Edit"),
+      h("button",{type:"button",class:"btn" + (x.done ? "" : " primary"),onclick:async()=>{ $("#dlg").close(); const {id, ...d} = x; if (await put(id, {...d, done:x.done ? "" : todayStr()}) && !x.done) celebrate("It came true!"); }}, x.done ? "Still a dream" : "✨ It came true"),
+      h("button",{type:"button",class:"btn",onclick:()=>$("#dlg").close()},"Close"))].filter(Boolean));
+  f.onsubmit = e => e.preventDefault(); $("#dlg").showModal();
+}
+function viewVision(){
+  $("#hdr-action").append(addBtn("Add", () => editDream(null)));
+  const list = all("dream").sort((a, b) => (b.at || 0) - (a.at || 0)), open = list.filter(x => !x.done), done = list.filter(x => x.done);
+  const tile = x => h("button",{type:"button",class:"dream tone" + (Math.floor(plSeed(x.id)() * 4)) + (x.assetId ? "" : " no-pic"),onclick:()=>openDream(x)},
+    x.assetId ? dreamImg(x.assetId, x.note) : null, x.note || !x.assetId ? h("span",{class:"dream-t"}, x.note || "My dream") : null);
+  return [
+    open.length ? h("div",{class:"dreams"}, open.map(tile)) : h("div",{class:"card c-vision"}, h("h2",null, done.length ? "Dream something new" : "What do you dream of?"),
+      h("div",{class:"muted"},"Add a photo or a few words: a place, a home, a feeling, something to learn."), h("div",null, h("button",{type:"button",class:"btn primary",onclick:()=>editDream(null)},"+ Add a dream"))),
+    done.length ? h("div",{class:"card c-vision","data-k":"came-true"}, h("h2",null,"Came true ✨"), h("div",{class:"dreams small-ones"}, done.map(tile))) : null
+  ].filter(Boolean);
+}
+{
+  const _severalDream = severalTarget;
+  severalTarget = function(){
+    if (current() === "vision") return {what:"photos", make:() => ({id:"dream-" + uid(), kind:"dream", note:"", at:Date.now()})};
+    return _severalDream();
+  };
+}
+
+/* ---------- Brain dump: say or type everything, and it becomes separate tasks ---------- */
+const BD_VERB = "(?:buy|get|call|phone|ring|email|message|whatsapp|book|pay|send|pick up|fetch|drop|take|make|clean|wash|fix|order|renew|check|find|ask|finish|start|plan|cook|return|cancel|sort|pack|print|sign|write|read|collect|schedule|organi[sz]e|tidy|feed|walk|give|put|move|update|register|apply|invite|reply|look (?:for|into|at)|bath|hang|water the|charge|fill|sell|visit|go to|research|learn|submit|change|replace|wrap|bring|prepare|set up|throw|remember|see|try|speak to|talk to|let)\\b";
+const BD_LEAD = "(?:i (?:also |still |really )?(?:need|have|must|want|should|would like|'?ve got)\\b|i'?ve got to\\b|i gotta\\b|we (?:need|have|must|should)\\b|remind me\\b|don'?t forget\\b|remember to\\b)";
+const BD_FILL = new RegExp("^(?:and|also|then|plus|oh|um+|uh+|so|okay|ok|well|maybe|next|please|yes|yeah|,|-|•|\\*|\\d+[.)])\\s+", "i");
+function bdSplit(text){
+  const starts = s => new RegExp("^(?:" + BD_VERB + "|" + BD_LEAD + ")", "i").test(s.replace(BD_FILL, "").replace(BD_FILL, ""));
+  const out = [];
+  for (const line of String(text).split(/\n+|(?<=[.!?;])\s+/)){
+    // clear breaks first: "then", "also", or a new "I need to…"
+    const parts = line.split(new RegExp("\\s*[,;]?\\s+(?=(?:and\\s+)?(?:then|also|oh and|plus)\\s)|\\s*,?\\s+(?=(?:and\\s+)?" + BD_LEAD + ")", "i"));
+    // "One day I want to…" and "Tomorrow I must…" stay in one piece
+    const timeOnly = p => !stripWhen(p.replace(BD_FILL, "").replace(/\b(?:one day|some ?day|next (?:year|month)|this (?:week|weekend|month)|later|first)\b/gi, "")).replace(/[^\p{L}\p{N}]/gu, "");
+    for (let i = 0; i < parts.length - 1; i++) if (timeOnly(parts[i])){ parts[i + 1] = parts[i] + " " + parts[i + 1]; parts[i] = ""; }
+    for (const part of parts){
+      const bits = part.split(/\s*,\s*(?!\d{3}\b)/).filter(b => b.trim());
+      // a plain list of things ("dentist, car licence, school shoes") is one task each
+      const plain = bits.length > 2 && !starts(bits[0]) && !new RegExp("\\b" + BD_VERB, "i").test(bits[0]);
+      let cur = "";
+      const flush = () => { if (cur.trim()) out.push(cur.trim()); cur = ""; };
+      bits.forEach((b, i) => {
+        if (i && (plain || starts(b))) flush();
+        else if (i) cur += ", ";
+        const ands = b.split(new RegExp("\\s+and\\s+(?=" + BD_VERB + "|" + BD_LEAD + ")", "i"));
+        ands.forEach((a, j) => { if (j) flush(); cur += a; });
+      });
+      flush();
+    }
+  }
+  // a spoken pause can cut a sentence: "and bread" belongs to the task before it
+  const joined = [];
+  for (const p of out){ if (joined.length && /^(?:and|or|with|for|from|at|on|to)\s/i.test(p) && !starts(p)) joined[joined.length - 1] += " " + p; else joined.push(p); }
+  return joined.map(bdTask).filter(Boolean);
+}
+function bdTask(raw){
+  // "by Friday" and "before the 5th" are due dates too; leftover joining words are not tasks
+  raw = raw.replace(/\b(?:by|before)\s+(?=tomorrow\b|today\b|tonight\b|next week\b)/gi, "").replace(/\b(?:by|before)\s+(?=the \d|\d{1,2}(?:st|nd|rd|th)?\s+[a-z]|(?:next |this )?(?:mon|tues|wednes|thurs|fri|satur|sun)day\b)/gi, "on ");
+  raw = raw.replace(/(?:[\s,]+(?:and|also|then|plus|so|um+|uh+|oh))+[\s,.]*$/i, "");
+  if (/^(?:(?:and|also|then|plus|oh|um+|uh+|so|okay|ok|well|maybe|next|please|yes|yeah)[\s,.]*)+$/i.test(raw.trim())) return null;
+  const low = raw.toLowerCase(), due = parseWhen(low) || "", time = parseTime(low), cats = taskCats();
+  let s = raw.trim(); for (let i = 0; i < 4; i++) s = s.replace(BD_FILL, "");
+  s = s.replace(/^(?:one day|some ?day),?\s+(?=i\b)/i, "");
+  s = tidy(s).replace(/^(?:i (?:also |still |really )?(?:need|have|want|would like|'?ve got) to|i (?:also |still |really )?(?:must|should)|i'?ve got to|i gotta|i need|we (?:need|have) to|we (?:must|should)|remember to|remind me)\s+/i, "").replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, "");
+  if (s.replace(/[^\p{L}\p{N}]/gu, "").length < 2) return null;
+  s = s.charAt(0).toUpperCase() + s.slice(1) + (time ? " (" + time + ")" : "");
+  const want = petInText(low) || new RegExp("\\b(?:dog|dogs|vet|cat|pet|puppy|" + petIds().map(id => petName(id).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "")).filter(Boolean).join("|") + ")\\b").test(low) ? "Animals" : /\b(?:some ?day|one day|next year|dream of)\b/.test(low) ? "Future" : "General";
+  const feeling = /^(?:i'?m|i am|i feel|it'?s|that'?s)\b/i.test(s);   // "I'm tired" is listed but not ticked
+  return {title:s, due, on:!feeling, cat:cats.includes(want) ? want : cats.includes("General") ? "General" : cats[0]};
+}
+function brainDump(){
+  const f = $("#dlg-form"), dlg = $("#dlg");
+  const box = h("textarea",{class:"dump-box",rows:"8",placeholder:"Buy nappies tomorrow, phone the dentist, fix the gate…","aria-label":"Everything on your mind"}); box.value = lsGet("lp-dump", "");
+  const keep = () => lsSet("lp-dump", box.value); box.addEventListener("input", keep);
+  let rec = null, on = false;
+  const mic = h("button",{type:"button",class:"btn dump-mic",onclick:()=>on ? hush() : listen()});
+  const face = () => { mic.innerHTML = SVG(I_MIC) + "<span>" + (on ? "Listening. Tap to stop" : "Talk") + "</span>"; mic.classList.toggle("on", on); mic.setAttribute("aria-pressed", String(on)); };
+  function hush(){ on = false; face(); try { rec && rec.stop(); } catch(e){} }
+  function listen(){
+    on = true; face();
+    const go = () => {
+      if (!on) return; const base = box.value.replace(/\s+$/, "");
+      rec = new SR(); rec.lang = "en-ZA"; rec.interimResults = true; rec.continuous = !IS_ANDROID;   // Android repeats itself in continuous mode, so start again after each pause
+      rec.onresult = e => { const said = [...e.results].map(r => r[0].transcript.trim()).filter(Boolean).join("\n"); box.value = base + (base && said ? "\n" : "") + said; keep(); box.scrollTop = box.scrollHeight; };
+      rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed"){ on = false; face(); toast("Allow the microphone for this app, then try again."); } else if (e.error === "network"){ on = false; face(); toast("Voice needs the internet. You can type instead."); } };
+      rec.onend = () => { if (on) setTimeout(go, 150); };
+      try { rec.start(); } catch(e){}
+    };
+    go();
+  }
+  dlg.addEventListener("close", hush, {once:true});
+  const write = () => { face(); f.replaceChildren(h("h2",null,"Brain dump"), h("div",{class:"muted"}, SR ? "Say or type everything on your mind. I'll turn it into separate tasks." : "Type everything on your mind. I'll turn it into separate tasks."), box,
+      h("div",{class:"row",style:"justify-content:space-between;gap:8px;flex-wrap:wrap"}, SR ? mic : h("span"), h("div",{class:"row",style:"gap:8px"}, h("button",{type:"button",class:"btn",onclick:()=>dlg.close()},"Close"), h("button",{type:"submit",class:"btn primary"},"Make tasks"))));
+    f.onsubmit = e => { e.preventDefault(); hush(); const ts = bdSplit(box.value); if (!ts.length){ toast("Say or type something first."); return; } check(ts); }; };
+  const check = ts => {
+    const btn = h("button",{type:"submit",class:"btn primary"}), rows = ts.map(t => { const r = {...t};
+      const title = h("input",{type:"text",value:t.title,"aria-label":"Task",oninput:e=>{ r.title = e.target.value; }});
+      const cat = h("select",{"aria-label":"Category",onchange:e=>{ r.cat = e.target.value; }}, taskCats().map(c => h("option",{value:c}, c))); cat.value = t.cat;
+      const el = h("div",{class:"dump-row"}, h("input",{type:"checkbox",class:"check","aria-label":"Keep this one",checked:t.on,onchange:e=>{ r.on = e.target.checked; el.classList.toggle("off", !r.on); count(); }}),
+        h("div",{class:"grow"}, title, h("div",{class:"row dump-more"}, h("input",{type:"date",value:t.due,"aria-label":"Due date",onchange:e=>{ r.due = e.target.value; }}), cat)));
+      el.classList.toggle("off", !t.on); r.el = el; return r; });
+    const keepers = () => rows.filter(r => r.on && r.title.trim());
+    const count = () => { const n = keepers().length; btn.textContent = "Add " + n + (n === 1 ? " task" : " tasks"); btn.disabled = !n; };
+    count();
+    f.replaceChildren(h("h2",null, ts.length === 1 ? "I heard 1 task" : "I heard " + ts.length + " tasks"), h("div",{class:"muted"},"Change anything that isn't right. Untick what you don't need."), h("div",{class:"dump-list"}, rows.map(r => r.el)),
+      h("div",{class:"row",style:"justify-content:flex-end;gap:8px"}, h("button",{type:"button",class:"btn",onclick:write},"Back"), btn));
+    f.scrollTop = 0; dlg.scrollTop = 0;
+    f.onsubmit = async e => { e.preventDefault(); btn.disabled = true; const ids = [];
+      for (const r of keepers()){ const id = "task-" + uid(); if (!await put(id, {kind:"task", title:r.title.trim(), cat:r.cat, due:r.due || "", done:false})){ btn.disabled = false; break; } ids.push(id); r.on = false; }
+      if (!ids.length) return;
+      if (!keepers().length){ const text = box.value; box.value = ""; keep(); dlg.close();
+        toast("Added " + ids.length + (ids.length === 1 ? " task" : " tasks"), async () => { for (const id of ids) await col.doc(id).delete(); lsSet("lp-dump", text); toast("Removed. Your words are still in Brain dump."); }); } };
+  };
+  write(); dlg.showModal();
+}
+{
+  const _viewTasksDump = viewTasks;
+  viewTasks = function(){
+    const out = _viewTasksDump(); if (!Array.isArray(out)) return out;
+    const flat = out.flat(Infinity).filter(Boolean), at = flat.findIndex(el => el instanceof Element && el.classList.contains("filters"));
+    flat.splice(at + 1, 0, h("button",{type:"button",class:"btn dump-open","data-k":"brain-dump",onclick:brainDump}, h("span",{"aria-hidden":"true"},"🧠"), "Brain dump"));
+    return flat;
+  };
+  VIEWS.tasks = viewTasks;
+  const _quickAddDump = quickAdd;
+  quickAdd = function(){
+    _quickAddDump(); const g = $("#dlg-form .qa-grid"); if (!g) return;
+    g.append(h("button",{type:"button",class:"qa c-tasks",onclick:()=>{ $("#dlg").close(); setTimeout(brainDump, 60); }}, icon("tasks","orb small"), h("span",null,"Brain dump")));
+  };
+}
+
+/* ---------- Pages, search and Home bubbles ---------- */
+VIEWS.focus = viewFocus; TITLES.focus = "Focus"; SEC.focus = "focus"; UNDER_MORE.push("focus");
+VIEWS.vision = viewVision; TITLES.vision = "Vision board"; SEC.vision = "vision"; UNDER_MORE.push("vision");
+MORE.push({v:"focus", name:"Focus", sub:"A plant grows while you focus"}, {v:"vision", name:"Vision board", sub:"Dreams, in photos and words"});
+Object.assign(KIND_PAGE, {dream:"vision"}); Object.assign(KIND_LABEL, {dream:"Dream", focus:"Focus"});
+["focus", "vision"].forEach(v => { if (!GO_DEFAULT.includes(v)) GO_DEFAULT.push(v); if (!GO_POOL.includes(v)) GO_POOL.push(v); });
+// Devices with their own saved bubbles get the two new ones once
+try {
+  if (lsGet("lp-go-magic", "0") !== "1"){
+    const saved = JSON.parse(lsGet("lp-go", "null"));
+    if (Array.isArray(saved)) lsSet("lp-go", JSON.stringify(saved.concat(["focus", "vision"].filter(v => !saved.includes(v)))));
+    lsSet("lp-go-magic", "1");
+  }
+} catch(e){}
 
 /* ---------- boot ---------- */
 function status(msg, bad){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.hidden = false; s.className = "banner"+(bad?" bad":""); s.textContent = msg; }

@@ -1,0 +1,38 @@
+/* ===== El's picks 22 Dec (picks.js) ===== */
+/* 40 save button always visible */
+#dlg-form > .row:last-child:has(button[type=submit]){position:sticky;bottom:calc(-1 * var(--dlg-pad,18px));z-index:5;margin-inline:calc(-1 * var(--dlg-pad,18px));padding:12px var(--dlg-pad,18px) calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface-solid,#0b1d26);border-top:1px solid var(--line,rgba(255,255,255,.12));box-shadow:0 -10px 24px -14px rgba(0,0,0,.6)}
+:root[data-theme="light"] #dlg-form > .row:last-child:has(button[type=submit]){background:#fff}
+/* 48 call and directions */
+.act-row{gap:6px;margin-top:6px;flex-wrap:wrap}
+.act-row .btn{text-decoration:none}
+/* 47 contacts */
+.contact-row .grow{min-width:0}
+/* 42 same as last time */
+.same-last{margin:2px 0 6px;align-self:flex-start}
+/* 43 select several */
+.sel-list{max-height:52vh;overflow:auto}
+.sel-row{cursor:pointer}
+.sel-actions{gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:8px}
+/* 45 sort */
+.sort-row{display:flex;justify-content:flex-end;margin:-4px 0 2px}
+.sort-btn{font-size:.82rem;opacity:.85}
+/* 35 pictures on empty pages */
+.empty.has-art,.has-art{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.empty-art{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px rgba(255,255,255,.12),0 8px 24px -10px rgba(0,0,0,.7)}
+/* 54 two columns on more pages */
+@media (min-width:1100px){
+  html[data-page="medical"] .wrap,html[data-page="daughter"] .wrap,html[data-page="money"] .wrap{max-width:1180px}
+}
+/* 53 print */
+.print-head{display:none}
+@media print{
+  html,body{background:#fff!important;color:#000!important}
+  #scene,nav,#tabs,.fab,.voice-fab,#hdr-action,#back-btn,#sec-orb,.v-scene,.art-head,.subtabs,.sort-row,.act-row,button,.toast,.saved-chip,.update-bar,#dlg,.tip{display:none!important}
+  .print-head{display:block!important;font:14px sans-serif;margin:0 0 10px}
+  *{color:#000!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important}
+  .card{border:1px solid #bbb!important;break-inside:avoid;margin-bottom:10px}
+  .wrap{max-width:none!important;padding:0!important}
+  .ux-cols{display:block!important}
+  img{max-width:160px!important}
+  .chip{border:1px solid #999!important}
+}
