@@ -130,7 +130,7 @@ function openDream(x){
 function viewVision(){
   $("#hdr-action").append(addBtn("Add", () => editDream(null)));
   const list = all("dream").sort((a, b) => (b.at || 0) - (a.at || 0)), open = list.filter(x => !x.done), done = list.filter(x => x.done);
-  const tile = x => h("button",{type:"button",class:"dream tone" + (Math.floor(plSeed(x.id)() * 4)) + (x.assetId ? "" : " no-pic"),onclick:()=>openDream(x)},
+  const tile = x => h("button",{type:"button",class:"dream tone" + (Math.floor(plSeed(x.id)() * 4)) + (x.assetId ? "" : " no-pic") + (x.wish ? " wish" : ""),onclick:()=>openDream(x)},
     x.assetId ? dreamImg(x.assetId, x.note) : null, x.note || !x.assetId ? h("span",{class:"dream-t"}, x.note || "My dream") : null);
   return [
     open.length ? h("div",{class:"dreams"}, open.map(tile)) : h("div",{class:"card c-vision"}, h("h2",null, done.length ? "Dream something new" : "What do you dream of?"),

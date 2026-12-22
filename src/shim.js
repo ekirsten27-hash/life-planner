@@ -1,5 +1,12 @@
 /* Local storage layer: makes the planner run as its own app, with data kept on this device. */
 window.LOCAL_APP = true;
+/* "Stop all movement": while lp-still is on, the whole app sees the phone's "reduce motion" setting as on. */
+(function(){
+  const real = window.matchMedia.bind(window), still = () => { try { return localStorage.getItem("lp-still") === "1"; } catch(e){ return false; } };
+  document.documentElement.classList.toggle("lp-still", still());
+  window.matchMedia = q => { const m = real(q); if (!/prefers-reduced-motion:\s*reduce/.test(q)) return m;
+    return { media:m.media, get matches(){ return m.matches || still(); }, addEventListener:(...a) => m.addEventListener(...a), removeEventListener:(...a) => m.removeEventListener(...a), addListener:f => m.addListener(f), removeListener:f => m.removeListener(f) }; };
+})();
 (function(){
   const KEY = "lp-data-v1";
   let data = {}; try { data = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){ data = {}; }

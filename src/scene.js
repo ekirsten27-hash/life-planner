@@ -208,6 +208,7 @@
     return { x: rnd(0, W), y: anywhere ? rnd(0, H) : H + 10, r: rnd(1, night ? 3.4 : 2.6), vy: rnd(-.25, -.07), vx: rnd(-.12, .12), ph: rnd(0, 6.28), sp: rnd(.6, 1.6), c: palette[Math.floor(Math.random() * palette.length)] };
   }
   function frame(now){
+    if (still.matches) return;   // "Stop all movement"
     raf = requestAnimationFrame(frame);
     if (now - last < 33) return; last = now;
     draw((now - t0) / 1000);
@@ -254,6 +255,7 @@
       }
     }
     if (art === "tree"){ ctx.save(); ctx.globalCompositeOperation = "lighter"; for (const l of fairyLights){ const a = .35 + .65 * Math.abs(Math.sin(t * 1.6 * l.s + l.ph)); glow(ctx, l.x, l.y, 5 * l.s, `rgba(255,190,90,${a * .5})`); ctx.fillStyle = `rgba(255,232,170,${a})`; ctx.beginPath(); ctx.arc(l.x, l.y, 1.1 * l.s, 0, 7); ctx.fill(); } ctx.restore(); }
+    if (window.LP_TILT) ctx.translate(LP_TILT.x, LP_TILT.y);   // tilt depth: the lights float in front of the trees
     if (!still.matches) drawMagic(t);
     // particles
     ctx.save(); ctx.globalCompositeOperation = night ? "lighter" : "screen";
@@ -317,6 +319,6 @@
   }
   setTimeout(() => { let stored = null; try { stored = localStorage.getItem("lp-bgtheme"); } catch(e){}
     if (!stored && window.LP_FILES) LP_FILES.get("bg-photo").then(b => applyBg(b ? "own" : "wood")).catch(() => applyBg("wood")); else applyBg(bgKind); }, 0);
-  window.LP_SCENE = { setPhoto: b => { if (b){ bgKind = "own"; try { localStorage.setItem("lp-bgtheme","own"); } catch(e){} } loadPhoto(b); }, hasPhoto: () => !!photo, setBg: applyBg, bg: () => bgKind, themes: BG, wood: WOOD, thumb: k => WOOD[k] ? "icons/bg/" + (k === "wood" ? "lantern" : k) + "-thumb.jpg" : bgUrl(k, 300, 520), refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
+  window.LP_SCENE = { wake:() => start(), setPhoto: b => { if (b){ bgKind = "own"; try { localStorage.setItem("lp-bgtheme","own"); } catch(e){} } loadPhoto(b); }, hasPhoto: () => !!photo, setBg: applyBg, bg: () => bgKind, themes: BG, wood: WOOD, thumb: k => WOOD[k] ? "icons/bg/" + (k === "wood" ? "lantern" : k) + "-thumb.jpg" : bgUrl(k, 300, 520), refresh(){ const s = getComputedStyle(document.documentElement).getPropertyValue("--sec").trim(); const n = isNight(); if (n !== night){ setup(); } else if (s && s !== secColor){ secColor = s; for (const p of parts) if (Math.random() < .35) p.c = s; } } };
   setup(); start();
 })();
