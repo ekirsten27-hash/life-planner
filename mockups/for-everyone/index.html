@@ -1991,8 +1991,7 @@ function timeline(){
     out.push({date:nextYearly(p.childDob), title:(p.childName||"Daughter")+"'s birthday", cat:"Birthday", auto:true});
   }
   for (const d of all("doc")) if (d.expires) out.push({date:d.expires, title:d.title+" expires", cat:"Important", auto:true});
-  { const logs = all("petlog").sort((a,b)=>b.date.localeCompare(a.date)), nm = (items.get("pet")||{}).name || PETN();
-    for (const tp of ["Vaccination","Deworming","Tick and flea"]){ const l = logs.find(x => x.type === tp); if (!l) continue; const n = l.next || addDays(l.date, PET_NEXT[tp]); out.push({date:n, title:nm+": "+tp.toLowerCase()+" due", cat:"Pets", auto:true}); } }
+  for (const id of petIds()) for (const tp of ["Vaccination","Deworming","Tick and flea"]){ const n = petNextOf(id, tp); if (n) out.push({date:n, title:petName(id)+": "+tp.toLowerCase()+" due", cat:"Pets", catName:petName(id), auto:true}); }
   const car = carInfo();
   if (car.svcDate) out.push({date:car.svcDate, title:"Car service due", cat:"Car", auto:true});
   if (car.c.licence) out.push({date:car.c.licence, title:"Car licence disc expires", cat:"Car", auto:true});
@@ -2011,7 +2010,7 @@ function current(){ const v = location.hash.slice(1); return VIEWS[v] ? v : "tod
 function render(){
   const v = current();
   document.querySelectorAll("#tabs a").forEach(a => (a.dataset.v === v || (a.dataset.v === "more" && UNDER_MORE.includes(v)) || (a.dataset.v === "medical" && UNDER_MED.includes(v))) ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
-  $("#title").textContent = v === "daughter" && profile().childName ? profile().childName : v === "mypet" ? ((items.get("pet")||{}).name || PETN()) : TITLES[v];
+  $("#title").textContent = v === "daughter" && profile().childName ? profile().childName : v === "mypet" ? petsTitle() : TITLES[v];
   $("#hdr-action").replaceChildren();
   const main = $("#main"); const y = window.scrollY;
   main.replaceChildren(h("section",{class:"view"}, VIEWS[v]()));
@@ -2026,7 +2025,7 @@ function medCard(m){
     : i.state === "bad" ? h("span",{class:"chip bad"}, i.left === 0 ? "Order today" : "Order now, "+Math.abs(i.left)+" days late")
     : i.state === "warn" ? h("span",{class:"chip warn"},"Order soon") : h("span",{class:"chip ok"},"Stocked");
   return h("div",{class:"card"},
-    h("div",{class:"row between"}, h("div",null, h("div",{class:"eyebrow"}, m.who === "dog" ? (m.forName ? m.forName+"'s medicine" : "Dog's medicine") : "My medicine"), h("h3",null,m.name)), chip),
+    h("div",{class:"row between"}, h("div",null, h("div",{class:"eyebrow"}, m.who === "dog" ? petName(petRef(m))+"'s medicine" : "My medicine"), h("h3",null,m.name)), chip),
     m.dose ? h("div",{class:"muted small"}, m.dose) : null,
     i.due ? [
       h("div",{class:"row",style:"align-items:baseline"}, h("span",{class:"med-days"}, Math.max(0,i.left)), h("span",{class:"muted"}, "days until reorder · "+nice(i.due))),
@@ -2047,7 +2046,7 @@ async function markOrdered(m, date){
   const i = medInfo(next);
   toast(m.name+" ordered. Next order "+nice(i.due)+".", () => put(m.id, before));
   if (i.due >= todayStr() && (items.get(m.id)||{}).gcalFor !== i.due){
-    const r = await addToGoogle({title:"Order "+m.name+(m.who==="dog"?" for "+(m.forName||"the dog"):""), date:i.due, time:"09:00",
+    const r = await addToGoogle({title:"Order "+m.name+(m.who==="dog"?" for "+petName(petRef(m)):""), date:i.due, time:"09:00",
       notes:"Time to reorder "+m.name+". Last ordered "+niceY(next.lastOrdered)+". Open Life Planner and tap 'I ordered' when done.",
       reminders:[10080, 1440, 0]});
     const cur = items.get(m.id) || next;
@@ -2056,16 +2055,19 @@ async function markOrdered(m, date){
   }
 }
 function editMed(m){
-  const isNew = !m;
+  const isNew = !m, dogs = petIds();
+  const whoOpts = ["me"]; dogs.forEach(id => { let n = petName(id); while (whoOpts.includes(n)) n += " (2)"; whoOpts.push(n); });
+  const init = m ? {...m, who: m.who === "dog" ? whoOpts[dogs.indexOf(petRef(m))+1] : "me"} : null;
   openForm(isNew ? "Add a medicine" : "Edit "+m.name, [
     {k:"name",l:"Name",req:true,ph:"e.g. your medicine"},
-    {k:"who",l:"Who is it for?",t:"select",opts:["me","dog"]},
+    {k:"who",l:"Who is it for?",t:"select",opts:whoOpts},
     {k:"dose",l:"Dose",ph:"e.g. 200 mg morning, 200 mg night"},
     {k:"everyDays",l:"Order every how many days?",t:"number",def:30,min:1,help:"A box of 60 at 2 a day lasts 30 days."},
     {k:"lastOrdered",l:"Last ordered",t:"date"},
     {k:"times",l:"Daily tick-off",t:"select",opts:Object.keys(DOSE_TIMES),def: m && m.who==="dog" ? "No daily tick-off" : "Morning and night"},
     {k:"pharmacy",l:"Pharmacy or vet, phone number",ph:"Optional"}
-  ], m, async o => {
+  ], init, async o => {
+    const dog = dogs[whoOpts.indexOf(o.who)-1]; o.who = dog ? "dog" : "me"; o.petId = dog || null;
     const id = m ? m.id : "med-"+uid();
     const orders = m && m.orders ? m.orders : (o.lastOrdered ? [o.lastOrdered] : []);
     if (o.lastOrdered && !orders.includes(o.lastOrdered)) orders.unshift(o.lastOrdered);
@@ -2103,7 +2105,7 @@ function evRow(x){
   return h("div",{class:"item"},
     h("div",{class:"datebox"}, h("b",null,d.getDate()), h("span",null,MON[d.getMonth()])),
     h("div",{class:"grow"}, h("div",{class:"t"}, x.title),
-      h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip "+(CAT_CLASS[x.cat]||"")}, x.cat||"Other"), (x.time ? x.time+" · " : "")+rel(n))),
+      h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip "+(CAT_CLASS[x.cat]||"")}, x.catName||x.cat||"Other"), (x.time ? x.time+" · " : "")+rel(n))),
     x.src ? h("button",{class:"btn ghost small",type:"button",onclick:()=>editEvent(x.src)},"Edit") : null);
 }
 
@@ -2408,7 +2410,7 @@ const MORE = [
   {v:"backup", name:"Backup", sub:"Save or restore everything on this phone"}
 ];
 function viewMore(){
-  return h("div",{class:"grid2"}, MORE.map(m => h("a",{href:"#"+m.v,class:"card hub"}, h("h2",null,m.v==="daughter" ? (profile().childName||"Daughter") : m.v==="mypet" ? ((items.get("pet")||{}).name|| PETN()) : m.name), h("div",{class:"muted small"},m.sub))));
+  return h("div",{class:"grid2"}, MORE.map(m => h("a",{href:"#"+m.v,class:"card hub"}, h("h2",null,m.v==="daughter" ? (profile().childName||"Daughter") : m.v==="mypet" ? petsTitle() : m.name), h("div",{class:"muted small"},m.sub))));
 }
 
 /* ---------- Money ---------- */
@@ -2449,7 +2451,7 @@ function moneyTip(m){
 function viewMoney(){
   $("#hdr-action").append(addBtn("Spending",()=>editTxn(null)));
   const mk = curMonth(), m = moneyMonth(mk);
-  const budgeted = MONEY_CATS.concat(Object.keys(m.cats).filter(c=>!MONEY_CATS.includes(c))).filter(c => (m.cats[c]||0) > 0 || (m.spent[c]||0) > 0);
+  const budgeted = moneyCats(Object.keys(m.cats)).filter(c => (m.cats[c]||0) > 0 || (m.spent[c]||0) > 0);
   const pct = m.income ? Math.min(100, (m.out / m.income) * 100) : 0;
   const goals = all("goal");
   const txs = m.tx.slice().sort((a,b)=>b.date.localeCompare(a.date));
@@ -2505,7 +2507,7 @@ function viewMoney(){
 function editTxn(t, type){
   const isIn = t ? t.type === "in" : type === "in";
   const fields = [{k:"amount",l:"Amount (R)",t:"number",req:true,min:0,step:"0.01"}];
-  if (!isIn) fields.push({k:"cat",l:"Category",t:"select",opts:MONEY_CATS});
+  if (!isIn) fields.push({k:"cat",l:"Category",t:"select",opts:moneyCats(t && t.cat)});
   fields.push({k:"date",l:"Date",t:"date",req:true,def:todayStr()}, {k:"note",l:isIn ? "From" : "What was it?",ph:isIn ? "e.g. Side job" : "e.g. Checkers groceries"});
   fields.push({k:"file",l:t && t.assetId ? "Replace slip photo" : "Slip or receipt photo (optional)",t:"file"});
   openForm(t ? "Edit entry" : isIn ? "Extra income" : "Add spending", fields, t, async o => {
@@ -2515,10 +2517,10 @@ function editTxn(t, type){
 }
 function editBudget(){
   const b = items.get("budget") || {}, cats = b.cats || {};
-  const init = {income: b.income}; MONEY_CATS.forEach((c,i) => init["c"+i] = cats[c]);
+  const bcats = moneyCats(Object.keys(cats)), init = {income: b.income}; bcats.forEach((c,i) => init["c"+i] = cats[c]);
   openForm("Monthly budget", [{k:"income",l:"Take-home pay per month (R)",t:"number",min:0,help:"What lands in your account after tax and deductions."}]
-    .concat(MONEY_CATS.map((c,i) => ({k:"c"+i,l:c+" (R)",t:"number",min:0}))), init, async o => {
-    const nc = {}; MONEY_CATS.forEach((c,i) => { if (o["c"+i]) nc[c] = o["c"+i]; });
+    .concat(bcats.map((c,i) => ({k:"c"+i,l:c+" (R)",t:"number",min:0}))), init, async o => {
+    const nc = {}; bcats.forEach((c,i) => { if (o["c"+i]) nc[c] = o["c"+i]; });
     await put("budget", {kind:"budget", income:o.income||0, cats:nc});
     const total = Object.values(nc).reduce((a,b)=>a+b,0);
     toast(o.income && total > o.income ? "Budget is "+R(total-o.income)+" more than your pay. Try trimming a want." : "Budget saved");
@@ -2796,7 +2798,7 @@ function dosesCard(){
     const late = !done && ((time === "Morning" && hr >= 10) || (time === "Night" && hr >= 22));
     rows.push(h("div",{class:"item"+(done?" done":"")},
       h("input",{type:"checkbox",class:"check","aria-label":m.name+" "+time,checked:done,onchange:e=>toggleDose(t,key,e.target.checked)}),
-      h("div",{class:"grow"}, h("div",{class:"t"}, m.name+" · "+time.toLowerCase()), h("div",{class:"small muted"}, done ? "Taken at "+tk[key] : (m.who==="dog" ? (m.forName||"Dog")+"'s dose" : "Not ticked yet"))),
+      h("div",{class:"grow"}, h("div",{class:"t"}, m.name+" · "+time.toLowerCase()), h("div",{class:"small muted"}, done ? "Taken at "+tk[key] : (m.who==="dog" ? petName(petRef(m))+"'s dose" : "Not ticked yet"))),
       late ? h("span",{class:"chip warn"},"Did you take it?") : null));
   }
   return h("div",{class:"card"},
@@ -3057,22 +3059,45 @@ function viewWeek(){
 /* ---------- your pet ---------- */
 const PET_TYPES = ["Vet visit","Vaccination","Deworming","Tick and flea","Grooming","Other"];
 const PET_NEXT = {"Vaccination":365, "Deworming":91, "Tick and flea":30};
+/* More than one dog: the first is doc "pet", the others "pet-<id>". Log entries, weigh-ins and medicines carry a petId; none means the first dog.
+   A removed first dog is kept as {gone:true}, because a missing "pet" doc only means its details were never filled in. */
+const petIds = () => {
+  const more = all("pet").filter(p => p.id !== "pet" && !p.gone).sort((a,b) => (a.added||"").localeCompare(b.added||"")).map(p => p.id);
+  return (items.get("pet")||{}).gone && more.length ? more : ["pet", ...more];
+};
+const activePet = () => { const ids = petIds(); let id = "pet"; try { id = localStorage.getItem("lp-pet") || "pet"; } catch(e){} return ids.includes(id) ? id : ids[0]; };
+const setActivePet = id => { try { localStorage.setItem("lp-pet", id); } catch(e){} };
+const petOf = id => items.get(id) || {};
+const petName = id => { const z = petOf(id); return id === "pet" ? z.name || PETN() : z.name || "New pet"; };
+const petsTitle = () => { const ids = petIds(); return ids.length > 1 ? "Pets" : petName(ids[0]); };
+const petRef = x => x.petId || "pet";
+const petLogs = id => all("petlog").filter(l => petRef(l) === id).sort((a,b) => b.date.localeCompare(a.date));
+const petWeights = id => all("petweight").filter(w => petRef(w) === id).sort((a,b) => a.date.localeCompare(b.date));
+const petMeds = id => all("med").filter(m => m.who === "dog" && petRef(m) === id);
+const petNextOf = (id, type) => { const l = petLogs(id).find(x => x.type === type); return l ? (l.next || (PET_NEXT[type] ? addDays(l.date, PET_NEXT[type]) : null)) : null; };
+// Spending for the first dog stays under its original category, so older entries and the budget still match
+const petMoneyCat = id => id === "pet" ? PET_CAT : petName(id);
+const PET_CAT = "Pets";
+const moneyCats = cur => { const extra = petIds().filter(id => id !== "pet").map(petMoneyCat).concat(cur || []); return MONEY_CATS.concat([...new Set(extra)].filter(c => !MONEY_CATS.includes(c))); };
 function viewMyPet(){
-  const z = items.get("pet") || {}, name = z.name || PETN(), t = todayStr();
+  const id = activePet(), z = petOf(id), name = petName(id), t = todayStr(), ids = petIds();
   $("#hdr-action").append(addBtn("Log",()=>editPetLog(null)));
-  const logs = all("petlog").sort((a,b)=>b.date.localeCompare(a.date));
-  const meds = all("med").filter(m => m.who === "dog");
-  const nextOf = type => { const l = logs.find(x => x.type === type); return l ? (l.next || (PET_NEXT[type] ? addDays(l.date, PET_NEXT[type]) : null)) : null; };
+  const logs = petLogs(id), meds = petMeds(id), nextOf = type => petNextOf(id, type);
+  const switcher = h("div",{class:"car-switch",role:"tablist","aria-label":"Dogs"},
+    ids.map(x => h("button",{type:"button",role:"tab","aria-selected":String(x === id),onclick:()=>{ setActivePet(x); render(); }}, petName(x))),
+    h("button",{type:"button",class:"car-add",onclick:()=>editPet(null, true)},"+ Add a pet"));
+  switcher.dataset.tab = "all";
   const dueBox = (type, label) => { const n = nextOf(type), last = logs.find(x => x.type === type); const d = n ? diffDays(t,n) : null;
     return h("div",{class:"card"}, h("div",{class:"eyebrow"},label), h("h3",null, n ? nice(n) : "Not logged yet"),
       n ? h("span",{class: d < 0 ? "chip bad" : d <= 14 ? "chip warn" : "chip ok",style:"align-self:flex-start"}, d < 0 ? "Overdue" : "Due "+rel(d)) : null,
       h("div",{class:"small muted"}, last ? "Last: "+niceY(last.date) : "Add it to the log to start tracking.")); };
   const yr = t.slice(0,4), cost = logs.filter(l => l.date.startsWith(yr)).reduce((a,l)=>a+(Number(l.cost)||0),0);
   return [
+    switcher,
     h("div",{class:"card"},
-      sectionHead(name, h("button",{class:"btn ghost",type:"button",onclick:editPet},"Edit")),
-      h("div",{class:"row small muted",style:"gap:12px"}, z.breed||null, z.dob ? "Born "+niceY(z.dob) : null, z.weight ? z.weight+" kg" : null),
-      z.vet || z.vetPhone ? h("div",{class:"small"}, "Vet: "+[z.vet, z.vetPhone].filter(Boolean).join(" · ")) : h("div",{class:"empty"},"Add his vet's name and number."), extraView(z)),
+      sectionHead(name, h("button",{class:"btn ghost",type:"button",onclick:()=>editPet(id)},"Edit")),
+      h("div",{class:"row small muted",style:"gap:12px"}, [z.breed, z.dob ? "Born "+niceY(z.dob) : null, z.weight ? z.weight+" kg" : null].filter(Boolean).join(" · ")),
+      z.vet || z.vetPhone ? h("div",{class:"small"}, "Vet: "+[z.vet, z.vetPhone].filter(Boolean).join(" · ")) : h("div",{class:"empty"},"Add the vet's name and number."), extraView(z)),
     meds.length ? h("div",{class:"grid2"}, meds.map(medCard)) : null,
     h("div",{class:"grid2"}, dueBox("Vaccination","Vaccinations (yearly)"), dueBox("Deworming","Deworming (every 3 months)"), dueBox("Tick and flea","Tick and flea (monthly)")),
     h("div",{class:"card"},
@@ -3084,29 +3109,48 @@ function viewMyPet(){
         l.assetId ? h("a",{class:"file small",href:"#","data-asset":l.assetId,"data-name":l.assetName||"",onclick:e=>openFile(e,l.assetId)},"Open "+(l.assetName||"file")) : null,
         h("button",{class:"btn ghost small",type:"button",onclick:()=>editPetLog(l)},"Edit"))))
       : h("div",{class:"empty"},"Vet visits, vaccinations, deworming and tick treatments.")),
-    tipBox("Rabies vaccination is required by law for dogs in South Africa. Keep his vaccination card with your documents.")
+    tipBox("Rabies vaccination is required by law for dogs in South Africa. Keep the vaccination card with your documents.")
   ];
 }
-function editPet(){
-  const z = items.get("pet") || {name:"Pets"};
-  openForm("About your dog", [
-    {k:"name",l:"Name",def:"Pets"}, {k:"breed",l:"Breed"}, {k:"dob",l:"Birth date (roughly is fine)",t:"date"},
+function editPet(id, isNew){
+  const z = isNew ? {} : petOf(id);
+  openForm(isNew ? "Add a pet" : "About "+petName(id), [
+    {k:"name",l:"Name",req:true,def:isNew ? "" : petName(id)}, {k:"breed",l:"Breed"}, {k:"dob",l:"Birth date (roughly is fine)",t:"date"},
     {k:"weight",l:"Weight (kg)",t:"number",step:"0.1",min:0}, {k:"vet",l:"Vet"}, {k:"vetPhone",l:"Vet's phone",t:"tel"}, {k:"notes",l:"Notes",t:"textarea"}
-  ], z, async o => { await put("pet", {...z, ...o, kind:"pet"}); });
+  ], isNew ? {vet:petOf(activePet()).vet, vetPhone:petOf(activePet()).vetPhone} : z, async o => {
+    const nid = isNew ? "pet-"+uid() : id;
+    if (!await put(nid, {...z, ...o, kind:"pet", ...(isNew ? {added:new Date().toISOString()} : {})})) return;
+    if (isNew){ setActivePet(nid); toast(o.name+" added"); }
+  }, !isNew && petIds().length > 1 ? removePetBtn(id) : null);
+}
+// Two taps, and Undo puts everything back
+function removePetBtn(id){
+  let armed = false;
+  const b = h("button",{type:"button",class:"btn danger",onclick:async()=>{
+    if (!armed){ armed = true; b.textContent = "Tap again to remove "+petName(id); return; }
+    const name = petName(id), before = [items.get(id), ...petLogs(id), ...petWeights(id), ...petMeds(id)].filter(Boolean).map(x => ({...x}));
+    $("#dlg").close();
+    for (const x of before) if (x.id !== "pet") await del(x.id);
+    if (id === "pet") await put("pet", {...petOf("pet"), kind:"pet", gone:true});
+    setActivePet(petIds()[0]); render();
+    toast(name+" removed", async () => { if (id === "pet") await put("pet", {...petOf("pet"), kind:"pet", gone:false}); for (const x of before) await put(x.id, x); setActivePet(id); render(); });
+  }},"Remove this pet");
+  return b;
 }
 function editPetLog(l){
-  openForm(l ? "Edit entry" : "Add to "+((items.get("pet")||{}).name|| PETN())+"'s log", [
+  const pid = l ? petRef(l) : activePet();
+  openForm(l ? "Edit entry" : "Add to "+petName(pid)+"'s log", [
     {k:"type",l:"Type",t:"select",opts:PET_TYPES},
     {k:"date",l:"Date",t:"date",req:true,def:todayStr()},
     {k:"next",l:"Next one due (optional)",t:"date",help:"Leave empty and I'll use: vaccination 1 year, deworming 3 months, tick and flea 1 month."},
     {k:"cost",l:"Cost (R)",t:"number",min:0,step:"0.01"},
     {k:"notes",l:"Notes",t:"textarea"},
     {k:"file",l:l && l.assetId ? "Replace photo" : "Photo or vet slip (optional)",t:"file"},
-    {k:"money",l:"Also add the cost to Money under your pet",t:"check",def:!l}
+    {k:"money",l:"Also add the cost to Money under "+petMoneyCat(pid),t:"check",def:!l}
   ], l, async o => {
     const addMoney = o.money; delete o.money;
-    await put(l ? l.id : "petlog-"+uid(), {...(l||{}), ...o, kind:"petlog"});
-    if (addMoney && o.cost) await put("txn-"+uid(), {kind:"txn", type:"out", amount:o.cost, cat:"Pets", date:o.date, note:o.type});
+    await put(l ? l.id : "petlog-"+uid(), {...(l||{}), ...o, kind:"petlog", petId:pid});
+    if (addMoney && o.cost) await put("txn-"+uid(), {kind:"txn", type:"out", amount:o.cost, cat:petMoneyCat(pid), date:o.date, note:o.type});
   }, l ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(l.id);}},"Delete") : null);
 }
 
@@ -3232,7 +3276,7 @@ function render(){
   document.querySelectorAll("#tabs a").forEach(a => (a.dataset.v === v || (a.dataset.v === "more" && UNDER_MORE.includes(v)) || (a.dataset.v === "medical" && UNDER_MED.includes(v))) ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
   const sec = SEC[v] || "today";
   document.documentElement.dataset.sec = sec;
-  $("#title").textContent = v === "daughter" && profile().childName ? profile().childName : v === "mypet" ? ((items.get("pet")||{}).name || PETN()) : TITLES[v];
+  $("#title").textContent = v === "daughter" && profile().childName ? profile().childName : v === "mypet" ? petsTitle() : TITLES[v];
   let orb = $("#sec-orb"); if (!orb){ orb = h("div",{id:"sec-orb"}); $("header.top").prepend(orb); }
   orb.replaceChildren(icon(v === "meals" ? "meals" : v === "backup" ? "backup" : sec));
   $("#hdr-action").replaceChildren();
@@ -3248,7 +3292,7 @@ function evRow(x){
   return h("div",{class:"item c-"+s},
     h("div",{class:"datebox"}, h("b",null,d.getDate()), h("span",null,MON[d.getMonth()])),
     h("div",{class:"grow"}, h("div",{class:"t"}, x.title),
-      h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip cat"}, x.cat||"Other"), (x.time ? x.time+" · " : "")+rel(n))),
+      h("div",{class:"row small muted",style:"gap:6px"}, h("span",{class:"chip cat"}, x.catName||x.cat||"Other"), (x.time ? x.time+" · " : "")+rel(n))),
     x.src ? h("button",{class:"btn ghost small",type:"button",onclick:()=>editEvent(x.src)},"Edit") : null);
 }
 
@@ -3261,7 +3305,7 @@ function viewMore(){
   return [
     h("div",{class:"grid2"}, list.map(m => h("a",{href:"#"+m.v,class:"card hub c-"+secFor[m.v]},
       h("div",{class:"row",style:"gap:12px;flex-wrap:nowrap"}, icon(m.v==="meals"?"meals":m.v==="backup"?"backup":secFor[m.v],"orb"),
-        h("div",{style:"min-width:0"}, h("h2",null, m.v==="daughter" ? (profile().childName||"Daughter") : m.v==="mypet" ? ((items.get("pet")||{}).name|| PETN()) : m.name), h("div",{class:"muted small"},m.sub)))))),
+        h("div",{style:"min-width:0"}, h("h2",null, m.v==="daughter" ? (profile().childName||"Daughter") : m.v==="mypet" ? petsTitle() : m.name), h("div",{class:"muted small"},m.sub)))))),
     h("div",{class:"card"},
       h("h2",null,"Look"),
       h("div",{class:"filters"}, [["auto","Match my phone"],["light","Sunlit forest"],["dark","Glowing night"]].map(([k,l]) => h("button",{type:"button","aria-pressed":String(pref===k),onclick:()=>setTheme(k)},l))),
@@ -3343,7 +3387,7 @@ function weatherBlock(){
   const k = (!c.is_day && (kind === "sun")) ? "cloud" : kind;
   const hi = Math.round(d.daily.temperature_2m_max[0]), lo = Math.round(d.daily.temperature_2m_min[0]), rain = d.daily.precipitation_probability_max[0], uv = d.daily.uv_index_max[0];
   const tips = [];
-  if (hi >= 30) tips.push("Hot today. Drink plenty of water, since heat and dehydration can be seizure triggers. Extra water for your little one and your pet too.");
+  if (hi >= 30) tips.push("Hot today. Drink plenty of water, since heat and dehydration can be seizure triggers. Extra water for your little one and " + (petIds().length > 1 ? "your pets" : petsTitle()) + " too.");
   if (rain >= 60) tips.push("Rain is likely ("+rain+"%). Keep the washing inside.");
   if (uv >= 8) tips.push("High UV. Hat and sunscreen for your little one if you go out.");
   if (lo <= 8) tips.push("Cold night ahead. An extra blanket for your little one.");
@@ -3373,8 +3417,7 @@ function viewToday(){
   const p = profile();
   const nextVax = p.childDob ? VAX.filter(v => !items.get("vax-"+v.k)).map(v => ({v, d:vaxDue(p.childDob, v.at)})).find(x => x.d >= t) : null;
   const ws = weekStart(t), dinner = (((items.get("meals-"+ws)||{}).days||{})[t]||{}).dinner;
-  const zLogs = all("petlog").sort((a,b)=>b.date.localeCompare(a.date));
-  const zNext = ["Vaccination","Deworming","Tick and flea"].map(tp => { const l = zLogs.find(x=>x.type===tp); return l ? {tp, d:l.next || addDays(l.date, PET_NEXT[tp])} : null; }).filter(Boolean).sort((a,b)=>a.d.localeCompare(b.d))[0];
+  const zNext = petIds().flatMap(id => ["Vaccination","Deworming","Tick and flea"].map(tp => ({id, tp, d:petNextOf(id, tp)}))).filter(x => x.d).sort((a,b)=>a.d.localeCompare(b.d))[0];
   const tiles = [
     doseTotal ? tile("medical","medical","Doses today", doseDone+" of "+doseTotal, doseDone === doseTotal ? "All taken" : "Tap to tick off", "#today-doses") : null,
     medsDue[0] ? tile("medical","emergency","Next reorder", medsDue[0].i.left <= 0 ? "Now" : medsDue[0].i.left+" days", medsDue[0].m.name, "#medical") : null,
@@ -3382,7 +3425,7 @@ function viewToday(){
     tile("tasks","tasks","To do", String(tasks.length), tasks[0] ? tasks[0].title : "All clear", "#tasks"),
     mm.income || mm.out ? tile("money","money","Money left", R(mm.left), "this month", "#money") : tile("money","money","Money","Set budget","under Money","#money"),
     p.childDob ? tile("kiddo","kiddo", p.childName || KIDN(), ageText(p.childDob), nextVax ? "Next jab "+nice(nextVax.d) : "Milestones", "#daughter") : null,
-    tile("mypet","mypet", (items.get("pet")||{}).name || PETN(), zNext ? nice(zNext.d) : "All good", zNext ? zNext.tp.toLowerCase()+" due" : "Log vet visits", "#mypet"),
+    tile("mypet","mypet", petsTitle(), zNext ? nice(zNext.d) : "All good", zNext ? (petIds().length > 1 ? petName(zNext.id)+": " : "")+zNext.tp.toLowerCase()+" due" : "Log vet visits", "#mypet"),
     tile("cooking","cooking","Tonight", dinner || "Not planned", dinner ? "dinner" : "Plan meals", "#meals")
   ].filter(Boolean);
   const dc = dosesCard(); if (dc) dc.id = "today-doses";
@@ -3897,7 +3940,7 @@ function editDebit(d){
     {k:"name",l:"What is it?",req:true,ph:"e.g. Medical aid, car insurance, Netflix"},
     {k:"amount",l:"Amount (R)",t:"number",min:0,req:true},
     {k:"day",l:"Day of the month it comes off",t:"number",min:1,def:1,req:true},
-    {k:"cat",l:"Budget category",t:"select",opts:MONEY_CATS}
+    {k:"cat",l:"Budget category",t:"select",opts:moneyCats()}
   ], d, async o => { await put(d ? d.id : "debit-"+uid(), {...(d||{}), ...o, kind:"debit"}); },
   d ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(d.id);}},"Delete") : null);
 }
@@ -4270,7 +4313,7 @@ const I_SEARCH = '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', 
 
 /* ===== Search (9) ===== */
 const KIND_PAGE = {task:"tasks", event:"calendar", txn:"money", debit:"money", goal:"money", record:"medical", med:"medical", health:"medical", seizure:"seizures", school:"daughter", growth:"daughter", memory:"daughter", kidrecipe:"daughter", recipe:"cooking", doc:"documents", carlog:"car", cardoc:"car", petlog:"mypet", };
-const KIND_LABEL = {task:"Task", event:"Calendar", txn:"Money", debit:"Debit order", goal:"Savings goal", record:"Medical record", med:"Medicine", health:"Check-in", seizure:"Seizure", school:"School", growth:"Growth", memory:"Photo diary", kidrecipe:"Your little one recipe", recipe:"My recipe", doc:"Document", carlog:"Car", cardoc:"Car document", petlog:"Pets", gift:"Gift idea", page:"Page", built:"Recipe"};
+const KIND_LABEL = {task:"Task", event:"Calendar", txn:"Money", debit:"Debit order", goal:"Savings goal", record:"Medical record", med:"Medicine", health:"Check-in", seizure:"Seizure", school:"School", growth:"Growth", memory:"Photo diary", kidrecipe:"Your little one recipe", recipe:"My recipe", doc:"Document", carlog:"Car", cardoc:"Car document", petlog:"Dog log", gift:"Gift idea", page:"Page", built:"Recipe"};
 const KIND_EDIT = () => ({task:editTask, event:editEvent, txn:editTxn, debit:editDebit, record:editRecord, seizure:logSeizure, gift:editGift, memory:editMemory, growth:editGrowth, recipe:editRecipe, school:editSchool, doc:editDoc, carlog:editCarLog, cardoc:(d)=>editCarDoc(d), petlog:editPetLog, health:logHealth, med:editMed});
 const TEXT_KEYS = ["title","name","idea","person","note","notes","text","where","type","cat","ingredients","steps","dose","pharmacy","meal"];
 function searchIndex(){
@@ -4281,15 +4324,18 @@ function searchIndex(){
     out.push({kind:x.kind, title:String(title), sub:[x.date ? niceY(x.date) : null, x.amount ? R(x.amount) : null, x.person && x.kind === "gift" ? "for "+x.person : null].filter(Boolean).join(" · "), txt:(txt+" "+(x.date||"")).toLowerCase(), page, item:x}); }
   for (const r of RECIPES) out.push({kind:"built", title:r.name, sub:"Food for "+(profile().childName|| KIDN())+" · "+r.meal, txt:(r.name+" "+r.meal+" "+(r.ing||[]).join(" ")).toLowerCase(), page:"daughter"});
   for (const r of COOK) out.push({kind:"built", title:r.name, sub:"Easy recipe for you", txt:(r.name+" "+(r.ing||[]).join(" ")).toLowerCase(), page:"cooking"});
+  if (petIds().length > 1) for (const id of petIds()) out.push({kind:"page", title:petName(id), sub:"Dog", txt:petName(id).toLowerCase(), page:"mypet", pet:id});
   const pages = {today:"Today", medical:"Medical", seizures:"Seizure history", calendar:"Calendar", tasks:"Tasks", more:"More"}; for (const m of MORE) pages[m.v] = m.name;
   for (const [v, n] of Object.entries(pages)) if (VIEWS[v]) out.push({kind:"page", title:n, sub:"Open page", txt:n.toLowerCase(), page:v});
   return out;
 }
+// A search hit that belongs to one dog opens that dog's page
+function openPetHit(r){ const id = r.pet || (r.kind === "petlog" || r.kind === "petweight" ? petRef(r.item || {}) : null); if (id) setActivePet(id); }
 function openSearch(){
   const idx = searchIndex();
   const inp = h("input",{type:"search",placeholder:"Search everything…",autocomplete:"off","aria-label":"Search",class:"search-in"});
   const res = h("div",{class:"list search-res"});
-  const go = r => { $("#dlg").close(); location.hash = "#"+r.page; const ed = r.item && KIND_EDIT()[r.kind]; if (ed) setTimeout(() => ed(r.item), 120); };
+  const go = r => { $("#dlg").close(); openPetHit(r); location.hash = "#"+r.page; const ed = r.item && KIND_EDIT()[r.kind]; if (ed) setTimeout(() => ed(r.item), 120); };
   const draw = () => {
     const q = inp.value.trim().toLowerCase();
     if (!q){ res.replaceChildren(h("div",{class:"muted small"},"Try a name, a medicine, a shop or a recipe.")); return; }
@@ -4309,7 +4355,7 @@ const PIN_OK = v => !["today","search"].includes(v);
 function togglePin(v){ const p = prefs().pins || []; setPrefs({pins: p.includes(v) ? p.filter(x => x !== v) : p.concat([v])}); toast(p.includes(v) ? "Removed from your shortcuts" : "Pinned to your shortcuts on Today"); }
 function pinsRow(){
   const p = (prefs().pins || []).filter(v => VIEWS[v]); if (!p.length) return null;
-  return h("div",{class:"pins"}, p.map(v => h("a",{href:"#"+v,class:"pin c-"+(SEC[v]||"today")}, icon(SEC[v]||"today","orb small"), h("span",null, v === "daughter" ? (profile().childName|| KIDN()) : v === "mypet" ? ((items.get("pet")||{}).name|| PETN()) : (TITLES[v]||v)))));
+  return h("div",{class:"pins"}, p.map(v => h("a",{href:"#"+v,class:"pin c-"+(SEC[v]||"today")}, icon(SEC[v]||"today","orb small"), h("span",null, v === "daughter" ? (profile().childName|| KIDN()) : v === "mypet" ? petsTitle() : (TITLES[v]||v)))));
 }
 
 /* ===== Home tiles (11) ===== */
@@ -4375,7 +4421,9 @@ function parseTime(low){
   if (/p|afternoon|evening/.test(ap) && hh < 12) hh += 12; if (!ap && hh >= 1 && hh <= 6) hh += 12;
   return hh < 24 ? pad(hh)+":"+pad(mm) : null;
 }
+const petInText = low => petIds().find(id => id !== "pet" && low.split(/[^\p{L}\p{N}]+/u).includes(petName(id).toLowerCase()));
 function guessCat(low){
+  const pid = petInText(low); if (pid) return petMoneyCat(pid);
   const map = [["Groceries",/grocer|checkers|pick ?n ?pay|woolworths|spar|shoprite|food|bread|milk/],["Transport and petrol",/petrol|fuel|uber|bolt|taxi|parking/],["Medical",/pharmac|clicks|dis-?chem|doctor|medicine|meds|script/],["Kids",/kiddo|napp|creche|crèche|school|formula/],["Pets",/mypet|dog|vet/],["Airtime and data",/airtime|data/],["Electricity and water",/electric|water|prepaid|municipal/],["Eating out and treats",/takeaway|take-away|coffee|kfc|mcdonald|restaurant|pizza|nando|treat/],["Insurance",/insurance/]];
   for (const [c, re] of map) if (re.test(low)) return c; return "Other";
 }
@@ -4394,7 +4442,7 @@ async function voiceAdd(txt){
   } else if (when && !/^(please\s+)?(remind me to\s+)?(call|phone|email|buy|pay|book|send|pick up|get)\b/.test(low) && /\b(appointment|doctor|dentist|clinic|neurologist|vet|meeting|birthday|check-?up|hair|nails)\b/.test(low)){
     id = "ev-"+id0; doc = {kind:"event", title:tidy(txt), cat:/birthday/.test(low) ? "Birthday" : "Appointment", date:when, time:parseTime(low) || "", yearly:/birthday/.test(low)}; label = doc.cat+" on "+nice(when);
   } else {
-    id = "task-"+id0; doc = {kind:"task", title:tidy(txt), cat:/\b(mypet|dog|vet|cat|pet)\b/.test(low) ? "Animals" : "General", due:when || "", done:false}; label = "Task"+(when ? " for "+nice(when) : "");
+    id = "task-"+id0; doc = {kind:"task", title:tidy(txt), cat:(/\b(mypet|dog|vet|cat|pet)\b/.test(low) || !!petInText(low)) ? "Animals" : "General", due:when || "", done:false}; label = "Task"+(when ? " for "+nice(when) : "");
   }
   if (await put(id, doc)) toast("Added: "+label+". “"+txt+"”", async () => { await col.doc(id).delete(); toast("Removed"); });
 }
@@ -4462,7 +4510,7 @@ SEC.settings = "today";
 /* ===== Settings page ===== */
 const BG_CHOICES = [["wood","Woodland"],["creek","Storybook Creek"],["lantern","Lantern Delivery"],["firefly","Firefly Crossing"],["sunbeam","Sunbeam forest"],["night","Glowing night"],["own","My own picture"]];
 const TAB_CHOICES = ["today","medical","calendar","tasks","daughter","money","car","cooking","meals","mypet","documents","seizures","week","passwords"];
-const tabName = v => v === "daughter" ? (profile().childName || KIDN()) : v === "mypet" ? ((items.get("pet")||{}).name || PETN()) : v === "seizures" ? "Seizures" : v === "meals" ? "Meals" : v === "documents" ? "Docs" : v === "passwords" ? "Passwords" : v === "week" ? "Week" : (TITLES[v] || v);
+const tabName = v => v === "daughter" ? (profile().childName || KIDN()) : v === "mypet" ? petsTitle() : v === "seizures" ? "Seizures" : v === "meals" ? "Meals" : v === "documents" ? "Docs" : v === "passwords" ? "Passwords" : v === "week" ? "Week" : (TITLES[v] || v);
 let getTabs = () => { try { const t = JSON.parse(lsGet("lp-tabs","null")); if (Array.isArray(t) && t.length === 4) return t; } catch(e){} return ["today","medical","calendar","tasks"]; };
 function viewSettings(){
   const cur = window.LP_SCENE ? LP_SCENE.bg() : "glade";
@@ -4764,12 +4812,12 @@ const MONEY_OPPS = [
 const ZUBI_TIPS = [
   ["Pet medicine timing", "Some pet medicines work best on an empty stomach, about an hour before food. Check the label and your vet's instructions for your pet."],
   ["Count his sleeping breaths", "For dogs on heart medicine, vets often suggest counting breaths per minute while asleep. Note it now and then. Call the vet if it's regularly much higher than usual."],
-  ["Ticks", "Tick bite fever (biliary) is common in South Africa, especially in summer. Keep up tick and flea treatment and check him after walks. See a vet fast if he's weak, off his food or has pale gums."],
-  ["Fireworks", "Around New Year and Guy Fawkes, keep him inside with the curtains closed and the TV on. Ask the vet early about calming help."],
-  ["Heat", "Walk him early or late on hot days, and test the tar with your hand. If it's too hot for 5 seconds, it's too hot for his paws."],
+  ["Ticks", "Tick bite fever (biliary) is common in South Africa, especially in summer. Keep up tick and flea treatment and check your dog after walks. See a vet fast if your dog is weak, off food or has pale gums."],
+  ["Fireworks", "Around New Year and Guy Fawkes, keep your dog inside with the curtains closed and the TV on. Ask the vet early about calming help."],
+  ["Heat", "Walk early or late on hot days, and test the tar with your hand. If it's too hot for 5 seconds, it's too hot for paws."],
   ["Toxic foods", "No chocolate, grapes, raisins, onions, garlic, macadamias, or anything with xylitol (sugar-free sweets and some peanut butters)."],
-  ["Dogs and toddlers", "Give your pet a safe space your little one can't get into, and never leave them alone together, even if he's gentle. Teach her “soft hands”."],
-  ["Teeth and weight", "A healthy weight is easier on his heart. Ask the vet about his ideal weight and a dental check at his yearly visit."]
+  ["Dogs and toddlers", "Give your pet a safe space your little one can't get into, and never leave them alone together, even with a gentle dog. Teach her “soft hands”."],
+  ["Teeth and weight", "A healthy weight is easier on the heart. Ask the vet about the ideal weight and a dental check at the yearly visit."]
 ];
 function infoList(items, sec, render){ return h("div",{class:"list info-list"}, items.map(render)); }
 const tipCard = (title, list, sec) => h("div",{class:"card c-"+sec}, h("h2",null,title),
@@ -4867,10 +4915,12 @@ viewCooking = function(){
 };
 // your pet: Overview, Log, Tips
 const _viewMyPet = viewMyPet;
+// Heart-medicine tips only show for a dog that takes their medicine
+const petTips = id => (petMeds(id).some(m => /vetmedin/i.test(m.name)) ? ZUBI_TIPS : ZUBI_TIPS.filter(t => !/their medicine|heart medicine/.test(t[1]))).map(([a, b]) => [a, b.replace(/your pet/g, petName(id))]);
 viewMyPet = function(){
   const out = _viewMyPet(); if (!Array.isArray(out)) return out;
-  const nm = (items.get("pet")||{}).name || PETN();
-  const tips = tipCard("Tips for "+nm, ZUBI_TIPS, "mypet"); tips.dataset.tab = "tips";
+  const pid = activePet(), nm = petName(pid);
+  const tips = tipCard("Tips for "+nm, petTips(pid), "mypet"); tips.dataset.tab = "tips";
   return subTabs(out.filter(e => !(e instanceof Element && e.classList.contains("tip"))).concat([tips]), "mypet", [["overview","Overview"],["log","Log"],["docs","Documents"],["tips","Tips"]], el => {
     if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
     const t = headOf(el); if (/^Log\b/.test(t)) return "log"; return "overview";
@@ -5153,10 +5203,10 @@ attentionCard = function(){
 };
 
 /* ===== Family share (10) ===== */
-const SHARE_OPTS = [["kiddo","Your little one's info",true],["contacts","Emergency contacts",true],["mypet","Your pet's care",false],["meds","My medicine",false],["firstaid","What to do if I have a seizure",false]];
+const SHARE_OPTS = [["kiddo","Your little one's info",true],["contacts","Emergency contacts",true],["mypet","Vet, medicine and notes for your dogs",false],["meds","My medicine",false],["firstaid","What to do if I have a seizure",false]];
 function shareOpts(){ let o = {}; try { o = JSON.parse(lsGet("lp-share-opts","{}")) || {}; } catch(e){} const r = {}; for (const [k,,d] of SHARE_OPTS) r[k] = k in o ? !!o[k] : d; return r; }
 function shareSections(){
-  const o = shareOpts(), p = profile(), e = items.get("emergency") || {}, z = items.get("pet") || {}, out = [];
+  const o = shareOpts(), p = profile(), e = items.get("emergency") || {}, out = [];
   const nm = p.childName || KIDN();
   if (o.kiddo && p.childDob){
     const rows = [["Born", niceY(p.childDob)+" ("+ageText(p.childDob)+")"]];
@@ -5172,11 +5222,11 @@ function shareSections(){
     rows.push(["Ambulance","10177"], ["Emergency from a cellphone","112"]);
     out.push({h:"Emergency contacts", c:"#ff8a7a", rows});
   }
-  if (o.mypet){
-    const rows = []; if (z.vet || z.vetPhone) rows.push(["Vet", [z.vet, z.vetPhone].filter(Boolean).join(" · ")]);
-    all("med").filter(m => m.who === "dog").forEach(m => rows.push(["Medicine", m.name+(m.dose ? ", "+m.dose : "")]));
+  if (o.mypet) for (const id of petIds()){
+    const z = petOf(id), rows = []; if (z.vet || z.vetPhone) rows.push(["Vet", [z.vet, z.vetPhone].filter(Boolean).join(" · ")]);
+    petMeds(id).forEach(m => rows.push(["Medicine", m.name+(m.dose ? ", "+m.dose : "")]));
     if (z.notes) rows.push(["Notes", z.notes]);
-    if (rows.length) out.push({h:z.name || PETN(), c:"#f2b25c", rows});
+    if (rows.length) out.push({h:petName(id), c:"#f2b25c", rows});
   }
   if (o.meds){ const rows = all("med").filter(m => m.who !== "dog").map(m => [m.name, m.dose || ""]); if (e.allergies) rows.push(["Allergies", e.allergies]); if (rows.length) out.push({h:"My medicine", c:"#7fd1c7", rows}); }
   if (o.firstaid){
@@ -5328,7 +5378,7 @@ function editWish(x){
   openForm(x ? "Edit wish" : "Add to wishlist", [
     {k:"title",l:"What would you like?",req:true,ph:"e.g. Air fryer"},
     {k:"price",l:"Roughly how much (R)",t:"number",min:0,step:"1"},
-    {k:"for",l:"For",t:"select",opts:WISH_FOR},
+    {k:"for",l:"For",t:"select",opts:WISH_FOR.concat(petIds().filter(id => id !== "pet").map(petName).filter(n => !WISH_FOR.includes(n)))},
     {k:"want",l:"How much do you want it?",t:"select",opts:["Really want","Would be nice","One day"]},
     {k:"link",l:"Link (optional)",ph:"https://…"},
     {k:"notes",l:"Notes",t:"textarea",ph:"Colour, size, where it's cheapest…"}
@@ -5670,7 +5720,7 @@ VIEWS.today = viewToday;
 
 /* ===== A simpler More menu, in groups ===== */
 viewMore = function(){
-  const nm = v => v === "daughter" ? (profile().childName|| KIDN()) : v === "mypet" ? ((items.get("pet")||{}).name|| PETN()) : (TITLES[v] || v);
+  const nm = v => v === "daughter" ? (profile().childName|| KIDN()) : v === "mypet" ? petsTitle() : (TITLES[v] || v);
   const groups = [
     ["Family", [["daughter","kiddo","Milestones, health, food, school"],["mypet","mypet","Vet, medicine, tips"],["share","kiddo","Send info to family"]]],
     ["Money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"]]],
@@ -6093,7 +6143,7 @@ timeline = function(){
 };
 
 /* ===== Updates: notice a newer version and offer a one-tap update ===== */
-const APP_VERSION = "20261222150818";
+const APP_VERSION = "20261222151413";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || location.protocol === "file:") return;
@@ -6516,7 +6566,7 @@ function severalTarget(){
   if (pg === "medical" && sub === "records") return {what:"records", make:f => ({id:"rec-"+uid(), kind:"record", type:"Other", title:fileTitle(f), date:t})};
   if (pg === "daughter" && sub === "diary") return {what:"photos", make:f => ({id:"memory-"+uid(), kind:"memory", title:fileTitle(f), date:t})};
   if (pg === "daughter" && sub === "school") return {what:"school items", make:f => ({id:"school-"+uid(), kind:"school", type:"Other", title:fileTitle(f), date:t, paid:false})};
-  if (pg === "mypet" && (sub === "log" || sub === "docs")) return {what:"entries", make:f => ({id:"petlog-"+uid(), kind:"petlog", type:"Other", date:t, notes:fileTitle(f)})};
+  if (pg === "mypet" && (sub === "log" || sub === "docs")) return {what:"entries", make:f => ({id:"petlog-"+uid(), kind:"petlog", petId:activePet(), type:"Other", date:t, notes:fileTitle(f)})};
   if (pg === "sell" && (sub === "sell" || !sub)) return {what:"items", make:f => ({id:"sale-"+uid(), kind:"sale", title:fileTitle(f), status:"Still to list"})};
   if (sub && sub.startsWith("c-")) return {what:"files", make:f => ({id:"tabnote-"+uid(), kind:"tabnote", page:pg, tab:sub, title:fileTitle(f), date:t})};
   if (pg === "car" && sub === "log") return {what:"slips or receipts", make:f => ({id:"carlog-"+uid(), kind:"carlog", carId:activeCar(), type:"Other", date:t, notes:fileTitle(f)})};
@@ -8169,7 +8219,7 @@ editDebit = function(d){
     {k:"amount",l:"Amount (R)",t:"number",min:0,req:true},
     {k:"day",l:"Day of the month it's due",t:"number",min:1,def:1,req:true},
     {k:"pay",l:"How is it paid?",t:"select",opts:["Debit order (goes off by itself)","I pay it myself"]},
-    {k:"cat",l:"Budget category",t:"select",opts:MONEY_CATS},
+    {k:"cat",l:"Budget category",t:"select",opts:moneyCats(d && d.cat)},
     {k:"rem",l:"Remind me every month, 3 days before and on the day (Google Calendar)",t:"check",def:!d || !d.gcalAt}
   ], d ? {...d, pay: d.pay === "self" ? "I pay it myself" : "Debit order (goes off by itself)", rem:false} : null, async o => {
     const rem = o.rem; delete o.rem; o.pay = /myself/.test(o.pay) ? "self" : "debit";
@@ -8189,7 +8239,7 @@ attentionCard = function(){
   let c = _attentionCardB(); const t = todayStr(), extra = [];
   for (const id of carIds()){ const car = items.get(id) || {}; if (!car.licence) continue; const n = diffDays(t, car.licence);
     if (n <= 30) extra.push(["car", n < 0 ? "Licence disc expired: " + carLabel(id) : "Licence disc expires in " + n + " day" + (n === 1 ? "" : "s"), n < 0 ? "Renew it as soon as you can." : "Renew it at the post office, licensing office or online.", "#car"]); }
-  const z = items.get("pet") || {}; if (z.nextVet){ const n = diffDays(t, z.nextVet); if (n >= 0 && n <= 3) extra.push(["mypet", (z.name || PETN()) + "'s vet visit " + (n === 0 ? "is today" : n === 1 ? "is tomorrow" : "in " + n + " days"), z.vet || "Take his vaccination card.", "#mypet"]); }
+  for (const id of petIds()){ const z = petOf(id); if (!z.nextVet) continue; const n = diffDays(t, z.nextVet); if (n >= 0 && n <= 3) extra.push(["mypet", petName(id) + "'s vet visit " + (n === 0 ? "is today" : n === 1 ? "is tomorrow" : "in " + n + " days"), z.vet || "Take the vaccination card.", "#mypet"]); }
   for (const d of all("debit")){ if (d.pay !== "self") continue; const n = diffDays(t, nextDebit(d, t)); if (n === 3) extra.push(["money", "Pay " + d.name + " " + R(d.amount), "Due in 3 days", "#money"]); }
   if (moneyLocked && moneyLocked()) for (let k = extra.length - 1; k >= 0; k--) if (extra[k][0] === "money") extra.splice(k, 1);
   if (!extra.length) return c;
@@ -8215,30 +8265,31 @@ paydayCard = function(){
 
 /* ---------- your pet: vet card ---------- */
 function editVetVisit(){
-  const z = items.get("pet") || {name:"Pets"};
-  openForm("Next vet visit", [
+  const id = activePet(), z = petOf(id);
+  openForm(petName(id) + ": next vet visit", [
     {k:"nextVet",l:"Date",t:"date",req:true,def:z.nextVet || ""},
     {k:"nextVetTime",l:"Time",t:"time",def:z.nextVetTime || "09:00"},
     {k:"nextVetWhy",l:"What for?",ph:"e.g. Yearly vaccinations, check-up"},
     {k:"rem",l:"Remind me a week before, a day before and on the day (Google Calendar)",t:"check",def:true}
-  ], z, async o => { const rem = o.rem; delete o.rem; await put("pet", {...z, ...o, kind:"pet"});
-    if (rem){ const r = await addToGoogle({title:(z.name || PETN()) + " to the vet" + (o.nextVetWhy ? ": " + o.nextVetWhy : ""), date:o.nextVet, time:o.nextVetTime || "09:00", notes:[z.vet, z.vetPhone].filter(Boolean).join(" · ") || "Take his vaccination card.", reminders:[10080, 1440, 60]}); if (!r.ok) toast(r.msg); } });
+  ], z, async o => { const rem = o.rem; delete o.rem; await put(id, {...z, ...o, kind:"pet"});
+    if (rem){ const r = await addToGoogle({title:petName(id) + " to the vet" + (o.nextVetWhy ? ": " + o.nextVetWhy : ""), date:o.nextVet, time:o.nextVetTime || "09:00", notes:[z.vet, z.vetPhone].filter(Boolean).join(" · ") || "Take the vaccination card.", reminders:[10080, 1440, 60]}); if (!r.ok) toast(r.msg); } });
 }
 function logPetWeight(){
-  openForm("Weigh-in", [{k:"kg",l:"Weight (kg)",t:"number",step:"0.1",min:0,req:true},{k:"date",l:"Date",t:"date",req:true,def:todayStr()}], null,
-    async o => { await put("petw-" + uid(), {kind:"petweight", kg:Number(o.kg), date:o.date}); const z = items.get("pet") || {}; await put("pet", {...z, kind:"pet", weight:Number(o.kg)}); });
+  const id = activePet();
+  openForm(petName(id) + ": weigh-in", [{k:"kg",l:"Weight (kg)",t:"number",step:"0.1",min:0,req:true},{k:"date",l:"Date",t:"date",req:true,def:todayStr()}], null,
+    async o => { await put("petw-" + uid(), {kind:"petweight", petId:id, kg:Number(o.kg), date:o.date}); await put(id, {...petOf(id), kind:"pet", weight:Number(o.kg)}); });
 }
 function vetCard(){
-  const z = items.get("pet") || {}, name = z.name || PETN(), t = todayStr();
-  const logs = all("petlog").sort((a, b) => b.date.localeCompare(a.date));
+  const id = activePet(), z = petOf(id), name = petName(id), t = todayStr();
+  const logs = petLogs(id);
   const vacc = logs.filter(l => l.type === "Vaccination").slice(0, 4);
-  const ws = all("petweight").sort((a, b) => a.date.localeCompare(b.date)).slice(-12);
+  const ws = petWeights(id).slice(-12);
   const n = z.nextVet ? diffDays(t, z.nextVet) : null;
   let spark = null;
   if (ws.length >= 2){ const min = Math.min(...ws.map(w => w.kg)), max = Math.max(...ws.map(w => w.kg)), W = 220, H = 44, rng = Math.max(.5, max - min);
     const pts = ws.map((w, k) => [k / (ws.length - 1) * W, H - 4 - (w.kg - min) / rng * (H - 8)]);
     spark = h("div",{class:"vet-spark",html:'<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="'+pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")+'"/></svg>'}); }
-  const vax = nextOfPet("Vaccination");
+  const vax = petNextOf(id, "Vaccination");
   return h("div",{class:"card c-mypet vet-card"},
     sectionHead("Vet card"),
     h("div",{class:"list"},
@@ -8255,7 +8306,6 @@ function vetCard(){
           spark),
         h("button",{type:"button",class:"btn ghost small",onclick:logPetWeight},"+ Weigh"))));
 }
-function nextOfPet(type){ const l = all("petlog").sort((a, b) => b.date.localeCompare(a.date)).find(x => x.type === type); return l ? (l.next || (PET_NEXT[type] ? addDays(l.date, PET_NEXT[type]) : null)) : null; }
 const _viewMyPetV = viewMyPet;
 viewMyPet = function(){
   const out = _viewMyPetV(); if (!Array.isArray(out) || lsGet("lp-sub-mypet", "overview") !== "overview") return out;
@@ -8277,9 +8327,9 @@ viewWeek = function(){
     if (svcDate && diffDays(t, svcDate) <= 21) rows.push(row("car", carLabel(id) + ": service", diffDays(t, svcDate) < 0 ? "overdue" : nice(svcDate), diffDays(t, svcDate) <= 7 ? "warn" : "", "#car"));
     if (c.licence && diffDays(t, c.licence) <= 30) rows.push(row("car", carLabel(id) + ": licence disc", diffDays(t, c.licence) < 0 ? "expired" : nice(c.licence), "warn", "#car")); }
   for (const m of all("med")){ const p = typeof pillInfo === "function" ? pillInfo(m) : null; const i = medInfo(m);
-    const due = p && p.runOut ? addDays(p.runOut, -7) : i.due; if (due && diffDays(t, due) <= 8) rows.push(row("medical", "Reorder " + m.name + (m.who === "dog" ? " (" + ((items.get("pet") || {}).name || PETN()) + ")" : ""), diffDays(t, due) <= 0 ? "now" : "by " + nice(due), diffDays(t, due) <= 2 ? "warn" : "", "#medical")); }
+    const due = p && p.runOut ? addDays(p.runOut, -7) : i.due; if (due && diffDays(t, due) <= 8) rows.push(row("medical", "Reorder " + m.name + (m.who === "dog" ? " (" + petName(petRef(m)) + ")" : ""), diffDays(t, due) <= 0 ? "now" : "by " + nice(due), diffDays(t, due) <= 2 ? "warn" : "", "#medical")); }
   if (!(typeof moneyLocked === "function" && moneyLocked())) for (const d of all("debit")){ const n = nextDebit(d, t); if (diffDays(t, n) <= 7) rows.push(row("money", (d.pay === "self" ? "Pay " : "") + d.name + " " + R(d.amount), nice(n), "", "#money")); }
-  const z = items.get("pet") || {}; if (z.nextVet && z.nextVet >= t && z.nextVet <= end) rows.push(row("mypet", (z.name || PETN()) + " to the vet", nice(z.nextVet), "", "#mypet"));
+  for (const id of petIds()){ const z = petOf(id); if (z.nextVet && z.nextVet >= t && z.nextVet <= end) rows.push(row("mypet", petName(id) + " to the vet", nice(z.nextVet), "", "#mypet")); }
   const card = h("div",{class:"card c-week"}, sectionHead("Next week at a glance"),
     h("div",{class:"eyebrow"},"Appointments"), appts.length ? h("div",{class:"list"}, appts.map(evRow)) : h("div",{class:"muted small"},"No appointments."),
     h("div",{class:"eyebrow"},"Meds, car and bills"), rows.length ? h("div",{class:"list"}, rows) : h("div",{class:"muted small"},"Nothing to order, service or pay."));
@@ -9110,7 +9160,7 @@ ICON.share = '<circle cx="6.5" cy="12" r="2.3"/><circle cx="17.5" cy="6" r="2.3"
   const _viewMoreUx = viewMore;
   viewMore = function(){
     if (!UX(4)) return _viewMoreUx();
-    const nm = v => v === "daughter" ? (profile().childName|| KIDN()) : v === "mypet" ? ((items.get("pet")||{}).name|| PETN()) : (TITLES[v] || v);
+    const nm = v => v === "daughter" ? (profile().childName|| KIDN()) : v === "mypet" ? petsTitle() : (TITLES[v] || v);
     const bar = barOrder();
     const food = (typeof foodHubOn === "function" && foodHubOn()) ? [["food","cooking","Meals, shopping, pantry, recipes"]]
       : [["pantry","cooking","What I have, and what I can make"],["meals","cooking","This week's meals and shopping"],["cooking","cooking","Recipes and lessons"]];
@@ -9188,7 +9238,7 @@ const SET_GROUPS = [
       out.push({kind:"tip", title, sub:label, txt:(title+" "+text).toLowerCase(), page, tip:{title, text}}); });
     try { tip(KID_TIPS, "daughter", "Tip for your little one"); } catch(e){}
     try { tip(MONEY_TIPS, "money", "Money tip"); } catch(e){}
-    try { tip(ZUBI_TIPS, "mypet", "Tip for your pet"); } catch(e){}
+    try { tip(ZUBI_TIPS, "mypet", "Dog tip"); } catch(e){}
     try { for (const [k, arr] of Object.entries(TIPS)) tip(arr, VIEWS[k] ? k : "today", "Tip"); } catch(e){}
     SET_GROUPS.forEach(([g, names]) => names.forEach(n => out.push({kind:"setting", title:n, sub:g, txt:(n+" setting "+g).toLowerCase(), page:"settings", setting:n})));
     for (const [v, n] of Object.entries(TITLES)) if (VIEWS[v] && !out.some(r => r.kind === "page" && r.page === v)) out.push({kind:"page", title:n, sub:"Open page", txt:n.toLowerCase(), page:v});
@@ -9201,10 +9251,11 @@ const SET_GROUPS = [
     const idx = searchIndex();
     const inp = h("input",{type:"search",placeholder:"Search everything…",autocomplete:"off","aria-label":"Search",class:"search-in"});
     const res = h("div",{class:"search-res ux-sres"});
-    const pageName = v => v === "daughter" ? (profile().childName || KIDN()) : v === "mypet" ? ((items.get("pet")||{}).name || PETN()) : (TITLES[v] || v);
+    const pageName = v => v === "daughter" ? (profile().childName || KIDN()) : v === "mypet" ? petsTitle() : (TITLES[v] || v);
     const go = r => {
       $("#dlg").close();
       if (r.tip){ setTimeout(() => showTip(r.tip), 80); return; }
+      openPetHit(r);
       location.hash = "#" + r.page;
       if (r.setting){ lsSet("lp-setgrp", "All"); setTimeout(() => { const c = [...document.querySelectorAll("section.view > .card, section.view .card")].find(x => (x.querySelector("h2")||{}).textContent === r.setting); if (c){ c.scrollIntoView({behavior:"smooth", block:"start"}); c.classList.add("ux-flash"); setTimeout(() => c.classList.remove("ux-flash"), 1600); } }, 250); return; }
       const ed = r.item && KIND_EDIT()[r.kind]; if (ed) setTimeout(() => ed(r.item), 120);
@@ -10122,7 +10173,7 @@ function weatherCard(){
 
   // What to do about it
   const tips = [];
-  if (hiLeft >= 30) tips.push(["💧", "Drink plenty of water, since heat and dehydration can be seizure triggers. Extra water for your little one and your pet too."]);
+  if (hiLeft >= 30) tips.push(["💧", "Drink plenty of water, since heat and dehydration can be seizure triggers. Extra water for your little one and " + (petIds().length > 1 ? "your pets" : petsTitle()) + " too."]);
   if (wetPart) tips.push(["🧺", wetPart.start && !rainNow ? "Bring the washing in before " + wetPart.start + "." : "Keep the washing inside."]);
   if (uv >= 6 && hour < 16) tips.push(["🧢", "The sun is strong today (UV " + uv + ", " + wxUv(uv) + "). Hat and sunscreen for your little one if you go out."]);
   if (wind >= 35) tips.push(["🍃", "It's windy. Bring in anything loose outside."]);

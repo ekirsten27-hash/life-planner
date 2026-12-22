@@ -175,7 +175,7 @@ function editDebit(d){
     {k:"name",l:"What is it?",req:true,ph:"e.g. Medical aid, car insurance, Netflix"},
     {k:"amount",l:"Amount (R)",t:"number",min:0,req:true},
     {k:"day",l:"Day of the month it comes off",t:"number",min:1,def:1,req:true},
-    {k:"cat",l:"Budget category",t:"select",opts:MONEY_CATS}
+    {k:"cat",l:"Budget category",t:"select",opts:moneyCats()}
   ], d, async o => { await put(d ? d.id : "debit-"+uid(), {...(d||{}), ...o, kind:"debit"}); },
   d ? h("button",{type:"button",class:"btn danger",onclick:()=>{$("#dlg").close();del(d.id);}},"Delete") : null);
 }
@@ -548,7 +548,7 @@ const I_SEARCH = '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', 
 
 /* ===== Search (9) ===== */
 const KIND_PAGE = {task:"tasks", event:"calendar", txn:"money", debit:"money", goal:"money", record:"medical", med:"medical", health:"medical", seizure:"seizures", school:"daughter", growth:"daughter", memory:"daughter", kidrecipe:"daughter", recipe:"cooking", doc:"documents", carlog:"car", cardoc:"car", petlog:"zubi", };
-const KIND_LABEL = {task:"Task", event:"Calendar", txn:"Money", debit:"Debit order", goal:"Savings goal", record:"Medical record", med:"Medicine", health:"Check-in", seizure:"Seizure", school:"School", growth:"Growth", memory:"Photo diary", kidrecipe:"Lienke recipe", recipe:"My recipe", doc:"Document", carlog:"Car", cardoc:"Car document", petlog:"Zubi", gift:"Gift idea", page:"Page", built:"Recipe"};
+const KIND_LABEL = {task:"Task", event:"Calendar", txn:"Money", debit:"Debit order", goal:"Savings goal", record:"Medical record", med:"Medicine", health:"Check-in", seizure:"Seizure", school:"School", growth:"Growth", memory:"Photo diary", kidrecipe:"Lienke recipe", recipe:"My recipe", doc:"Document", carlog:"Car", cardoc:"Car document", petlog:"Dog log", gift:"Gift idea", page:"Page", built:"Recipe"};
 const KIND_EDIT = () => ({task:editTask, event:editEvent, txn:editTxn, debit:editDebit, record:editRecord, seizure:logSeizure, gift:editGift, memory:editMemory, growth:editGrowth, recipe:editRecipe, school:editSchool, doc:editDoc, carlog:editCarLog, cardoc:(d)=>editCarDoc(d), petlog:editPetLog, health:logHealth, med:editMed});
 const TEXT_KEYS = ["title","name","idea","person","note","notes","text","where","type","cat","ingredients","steps","dose","pharmacy","meal"];
 function searchIndex(){
@@ -559,15 +559,18 @@ function searchIndex(){
     out.push({kind:x.kind, title:String(title), sub:[x.date ? niceY(x.date) : null, x.amount ? R(x.amount) : null, x.person && x.kind === "gift" ? "for "+x.person : null].filter(Boolean).join(" · "), txt:(txt+" "+(x.date||"")).toLowerCase(), page, item:x}); }
   for (const r of RECIPES) out.push({kind:"built", title:r.name, sub:"Food for "+(profile().childName||"Lienke")+" · "+r.meal, txt:(r.name+" "+r.meal+" "+(r.ing||[]).join(" ")).toLowerCase(), page:"daughter"});
   for (const r of COOK) out.push({kind:"built", title:r.name, sub:"Easy recipe for you", txt:(r.name+" "+(r.ing||[]).join(" ")).toLowerCase(), page:"cooking"});
+  if (petIds().length > 1) for (const id of petIds()) out.push({kind:"page", title:petName(id), sub:"Dog", txt:petName(id).toLowerCase(), page:"zubi", pet:id});
   const pages = {today:"Today", medical:"Medical", seizures:"Seizure history", calendar:"Calendar", tasks:"Tasks", more:"More"}; for (const m of MORE) pages[m.v] = m.name;
   for (const [v, n] of Object.entries(pages)) if (VIEWS[v]) out.push({kind:"page", title:n, sub:"Open page", txt:n.toLowerCase(), page:v});
   return out;
 }
+// A search hit that belongs to one dog opens that dog's page
+function openPetHit(r){ const id = r.pet || (r.kind === "petlog" || r.kind === "petweight" ? petRef(r.item || {}) : null); if (id) setActivePet(id); }
 function openSearch(){
   const idx = searchIndex();
   const inp = h("input",{type:"search",placeholder:"Search everything…",autocomplete:"off","aria-label":"Search",class:"search-in"});
   const res = h("div",{class:"list search-res"});
-  const go = r => { $("#dlg").close(); location.hash = "#"+r.page; const ed = r.item && KIND_EDIT()[r.kind]; if (ed) setTimeout(() => ed(r.item), 120); };
+  const go = r => { $("#dlg").close(); openPetHit(r); location.hash = "#"+r.page; const ed = r.item && KIND_EDIT()[r.kind]; if (ed) setTimeout(() => ed(r.item), 120); };
   const draw = () => {
     const q = inp.value.trim().toLowerCase();
     if (!q){ res.replaceChildren(h("div",{class:"muted small"},"Try a name, a medicine, a shop or a recipe.")); return; }
@@ -587,7 +590,7 @@ const PIN_OK = v => !["today","search"].includes(v);
 function togglePin(v){ const p = prefs().pins || []; setPrefs({pins: p.includes(v) ? p.filter(x => x !== v) : p.concat([v])}); toast(p.includes(v) ? "Removed from your shortcuts" : "Pinned to your shortcuts on Today"); }
 function pinsRow(){
   const p = (prefs().pins || []).filter(v => VIEWS[v]); if (!p.length) return null;
-  return h("div",{class:"pins"}, p.map(v => h("a",{href:"#"+v,class:"pin c-"+(SEC[v]||"today")}, icon(SEC[v]||"today","orb small"), h("span",null, v === "daughter" ? (profile().childName||"Lienke") : v === "zubi" ? ((items.get("pet")||{}).name||"Zubi") : (TITLES[v]||v)))));
+  return h("div",{class:"pins"}, p.map(v => h("a",{href:"#"+v,class:"pin c-"+(SEC[v]||"today")}, icon(SEC[v]||"today","orb small"), h("span",null, v === "daughter" ? (profile().childName||"Lienke") : v === "zubi" ? petsTitle() : (TITLES[v]||v)))));
 }
 
 /* ===== Home tiles (11) ===== */
@@ -653,7 +656,9 @@ function parseTime(low){
   if (/p|afternoon|evening/.test(ap) && hh < 12) hh += 12; if (!ap && hh >= 1 && hh <= 6) hh += 12;
   return hh < 24 ? pad(hh)+":"+pad(mm) : null;
 }
+const petInText = low => petIds().find(id => id !== "pet" && low.split(/[^\p{L}\p{N}]+/u).includes(petName(id).toLowerCase()));
 function guessCat(low){
+  const pid = petInText(low); if (pid) return petMoneyCat(pid);
   const map = [["Groceries",/grocer|checkers|pick ?n ?pay|woolworths|spar|shoprite|food|bread|milk/],["Transport and petrol",/petrol|fuel|uber|bolt|taxi|parking/],["Medical",/pharmac|clicks|dis-?chem|doctor|medicine|meds|epitec|script/],["Lienke",/lienke|napp|creche|crèche|school|formula/],["Zubi",/zubi|dog|vet|vetmedin/],["Airtime and data",/airtime|data/],["Electricity and water",/electric|water|prepaid|municipal/],["Eating out and treats",/takeaway|take-away|coffee|kfc|mcdonald|restaurant|pizza|nando|treat/],["Insurance",/insurance/]];
   for (const [c, re] of map) if (re.test(low)) return c; return "Other";
 }
@@ -672,7 +677,7 @@ async function voiceAdd(txt){
   } else if (when && !/^(please\s+)?(remind me to\s+)?(call|phone|email|buy|pay|book|send|pick up|get)\b/.test(low) && /\b(appointment|doctor|dentist|clinic|neurologist|vet|meeting|birthday|check-?up|hair|nails)\b/.test(low)){
     id = "ev-"+id0; doc = {kind:"event", title:tidy(txt), cat:/birthday/.test(low) ? "Birthday" : "Appointment", date:when, time:parseTime(low) || "", yearly:/birthday/.test(low)}; label = doc.cat+" on "+nice(when);
   } else {
-    id = "task-"+id0; doc = {kind:"task", title:tidy(txt), cat:/\b(zubi|dog|vet|cat|pet)\b/.test(low) ? "Animals" : "General", due:when || "", done:false}; label = "Task"+(when ? " for "+nice(when) : "");
+    id = "task-"+id0; doc = {kind:"task", title:tidy(txt), cat:(/\b(zubi|dog|vet|cat|pet)\b/.test(low) || !!petInText(low)) ? "Animals" : "General", due:when || "", done:false}; label = "Task"+(when ? " for "+nice(when) : "");
   }
   if (await put(id, doc)) toast("Added: "+label+". “"+txt+"”", async () => { await col.doc(id).delete(); toast("Removed"); });
 }
@@ -740,7 +745,7 @@ SEC.settings = "today";
 /* ===== Settings page ===== */
 const BG_CHOICES = [["wood","Woodland"],["creek","Storybook Creek"],["lantern","Lantern Delivery"],["firefly","Firefly Crossing"],["sunbeam","Sunbeam forest"],["night","Glowing night"],["own","My own picture"]];
 const TAB_CHOICES = ["today","medical","calendar","tasks","daughter","money","car","cooking","meals","zubi","documents","seizures","week","passwords"];
-const tabName = v => v === "daughter" ? (profile().childName || "Lienke") : v === "zubi" ? ((items.get("pet")||{}).name || "Zubi") : v === "seizures" ? "Seizures" : v === "meals" ? "Meals" : v === "documents" ? "Docs" : v === "passwords" ? "Passwords" : v === "week" ? "Week" : (TITLES[v] || v);
+const tabName = v => v === "daughter" ? (profile().childName || "Lienke") : v === "zubi" ? petsTitle() : v === "seizures" ? "Seizures" : v === "meals" ? "Meals" : v === "documents" ? "Docs" : v === "passwords" ? "Passwords" : v === "week" ? "Week" : (TITLES[v] || v);
 let getTabs = () => { try { const t = JSON.parse(lsGet("lp-tabs","null")); if (Array.isArray(t) && t.length === 4) return t; } catch(e){} return ["today","medical","calendar","tasks"]; };
 function viewSettings(){
   const cur = window.LP_SCENE ? LP_SCENE.bg() : "glade";
@@ -1042,12 +1047,12 @@ const MONEY_OPPS = [
 const ZUBI_TIPS = [
   ["Vetmedin timing", "Vetmedin works best on an empty stomach, about an hour before food. Check the label and your vet's instructions for Zubi."],
   ["Count his sleeping breaths", "For dogs on heart medicine, vets often suggest counting breaths per minute while asleep. Note it now and then. Call the vet if it's regularly much higher than usual."],
-  ["Ticks", "Tick bite fever (biliary) is common in South Africa, especially in summer. Keep up tick and flea treatment and check him after walks. See a vet fast if he's weak, off his food or has pale gums."],
-  ["Fireworks", "Around New Year and Guy Fawkes, keep him inside with the curtains closed and the TV on. Ask the vet early about calming help."],
-  ["Heat", "Walk him early or late on hot days, and test the tar with your hand. If it's too hot for 5 seconds, it's too hot for his paws."],
+  ["Ticks", "Tick bite fever (biliary) is common in South Africa, especially in summer. Keep up tick and flea treatment and check your dog after walks. See a vet fast if your dog is weak, off food or has pale gums."],
+  ["Fireworks", "Around New Year and Guy Fawkes, keep your dog inside with the curtains closed and the TV on. Ask the vet early about calming help."],
+  ["Heat", "Walk early or late on hot days, and test the tar with your hand. If it's too hot for 5 seconds, it's too hot for paws."],
   ["Toxic foods", "No chocolate, grapes, raisins, onions, garlic, macadamias, or anything with xylitol (sugar-free sweets and some peanut butters)."],
-  ["Dogs and toddlers", "Give Zubi a safe space Lienke can't get into, and never leave them alone together, even if he's gentle. Teach her “soft hands”."],
-  ["Teeth and weight", "A healthy weight is easier on his heart. Ask the vet about his ideal weight and a dental check at his yearly visit."]
+  ["Dogs and toddlers", "Give Zubi a safe space Lienke can't get into, and never leave them alone together, even with a gentle dog. Teach her “soft hands”."],
+  ["Teeth and weight", "A healthy weight is easier on the heart. Ask the vet about the ideal weight and a dental check at the yearly visit."]
 ];
 function infoList(items, sec, render){ return h("div",{class:"list info-list"}, items.map(render)); }
 const tipCard = (title, list, sec) => h("div",{class:"card c-"+sec}, h("h2",null,title),
@@ -1145,10 +1150,12 @@ viewCooking = function(){
 };
 // Zubi: Overview, Log, Tips
 const _viewZubi = viewZubi;
+// Heart-medicine tips only show for a dog that takes Vetmedin
+const petTips = id => (petMeds(id).some(m => /vetmedin/i.test(m.name)) ? ZUBI_TIPS : ZUBI_TIPS.filter(t => !/Vetmedin|heart medicine/.test(t[1]))).map(([a, b]) => [a, b.replace(/Zubi/g, petName(id))]);
 viewZubi = function(){
   const out = _viewZubi(); if (!Array.isArray(out)) return out;
-  const nm = (items.get("pet")||{}).name || "Zubi";
-  const tips = tipCard("Tips for "+nm, ZUBI_TIPS, "zubi"); tips.dataset.tab = "tips";
+  const pid = activePet(), nm = petName(pid);
+  const tips = tipCard("Tips for "+nm, petTips(pid), "zubi"); tips.dataset.tab = "tips";
   return subTabs(out.filter(e => !(e instanceof Element && e.classList.contains("tip"))).concat([tips]), "zubi", [["overview","Overview"],["log","Log"],["docs","Documents"],["tips","Tips"]], el => {
     if (el instanceof Element && el.dataset.tab) return el.dataset.tab;
     const t = headOf(el); if (/^Log\b/.test(t)) return "log"; return "overview";
@@ -1431,10 +1438,10 @@ attentionCard = function(){
 };
 
 /* ===== Family share (10) ===== */
-const SHARE_OPTS = [["lienke","Lienke's info",true],["contacts","Emergency contacts",true],["zubi","Zubi's care",false],["meds","My medicine",false],["firstaid","What to do if I have a seizure",false]];
+const SHARE_OPTS = [["lienke","Lienke's info",true],["contacts","Emergency contacts",true],["zubi","Vet, medicine and notes for your dogs",false],["meds","My medicine",false],["firstaid","What to do if I have a seizure",false]];
 function shareOpts(){ let o = {}; try { o = JSON.parse(lsGet("lp-share-opts","{}")) || {}; } catch(e){} const r = {}; for (const [k,,d] of SHARE_OPTS) r[k] = k in o ? !!o[k] : d; return r; }
 function shareSections(){
-  const o = shareOpts(), p = profile(), e = items.get("emergency") || {}, z = items.get("pet") || {}, out = [];
+  const o = shareOpts(), p = profile(), e = items.get("emergency") || {}, out = [];
   const nm = p.childName || "Lienke";
   if (o.lienke && p.childDob){
     const rows = [["Born", niceY(p.childDob)+" ("+ageText(p.childDob)+")"]];
@@ -1450,11 +1457,11 @@ function shareSections(){
     rows.push(["Ambulance","10177"], ["Emergency from a cellphone","112"]);
     out.push({h:"Emergency contacts", c:"#ff8a7a", rows});
   }
-  if (o.zubi){
-    const rows = []; if (z.vet || z.vetPhone) rows.push(["Vet", [z.vet, z.vetPhone].filter(Boolean).join(" · ")]);
-    all("med").filter(m => m.who === "dog").forEach(m => rows.push(["Medicine", m.name+(m.dose ? ", "+m.dose : "")]));
+  if (o.zubi) for (const id of petIds()){
+    const z = petOf(id), rows = []; if (z.vet || z.vetPhone) rows.push(["Vet", [z.vet, z.vetPhone].filter(Boolean).join(" · ")]);
+    petMeds(id).forEach(m => rows.push(["Medicine", m.name+(m.dose ? ", "+m.dose : "")]));
     if (z.notes) rows.push(["Notes", z.notes]);
-    if (rows.length) out.push({h:z.name || "Zubi", c:"#f2b25c", rows});
+    if (rows.length) out.push({h:petName(id), c:"#f2b25c", rows});
   }
   if (o.meds){ const rows = all("med").filter(m => m.who !== "dog").map(m => [m.name, m.dose || ""]); if (e.allergies) rows.push(["Allergies", e.allergies]); if (rows.length) out.push({h:"My medicine", c:"#7fd1c7", rows}); }
   if (o.firstaid){
@@ -1606,7 +1613,7 @@ function editWish(x){
   openForm(x ? "Edit wish" : "Add to wishlist", [
     {k:"title",l:"What would you like?",req:true,ph:"e.g. Air fryer"},
     {k:"price",l:"Roughly how much (R)",t:"number",min:0,step:"1"},
-    {k:"for",l:"For",t:"select",opts:WISH_FOR},
+    {k:"for",l:"For",t:"select",opts:WISH_FOR.concat(petIds().filter(id => id !== "pet").map(petName).filter(n => !WISH_FOR.includes(n)))},
     {k:"want",l:"How much do you want it?",t:"select",opts:["Really want","Would be nice","One day"]},
     {k:"link",l:"Link (optional)",ph:"https://…"},
     {k:"notes",l:"Notes",t:"textarea",ph:"Colour, size, where it's cheapest…"}
@@ -1948,7 +1955,7 @@ VIEWS.today = viewToday;
 
 /* ===== A simpler More menu, in groups ===== */
 viewMore = function(){
-  const nm = v => v === "daughter" ? (profile().childName||"Lienke") : v === "zubi" ? ((items.get("pet")||{}).name||"Zubi") : (TITLES[v] || v);
+  const nm = v => v === "daughter" ? (profile().childName||"Lienke") : v === "zubi" ? petsTitle() : (TITLES[v] || v);
   const groups = [
     ["Family", [["daughter","lienke","Milestones, health, food, school"],["zubi","zubi","Vet, medicine, tips"],["share","lienke","Send info to family"]]],
     ["Money", [["money","money","Budget, bills, savings"],["sell","sell","To sell and wishlist"]]],
@@ -2794,7 +2801,7 @@ function severalTarget(){
   if (pg === "medical" && sub === "records") return {what:"records", make:f => ({id:"rec-"+uid(), kind:"record", type:"Other", title:fileTitle(f), date:t})};
   if (pg === "daughter" && sub === "diary") return {what:"photos", make:f => ({id:"memory-"+uid(), kind:"memory", title:fileTitle(f), date:t})};
   if (pg === "daughter" && sub === "school") return {what:"school items", make:f => ({id:"school-"+uid(), kind:"school", type:"Other", title:fileTitle(f), date:t, paid:false})};
-  if (pg === "zubi" && (sub === "log" || sub === "docs")) return {what:"entries", make:f => ({id:"petlog-"+uid(), kind:"petlog", type:"Other", date:t, notes:fileTitle(f)})};
+  if (pg === "zubi" && (sub === "log" || sub === "docs")) return {what:"entries", make:f => ({id:"petlog-"+uid(), kind:"petlog", petId:activePet(), type:"Other", date:t, notes:fileTitle(f)})};
   if (pg === "sell" && (sub === "sell" || !sub)) return {what:"items", make:f => ({id:"sale-"+uid(), kind:"sale", title:fileTitle(f), status:"Still to list"})};
   if (sub && sub.startsWith("c-")) return {what:"files", make:f => ({id:"tabnote-"+uid(), kind:"tabnote", page:pg, tab:sub, title:fileTitle(f), date:t})};
   if (pg === "car" && sub === "log") return {what:"slips or receipts", make:f => ({id:"carlog-"+uid(), kind:"carlog", carId:activeCar(), type:"Other", date:t, notes:fileTitle(f)})};
