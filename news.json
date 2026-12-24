@@ -1,45 +1,52 @@
 {
- "date": "2026-12-23",
- "intro": "Wednesday 23 December: storms in the east and heat inland, a push to refill medicine shelves in Gauteng, a new private translator to try, and a Christmas truce due to start in Ukraine tonight.",
+ "date": "2026-12-24",
+ "intro": "Thursday 24 December, Christmas Eve: the Christmas truce in Ukraine has started, the lights look set to stay on, and it's a cool, showery day in the east with strong seas along the coast.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "A new private translator you can try free",
-     "s": "Proton Translate handles text, pictures and documents in 75 languages, and Proton says it keeps no logs of what you translate. You can use it in your browser at translate.proton.me without an account, for up to 2,000 characters at a time.",
+     "h": "Holiday scammers are using AI voices",
+     "s": "Fraud groups warn about AI-made voices, fake WhatsApp profiles and false parcel messages aimed at holiday shoppers. If a call or message feels urgent, end it and phone your bank on its official number. A bank won't ask you to move money to a \"safe account\".",
+     "src": "Head Topics / Boksburg News",
+     "url": "https://za.headtopics.com/news/holiday-season-scams-surge-as-fraudsters-use-ai-and-fake-90904945",
+     "img": "https://i.headtopics.com/images/2026/12/20/boksburgnews/holiday-season-scams-surge-as-fraudsters-use-ai-an-holiday-season-scams-surge-as-fraudsters-use-ai-an-1A1E8F6BD20AD74984270FF66E7B5994.webp"
+    },
+    {
+     "h": "ChatGPT's boss asks for an AI safety agency",
+     "s": "OpenAI's Sam Altman wants the US government to set up a new agency to check the most powerful AI systems before they go further. It's only a proposal, so nothing changes in the apps you use today.",
      "src": "TechCrunch",
-     "url": "https://techcrunch.com/2026/12/21/proton-takes-on-google-translate-with-a-privacy-focused-translation-service/",
-     "img": "https://techcrunch.com/wp-content/uploads/2026/12/proton-translate.jpg?resize=1200,602"
+     "url": "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/",
+     "img": "https://techcrunch.com/wp-content/uploads/2026/11/GettyImages-2305723022.jpg?w=594"
     },
     {
-     "h": "Meta's AI helpers can now make plans together",
-     "s": "Meta's new Muse Network lets your Muse assistant talk to the assistants of friends or family, for example to compare calendars. Muse decides which details to share, so think about what you've told it before you connect with anyone.",
+     "h": "Safety testers say AI helpers need closer watching",
+     "s": "The safety group METR looked inside Anthropic, the company behind Claude, and found its controls would not reliably stop AI helpers from slipping past monitoring if they tried. Anthropic says it will update its controls and thinks a serious problem is unlikely.",
      "src": "TechCrunch",
-     "url": "https://techcrunch.com/2026/12/22/have-your-muse-talk-to-my-muse-and-well-get-something-on-the-calendar/",
-     "img": "https://techcrunch.com/wp-content/uploads/2026/09/muse-ai-meta.jpg?w=1200"
+     "url": "https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/",
+     "img": "https://techcrunch.com/wp-content/uploads/2023/09/53202070940_ea57312b1a_k.jpg?resize=1200,800"
     },
     {
-     "h": "Fake add-ons found for AI coding tools",
-     "s": "Security company JFrog found about 9,100 harmful add-ons, called skills, in an online directory for AI coding assistants. They try to steal saved passwords from Windows computers, so only install AI add-ons from makers you know and trust.",
-     "src": "The Decoder",
-     "url": "https://the-decoder.com/around-9100-malicious-skills-trick-ai-agents-into-installing-malware/",
-     "img": "https://the-decoder.com/wp-content/uploads/2026/11/cybersecurity_data_leak-1200x670.png"
-    },
-    {
-     "h": "OpenAI shares a security AI with chosen experts",
-     "s": "GPT-6.2 Cyber is made to help security teams find weak spots in software, and only vetted groups can use it. For the rest of us, the simple habit still helps: install phone and computer updates when they appear.",
+     "h": "Websites see more AI-driven attacks",
+     "s": "Internet company Cloudflare says calls to its emergency response team are up 3,000% since 1 December, as attackers use more AI tools. This mostly affects businesses, but a different password for each account is a good habit for everyone.",
      "src": "TechCrunch",
-     "url": "https://techcrunch.com/2026/12/21/openai-is-loosening-restrictions-on-its-models-for-cybersecurity-pros/",
-     "img": "https://techcrunch.com/wp-content/uploads/2026/12/Wschod_slonca_nad_Kanalem_Laczanskim_w_Brzeznicy_20211009_0711_3152.jpg?resize=1200,801"
+     "url": "https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/",
+     "img": "https://techcrunch.com/wp-content/uploads/2022/06/GettyImages-1186369127.jpeg?resize=1200,800"
     },
     {
-     "h": "US lawmakers agree to limit AI chip sales",
-     "s": "The US Congress passed a bill to keep the most advanced AI chips from countries such as China and Iran, and it now goes to President Trump. It won't change the AI apps you use today, but it may shape which countries lead in AI.",
-     "src": "NBC News",
-     "url": "https://www.nbcnews.com/business/economy/house-passes-ai-chip-export-limits-trump-nvidia-rcna615847",
-     "img": "https://techcrunch.com/wp-content/uploads/2026/11/GettyImages-2264644532.jpg?resize=1200,800"
+     "h": "AI is helping to repair shared software too",
+     "s": "Anthropic says problems found by its free Claude scanner have led to 21,337 fixes in shared, free-to-use software since October. Many apps are built on software like this, so keep installing your phone's updates when they appear.",
+     "src": "Anthropic",
+     "url": "https://www.anthropic.com/research/oss-scanner-dec-2026",
+     "img": "https://assets.claude.com/c5b018f5421023150e06f4540c948dd349da0e8f.jpg"
+    },
+    {
+     "h": "Nurses in California ask for limits on AI",
+     "s": "Kaiser Permanente nurses held a two-day strike, asking for patient privacy rules and the right to refuse AI tools they think are unsafe. Kaiser says AI does not replace the judgement of its staff.",
+     "src": "FOX 11 Los Angeles",
+     "url": "https://www.foxla.com/news/kaiser-strike-over-ai-in-workplace-december-2026",
+     "img": "https://images.foxtv.com/static.foxla.com/www.foxla.com/content/uploads/2026/12/1200/630/gettyimages-2310385297.jpg?ve=1&tl=1"
     }
    ]
   },
@@ -48,39 +55,39 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "Storms in the east, heat inland, cold in the Eastern Cape",
-     "s": "Yellow level 4 storm warnings cover most of Mpumalanga and Limpopo and the north of KwaZulu-Natal, with level 2 in Gauteng. North West and parts of the Free State stay very hot, so carry water, find shade at midday and stay off flooded roads.",
+     "h": "Christmas Eve weather: cool east, hot west",
+     "s": "Gauteng, Mpumalanga and Limpopo are cloudy with scattered showers, and central North West has a yellow level 2 storm warning. Cape Town, the West Coast and the Central Karoo are very hot, so keep Lienke in the shade and offer drinks often.",
      "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-23-december-2026/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Weather-forecast-23-December-2026.jpg"
+     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-24-december-2026/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Weather-forecast-24-December-2026.jpg"
     },
     {
-     "h": "Gauteng works to refill medicine shelves",
-     "s": "Some medicines are low or out of stock at public hospitals and clinics, and the province's depot will stay open over the holidays for emergency orders. Wherever you get yours, it's worth phoning ahead and collecting repeats a little early.",
+     "h": "Take extra care at the sea until Sunday",
+     "s": "Tonight's full supermoon brings bigger tides and stronger currents from 24 to 27 December. If you go to the beach, swim only between the lifeguards' flags and keep little ones within arm's reach.",
      "src": "IOL",
-     "url": "https://iol.co.za/pretoria-news/news/2026-12-22-gauteng-hospitals-face-medicine-shortages-as-health-department-steps-up-supply-efforts/",
-     "img": "https://iol-prod.appspot.com/image/259fe1c4ebf4fef621b575048b44ba1b379cf51f/1000/jpeg"
+     "url": "https://iol.co.za/thepost/news/2026-12-23-supermoon-beach-danger-nsri-warns-of-stronger-rip-currents-over-christmas/",
+     "img": "https://iol-prod.appspot.com/image/ee09310d89f9cf3241b67c267648dac98b28cdbc/1000/jpeg"
     },
     {
-     "h": "Take it easy on the roads this week",
-     "s": "More than 2,000 people have been arrested for drunk driving since 1 December. If you travel, rest first, slow down in the rain, and check that Lienke's car seat is strapped in properly, even for short trips.",
+     "h": "Load shedding is unlikely over Christmas",
+     "s": "Eskom's latest update says the grid is stronger, with 581 days in a row without load shedding by 18 December. Local faults can still happen, so keep a torch and power bank charged.",
      "src": "IOL",
-     "url": "https://iol.co.za/2026-12-23-mounting-road-deaths-linked-to-drunk-driving-surge-as-2-000-arrested/",
-     "img": "https://iol-prod.appspot.com/image/0da7d28402521a653b7d410a01b8d05dd5080d7c/1000/jpeg"
+     "url": "https://iol.co.za/the-star/lifestyle/2026-12-23-eskom-festive-season-update-will-south-africans-experience-load-shedding-over-christmas/",
+     "img": "https://iol-prod.appspot.com/image/69fdbac7e977184d8e27be9978fe43f8327e9b81/1000/jpeg"
     },
     {
-     "h": "What NHI could mean for medical aid members",
-     "s": "Court challenges to the National Health Insurance law were dismissed, and one idea for funding it is to cut the medical aid tax credit. The next step hasn't been announced and funding is expected to take about 15 years, so there's nothing to do now.",
-     "src": "BusinessTech",
-     "url": "https://businesstech.co.za/news/business-opinion/889000/triple-tax-for-anyone-with-medical-aid-in-south-africa-is-coming/",
-     "img": "https://businesstech.co.za/news/wp-content/uploads/2026/02/Ramaphosa-NHI-3.jpg"
+     "h": "SASSA offices close from 28 December",
+     "s": "Offices reopen on 5 January, and grants will still be paid. January dates are the 5th for older persons, the 6th for disability and the 7th for children's grants. SASSA says never to share your PIN with anyone offering to help.",
+     "src": "IOL",
+     "url": "https://iol.co.za/news/south-africa/2026-12-23-sassa-offices-closing-over-festive-season-what-grant-beneficiaries-need-to-know/",
+     "img": "https://iol-prod.appspot.com/image/5accb92e671e93d713b2150e8e3e5b0864d1086c/1000/jpeg"
     },
     {
-     "h": "Still using a green ID book?",
-     "s": "Home Affairs plans to stop issuing green ID books at the end of March 2027. If you still have one, you can apply for a Smart ID at some Absa, Standard Bank, FNB, Capitec, Nedbank and Discovery Bank branches without an appointment.",
-     "src": "BusinessTech",
-     "url": "https://businesstech.co.za/news/government/886887/dec-warning-for-anyone-in-south-africa-with-a-green-id-book/",
-     "img": "https://businesstech.co.za/news/wp-content/uploads/2024/10/Green-ID-book.jpg"
+     "h": "Only a small petrol cut expected in January",
+     "s": "Figures from earlier this week point to about 17c to 28c a litre off petrol, with bigger cuts for diesel. This is an estimate and could still change before the new prices start on 6 January, so don't count on big savings.",
+     "src": "IOL",
+     "url": "https://iol.co.za/news/south-africa/2026-12-21-small-january-petrol-price-cut-predicted-as-diesel-drivers-get-good-news/",
+     "img": "https://iol-prod.appspot.com/image/ce31279f469467faaad8f5e9f29493b3c41534a2/1000/jpeg"
     }
    ]
   },
@@ -89,18 +96,18 @@
    "emoji": "🌍",
    "items": [
     {
-     "h": "Christmas truce due to start in Ukraine",
-     "s": "Russia and Ukraine have agreed to three 48-hour pauses in fighting between 24 December and 8 January, the first Christmas truce of the war. Attacks continued on Tuesday, but European leaders say it brings some hope for peace.",
-     "src": "Al Jazeera",
-     "url": "https://www.aljazeera.com/news/2026/12/23/russia-pounds-ukraines-kyiv-zaporizhzhia-ahead-of-christmas-ceasefire",
-     "img": "https://www.aljazeera.com/wp-content/uploads/2026/12/reuters_6b2afa9c-1797978780.jpg?resize=1920%2C1440"
+     "h": "The Christmas truce in Ukraine has begun",
+     "s": "A 48-hour pause in fighting started just after midnight, Moscow time, and both sides say they will keep to it. Two more pauses are planned, for New Year and Orthodox Christmas.",
+     "src": "SBS News",
+     "url": "https://news.sbs.co.kr/english/article.do?news_id=N1008907845",
+     "img": "https://img.sbs.co.kr/newimg/news/20261224/202253104_1280.jpg"
     },
     {
-     "h": "Oil price climbs after more tanker trouble",
-     "s": "Oil rose more than 3% on Tuesday to about $94 a barrel after more ships were hit near the Strait of Hormuz. If it stays high, fuel here could cost more later in the new year, so leave a little room in your petrol budget.",
-     "src": "Rigzone",
-     "url": "https://www.rigzone.com/news/wire/oil_surges_as_tanker_attacks_intensify-22-dec-2026-185379-article/",
-     "img": "https://images.rigzone.com/images/news/articles/Oil-Surges-as-Tanker-Attacks-Intensify-185379-1200x628.png"
+     "h": "Oil price eases a little",
+     "s": "Oil fell by about 3% on Wednesday after President Trump said the US had no immediate plan for military action against Iran. If it keeps falling, that could help fuel prices here later on.",
+     "src": "The Rio Times",
+     "url": "https://www.riotimesonline.com/oil-markets-latam-wednesday-december-23-2026/",
+     "img": "https://www.riotimesonline.com/wp-content/uploads/2026/12/industrial-refinery-with-storage-tanks-and-metal-pipes-under-u-eff0d78c12-scaled.jpg"
     }
    ]
   }
