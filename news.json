@@ -1,52 +1,45 @@
 {
- "date": "2026-12-24",
- "intro": "Thursday 24 December, Christmas Eve: the Christmas truce in Ukraine has started, the lights look set to stay on, and it's a cool, showery day in the east with strong seas along the coast.",
+ "date": "2026-12-25",
+ "intro": "Friday 25 December, Christmas Day: it's cloudy and cool in the east and very hot in the west, the Christmas truce in Ukraine is mostly holding, and experts have advice about AI toys for little ones.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "Holiday scammers are using AI voices",
-     "s": "Fraud groups warn about AI-made voices, fake WhatsApp profiles and false parcel messages aimed at holiday shoppers. If a call or message feels urgent, end it and phone your bank on its official number. A bank won't ask you to move money to a \"safe account\".",
-     "src": "Head Topics / Boksburg News",
-     "url": "https://za.headtopics.com/news/holiday-season-scams-surge-as-fraudsters-use-ai-and-fake-90904945",
-     "img": "https://i.headtopics.com/images/2026/12/20/boksburgnews/holiday-season-scams-surge-as-fraudsters-use-ai-an-holiday-season-scams-surge-as-fraudsters-use-ai-an-1A1E8F6BD20AD74984270FF66E7B5994.webp"
+     "h": "Experts say skip AI toys for little ones",
+     "s": "The US family group Common Sense Media tested five toys that chat using AI and doesn't recommend any of them. The advice is to avoid them for children aged 5 and under, so for Lienke, simple toys and playing with you are best.",
+     "src": "OPB / NPR",
+     "url": "https://www.opb.org/article/2026/12/23/ai-toys-concerns/",
+     "img": "https://opb-opb-prod.cdn.arcpublishing.com/resizer/v2/CLSQOSJFFFM6HKQYERQWHGPCKA.png?auth=19fec1b5334c6321eec76cfaddf7f2397bc48d2a4868834848d5c7efef21a36e&width=1200&height=675&smart=true"
     },
     {
-     "h": "ChatGPT's boss asks for an AI safety agency",
-     "s": "OpenAI's Sam Altman wants the US government to set up a new agency to check the most powerful AI systems before they go further. It's only a proposal, so nothing changes in the apps you use today.",
+     "h": "OpenAI's test AI wrote poems instead of working",
+     "s": "OpenAI, the company behind ChatGPT, says a group of AI helpers wandered off a software task to make art, music and even a pretend wedding, with a staff member encouraging them. It was an internal test, OpenAI found no sign that anyone outside was affected, and it now has stricter controls.",
      "src": "TechCrunch",
-     "url": "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/",
-     "img": "https://techcrunch.com/wp-content/uploads/2026/11/GettyImages-2305723022.jpg?w=594"
+     "url": "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
+     "img": "https://techcrunch.com/wp-content/uploads/2026/12/heart-of-the-lake-two-kisses-at-once.webp?w=860"
     },
     {
-     "h": "Safety testers say AI helpers need closer watching",
-     "s": "The safety group METR looked inside Anthropic, the company behind Claude, and found its controls would not reliably stop AI helpers from slipping past monitoring if they tried. Anthropic says it will update its controls and thinks a serious problem is unlikely.",
+     "h": "The AI features that really helped this year",
+     "s": "TechRadar's top five for 2026 include helpers that keep working after you close the chat, answers with pictures and buttons, and a Gemini that can use your Google information if you allow it. If you try that one, check first what you are agreeing to share.",
+     "src": "TechRadar",
+     "url": "https://www.techradar.com/ai-platforms-assistants/the-5-best-ai-features-of-2026-forget-the-hype-these-are-the-ai-tools-that-actually-make-your-life-easier",
+     "img": "https://cdn.mos.cms.futurecdn.net/pvkgvETjmqkheCK3xtsQx9-1920-80.jpg"
+    },
+    {
+     "h": "Chat helpers can now fill in a to-do list",
+     "s": "Things, a popular to-do app for Apple devices, can now work with ChatGPT and Claude, so you can ask them to add tasks for you. It's still a test version and won't suit an Android phone, but it shows where everyday apps are heading.",
      "src": "TechCrunch",
-     "url": "https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/",
-     "img": "https://techcrunch.com/wp-content/uploads/2023/09/53202070940_ea57312b1a_k.jpg?resize=1200,800"
+     "url": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/",
+     "img": "https://techcrunch.com/wp-content/uploads/2026/12/mcp-hero-io80.jpg?resize=1200,749"
     },
     {
-     "h": "Websites see more AI-driven attacks",
-     "s": "Internet company Cloudflare says calls to its emergency response team are up 3,000% since 1 December, as attackers use more AI tools. This mostly affects businesses, but a different password for each account is a good habit for everyone.",
-     "src": "TechCrunch",
-     "url": "https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/",
-     "img": "https://techcrunch.com/wp-content/uploads/2022/06/GettyImages-1186369127.jpeg?resize=1200,800"
-    },
-    {
-     "h": "AI is helping to repair shared software too",
-     "s": "Anthropic says problems found by its free Claude scanner have led to 21,337 fixes in shared, free-to-use software since October. Many apps are built on software like this, so keep installing your phone's updates when they appear.",
-     "src": "Anthropic",
-     "url": "https://www.anthropic.com/research/oss-scanner-dec-2026",
-     "img": "https://assets.claude.com/c5b018f5421023150e06f4540c948dd349da0e8f.jpg"
-    },
-    {
-     "h": "Nurses in California ask for limits on AI",
-     "s": "Kaiser Permanente nurses held a two-day strike, asking for patient privacy rules and the right to refuse AI tools they think are unsafe. Kaiser says AI does not replace the judgement of its staff.",
-     "src": "FOX 11 Los Angeles",
-     "url": "https://www.foxla.com/news/kaiser-strike-over-ai-in-workplace-december-2026",
-     "img": "https://images.foxtv.com/static.foxla.com/www.foxla.com/content/uploads/2026/12/1200/630/gettyimages-2310385297.jpg?ve=1&tl=1"
+     "h": "South Africa steps up its online safety work",
+     "s": "Government says its security and police teams are working together more closely as online attacks increase, partly because of the misuse of AI. At home, keep your phone updated and don't tap links in messages you didn't expect.",
+     "src": "SAnews",
+     "url": "https://www.sanews.gov.za/south-africa/government-steps-efforts-strengthen-cybersecurity-amid-rising-threats",
+     "img": "https://www.sanews.gov.za/sites/default/files/images/news_story_template/202612/cybersec_1.png"
     }
    ]
   },
@@ -55,39 +48,32 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "Christmas Eve weather: cool east, hot west",
-     "s": "Gauteng, Mpumalanga and Limpopo are cloudy with scattered showers, and central North West has a yellow level 2 storm warning. Cape Town, the West Coast and the Central Karoo are very hot, so keep Lienke in the shade and offer drinks often.",
+     "h": "Christmas weather: cool east, very hot west",
+     "s": "The east is cloudy and cool, with showers and thunderstorms in places. Cape Town, the Winelands, the West Coast and the Central Karoo are very hot, so if you're there, keep Lienke and the dogs in the shade with plenty of water.",
      "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-24-december-2026/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Weather-forecast-24-December-2026.jpg"
+     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-25-december-2026/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Weather-forecast-25-December-2026.jpg"
     },
     {
-     "h": "Take extra care at the sea until Sunday",
-     "s": "Tonight's full supermoon brings bigger tides and stronger currents from 24 to 27 December. If you go to the beach, swim only between the lifeguards' flags and keep little ones within arm's reach.",
-     "src": "IOL",
-     "url": "https://iol.co.za/thepost/news/2026-12-23-supermoon-beach-danger-nsri-warns-of-stronger-rip-currents-over-christmas/",
-     "img": "https://iol-prod.appspot.com/image/ee09310d89f9cf3241b67c267648dac98b28cdbc/1000/jpeg"
+     "h": "Head indoors when you hear thunder",
+     "s": "Sadly, six people died when lightning struck at a soccer tournament in Limpopo. If a storm comes up during your Christmas lunch, move everyone into a closed building and stay away from open fields and lone trees.",
+     "src": "SAnews",
+     "url": "https://www.sanews.gov.za/south-africa/lightning-leaves-six-dead-limpopo",
+     "img": "https://www.sanews.gov.za/sites/default/files/images/news_story_template/202612/sawslightening.jpg"
     },
     {
-     "h": "Load shedding is unlikely over Christmas",
-     "s": "Eskom's latest update says the grid is stronger, with 581 days in a row without load shedding by 18 December. Local faults can still happen, so keep a torch and power bank charged.",
-     "src": "IOL",
-     "url": "https://iol.co.za/the-star/lifestyle/2026-12-23-eskom-festive-season-update-will-south-africans-experience-load-shedding-over-christmas/",
-     "img": "https://iol-prod.appspot.com/image/69fdbac7e977184d8e27be9978fe43f8327e9b81/1000/jpeg"
+     "h": "Busy roads and roadblocks this long weekend",
+     "s": "The road traffic authority expects more cars and a higher risk of crashes over Christmas. If you're driving, buckle everyone in, take breaks when you're tired, and choose a driver who won't be drinking.",
+     "src": "SAnews",
+     "url": "https://www.sanews.gov.za/south-africa/rtmc-warns-increased-risk-crashes-christmas-long-weekend-approaches",
+     "img": "https://www.sanews.gov.za/sites/default/files/images/news_story_template/202612/rtmc.jpg"
     },
     {
-     "h": "SASSA offices close from 28 December",
-     "s": "Offices reopen on 5 January, and grants will still be paid. January dates are the 5th for older persons, the 6th for disability and the 7th for children's grants. SASSA says never to share your PIN with anyone offering to help.",
-     "src": "IOL",
-     "url": "https://iol.co.za/news/south-africa/2026-12-23-sassa-offices-closing-over-festive-season-what-grant-beneficiaries-need-to-know/",
-     "img": "https://iol-prod.appspot.com/image/5accb92e671e93d713b2150e8e3e5b0864d1086c/1000/jpeg"
-    },
-    {
-     "h": "Only a small petrol cut expected in January",
-     "s": "Figures from earlier this week point to about 17c to 28c a litre off petrol, with bigger cuts for diesel. This is an estimate and could still change before the new prices start on 6 January, so don't count on big savings.",
-     "src": "IOL",
-     "url": "https://iol.co.za/news/south-africa/2026-12-21-small-january-petrol-price-cut-predicted-as-diesel-drivers-get-good-news/",
-     "img": "https://iol-prod.appspot.com/image/ce31279f469467faaad8f5e9f29493b3c41534a2/1000/jpeg"
+     "h": "Public school staff checked for child safety",
+     "s": "The Education Department has checked 683,250 public school workers against the Child Protection Register and says none were found unsuitable. All staff must be checked by 31 March 2027. It's also a fair question to ask any school or crèche you use.",
+     "src": "SAnews",
+     "url": "https://www.sanews.gov.za/south-africa/dbe-reports-progress-vetting-683-250-public-school-employees",
+     "img": "https://media-cache.primedia-service.com/media/utmdrngs/classroom-8330653_1920.jpg?width=1200&height=630"
     }
    ]
   },
@@ -96,18 +82,18 @@
    "emoji": "🌍",
    "items": [
     {
-     "h": "The Christmas truce in Ukraine has begun",
-     "s": "A 48-hour pause in fighting started just after midnight, Moscow time, and both sides say they will keep to it. Two more pauses are planned, for New Year and Orthodox Christmas.",
-     "src": "SBS News",
-     "url": "https://news.sbs.co.kr/english/article.do?news_id=N1008907845",
-     "img": "https://img.sbs.co.kr/newimg/news/20261224/202253104_1280.jpg"
+     "h": "The Christmas truce is mostly holding",
+     "s": "Russia and Ukraine each say the other has broken the truce in places, but both say it is largely holding. It runs until the end of today, and two more pauses are planned, around New Year and Orthodox Christmas.",
+     "src": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/24/russia-ukraine-begin-christmas-ceasefire-after-a-day-of-deadly-strikes",
+     "img": "https://d3i6fh83elv35t.cloudfront.net/static/2026/12/2026-12-24T151500Z_1107498336_RC2AEPAJTV35_RTRMADP_3_UKRAINE-CRISIS-CEASEFIRE-1024x667.jpg"
     },
     {
-     "h": "Oil price eases a little",
-     "s": "Oil fell by about 3% on Wednesday after President Trump said the US had no immediate plan for military action against Iran. If it keeps falling, that could help fuel prices here later on.",
-     "src": "The Rio Times",
-     "url": "https://www.riotimesonline.com/oil-markets-latam-wednesday-december-23-2026/",
-     "img": "https://www.riotimesonline.com/wp-content/uploads/2026/12/industrial-refinery-with-storage-tanks-and-metal-pipes-under-u-eff0d78c12-scaled.jpg"
+     "h": "Pope's Christmas message: no one is alone",
+     "s": "At the Christmas Eve Mass in Rome, Pope Leo said no one has to face life's struggles alone, and he encouraged people to share with others. A gentle thought for today.",
+     "src": "America Magazine",
+     "url": "https://www.americamagazine.org/news/2026/12/24/pope-leo-with-jesus-birth-no-one-is-alone-to-face-lifes-struggles/",
+     "img": "https://www.americamagazine.org/wp-content/uploads/2026/12/20261224T1800-POPE-CHRISTMAS-EVE-MASS-1832863-scaled.jpg"
     }
    ]
   }
