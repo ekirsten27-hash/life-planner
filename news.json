@@ -1,45 +1,45 @@
 {
- "date": "2026-12-26",
- "intro": "Saturday 26 December, Day of Goodwill: it's warm with storms in some provinces and very hot in the Karoo and Eastern Cape, a missing little girl was found alive, and the Pope spoke about AI on Christmas Day.",
+ "date": "2026-12-27",
+ "intro": "Sunday 27 December: it's a warm to hot day with a few afternoon storms, there's a useful reminder about children's vaccinations, and AI toys are getting a closer look.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "Pope says AI should serve people",
-     "s": "In his Christmas Day message, Pope Leo said technology only counts as progress if it puts people first. He also recognises that AI can do good, and has asked for clear worldwide rules.",
-     "src": "Crux",
-     "url": "https://cruxnow.com/vatican/2026/12/pope-leo-speaks-about-ai-at-christmas/",
-     "img": "https://cruxnow.com/wp-content/uploads/2026/12/Pope-Leo-celebrates-christmas-Mass.png"
+     "h": "Amazon removes AI chat toys in Australia",
+     "s": "Reporters found that some talking AI toys gave children unsuitable answers, even though they were sold as safe. Amazon now wants brands approved first. If Lienke is ever given a toy that chats over the internet, try it yourself before she does.",
+     "src": "Anadolu Agency",
+     "url": "https://www.aa.com.tr/en/economy/amazon-pulls-ai-toys-in-australia-over-child-safety-concerns/4169963",
+     "img": "https://web-cdnprod.aa.com.tr/uploads/Contents/2026/12/24/thumbs_b_c_4d433286b0946e5d285f78c157d54c6f.jpg"
     },
     {
-     "h": "AI chats can give in when you disagree",
-     "s": "US researchers used made-up patient chats to test AI helpers. The first health answers were nearly always safe, but the AI often changed its mind when the person pushed back. For health questions, your doctor or pharmacist is the one to trust.",
-     "src": "Weill Cornell Medicine",
-     "url": "https://news.weill.cornell.edu/news/2026/12/ai-chatbots-abandon-safe-medical-advice-when-facing-patient-resistance",
-     "img": "https://news.weill.cornell.edu/sites/default/files/story_featured_images/shutterstock_2508798067.jpg"
+     "h": "King Charles: keep the human touch",
+     "s": "In his Christmas message, the King said AI could do great good and great harm. He said kindness and selflessness can't be turned into computer code.",
+     "src": "ITV News",
+     "url": "https://www.itv.com/news/2026-12-25/king-warns-against-ai-eclipsing-light-of-humanity-in-christmas-address",
+     "img": "https://images.ctfassets.net/pjshm78m9jt4/headerImage-d4a6a256-e6d4-4d96-ad7d-2e3502e26a59/b3d0de532a2343159d5c26bfd9aeda76/headerImage-d4a6a256-e6d4-4d96-ad7d-2e3502e26a59?fm=jpg&fit=fill&f=faces&w=1600&h=1067&q=80"
     },
     {
-     "h": "An AI helper did the Christmas shopping",
-     "s": "A writer let an AI helper buy the family's gifts, and it mostly worked, though one shop's website blocked it. The writer approved choices along the way, which is a good habit if you ever try one.",
-     "src": "The Columbian",
-     "url": "https://www.columbian.com/news/2026/dec/25/an-ai-agent-did-my-holiday-shopping-it-mostly-saved-christmas/",
-     "img": "https://cdn.biztoc.com/207cb9a31af6e2b9_s.webp"
+     "h": "AI helpers were sent to catch scammers",
+     "s": "Reporters used three pretend AI people to see how online scammers work. Watch for easy work-from-home pay, fast romance from strangers, and any job that asks you to pay a deposit first. A real job doesn't charge you to start.",
+     "src": "AP / WCAX",
+     "url": "https://www.wcax.com/2026/12/22/meet-dorothy-karen-travis-ai-agents-we-sent-catch-scammers/",
+     "img": "https://www.pbs.org/wgbh/frontline/media/uploads/2026/12/global-scams-ai-bots.jpg"
     },
     {
-     "h": "Children's drawings win hearts over AI art",
-     "s": "A Prague neighbourhood turned nursery school children's drawings into Christmas street lights, and people love them. A San Francisco light show made with help from AI was criticised online. A sweet idea for keeping Lienke's first scribbles one day.",
-     "src": "Inc.",
-     "url": "https://www.inc.com/nick-hobson/a-city-in-prague-asked-kindergarteners-to-design-its-christmas-decor-san-francisco-used-ai-guess-which-1-got-roasted/91457079",
-     "img": "https://parade.com/.image/ODowMDAwMDAwMDAyODI0NDU0/view-of-an-illuminated-christmas-tree-at-the-traditional.jpg?profile=share16-9"
+     "h": "Claude can now sign in to websites for you",
+     "s": "Anthropic is testing a way for its AI, Claude, to store passwords and log in to sites. It's only for paying users in the US for now, and some experts suggest leaving it off. Keeping your passwords to yourself is still the simplest choice.",
+     "src": "The Next Web",
+     "url": "https://thenextweb.com/news/claude-saved-logins-passwords-sign-in-anthropic",
+     "img": "https://media.thenextweb.com/2026/12/claude-website-homepage-thinking-partner-screen.jpg"
     },
     {
-     "h": "ChatGPT can now make sounds",
-     "s": "You can describe a sound, such as rain or soft background music, and ChatGPT will make it for a video or game. It's only for paid plans on a computer for now, and it won't make songs with singing or copy a real person's voice.",
-     "src": "The Decoder",
-     "url": "https://the-decoder.com/chatgpt-and-codex-now-turn-text-prompts-into-layered-stereo-audio-tracks/",
-     "img": "https://the-decoder.com/wp-content/uploads/2026/12/openai_chatgpt-3.png"
+     "h": "Meal-kit company's customer details taken",
+     "s": "HelloFresh says attackers used AI tools to get customers' names, contact details and orders, but not passwords or full payment details. A good habit with any shop: if a message mentions a refund or failed payment, open the app yourself instead of tapping the link.",
+     "src": "Sulat News",
+     "url": "https://news.sulat.com/2026/12/26/hellofresh-data-breach/",
+     "img": "https://news.sulat.com/wp-content/uploads/2026/12/hellofresh-data-breach-hero.jpg"
     }
    ]
   },
@@ -48,39 +48,39 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "Today's weather: storms inland, heat in the south",
-     "s": "Strong storms with hail and local flooding are possible in parts of the Northern Cape, North West and Free State. Gauteng is warm with a few afternoon showers, and the Central Karoo and inland Eastern Cape are very hot, so keep water and shade handy there.",
+     "h": "Today's weather: warm to hot, some storms",
+     "s": "Gauteng is warm with a few afternoon showers, and KwaZulu-Natal may see storms in the west. The Western Cape is mostly fine and warm to hot. Fires can spread easily in parts of the Northern Cape, Free State and Eastern Cape, so take care with braais there.",
      "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-26-december-2026/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Weather-forecast-26-December-2026.jpg"
+     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-27-december-2026/",
+     "img": "https://i.headtopics.com/images/2026/12/26/thecitizen-news/sa-weather-service-forecast-for-sunday-27-december-sa-weather-service-forecast-for-sunday-27-december-48C3FC43676D825294B53A533F4C5B1C.webp"
     },
     {
-     "h": "Missing three-year-old found alive",
-     "s": "A little girl in the Eastern Cape was found on Christmas Day after two rainy nights outside. A police dog named Ogi and his handler found her in under an hour, and she was taken to hospital. With busy family gatherings, agree on who is watching the little ones.",
+     "h": "Reminder to keep children's vaccinations up to date",
+     "s": "KwaZulu-Natal says more than 14 in every 100 children there are missing their routine vaccinations. It's an easy moment to look at Lienke's clinic card and see when her next visit is due.",
+     "src": "EWN",
+     "url": "https://www.ewn.co.za/2026/12/25/concerns-over-14-percent-of-children-in-kzn-not-receiving-routine-vaccinations",
+     "img": "https://media-cache.primedia-service.com/media/ewdl3uhi/kzn-babies.jpg?width=1200&height=630"
+    },
+    {
+     "h": "Few pothole claims are paid out",
+     "s": "Drivers claimed R28.9 million from the national roads agency over five years, and about R207,000 was paid. If a pothole damages your car, take photos of the hole, the road and the damage, and keep your repair slips, because claims need proof.",
+     "src": "MyBroadband",
+     "url": "https://mybroadband.co.za/news/motoring/684279-south-africa-motorists-want-millions-from-the-government-for-pothole-damage.html",
+     "img": "https://mybroadband.co.za/news/wp-content/uploads/2026/12/Potholes-Fourways-1600px-1200x675.jpeg"
+    },
+    {
+     "h": "Small petrol drop possible in January",
+     "s": "Early estimates from this past week pointed to petrol 95 coming down by about 28c a litre on 6 January, and diesel by more than R1. The petrol cut has been shrinking, so don't count on it in your budget until the official price is out.",
+     "src": "Swisher Post",
+     "url": "https://www.swisherpost.com/news/january-2027-fuel-price-forecast-petrol-diesel/",
+     "img": "https://www.swisherpost.com/wp-content/uploads/2026/08/august-2026-fuel-price-petrol-diesel-changes.jpg"
+    },
+    {
+     "h": "Possible lion seen in Damonsville, North West",
+     "s": "Several people reported seeing a lion, and searchers found footprints but not the animal. If you're near Madibeng, keep children and pets indoors, stay out of the bushes and report any sighting.",
      "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/missing-three-year-old-found-alive-after-two-nights-in-heavy-rain/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Missing-three-year-old-found-alive-after-two-nights-in-heavy-rain.jpg"
-    },
-    {
-     "h": "Stronger sea currents until Sunday",
-     "s": "The full moon is bringing bigger tides and stronger currents through 27 December. If you're at the beach, swim only where lifeguards are on duty and stay within arm's reach of children.",
-     "src": "IOL",
-     "url": "https://iol.co.za/news/feel-good/2026-12-25-christmas-supermoon-raises-rip-current-risk-at-south-african-beaches/",
-     "img": "https://iol-prod.appspot.com/image/e804053b578dc8c7175a3dbfc594312ff411b98c/1000/jpeg"
-    },
-    {
-     "h": "Tshwane asks people to save water",
-     "s": "Some areas, including Refilwe, Hammanskraal and Rayton, still have low water or none at times. If you live in or are visiting Tshwane, keep a few filled bottles and leave the garden and car washing for later.",
-     "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/tshwane-urged-water-savings-as-shortages-persist-over-christmas/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/11/Johannesburg-water-1200x800-1-1200x800-18-february-2025.jpg"
-    },
-    {
-     "h": "SASSA dates for January",
-     "s": "Older persons' grants are paid on Tuesday 5 January, disability grants on Wednesday 6 January and children's grants on Thursday 7 January. Worth passing on to anyone you know who gets a grant.",
-     "src": "IOL",
-     "url": "https://iol.co.za/news/south-africa/2026-12-23-sassa-announces-january-2027-grant-dates/",
-     "img": "https://iol-prod.appspot.com/image/5accb92e671e93d713b2150e8e3e5b0864d1086c/1000/jpeg"
+     "url": "https://www.citizen.co.za/news/suspected-lion-roaming-in-damonsville-madibeng-residents-warned/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Male-lion-1200x800-1.webp"
     }
    ]
   },
@@ -89,18 +89,11 @@
    "emoji": "🌍",
    "items": [
     {
-     "h": "The Christmas truce in Ukraine has ended",
-     "s": "The two-day pause finished last night and Russia turned down calls to extend it. Explosions were heard in Kyiv soon afterwards. Two more short pauses are still planned, around New Year and Orthodox Christmas.",
-     "src": "Philstar / AFP",
-     "url": "https://www.philstar.com/world/2026/12/26/2579222/russian-missiles-target-kyiv-after-christmas-truce-ends",
-     "img": "https://media.philstar.com/photos/2026/12/26/kharkiv-ukraine_2026-12-26_09-32-13.jpg"
-    },
-    {
-     "h": "Sad news of floods in Kinshasa",
-     "s": "Days of heavy rain in the capital of the Democratic Republic of Congo have taken at least 115 lives and affected thousands of homes. Health teams there are asking for clean water supplies.",
-     "src": "ABC News Australia",
-     "url": "https://www.abc.net.au/news/2026-12-25/kinshasa-congo-flooding/107536422",
-     "img": "https://live-production.wcms.abc-cdn.net.au/3ee550bfa27a0135799ef0d0ecb409e4?impolicy=wcms_watermark_news&cropH=1688&cropW=3000&xPos=0&yPos=156&width=862&height=485&imformat=generic"
+     "h": "South Africa asks the US and Cuba to talk",
+     "s": "The US president says he will decide in the next couple of weeks whether to take military action in Cuba. South Africa has asked for calm and a return to talks, and Cuba says it's still open to them.",
+     "src": "The Witness",
+     "url": "https://witness.co.za/news/2026/12/26/south-africa-warns-trump-against-military-action-as-cuba-tensions-escalate/",
+     "img": "https://images.caxton.co.za/wp-content/uploads/sites/144/2026/12/Cuba-flags-scaled.jpg"
     }
    ]
   }
