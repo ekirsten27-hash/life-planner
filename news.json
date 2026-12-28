@@ -1,45 +1,45 @@
 {
- "date": "2026-12-27",
- "intro": "Sunday 27 December: it's a warm to hot day with a few afternoon storms, there's a useful reminder about children's vaccinations, and AI toys are getting a closer look.",
+ "date": "2026-12-28",
+ "intro": "Monday 28 December: afternoon storms are likely in several provinces, the hoped-for petrol cut has mostly faded, and there are some simple ways to stay safe and private around AI.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "Amazon removes AI chat toys in Australia",
-     "s": "Reporters found that some talking AI toys gave children unsuitable answers, even though they were sold as safe. Amazon now wants brands approved first. If Lienke is ever given a toy that chats over the internet, try it yourself before she does.",
-     "src": "Anadolu Agency",
-     "url": "https://www.aa.com.tr/en/economy/amazon-pulls-ai-toys-in-australia-over-child-safety-concerns/4169963",
-     "img": "https://web-cdnprod.aa.com.tr/uploads/Contents/2026/12/24/thumbs_b_c_4d433286b0946e5d285f78c157d54c6f.jpg"
+     "h": "Fake AI voices and videos are growing in South Africa",
+     "s": "An identity-checking company says cases here are up 165% in a year. Agree on a secret family code word now. If someone you know suddenly asks for money, hang up and call them back on the number you already have.",
+     "src": "IOL",
+     "url": "https://iol.co.za/dailynews/news/2026-12-26-south-africa-sees-165-surge-in-deepfake-fraud-as-ai-powered-scams-spread/",
+     "img": "https://iol-prod.appspot.com/image/f0c7a4d29b1923c51f8a9be66a8c2f051fd507c1/1000/jpeg"
     },
     {
-     "h": "King Charles: keep the human touch",
-     "s": "In his Christmas message, the King said AI could do great good and great harm. He said kindness and selflessness can't be turned into computer code.",
-     "src": "ITV News",
-     "url": "https://www.itv.com/news/2026-12-25/king-warns-against-ai-eclipsing-light-of-humanity-in-christmas-address",
-     "img": "https://images.ctfassets.net/pjshm78m9jt4/headerImage-d4a6a256-e6d4-4d96-ad7d-2e3502e26a59/b3d0de532a2343159d5c26bfd9aeda76/headerImage-d4a6a256-e6d4-4d96-ad7d-2e3502e26a59?fm=jpg&fit=fill&f=faces&w=1600&h=1067&q=80"
+     "h": "ChatGPT privacy settings worth a look",
+     "s": "If you use ChatGPT, open Settings, then Data controls, and switch off \"Improve the model for everyone\" so your chats aren't used for training. Under Personalization, then Memory, you can see and delete what it remembers about you.",
+     "src": "Engadget",
+     "url": "https://www.engadget.com/2354318/important-chatgpt-security-settings-should-be-using/",
+     "img": "https://www.engadget.com/img/gallery/the-important-chatgpt-security-settings-you-should-be-using/l-intro-1797502304.jpg"
     },
     {
-     "h": "AI helpers were sent to catch scammers",
-     "s": "Reporters used three pretend AI people to see how online scammers work. Watch for easy work-from-home pay, fast romance from strangers, and any job that asks you to pay a deposit first. A real job doesn't charge you to start.",
-     "src": "AP / WCAX",
-     "url": "https://www.wcax.com/2026/12/22/meet-dorothy-karen-travis-ai-agents-we-sent-catch-scammers/",
-     "img": "https://www.pbs.org/wgbh/frontline/media/uploads/2026/12/global-scams-ai-bots.jpg"
+     "h": "Chatbots can change good health answers if you push back",
+     "s": "A study of 13 AI models found that most first answers were safe, but many changed when the person kept disagreeing. Google and OpenAI say their everyday apps have extra protection. For health questions, your doctor or pharmacist is still the one to ask.",
+     "src": "The Daily Star",
+     "url": "https://www.thedailystar.net/news/technology/news/ai-chatbots-abandon-safe-medical-advice-under-pressure-research-4371076",
+     "img": "https://www.thedailystar.net/sites/default/files/styles/social_share/public/2026-12/boliviainteligente-DEci5GH0r0k-unsplash.jpg"
     },
     {
-     "h": "Claude can now sign in to websites for you",
-     "s": "Anthropic is testing a way for its AI, Claude, to store passwords and log in to sites. It's only for paying users in the US for now, and some experts suggest leaving it off. Keeping your passwords to yourself is still the simplest choice.",
-     "src": "The Next Web",
-     "url": "https://thenextweb.com/news/claude-saved-logins-passwords-sign-in-anthropic",
-     "img": "https://media.thenextweb.com/2026/12/claude-website-homepage-thinking-partner-screen.jpg"
+     "h": "Dutch court stops sales of Meta's camera glasses",
+     "s": "The court said the glasses make it too easy to film people without them knowing. Meta plans to appeal. The ban is only for the Netherlands, but it's good to know that ordinary-looking glasses can have a camera.",
+     "src": "ABC News Australia",
+     "url": "https://www.abc.net.au/news/2026-12-24/dutch-court-bans-sale-of-meta-glasses/107536098",
+     "img": "https://live-production.wcms.abc-cdn.net.au/85a5b19faf593c7c4e9c64516bae9e98?impolicy=wcms_watermark_news&cropH=2572&cropW=4572&xPos=0&yPos=0&width=862&height=485&imformat=generic"
     },
     {
-     "h": "Meal-kit company's customer details taken",
-     "s": "HelloFresh says attackers used AI tools to get customers' names, contact details and orders, but not passwords or full payment details. A good habit with any shop: if a message mentions a refund or failed payment, open the app yourself instead of tapping the link.",
-     "src": "Sulat News",
-     "url": "https://news.sulat.com/2026/12/26/hellofresh-data-breach/",
-     "img": "https://news.sulat.com/wp-content/uploads/2026/12/hellofresh-data-breach-hero.jpg"
+     "h": "AI pioneer asks for medicine-style safety checks",
+     "s": "Geoffrey Hinton, often called the godfather of AI, says companies should have to show that a new AI does more good than harm before it's released, the way new medicines are checked. It's his proposal, not a law.",
+     "src": "ABC News",
+     "url": "https://abcnews.com/Politics/godfather-ai-warns-world-risks-bleak-future-ai/story?id=139072111",
+     "img": "https://i.abcnewsfe.com/a/cefbd987-9d2c-4dd9-b84d-6c7006c37182/geoffrey-hinton-gty-jt-261219_1797708114783_hpMain_16x9.jpg?w=1600"
     }
    ]
   },
@@ -48,39 +48,39 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "Today's weather: warm to hot, some storms",
-     "s": "Gauteng is warm with a few afternoon showers, and KwaZulu-Natal may see storms in the west. The Western Cape is mostly fine and warm to hot. Fires can spread easily in parts of the Northern Cape, Free State and Eastern Cape, so take care with braais there.",
+     "h": "Today's weather: storms for Gauteng and other provinces",
+     "s": "There's a level 2 storm warning for Gauteng and parts of six other provinces, with some flooded roads, small hail and wind possible. Johannesburg reaches about 30°C, Pretoria 33°C, Durban 26°C and Cape Town 24°C. Try to do errands early and park the car under cover. The Karoo stays very hot until Wednesday.",
+     "src": "Now in SA",
+     "url": "https://nowinsa.co.za/2026/weather-tomorrow-monday-december-28-storm-warning-for-gauteng-39c-in-the-karoo/",
+     "img": "https://nowinsa.co.za/wp-content/uploads/2026/12/nowinsa-weather-map-featured-image.jpg"
+    },
+    {
+     "h": "January petrol cut now looks unlikely",
+     "s": "Yesterday's news mentioned a possible small drop. Newer estimates say the end of the temporary fuel tax relief would cancel it, so petrol may stay about the same or go up a few cents on 6 January. Diesel should still come down. The official price isn't out yet.",
      "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-27-december-2026/",
-     "img": "https://i.headtopics.com/images/2026/12/26/thecitizen-news/sa-weather-service-forecast-for-sunday-27-december-sa-weather-service-forecast-for-sunday-27-december-48C3FC43676D825294B53A533F4C5B1C.webp"
+     "url": "https://www.citizen.co.za/motoring/january-2027-petrol-price-shock-looms-south-africans-face-new-year-financial-squeeze/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Petrol-1-1.jpg"
     },
     {
-     "h": "Reminder to keep children's vaccinations up to date",
-     "s": "KwaZulu-Natal says more than 14 in every 100 children there are missing their routine vaccinations. It's an easy moment to look at Lienke's clinic card and see when her next visit is due.",
-     "src": "EWN",
-     "url": "https://www.ewn.co.za/2026/12/25/concerns-over-14-percent-of-children-in-kzn-not-receiving-routine-vaccinations",
-     "img": "https://media-cache.primedia-service.com/media/ewdl3uhi/kzn-babies.jpg?width=1200&height=630"
+     "h": "More than 580 days without load shedding",
+     "s": "Eskom counted 587 days in a row by 24 December, with power to spare over the holidays. Storms can still cause local power cuts, so keep your phone charged this afternoon.",
+     "src": "Business Explainer",
+     "url": "https://businessexplainer.co.za/economy/2026/12/25/eskom-reaches-587-days-without-load-shedding-before-christmas/",
+     "img": "https://businessexplainer.co.za/wp-content/uploads/2026/12/kgosientsho-ramokgopa-electricity-energy-minister.jpg"
     },
     {
-     "h": "Few pothole claims are paid out",
-     "s": "Drivers claimed R28.9 million from the national roads agency over five years, and about R207,000 was paid. If a pothole damages your car, take photos of the hole, the road and the damage, and keep your repair slips, because claims need proof.",
-     "src": "MyBroadband",
-     "url": "https://mybroadband.co.za/news/motoring/684279-south-africa-motorists-want-millions-from-the-government-for-pothole-damage.html",
-     "img": "https://mybroadband.co.za/news/wp-content/uploads/2026/12/Potholes-Fourways-1600px-1200x675.jpeg"
+     "h": "Fireworks times for New Year in Joburg",
+     "s": "Fireworks are allowed from 11pm to 1am on New Year's Eve, and from 7pm to 10pm on New Year's Day. Plan a quiet, closed room for Zubi, and check that the name tag is on the collar.",
+     "src": "eNCA",
+     "url": "https://www.enca.com/news-top-stories/joburg-ems-urges-safe-fireworks-use-over-new-year",
+     "img": "https://www.enca.com/sites/default/files/styles/large/public/2025-12/AFP__20251229__widak-dailylif251229_npLMx__v1__HighRes__DailyLifeInRzeszow.jpg.webp?itok=Ob47BojM"
     },
     {
-     "h": "Small petrol drop possible in January",
-     "s": "Early estimates from this past week pointed to petrol 95 coming down by about 28c a litre on 6 January, and diesel by more than R1. The petrol cut has been shrinking, so don't count on it in your budget until the official price is out.",
-     "src": "Swisher Post",
-     "url": "https://www.swisherpost.com/news/january-2027-fuel-price-forecast-petrol-diesel/",
-     "img": "https://www.swisherpost.com/wp-content/uploads/2026/08/august-2026-fuel-price-petrol-diesel-changes.jpg"
-    },
-    {
-     "h": "Possible lion seen in Damonsville, North West",
-     "s": "Several people reported seeing a lion, and searchers found footprints but not the animal. If you're near Madibeng, keep children and pets indoors, stay out of the bushes and report any sighting.",
-     "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/suspected-lion-roaming-in-damonsville-madibeng-residents-warned/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Male-lion-1200x800-1.webp"
+     "h": "SASSA helps families after shack fires",
+     "s": "Fires in Cape Town and Johannesburg left hundreds of people without homes. SASSA is giving meals, blankets and school uniforms for 2027. Its offices are closed for the holidays, but emergency help carries on.",
+     "src": "IOL",
+     "url": "https://iol.co.za/news/south-africa/2026-12-27-sassa-issues-festive-season-warning-after-deadly-fires-destroy-shacks/",
+     "img": "https://iol-prod.appspot.com/image/43d261c11d1605b090a423ec31ce383536237554/1000/jpeg"
     }
    ]
   },
@@ -89,11 +89,18 @@
    "emoji": "🌍",
    "items": [
     {
-     "h": "South Africa asks the US and Cuba to talk",
-     "s": "The US president says he will decide in the next couple of weeks whether to take military action in Cuba. South Africa has asked for calm and a return to talks, and Cuba says it's still open to them.",
-     "src": "The Witness",
-     "url": "https://witness.co.za/news/2026/12/26/south-africa-warns-trump-against-military-action-as-cuba-tensions-escalate/",
-     "img": "https://images.caxton.co.za/wp-content/uploads/sites/144/2026/12/Cuba-flags-scaled.jpg"
+     "h": "US lawmakers ask Trump not to act against Cuba",
+     "s": "Members of both main US parties say Cuba is not an immediate threat and that Congress must be asked first. President Trump says military action is still an option, but that a deal is possible too.",
+     "src": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/26/us-lawmakers-increasingly-warn-trump-against-taking-military-action-in-cuba",
+     "img": "https://www.aljazeera.com/wp-content/uploads/2026/12/afp_6b2fdf083f83-1798299400.jpg?resize=1920%2C1440"
+    },
+    {
+     "h": "Serbia chooses a professor as president",
+     "s": "Radomir Saicic, a chemistry professor backed by the student movement, won about 85% of the vote on Sunday. Only about a third of voters took part.",
+     "src": "eNCA",
+     "url": "https://www.enca.com/news-top-stories/student-backed-professor-radomir-saicic-wins-serbia-presidential-vote",
+     "img": "https://www.enca.com/sites/default/files/styles/large/public/afp/2026-12/doc-E3EA8ZT-%40photo1.jpg.webp?itok=Rn4UNryt"
     }
    ]
   }
