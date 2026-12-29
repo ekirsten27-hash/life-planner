@@ -1,45 +1,45 @@
 {
- "date": "2026-12-28",
- "intro": "Monday 28 December: afternoon storms are likely in several provinces, the hoped-for petrol cut has mostly faded, and there are some simple ways to stay safe and private around AI.",
+ "date": "2026-12-29",
+ "intro": "Tuesday 29 December: storms are likely again in Gauteng and nearby provinces, SARS is adding face checks for some people, and the big world story is a US strike on Cuba.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "Fake AI voices and videos are growing in South Africa",
-     "s": "An identity-checking company says cases here are up 165% in a year. Agree on a secret family code word now. If someone you know suddenly asks for money, hang up and call them back on the number you already have.",
-     "src": "IOL",
-     "url": "https://iol.co.za/dailynews/news/2026-12-26-south-africa-sees-165-surge-in-deepfake-fraud-as-ai-powered-scams-spread/",
-     "img": "https://iol-prod.appspot.com/image/f0c7a4d29b1923c51f8a9be66a8c2f051fd507c1/1000/jpeg"
+     "h": "Which South African jobs AI may change most",
+     "s": "Routine office work, such as typing in data, call-centre questions and bookkeeping, is the most exposed. The article says these are risks, not a timetable for job losses. Trying out one AI tool for everyday tasks is a gentle way to build a useful skill.",
+     "src": "2oceansvibe",
+     "url": "https://www.2oceansvibe.com/world/south-africa/jobs-at-risk-from-ai-south-africa-2027/",
+     "img": "https://media.2oceansvibe.com/wp-content/uploads/2026/12/sa-jobs-ai-2027.jpg"
     },
     {
-     "h": "ChatGPT privacy settings worth a look",
-     "s": "If you use ChatGPT, open Settings, then Data controls, and switch off \"Improve the model for everyone\" so your chats aren't used for training. Under Personalization, then Memory, you can see and delete what it remembers about you.",
-     "src": "Engadget",
-     "url": "https://www.engadget.com/2354318/important-chatgpt-security-settings-should-be-using/",
-     "img": "https://www.engadget.com/img/gallery/the-important-chatgpt-security-settings-you-should-be-using/l-intro-1797502304.jpg"
+     "h": "AI note-takers at the doctor can lead to wrong bills",
+     "s": "Some doctors in the US use AI to write up visits, and one patient was billed over $700 for a test that never happened. The bill was later cancelled. It's a good habit to check your medical aid statements and ask about anything you don't recognise.",
+     "src": "KFF Health News, via DNYUZ",
+     "url": "https://dnyuz.com/2026/12/26/how-doctors-ai-note-takers-can-generate-surprise-bills-for-patients/",
+     "img": "https://dnyuz.com/wp-content/uploads/2026/12/GFT6XFXKUMW2SQWU5PZG73FBKY-1024x576.jpg"
     },
     {
-     "h": "Chatbots can change good health answers if you push back",
-     "s": "A study of 13 AI models found that most first answers were safe, but many changed when the person kept disagreeing. Google and OpenAI say their everyday apps have extra protection. For health questions, your doctor or pharmacist is still the one to ask.",
-     "src": "The Daily Star",
-     "url": "https://www.thedailystar.net/news/technology/news/ai-chatbots-abandon-safe-medical-advice-under-pressure-research-4371076",
-     "img": "https://www.thedailystar.net/sites/default/files/styles/social_share/public/2026-12/boliviainteligente-DEci5GH0r0k-unsplash.jpg"
+     "h": "China starts work on its first big AI law",
+     "s": "Lawmakers began reviewing a draft on Monday that covers how AI is developed and kept safe. It isn't law yet. Rules in big countries can shape the apps and gadgets the rest of us use.",
+     "src": "South China Morning Post",
+     "url": "https://www.scmp.com/news/china/politics/article/3379549/chinas-top-legislature-begins-reviewing-first-comprehensive-ai-law",
+     "img": "https://cdn.i-scmp.com/sites/default/files/styles/og_image_scmp_generic/public/d8/images/canvas/2026/12/28/15ff4f03-1715-479b-aba2-d711986aee64_4d9d1475.jpg?itok=tNTTfTaM&v=1798447811"
     },
     {
-     "h": "Dutch court stops sales of Meta's camera glasses",
-     "s": "The court said the glasses make it too easy to film people without them knowing. Meta plans to appeal. The ban is only for the Netherlands, but it's good to know that ordinary-looking glasses can have a camera.",
-     "src": "ABC News Australia",
-     "url": "https://www.abc.net.au/news/2026-12-24/dutch-court-bans-sale-of-meta-glasses/107536098",
-     "img": "https://live-production.wcms.abc-cdn.net.au/85a5b19faf593c7c4e9c64516bae9e98?impolicy=wcms_watermark_news&cropH=2572&cropW=4572&xPos=0&yPos=0&width=862&height=485&imformat=generic"
+     "h": "AI in South African classrooms: help or gap?",
+     "s": "Experts say learning apps can adjust lessons to each child, but schools without good internet and computers could fall behind. They want fair access and teacher training as 2027 begins.",
+     "src": "AF.net, citing The Citizen",
+     "url": "https://af.net/realtime/south-africa-weighs-ai-in-schools-as-experts-warn-of-2027-divide/",
+     "img": "https://media.af.net/img/fdca2a0ea0c40d18.jpg"
     },
     {
-     "h": "AI pioneer asks for medicine-style safety checks",
-     "s": "Geoffrey Hinton, often called the godfather of AI, says companies should have to show that a new AI does more good than harm before it's released, the way new medicines are checked. It's his proposal, not a law.",
-     "src": "ABC News",
-     "url": "https://abcnews.com/Politics/godfather-ai-warns-world-risks-bleak-future-ai/story?id=139072111",
-     "img": "https://i.abcnewsfe.com/a/cefbd987-9d2c-4dd9-b84d-6c7006c37182/geoffrey-hinton-gty-jt-261219_1797708114783_hpMain_16x9.jpg?w=1600"
+     "h": "New US rules on AI chips start on 1 January",
+     "s": "President Trump is letting the law take effect without signing it. South Africa isn't on the list of banned countries, but powerful AI chips sent to data centres here would need an extra security feature. Nothing changes for your phone or apps today.",
+     "src": "TechCentral",
+     "url": "https://techcentral.co.za/us-chip-export-bill-global-impact/289878/",
+     "img": "https://techcentral.co.za/wp-content/uploads/2026/12/re-Xi-and-Trump-1500x800-1.jpg"
     }
    ]
   },
@@ -48,39 +48,39 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "Today's weather: storms for Gauteng and other provinces",
-     "s": "There's a level 2 storm warning for Gauteng and parts of six other provinces, with some flooded roads, small hail and wind possible. Johannesburg reaches about 30°C, Pretoria 33°C, Durban 26°C and Cape Town 24°C. Try to do errands early and park the car under cover. The Karoo stays very hot until Wednesday.",
-     "src": "Now in SA",
-     "url": "https://nowinsa.co.za/2026/weather-tomorrow-monday-december-28-storm-warning-for-gauteng-39c-in-the-karoo/",
-     "img": "https://nowinsa.co.za/wp-content/uploads/2026/12/nowinsa-weather-map-featured-image.jpg"
+     "h": "Today's weather: storms again for Gauteng and neighbours",
+     "s": "There's a level 2 storm warning for Gauteng and parts of five other provinces, with some flooded roads, small hail and wind possible. Expect about 25°C in Johannesburg, 27°C in Pretoria, 35°C in Durban and 25°C in Cape Town. Head indoors when you hear thunder. The Karoo stays very hot until Wednesday.",
+     "src": "The Citizen, via Head Topics",
+     "url": "https://za.headtopics.com/news/sa-weather-service-issues-yellow-level-2-warning-for-severe-91096027",
+     "img": "https://www.saffarazzi.com/wp-content/uploads/2026/12/south-africa-weather-map-tuesday-29-december-2026.png"
     },
     {
-     "h": "January petrol cut now looks unlikely",
-     "s": "Yesterday's news mentioned a possible small drop. Newer estimates say the end of the temporary fuel tax relief would cancel it, so petrol may stay about the same or go up a few cents on 6 January. Diesel should still come down. The official price isn't out yet.",
+     "h": "SARS adds face checks for some taxpayers",
+     "s": "Selected people will be asked for a live photo when they open eFiling or the SARS app, to keep criminals out of their accounts. Not everyone is affected. If you get a message about it, open eFiling or the app yourself instead of tapping a link.",
      "src": "The Citizen",
-     "url": "https://www.citizen.co.za/motoring/january-2027-petrol-price-shock-looms-south-africans-face-new-year-financial-squeeze/",
-     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/Petrol-1-1.jpg"
+     "url": "https://www.citizen.co.za/news/south-africa/your-face-is-your-password-sars-rolls-out-biometric-checks/",
+     "img": "https://media.citizen.co.za/wp-content/uploads/2026/12/face-biometric.jpg"
     },
     {
-     "h": "More than 580 days without load shedding",
-     "s": "Eskom counted 587 days in a row by 24 December, with power to spare over the holidays. Storms can still cause local power cuts, so keep your phone charged this afternoon.",
-     "src": "Business Explainer",
-     "url": "https://businessexplainer.co.za/economy/2026/12/25/eskom-reaches-587-days-without-load-shedding-before-christmas/",
-     "img": "https://businessexplainer.co.za/wp-content/uploads/2026/12/kgosientsho-ramokgopa-electricity-energy-minister.jpg"
-    },
-    {
-     "h": "Fireworks times for New Year in Joburg",
-     "s": "Fireworks are allowed from 11pm to 1am on New Year's Eve, and from 7pm to 10pm on New Year's Day. Plan a quiet, closed room for Zubi, and check that the name tag is on the collar.",
+     "h": "Search for the lion near Brits continues",
+     "s": "Teams are using drones in Damonsville, North West, after a guard reported seeing it again on Saturday night. If you're in that area, keep children and pets in a closed, safe space until it's found.",
      "src": "eNCA",
-     "url": "https://www.enca.com/news-top-stories/joburg-ems-urges-safe-fireworks-use-over-new-year",
-     "img": "https://www.enca.com/sites/default/files/styles/large/public/2025-12/AFP__20251229__widak-dailylif251229_npLMx__v1__HighRes__DailyLifeInRzeszow.jpg.webp?itok=Ob47BojM"
+     "url": "https://www.enca.com/news-top-stories/lion-hunt-underway-after-big-cat-sighting-near-brits",
+     "img": "https://www.enca.com/sites/default/files/styles/large/public/2026-12/GettyImages-518282923.jpg.webp?itok=DCyrmKmc"
     },
     {
-     "h": "SASSA helps families after shack fires",
-     "s": "Fires in Cape Town and Johannesburg left hundreds of people without homes. SASSA is giving meals, blankets and school uniforms for 2027. Its offices are closed for the holidays, but emergency help carries on.",
-     "src": "IOL",
-     "url": "https://iol.co.za/news/south-africa/2026-12-27-sassa-issues-festive-season-warning-after-deadly-fires-destroy-shacks/",
-     "img": "https://iol-prod.appspot.com/image/43d261c11d1605b090a423ec31ce383536237554/1000/jpeg"
+     "h": "Driving licence points could come in 2027",
+     "s": "Under the planned system, traffic offences add points, and too many points means losing your licence for a while. It could start from April 2027, but there's no fixed date and delays are possible. Nothing to do yet.",
+     "src": "Newsday",
+     "url": "https://newsday.co.za/south-africa/45293/new-traffic-laws-in-south-africa-expected-to-launch-in-2027/",
+     "img": "https://newsday.co.za/wp-content/uploads/2026/06/Traffic-Police.jpg"
+    },
+    {
+     "h": "Good news: a South African project floats 26 km up",
+     "s": "A small package built in Stellenbosch, with sensors from the University of Cape Town, flew on a balloon from India on Christmas Day and came back safely. The team hopes balloons like this can one day help protect wildlife.",
+     "src": "TechCentral",
+     "url": "https://techcentral.co.za/mura-space-balloon-south-african-payload/289890/",
+     "img": "https://techcentral.co.za/wp-content/uploads/2026/12/Mura-Space-1-1500x800-1.jpg"
     }
    ]
   },
@@ -89,18 +89,25 @@
    "emoji": "🌍",
    "items": [
     {
-     "h": "US lawmakers ask Trump not to act against Cuba",
-     "s": "Members of both main US parties say Cuba is not an immediate threat and that Congress must be asked first. President Trump says military action is still an option, but that a deal is possible too.",
+     "h": "US strikes a military site in Cuba",
+     "s": "US planes hit a military facility and shipyard in Havana's port. President Trump says it was used for attack drones, which Cuba rejects. Cuba has cut ties with the US, and more action is possible.",
      "src": "Al Jazeera",
-     "url": "https://www.aljazeera.com/news/2026/12/26/us-lawmakers-increasingly-warn-trump-against-taking-military-action-in-cuba",
-     "img": "https://www.aljazeera.com/wp-content/uploads/2026/12/afp_6b2fdf083f83-1798299400.jpg?resize=1920%2C1440"
+     "url": "https://www.aljazeera.com/news/2026/12/28/five-key-takeaways-from-donald-trumps-speech-about-the-us-strikes-in-cuba",
+     "img": "https://www.aljazeera.com/wp-content/uploads/2026/12/afp_6b3279959a31-1798470037.jpg?resize=1920%2C1440"
     },
     {
-     "h": "Serbia chooses a professor as president",
-     "s": "Radomir Saicic, a chemistry professor backed by the student movement, won about 85% of the vote on Sunday. Only about a third of voters took part.",
-     "src": "eNCA",
-     "url": "https://www.enca.com/news-top-stories/student-backed-professor-radomir-saicic-wins-serbia-presidential-vote",
-     "img": "https://www.enca.com/sites/default/files/styles/large/public/afp/2026-12/doc-E3EA8ZT-%40photo1.jpg.webp?itok=Rn4UNryt"
+     "h": "South Africa speaks out against the strike",
+     "s": "Our government called it an act of aggression and asked the United Nations to deal with it urgently. For now this is about diplomacy, and there's nothing you need to do.",
+     "src": "TimesLIVE",
+     "url": "https://www.timeslive.co.za/news/south-africa/2026-12-28-sa-condemns-us-strikes-on-cuba-as-act-of-aggression/",
+     "img": "https://www.timeslive.co.za/resizer/v2/RGGCZXNSZFEDNED3EKI6SRDEFA.jpg?smart=true&auth=93083da5292bb8993cb73739aa368449c28df741c81bc83f457ace9f2e0e74f4&width=1200&height=630"
+    },
+    {
+     "h": "Southern Australia prepares for high fire danger",
+     "s": "Heat and strong wind have led to fire bans in parts of two states, and people in the highest-risk areas were asked to leave early. If you have family or friends near Melbourne, today is a good day to check in.",
+     "src": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/29/southern-australia-warned-of-catastrophic-bushfire-risk",
+     "img": "https://www.aljazeera.com/wp-content/uploads/2026/12/2026-02-14T024002Z_1201556981_RC2KFJAGATEU_RTRMADP_3_TRAVEL-CM-MELBOURNE-1798503116.jpg?resize=1920%2C1440"
     }
    ]
   }
