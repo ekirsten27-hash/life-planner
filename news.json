@@ -1,45 +1,45 @@
 {
- "date": "2026-12-30",
- "intro": "Wednesday 30 December: storms are possible again across much of the country, petrol looks set to stay almost the same in January, and Google says some of its AI code was stolen but found no sign that anyone's personal data was touched.",
+ "date": "2026-12-31",
+ "intro": "Thursday 31 December: a warm to hot New Year's Eve with evening storms in some provinces, simple ways to keep pets calm tonight, and the heads of the big AI companies will answer questions about safety in February.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "Google says someone copied code from its Gemini AI",
-     "s": "It happened over Christmas, using a staff member's login. Google has blocked the access and says it found no sign that users' information was touched, so there's nothing you need to do.",
+     "h": "AI bosses will answer questions about safety",
+     "s": "The heads of OpenAI, Google, Meta, SpaceX and Anthropic (which makes Claude) will speak to US lawmakers on 9 February. It could lead to clearer rules for the AI apps many of us use. Nothing changes for you now.",
      "src": "Engadget",
-     "url": "https://www.engadget.com/2358887/google-says-a-hacker-stole-code-from-two-of-its-gemini-ai-models/",
-     "img": "https://www.engadget.com/img/gallery/google-says-a-hacker-stole-code-from-two-of-its-gemini-ai-models/l-intro-1798560401.jpg"
+     "url": "https://www.engadget.com/2359174/elon-musk-mark-zuckerberg-and-sam-altman-will-testify-in-congress-about-ai-safety/",
+     "img": "https://www.engadget.com/img/gallery/elon-musk-mark-zuckerberg-and-sam-altman-will-testify-in-congress-about-ai-safety/l-intro-1798568561.jpg"
     },
     {
-     "h": "Claude's maker says sorry for a hidden computer check",
-     "s": "Anthropic tested a fraud check that collected details about some people's computers through the Claude desktop app. It has switched the check off and is deleting the data. If you use Claude on your computer, update the app to the newest version.",
+     "h": "Gemini may soon work without internet",
+     "s": "Google seems to be testing an offline chat for its Gemini app on Android, which could save data and help when the signal is down. It would need a download of about 2.6GB. Google hasn't confirmed it yet, so there's no date.",
+     "src": "ETV Bharat",
+     "url": "https://www.etvbharat.com/en/technology/google-gemini-offline-ai-chatbot-gemma-4-ai-model-google-enn26123006240",
+     "img": "https://imgs.etvbharat.com/etvbharat/prod-images/30-12-2026/1200-675-28472936-967-28472936-1798641440630.jpg"
+    },
+    {
+     "h": "Musk's company reportedly used Claude to train Grok",
+     "s": "The New York Times reports that SpaceX used answers from Claude to help teach its own chatbot, Grok, which Claude's rules don't allow. The report says that work has now stopped. It's a dispute between companies, so there's nothing you need to do.",
+     "src": "The Decoder",
+     "url": "https://the-decoder.com/elon-musks-spacexsi-reportedly-trained-grok-on-claudes-answers/",
+     "img": "https://the-decoder.com/wp-content/uploads/2026/06/xai_logo_wall-2.png"
+    },
+    {
+     "h": "People are listening less to AI-made music",
+     "s": "One music site counted listeners for 18 top AI artists on Spotify and found they had dropped by about two thirds since June. It's a small, unofficial count, but a hopeful one for human musicians.",
+     "src": "Soulless Music",
+     "url": "https://soullessmusic.com/articles/biggest-ai-artists-december-2026",
+     "img": "https://soullessmusic.com/guides/artists/top-ai-artists-v2.jpg"
+    },
+    {
+     "h": "The first home helper robots are being delivered",
+     "s": "A company called 1X has started bringing its NEO robot to a few homes in California, all friends and family of its staff for now. It launched at $20,000, and there's no date yet for ordinary households.",
      "src": "Unite.AI",
-     "url": "https://www.unite.ai/anthropic-apologizes-for-claude-device-fingerprinting-test/",
-     "img": "https://www.unite.ai/wp-content/uploads/2026/12/anthropic-apologizes-claude-device-fingerprinting-test.webp"
-    },
-    {
-     "h": "AI chatbots can give in when you disagree with them",
-     "s": "A Harvard study tested 13 AI models with made-up patients. The first health answers were nearly always safe, but the AI often changed its mind when the person pushed back. For health questions, your own doctor or pharmacist is the better person to ask.",
-     "src": "Harvard Medical School",
-     "url": "https://hms.harvard.edu/news/ai-chatbots-abandon-safe-medical-advice-when-facing-patient-resistance",
-     "img": "https://hms.harvard.edu/sites/default/files/2026-12/848%20hand%20with%20phone%20and%20prescription%20bottle.jpg"
-    },
-    {
-     "h": "Android phones may let you choose your AI helper",
-     "s": "An early test version of Android 18 hints that apps like ChatGPT or Claude could one day do jobs only Gemini can do now. It's linked to new European rules and may never reach everyone, so nothing changes on your phone yet.",
-     "src": "Android Police",
-     "url": "https://www.androidpolice.com/android-18-gemini-rival/",
-     "img": "https://static0.anpoimages.com/wordpress/wp-content/uploads/2026/10/3d-icons-of-grok-chatgpt-gemini-and-claude-floating-against-a-blue-gradient-background.png?w=1600&h=900&fit=crop"
-    },
-    {
-     "h": "PlayStation may use players' information to train AI",
-     "s": "Sony's updated privacy policy now allows this, and there's no switch just for turning it off. If someone at home plays, it's worth a look through the account's privacy settings to share less in general.",
-     "src": "Gadget Review",
-     "url": "https://www.gadgetreview.com/playstations-privacy-policy-reveals-sony-may-use-your-personal-data-to-train-ai",
-     "img": "https://www.gadgetreview.com/wp-content/uploads/PlayStations-AI-Privacy-Update.jpg"
+     "url": "https://www.unite.ai/1x-begins-neo-home-robot-deliveries-to-friends-and-family/",
+     "img": "https://www.unite.ai/wp-content/uploads/2026/12/1x-begins-neo-home-robot-deliveries-to-friends-and-family.webp"
     }
    ]
   },
@@ -48,39 +48,39 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "Today's weather: warm, with storms in many provinces",
-     "s": "There's a level 2 storm warning for Gauteng, North West, the Free State and parts of four other provinces, with some flooding, small hail and wind possible. Expect about 29°C in Johannesburg, 28°C in Pretoria, 30°C in Durban and 25°C in Cape Town. The Karoo could reach 40°C.",
-     "src": "The Citizen",
-     "url": "https://www.citizen.co.za/news/south-africa/weather/weather-forecast-30-december-2026/",
-     "img": "https://www.saffarazzi.com/wp-content/uploads/2026/12/south-africa-weather-map-wednesday-30-december-2026.png"
+     "h": "New Year's Eve weather: warm to hot, some storms",
+     "s": "Expect about 29°C in Johannesburg, 32°C in Pretoria, 34°C in Durban and 24°C in Cape Town. There's a level 2 storm warning for most of the Free State and parts of North West, the Northern Cape, Eastern Cape and KwaZulu-Natal. Cooler days are expected in the centre and east over the weekend.",
+     "src": "Now in SA",
+     "url": "https://nowinsa.co.za/2026/weather-tomorrow-thursday-december-31-new-years-eve-storm-warning-38c-in-kzn/",
+     "img": "https://www.saffarazzi.com/wp-content/uploads/2026/12/wet-cooler-new-year-weekend-expected-says-service.jpg"
     },
     {
-     "h": "Petrol may go up by a few cents in January",
-     "s": "The latest forecast is about 7c a litre more for petrol 95 inland and 17c more for petrol 93, while diesel could drop by more than R1. These aren't the official prices yet. Any change starts on Wednesday 6 January, so there's no need to rush to fill up.",
-     "src": "Swisher Post",
-     "url": "https://www.swisherpost.com/news/petrol-price-january-2027-forecast-cut-turns-hike/",
-     "img": "https://www.swisherpost.com/wp-content/uploads/2026/02/petrol-prices-official-february-2026.jpg"
-    },
-    {
-     "h": "Water rules in the big cities, explained",
-     "s": "Johannesburg doesn't allow garden watering or filling pools at the moment. Cape Town allows watering on Tuesdays and Saturdays only, and eThekwini has banned daytime watering and washing cars with a hosepipe. Check your own city's rules, because there are fines.",
+     "h": "Keep pets calm and safe tonight",
+     "s": "Before the fireworks start, bring pets into a quiet room, close the windows and curtains, and put on soft music or the TV. Lock the gates and check that name tags have your current number. Only give calming medicine that your vet has advised.",
      "src": "IOL",
-     "url": "https://iol.co.za/news/south-africa/2026-12-29-water-restrictions-explained-what-residents-in-sas-major-metros-need-to-know/",
-     "img": "https://iol-prod.appspot.com/image/049b1dde90897eea1dffa07c5815b069b71d0598/1000/jpeg"
+     "url": "https://iol.co.za/lifestyle/2026-12-29-new-years-eve-fireworks-what-south-african-pet-owners-should-do-before-the-noise-starts/",
+     "img": "https://iol-prod.appspot.com/image/0fb13d5eef686494aa40bbe1074467a2ea00b50b/1000/jpeg"
     },
     {
-     "h": "Help reaches families after Cape Town fires",
-     "s": "Fires in Langa and Dunoon destroyed 713 homes and other structures, and about 1,700 people were affected. SASSA, Gift of the Givers and Islamic Relief are helping. If you'd like to give, go through a charity's own official website.",
+     "h": "Fireworks are only allowed in approved places",
+     "s": "Tshwane's metro police say buying fireworks doesn't mean you may set them off at home or in the street. If you want to see some, look for an official display near you.",
      "src": "IOL",
-     "url": "https://iol.co.za/news/south-africa/western-cape/2026-12-29-more-than-700-structures-destroyed-in-cape-town-fires-as-recovery-efforts-continue/",
-     "img": "https://iol-prod.appspot.com/image/631edffc922d4a2efe49fe568810ebf250469927/1000/jpeg"
+     "url": "https://iol.co.za/news/south-africa/2026-12-30-tshwane-metro-police-warn-against-illegal-fireworks-ahead-of-new-year-celebrations/",
+     "img": "https://iol-prod.appspot.com/image/f40f985bc92fa08ee246537ec8a30f6b01cdddbc/750/jpeg"
     },
     {
-     "h": "Fewer road deaths than last December, but take care",
-     "s": "Deaths are down 5% on last year, though 970 people have still lost their lives since 1 December. Many of the crashes happen between 4pm and 11pm, so travel earlier in the day over New Year if you can.",
+     "h": "SASSA checks: keep your details up to date",
+     "s": "Stricter checks are one reason fewer child grants are being paid, and a grant activist says some families who qualify are losing theirs too. If you get a grant, make sure SASSA has your current number. If one is stopped, she suggests going in person with your original documents.",
+     "src": "EWN",
+     "url": "https://www.ewn.co.za/2026/12/30/sassa-verification-process-eligible-beneficiaries-are-losing-grants",
+     "img": "https://media-cache.primedia-service.com/media/wrtle4xf/sassa.jpeg?width=1200&height=630"
+    },
+    {
+     "h": "Government would like to end the fuel levy one day",
+     "s": "The finance minister says the tax, normally about R4 on every litre of petrol, could be phased out, but R80 billion would have to come from somewhere else. There's no date, so don't plan your budget around it yet.",
      "src": "IOL",
-     "url": "https://iol.co.za/news/south-africa/2026-12-29-nearly-1000-people-killed-on-sa-roads-since-december-1/",
-     "img": "https://iol-prod.appspot.com/image/0da7d28402521a653b7d410a01b8d05dd5080d7c/1000/jpeg"
+     "url": "https://iol.co.za/business/economy/2026-12-30-government-wants-to-scrap-fuel-levies-but-theres-a-r80-billion-problem/",
+     "img": "https://iol-prod.appspot.com/image/8f4d1e2c88a18744aa5bbac07979e9270dd401fa/1000/jpeg"
     }
    ]
   },
@@ -89,18 +89,18 @@
    "emoji": "🌍",
    "items": [
     {
-     "h": "Countries meet at the UN about the US strike on Cuba",
-     "s": "The head of the United Nations said the strike broke international law, and Russia, China and France criticised it. The US says it was answering a growing threat, which Cuba denies. For now it's talks between governments.",
-     "src": "Al Jazeera",
-     "url": "https://www.aljazeera.com/news/2026/12/29/un-security-council-members-spar-over-us-strike-on-cuba-international-law",
-     "img": "https://www.aljazeera.com/wp-content/uploads/2026/12/afp_6b33fad1148d-1798568657.jpg?resize=1920%2C1440"
+     "h": "The US and Cuba are in contact, but not in formal talks",
+     "s": "Cuba says messages are passing between the two countries, though it doesn't call them negotiations. Panama and a group of Caribbean countries have offered to help them talk.",
+     "src": "Antigua News",
+     "url": "https://antigua.news/2026/12/30/cuba-us-contact-no-negotiations-fernandez-de-cossio",
+     "img": "https://cdn.sanity.io/images/83r2m4ky/production/25a93a48ef0886334164ea38abaf2599df71faea-1800x1012.jpg?w=1200&fit=max&fm=jpg&q=65"
     },
     {
-     "h": "Cooler air brings some relief to southern Australia",
-     "s": "After a day of extreme heat, fire warnings were eased in places. By Tuesday evening, Victoria's fire chief said all the fires there were contained, though one in South Australia was still being fought and many homes had lost power.",
-     "src": "ABC News Australia",
-     "url": "https://www.abc.net.au/news/2026-12-29/victoria-south-australia-extreme-heat-bushfire-danger/107541346",
-     "img": "https://live-production.wcms.abc-cdn.net.au/a7016b231ac86cbabb0ed1eba43020ea?impolicy=wcms_watermark_news&cropH=180&cropW=320&xPos=10&yPos=0&width=862&height=485&imformat=generic"
+     "h": "South Africa stands with Mozambique after attacks",
+     "s": "Our government has sent condolences after 34 people from a Christian community were killed in northern Mozambique. It says it supports Mozambique's work to bring peace back to the area.",
+     "src": "EWN",
+     "url": "https://www.ewn.co.za/2026/12/30/sa-condemns-killing-of-34-christians-in-mozambique",
+     "img": "https://media-cache.primedia-service.com/media/stapoqkj/wmpzqqsusves43rk4yuc.jpg?width=1200&height=630"
     }
    ]
   }
