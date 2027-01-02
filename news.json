@@ -1,45 +1,38 @@
 {
- "date": "2027-01-01",
- "intro": "Friday 1 January, happy New Year! It's a warm day with storms in many provinces, medical aid costs go up from today, and a new AI safety law starts in New York.",
+ "date": "2027-01-02",
+ "intro": "Saturday 2 January: storms are possible in the north and it's very hot in parts of the Western and Northern Cape, petrol may go up a little on Wednesday while diesel drops, and schools open on 13 January.",
  "sections": [
   {
    "title": "AI",
    "emoji": "🤖",
    "items": [
     {
-     "h": "A new AI safety law starts in New York today",
-     "s": "The biggest AI companies must now publish their safety plans and report serious safety problems within 72 hours. Officials say four of the six biggest have registered so far. It's a US law, so nothing changes in your apps.",
-     "src": "MLQ.ai",
-     "url": "https://mlq.ai/news/new-yorks-ai-safety-law-starts-jan-1-with-4-of-6-big-labs-registered/",
-     "img": "https://mlq.ai/media/news_images/new-yorks-ai-safety-law-starts-jan-1-with-4-of-6-big-labs-registered.jpg"
+     "h": "Five US states add chatbot rules to protect children",
+     "s": "Since yesterday, chatbots there have to make it clear they aren't human. In New York, AI \"companions\" must be switched off for under-18s unless a parent turns them on. They're US laws, but a good reminder that a friendly chatbot is still a computer.",
+     "src": "Mcgoo Magazine",
+     "url": "https://www.mcgoo.com.au/ai-companion-chatbot-laws-jan-1-five-states-add-minor-protections/",
+     "img": "https://www.mcgoo.com.au/wp-content/uploads/2027/01/ai-chatbot.webp"
     },
     {
-     "h": "In one US state, AI may no longer refuse health cover",
-     "s": "From today, health insurers in Minnesota can't use AI to turn down a treatment request. A health professional has to make that decision. If a medical aid ever turns you down here, you can also ask for the reason in writing.",
-     "src": "Newsy Today",
-     "url": "https://www.newsy-today.com/minnesota-bars-adverse-prior-authorization-decisions-starting-jan-1/",
-     "img": "https://kstp.com/wp-content/uploads/2026/12/AI-INSURANCE-DENIALS_PKG_00.00.34.42.jpg"
+     "h": "Elon Musk's company launches Grok 5",
+     "s": "The new AI came out on New Year's Eve as a test version. One independent tester scored it 60, behind the leader at 65, though it came first in one of their other tests. There's no need to switch if you're happy with the helper you use now.",
+     "src": "Inven Global",
+     "url": "https://www.invenglobal.com/articles/30693/there-is-now-a-clear-path-to-1-musk-touts-spacexs-grok-5",
+     "img": "https://static.invenglobal.com/upload/image/2026/12/31/i1798755463625569.jpeg"
     },
     {
-     "h": "What Microsoft's AI boss expects in 2027",
-     "s": "Mustafa Suleyman thinks AI will help design new medicines much faster, though they'll still need years of testing. He also expects a serious AI safety problem this year and wants stronger rules. These are one person's guesses, not facts.",
-     "src": "Reuters, via WHBL",
-     "url": "https://whbl.com/2026/12/30/microsoft-ai-chief-predicts-major-rogue-ai-incident-medical-breakthroughs-in-2027/",
-     "img": "https://storage.googleapis.com/media.mwcradio.com/mimesis/2026-12/30/2026-12-30T205317Z_2_LYNXMPEMBT19D_RTROPTP_3_DAVOS-MEETING.JPG"
-    },
-    {
-     "h": "Robots fold boxes for 20 hours, and try the laundry",
-     "s": "Xiaomi, the phone maker, says robots using its new AI folded 3,294 boxes in one of its factories. They also handled home laundry for over 25 minutes. It's still a test, so the washing is ours for now.",
-     "src": "Interesting Engineering",
-     "url": "https://interestingengineering.com/ai-robotics/xiaomi-robotics-2-general-purpose-robot-foundation-model",
-     "img": "https://cms.interestingengineering.com/wp-content/uploads/2026/12/xiaomi-robotics-2.jpg"
-    },
-    {
-     "h": "A US state gets help after AI-assisted hacking",
-     "s": "Wyoming has called in extra help after four online attacks in December took some websites offline and exposed some people's details. It's far from us, but a good nudge to use a different password for each account and turn on two-step sign-in.",
+     "h": "The internet's digital locks are getting an upgrade",
+     "s": "US agencies want companies to replace some of the codes that protect websites and messages sooner than planned, because AI has helped find weak spots. They say there's no sign of a real attack. Your part is easy: let your phone and apps update when they ask.",
      "src": "The Next Web",
-     "url": "https://thenextweb.com/news/wyoming-cyberattacks-state-of-emergency-national-guard",
-     "img": "https://media.thenextweb.com/2026/12/wyoming-state-capitol-cheyenne-gold-dome-autumn.jpg"
+     "url": "https://thenextweb.com/news/nsa-encryption-list-ai-p-256-nist-2027",
+     "img": "https://media.thenextweb.com/2026/12/nsa-headquarters-fort-meade-night.jpg"
+    },
+    {
+     "h": "A writer's story was flagged as AI, and he says it wasn't",
+     "s": "A prize-winning Australian author says he wrote every word himself and blames a proofreading app, Grammarly. AI checkers can get it wrong, so keep your early drafts if you use a writing helper for a CV or other important work.",
+     "src": "AFP, via Nova News",
+     "url": "https://novanews.co.za/australian-writer-blames-proofreading-app-as-ai-claims-cloud-literary-prizes/",
+     "img": "https://novanews.co.za/wp-content/uploads/2026/12/AI-and-books.jpg"
     }
    ]
   },
@@ -48,39 +41,39 @@
    "emoji": "🇿🇦",
    "items": [
     {
-     "h": "Today's weather: warm, with storms in many provinces",
-     "s": "Expect about 30°C in Johannesburg, 32°C in Pretoria, 26°C in Durban and 24°C in Cape Town. Stronger storms (level 5) are possible in western KwaZulu-Natal, the far north-eastern Free State, and central and southern Mpumalanga. If you're driving there, avoid flooded roads.",
-     "src": "SA People",
-     "url": "https://www.sapeople.com/weather/daily-weather-per-province-friday-1-january-2027/",
-     "img": "https://www.sapeople.com/wp-content/uploads/2027/01/south-africa-weather-friday-1-january-2027.png"
+     "h": "Today's weather: storms up north, very hot in the west",
+     "s": "Storms with hail and some flooding (level 2) are possible in parts of Gauteng, most of North West, the eastern Free State and south-western Mpumalanga. Parts of the Western and Northern Cape could reach 36 to 40°C, so keep water handy, stay in the shade and never leave children or pets in a parked car.",
+     "src": "The Citizen",
+     "url": "https://www.citizen.co.za/news/weather-forecast-2-january-2027/",
+     "img": "https://www.capetownetc.com/wp-content/uploads/2027/01/tobias-reich-k48KtHHEGno-unsplash-1.jpg"
     },
     {
-     "h": "Medical aid costs more from today",
-     "s": "Average increases include about 8.7% at Bonitas, 8.2% at Discovery, 7.9% at Momentum and Medshield, and 7.35% at Bestmed. Check your January debit order against the letter from your scheme, and update the amount in your budget.",
-     "src": "Golo",
-     "url": "https://golo.africa/read/medical-aid-increases-2027/",
-     "img": "https://golo.africa/images/blog/medical-aid-increases-2027/heroImage.jpg"
+     "h": "Petrol may rise a little on Wednesday, diesel should drop",
+     "s": "The latest estimate is 18 to 28 cents a litre more for petrol from 6 January, and R1.19 to R1.47 less for diesel. The official prices aren't out yet. If you drive a diesel car, it may be worth waiting until Wednesday to fill up.",
+     "src": "CAR Magazine",
+     "url": "https://www.carmag.co.za/news/industry-news/january-2027-fuel-prices-petrol-increase-diesel-drop-south-africa/",
+     "img": "https://images.carmag.co.za/wp-content/uploads/2026/11/Petrol-pump-filling-up-a-car.jpg"
     },
     {
-     "h": "Unregistered medicines stopped at OR Tambo",
-     "s": "Customs officers held back nearly 12 tons of tablets, including some meant for diabetes and high blood pressure, because they weren't registered here. A simple habit: get your medicine from a pharmacy you know, not from online sellers you can't check.",
-     "src": "Joburg ETC",
-     "url": "https://www.joburgetc.com/news/sars-seizes-r50-million-worth-of-unregistered-medicines-at-or-tambo-airport/",
-     "img": "https://www.joburgetc.com/wp-content/uploads/2026/12/image-1280x720-2026-12-31T102515.560.png"
+     "h": "January dates to put in your calendar",
+     "s": "SASSA pays older persons' grants on 5 January, disability grants on the 6th and children's grants on the 7th. Learners get their matric results on the 12th and public schools open on the 13th. The next interest rate decision is on the 28th.",
+     "src": "Say Haibo",
+     "url": "https://sayhaibo.co.za/january-2027-key-dates/",
+     "img": "https://sayhaibo.co.za/wp-content/uploads/2026/12/feat-jan27-v3-1024x538.webp"
     },
     {
-     "h": "One Zika case found in a returning traveller",
-     "s": "The person is recovering, and health officials believe they caught it in Vietnam. There's no sign of it spreading here. If you travel somewhere with Zika, use insect repellent and wear long sleeves.",
+     "h": "A new way to stop unwanted sales calls",
+     "s": "You can add yourself to the National Opt-Out Registry, and companies that ignore it can be fined. Go to thencc.org.za and click the red \"e-services and OORS\" banner. It takes about two and a half minutes.",
      "src": "IOL",
-     "url": "https://iol.co.za/sundayindependent/news/2026-12-31-south-africa-confirms-imported-zika-virus-case-in-returning-traveller/",
-     "img": "https://iol-prod.appspot.com/image/10087da482eeddcdbef2f6a89b5012ad0dc07b4b/1000/jpeg"
+     "url": "https://iol.co.za/business/economy/2026-12-31-spam-calls-south-africans-to-get-new-weapon-to-fight-unwanted-marketing-in-2027/",
+     "img": "https://iol-prod.appspot.com/image/5d9aef1f6bc797ee62263c87333faf2104841660/1000/jpeg"
     },
     {
-     "h": "The president's New Year message",
-     "s": "President Ramaphosa said 2026 was hard for many families, but that the economy is in better shape. He promised up to R1 trillion over three years for public building projects, and said 2027 should be a year of action and jobs.",
+     "h": "Good news: 180 New Year's babies in Gauteng",
+     "s": "They arrived in public health facilities between midnight and midday yesterday: 91 girls and 89 boys, including a set of twins. The health department also reminded parents that clinics can help children catch up on missed vaccinations, even if the Road to Health booklet is lost.",
      "src": "IOL",
-     "url": "https://iol.co.za/news/politics/2026-12-31-2026-tested-us-but-we-enter-2027-stronger--ramaphosa-wishes-south-africans-a-successful-new-year-acknowledges-tough-year-of-hardships/",
-     "img": "https://iol-prod.appspot.com/image/2e8ab33d118f8052c008d30220098783a174b6a1/1000/jpeg"
+     "url": "https://iol.co.za/news/south-africa/2027-01-01-gauteng-records-180-new-years-day-births-in-first-12-hours-of-2027-as-parents-urged-to-prioritise-vaccinations/",
+     "img": "https://iol-prod.appspot.com/image/be9fcbdfaa5269255313b5f49c0a79fcb9d275e0/1000/jpeg"
     }
    ]
   },
@@ -89,18 +82,18 @@
    "emoji": "🌍",
    "items": [
     {
-     "h": "A two-day New Year truce in Ukraine",
-     "s": "Russia and Ukraine agreed to pause fighting for two days, and each side sent 350 prisoners home on Wednesday. Earlier truces haven't fully held, but more talks are planned for this month.",
-     "src": "OPB",
-     "url": "https://www.opb.org/article/2026/12/31/russia-and-ukraine-enter-2-day-new-year-ceasefire-set-to-swap-more-prisoners/",
-     "img": "https://opb-opb-prod.cdn.arcpublishing.com/resizer/v2/L4AG7XWVEVN37LNJUX7LJYMS2E.png?auth=a73c47f8eba709cf79a637dada7987e9117b4285f164a65f3bea2ff1e7c5e5f8&width=1200&height=675&smart=true"
+     "h": "Ukraine's New Year truce is shaky",
+     "s": "Ukraine says six people have died since the pause began, and each side says the other broke it. It's due to end tonight. Another pause is planned for 6 to 8 January, and about 1,400 prisoners were exchanged this week.",
+     "src": "CBS News",
+     "url": "https://www.cbsnews.com/news/ukraine-russia-war-new-year-ceasefire-violations-deaths/",
+     "img": "https://assets3.cbsnewsstatic.com/hub/i/r/2027/01/01/868471cc-f87f-4a2b-a431-fc86f91a7b2d/thumbnail/1200x630/be5e27dff11324c1422077d66c966c23/ukraine-russia-frontline.jpg"
     },
     {
-     "h": "The world welcomes 2027",
-     "s": "Kiribati in the Pacific was among the first places to greet the new year, and Sydney's midnight show was reportedly its biggest yet. In Japan, people rang temple bells. A lovely one to look through with your coffee.",
+     "h": "Cuba says it's open to serious talks with the US",
+     "s": "After this week's US strike, a Cuban minister said talks are possible if the US respects Cuba and international law. Nothing has been agreed yet, but it's a small step towards talking.",
      "src": "Al Jazeera",
-     "url": "https://www.aljazeera.com/news/2026/12/31/world-welcomes-2027-with-fireworks-music-and-traditional-ceremonies",
-     "img": "https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-31T171032Z_1677979885_RC24JPANHCDW_RTRMADP_3_NEW-YEAR-THAILAND-1798737945.jpg?resize=1920%2C1440"
+     "url": "https://www.aljazeera.com/news/2027/1/1/cuba-ready-for-serious-us-talks-after-attack-what-do-havana-trump-want",
+     "img": "https://www.aljazeera.com/wp-content/uploads/2027/01/AFP__20261227__E3FP39E__v2__HighRes__ComboCubaUsDiplomacy-1798442919-1798793300.jpg?resize=1200%2C630&quality=80"
     }
    ]
   }
