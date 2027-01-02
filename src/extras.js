@@ -212,6 +212,20 @@ addEventListener("hashchange", () => { if (location.hash === "#today-doses"){ hi
 /* ---------- Recipe pictures ---------- */
 /* Real food photos: free-to-use photos from Unsplash (unsplash.com/license). Your own photo wins; the drawing shows if a photo can't load. */
 const PHOTOS = {
+"Plantain, veg scrambled egg and apple": "1540714605746-4f474eefc6d4",
+"Banana peanut butter rolls, strawberries and yoghurt": "1611338459946-d128da19cb0b",
+"Strawberry banana pancakes with peanut butter yoghurt": "1589627461407-6257b1acf0fd",
+"Cheesy French toast, apple and olives": "1661791839093-0b8baf8616ab",
+"Mini banana pancakes with apple purée": "1692742250347-f3057b93d414",
+"Apple, chia and peanut butter oats": "1559329607-43c470fd9aac",
+"Pea omelette squares, avocado and grapes": "1646579933415-92109f9805df",
+"Rice patties, herby chicken wings and egg": "1706167754833-4f87ff5f3397",
+"Carrot and spinach egg strips, pumpkin bread and grapes": "1609272270052-5aa27050b578",
+"Chicken pumpkin soup with pea rice and grapes": "1661111471726-e5fe60818173",
+"Sweet potato, beef and pea bowl": "1664339031004-9cfdf88b8017",
+"Sweet potato, fish, lentil and spinach bowl": "1714062105876-1756a22c4caf",
+"Pan-fried fish, pea rice and tomato sauce": "1669264379590-13f5c5cf2d1a",
+"Mushroom spaghetti with broccoli": "1597692493647-35763cb92183",
 "Butternut oat pancakes": "1634272115879-1071200aaa1d",
 "Butternut and carrot soup": "1679949479680-c65ef800b48b",
 "Mashed butternut with cheese": "1728069932353-f78795a973e2",
